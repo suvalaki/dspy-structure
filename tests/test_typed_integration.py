@@ -22,6 +22,7 @@ from dspy_structure import (
     TypedModule,
 )
 from dspy_structure.discovery import discover_contracts, get_contract
+from dspy_structure.errors import LegacyAPIWarning
 from dspy_structure.resolver import resolve
 from examples.offline_provider import offline_decision_lm
 
@@ -372,10 +373,11 @@ def test_generic_contract_cannot_conflict_with_other_declaration_channels(declar
                 self.extractor = OriginalExtraction()
 
         program = Program()
-    with pytest.raises(ValueError, match=r"[Cc]onflict"):
-        discover_contracts(
-            program, infer=True, root_contract=ExtractionSignature if declaration == "selected_return" else None
-        )
+    with pytest.warns(LegacyAPIWarning):
+        with pytest.raises(ValueError, match=r"[Cc]onflict"):
+            discover_contracts(
+                program, infer=True, root_contract=ExtractionSignature if declaration == "selected_return" else None
+            )
 
 
 def test_registration_root_context_cannot_override_a_concrete_generic_contract():
@@ -398,13 +400,15 @@ def test_matching_generic_native_return_and_parent_declarations_are_accepted():
             self.extractor = Matching()
 
     program = Parent()
-    assert discover_contracts(program, infer=True) == {
-        id(program): ReportSignature,
-        id(program.extractor): ExtractionSignature,
-    }
-    assert discover_contracts(program.extractor, infer=True, root_contract=ExtractionSignature) == {
-        id(program.extractor): ExtractionSignature
-    }
+    with pytest.warns(LegacyAPIWarning):
+        assert discover_contracts(program, infer=True) == {
+            id(program): ReportSignature,
+            id(program.extractor): ExtractionSignature,
+        }
+    with pytest.warns(LegacyAPIWarning):
+        assert discover_contracts(program.extractor, infer=True, root_contract=ExtractionSignature) == {
+            id(program.extractor): ExtractionSignature
+        }
 
 
 def test_native_copy_and_whole_program_save_keep_typed_structure_and_evaluated_state(tmp_path):

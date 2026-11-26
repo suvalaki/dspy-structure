@@ -6,9 +6,11 @@ nominal signature types, and optimize the resulting conditional architecture.
 The compiled result is a native DSPy module with no search runtime at inference.
 
 Native predictors expose their contracts through ``signature``. Declare ordinary
-composites with ``TypedModule[YourSignature]``; eligible typed and native children
-are discovered recursively. Legacy signature/``Annotated`` declarations and
-restricted static forwarding inference remain supported. Automatic discovery
+composites with ``TypedModule[YourSignature]`` and enroll alternatives with
+``@register``. Omitting the optimizer's registry uses that package registry;
+explicit registries remain isolated. Eligible typed and native children
+are discovered recursively. Legacy signature/``Annotated`` declarations and static forwarding inference
+are deprecated; see the migration guide. Automatic discovery
 is enabled by default. ``ModuleChoice`` remains the lower-level API for candidate
 restrictions and explicit selection sharing.
 
@@ -17,12 +19,15 @@ restrictions and explicit selection sharing.
    :caption: Learn and apply
 
    quickstart
+   guides/api_layers
+   guides/document_review
    guides/composition
    guides/search
    guides/semantic
    guides/scoring
    guides/persistence
    guides/troubleshooting
+   guides/migration
    EXAMPLES
 
 .. toctree::

@@ -16,6 +16,198 @@ establish nominal compatibility. A registered candidate's external contract is
 the contract asserted by its registration. Its root is already selected and is
 not immediately selected again. Its eligible children are analyzed recursively.
 
+Register typed classes with a decorator
+---------------------------------------
+
+Use ``@register`` on a concrete ``TypedModule[Signature]`` implementation.
+The decorator reads its exact generic contract and stores the **same class** as
+a zero-argument factory. It does not construct an instance, call forward, wrap
+execution, or enroll undecorated subclasses.
+
+Without an explicit target registry, registration goes to the process-local
+package registry returned by ``get_default_registry()``. ``StructuralOptimizer``
+uses that registry when its ``registry`` argument is omitted or ``None``:
+
+.. doctest::
+
+   >>> from dspy_structure import TypedModule, get_default_registry, register
+
+   >>> class DecoratorContract(dspy.Signature):
+   ...     x: int = dspy.InputField()
+   ...     y: int = dspy.OutputField()
+
+   >>> constructions = []
+
+   >>> @register(id="docs.increment", description="Add one.", metadata={"owner": "example"})
+   ... class Increment(TypedModule[DecoratorContract]):
+   ...     def __init__(self):
+   ...         super().__init__()
+   ...         constructions.append("increment")
+   ...
+   ...     def forward(self, x):
+   ...         return dspy.Prediction(y=x + 1)
+
+   >>> @register
+   ... class Alternate(TypedModule[DecoratorContract]):
+   ...     def forward(self, x):
+   ...         return dspy.Prediction(y=x + 2)
+
+   >>> package_registry = get_default_registry()
+
+   >>> package_registry.get("docs.increment").factory is Increment
+   True
+
+   >>> package_registry.find(DecoratorContract)[1].id.endswith(".Alternate")
+   True
+
+   >>> constructions
+   []
+
+   >>> default_optimizer = StructuralOptimizer(
+   ...     metric=metric,
+   ...     sampler=optuna.samplers.RandomSampler(seed=3),
+   ...     max_full_evals=2,
+   ... )
+
+   >>> default_optimizer.registry is package_registry
+   True
+
+   >>> data = [dspy.Example(x=1, y=2).with_inputs("x")]
+
+   >>> compiled = default_optimizer.compile(dspy.Predict(DecoratorContract), trainset=data)
+
+   >>> compiled(x=3).y in {4, 5}
+   True
+
+Decoration is explicit opt-in through ordinary Python imports and class
+definitions. The package does not scan files or register every subclass. Import
+the application modules containing your decorated implementations before
+compilation. A normal cached import does not execute their decorators again.
+
+Bare ``@register`` derives ``class.__module__ + "." + class.__qualname__``.
+Prefer an explicit stable ``id`` for saved/replayed studies: ``__main__`` versus
+normal import paths, renames and local ``<locals>`` class names can change IDs or
+make repeated definitions collide. IDs are unique across the target registry.
+Reapplying a decorator or reloading a module with the same ID raises an error;
+entries are never silently replaced.
+
+Isolated registries and configured factories
+--------------------------------------------
+
+Pass ``registry=local`` to a decorator and optimizer for isolation. An explicit
+registry is used alone and is never merged with the package registry:
+
+.. doctest::
+
+   >>> local = ComponentRegistry()
+
+   >>> @register(registry=local, id="docs.local")
+   ... class LocalIncrement(TypedModule[DecoratorContract]):
+   ...     def forward(self, x):
+   ...         return dspy.Prediction(y=x + 10)
+
+   >>> [spec.id for spec in local.components]
+   ['docs.local']
+
+   >>> any(spec.id == "docs.local" for spec in package_registry.components)
+   False
+
+   >>> isolated = StructuralOptimizer(registry=local, metric=metric, max_full_evals=1)
+
+   >>> isolated.reconstruct(
+   ...     dspy.Predict(DecoratorContract),
+   ...     params={"root": "docs.local"},
+   ... )(x=3).y
+   13
+
+Decorated classes must have a concrete generic contract and be callable without
+required constructor arguments. Optional arguments such as native
+``callbacks=None`` are allowed. Required configuration uses the existing
+explicit factory API, without requiring a registry-building routine:
+
+.. doctest::
+
+   >>> class Configured(TypedModule[DecoratorContract]):
+   ...     def __init__(self, delta):
+   ...         super().__init__()
+   ...         self.delta = delta
+   ...
+   ...     def forward(self, x):
+   ...         return dspy.Prediction(y=x + self.delta)
+
+   >>> _ = local.register(
+   ...     DecoratorContract,
+   ...     lambda: Configured(3),
+   ...     id="docs.configured",
+   ... )
+
+   >>> isolated.reconstruct(
+   ...     dspy.Predict(DecoratorContract),
+   ...     params={"root": "docs.configured"},
+   ... )(x=3).y
+   6
+
+Use ``get_default_registry().register(...)`` for the same factory in the default
+registry. Existing ``register_module`` still accepts copied native prototypes
+with their optimized state.
+
+Imports, snapshots and explicit resets
+--------------------------------------
+
+An optimizer snapshots its registry when first binding its study. Imports and
+registrations completed before that snapshot are included, even after the
+optimizer was constructed. Later registrations or ``clear()`` do not alter that
+optimizer's portfolio, replay or returned programs. Create a new optimizer to
+use the current registry. A new optimizer resuming an existing study must still
+provide a compatible portfolio and source policies.
+
+``clear()`` explicitly resets registrations between independent runs and tests:
+
+.. doctest::
+
+   >>> frozen = package_registry.snapshot()
+
+   >>> package_registry.clear()
+
+   >>> package_registry.components
+   ()
+
+   >>> len(frozen.find(DecoratorContract))
+   2
+
+   >>> compiled(x=3).y in {4, 5}
+   True
+
+Clearing does not unload modules or replay cached decorators. Populate again by
+explicitly registering existing classes, re-executing definitions after reset,
+or starting a fresh process and importing their application modules. Avoid
+resets while coordinating active application runs.
+
+Before fresh-process trial replay, import the same implementations with the same
+IDs and nominal contracts. The registry is not a persistence format: native
+study history stores selections, while application code supplies compatible
+factories. Whole-program native DSPy save/load preserves the actual winner
+independently of registry contents.
+
+Contracts and replacement policies are separate. Use ``fixed(module)`` to retain
+a particular module while optimizing its children, or ``fixed(module,
+descend=False)`` for an atomic subtree. This supports internal predictors of the
+same contract without forcing recursive replacement. Pure ``resolve_program``
+can replay selections without a scorer or study. See :doc:`api_layers` for
+executable recipes; normal ``TypedModule``/decorator usage needs no extra policy.
+
+Run the complete decorated nested example in a fresh process:
+
+.. code-block:: console
+
+   uv run python -m examples.decorated --budget 8 --seed 7
+
+It uses decorated subclasses of existing typed implementations and compiles
+without passing a registry. Importing the old ``examples.typed_nested`` module
+still performs no package-registry enrollment. The new application replays two
+branches and enqueues one complete reference architecture, using deterministic
+task modules and no LM. It is not imported by documentation tests in-process.
+
 Declare composites with TypedModule
 -----------------------------------
 
@@ -26,7 +218,9 @@ neither execution nor prediction values and does not add runtime routing.
 Contract discovery reads the class's generic binding without calling forward
 or synthesizing a ``signature`` attribute.
 
-The runnable ``examples.typed_nested`` application uses an unregistered outer
+The isolated ``examples.typed_nested`` application below retains an explicit
+registry for inspecting its portfolios; ``examples.decorated`` uses the same
+topology with decorators and package defaults. The typed application has an unregistered outer
 ``PipelineSignature``. Its ``ExtractionSignature`` child has registered
 alternatives ``Impl1`` and ``Impl2``. Both are ordinary typed composites:
 
@@ -185,151 +379,27 @@ inherit ``TypedModule``, install ``dspy_structure`` alongside DSPy and your
 application code so that Python can import their base class. No registry,
 Optuna study, sampler or decision model is needed for compiled inference.
 
-Contract declarations come first
---------------------------------
+Canonical contracts and fixed scaffolding
+------------------------------------------
 
-The optimizer uses available explicit metadata before restricted source
-inference:
+Use a concrete ``TypedModule[Signature]`` base for custom composites and native
+``dspy.Predict(Signature)`` for predictors. Exact signature class identity
+establishes compatibility. ``ModuleChoice(Signature)`` retains its explicit
+contract for advanced selection controls. No source recognizer is needed for
+these APIs, including in interactive sessions.
 
-1. A concrete ``TypedModule[Signature]`` generic declaration, or a native or
-   conventional module ``signature`` attribute containing a DSPy signature
-   class. If both are present, they must identify the same nominal class.
-2. Class-level occurrence metadata such as
-   ``operation: Annotated[dspy.Module, Transform]`` on the containing module.
-3. A forward return annotation such as
-   ``Annotated[dspy.Prediction, Transform]``.
-4. Only when a contract is still undetermined, the restricted static forwarding
-   matcher described below.
+An orchestration module that should retain its implementation can be marked
+``fixed`` while its typed children remain eligible. An atomic subtree uses
+``fixed(..., descend=False)``. See :doc:`api_layers` for executable examples.
+The native compiled flag preserves optimization state and does not establish a
+missing external contract.
 
-Declarations assert external behavioral compatibility. They do not prove that
-arbitrary Python code implements the declared semantics. Conflicting nominal
-declarations fail; the optimizer does not silently pick a same-schema class or
-invent an adapter. The native ``_compiled`` flag preserves optimization state
-but does not supply a missing external composite contract.
-
-For a simple declared composite, expose ``signature`` directly:
-
-.. doctest::
-
-   >>> class TypedIdentity(dspy.Module):
-   ...     signature = Transform
-   ...
-   ...     def forward(self, x):
-   ...         return dspy.Prediction(y=x)
-
-   >>> optimizer = StructuralOptimizer(
-   ...     registry=make_registry(),
-   ...     metric=metric,
-   ...     max_full_evals=1,
-   ... )
-
-   >>> compiled = optimizer.reconstruct(
-   ...     TypedIdentity(),
-   ...     params={"root": "double"},
-   ... )
-
-   >>> compiled(x=5).y
-   10
-
-A forward return annotation can declare the same external contract without a
-``signature`` attribute. This is metadata, so it does not require inferring the
-method's implementation:
-
-.. doctest::
-
-   >>> from typing import Annotated
-
-   >>> class ReturnTyped(dspy.Module):
-   ...     def forward(self, x) -> Annotated[dspy.Prediction, Transform]:
-   ...         return dspy.Prediction(y=x)
-
-   >>> optimizer.reconstruct(
-   ...     ReturnTyped(),
-   ...     params={"root": "double"},
-   ... )(x=3).y
-   6
-
-Restricted inference for an ordinary forwarding wrapper
--------------------------------------------------------
-
-A source-backed ordinary wrapper can inherit its child's exact contract when
-its forward is provably an unchanged delegation. For example, the
-``examples.automatic.Program`` application has this forward body:
-
-.. code-block:: python
-
-   def forward(self, x):
-       return self.operation(x=x)
-
-Its existing ``operation`` is ``dspy.Predict(Transform)``. The matcher reads the
-Python AST and the existing delegate's nominal metadata. It never calls
-``forward``, invokes the delegate, samples a model, or evaluates an example to
-infer a contract.
-
-.. doctest::
-
-   >>> from examples.automatic import Program as ForwardingProgram
-
-   >>> student = ForwardingProgram()
-
-   >>> compiled = optimizer.reconstruct(
-   ...     student,
-   ...     params={"root": "double"},
-   ... )
-
-   >>> isinstance(compiled, Double)
-   True
-
-   >>> isinstance(student.operation, dspy.Predict)
-   True
-
-The newly established wrapper contract is ``Transform``. Because that contract
-has a registered portfolio, the **wrapper root** is the choice point: its
-parameter is ``root``, not ``root.a:operation``. The original wrapper is not
-implicitly added to the portfolio. Register it explicitly if it should remain
-an eligible implementation. If a parent is replaced, only the selected parent
-implementation's child choices become active.
-
-Supported undecorated synchronous forwards contain an optional docstring and
-one of these two forms:
-
-.. code-block:: python
-
-   def forward(self, x):
-       return self.operation(x=x)
-
-   def forward(self, x):
-       result = self.operation(x=x)
-       return result
-
-Every named input must match the delegate's signature and be passed unchanged
-under its existing keyword. No positional delegated arguments, argument
-renaming, calculated arguments, defaults, extra statements, branches, loops,
-output rewriting, dynamic call targets, properties, decorators or async
-methods are inferred. A pure unchanged ``**kwargs`` passthrough is supported;
-mixing it with additional named arguments or rebuilding the mapping is not.
-The delegate must be an existing native module on a static path rooted at
-``self``. Existing instance attributes and constant string/integer indices into
-plain lists, dictionaries or tuples may identify it; computed indices and custom
-attribute lookup are not supported.
-
-Inspectable source must be available. Interactive or dynamically generated
-methods may have no recoverable source. Unknown source, unsupported syntax or
-contradictory inference evidence raises ``StaticInferenceError`` with an
-actionable module path before program execution. This is deliberately a small
-forwarding recognizer, not general Python shape inference. Declare a contract
-when a composite does real work.
-
-Class-level occurrence annotations and fixed outer contracts
-------------------------------------------------------------
-
-An attribute annotation declares the child's external contract. Put it on the
-class and initialize a native DSPy module on the instance. Python does not retain
-``self.operation: ...`` annotations written only inside ``__init__`` for this
-runtime inspection.
-
-In this example the outer contract is a distinct, unregistered nominal class.
-The outer program remains fixed, while its ``Transform`` child is eligible:
+Composite ``signature = ...``, parent/return ``Annotated`` contract declarations
+and source-based forwarding inference are deprecated. They are retained only
+for migration and emit ``LegacyAPIWarning`` when used. They are not alternative
+recommended interfaces. See :doc:`migration` for exact replacements and warning
+checks. Native predictor and explicit placeholder signature attributes remain
+fully supported.
 
 .. doctest::
 
@@ -337,60 +407,57 @@ The outer program remains fixed, while its ``Transform`` child is eligible:
    ...     x: int = dspy.InputField()
    ...     y: int = dspy.OutputField()
 
-   >>> class Program(dspy.Module):
-   ...     signature = ProgramOutput
-   ...     operation: Annotated[dspy.Module, Transform]
-   ...
+   >>> class Program(TypedModule[ProgramOutput]):
    ...     def __init__(self):
    ...         super().__init__()
-   ...         self.operation = Identity()
+   ...         self.operation = dspy.Predict(Transform)
    ...
    ...     def forward(self, x):
    ...         return self.operation(x=x)
 
-   >>> compiled = optimizer.reconstruct(
-   ...     Program(),
-   ...     params={"root.a:operation": "double"},
+   >>> optimizer = StructuralOptimizer(
+   ...     registry=make_registry(),
+   ...     metric=metric,
+   ...     max_full_evals=1,
    ... )
 
-   >>> compiled(x=5).y
-   10
-
-This also works for a composite such as ``ChainOfThought`` when its external
-contract is explicitly asserted. The pinned DSPy version retains an extended
-internal reasoning signature, not the original nominal signature. That internal
-signature does not restore the chain's external contract automatically:
-
-.. doctest::
-
-   >>> class ReasoningProgram(dspy.Module):
-   ...     signature = ProgramOutput
-   ...     operation: Annotated[dspy.Module, Transform]
-   ...
-   ...     def __init__(self):
-   ...         super().__init__()
-   ...         self.operation = dspy.ChainOfThought(Transform)
-   ...
-   ...     def forward(self, x):
-   ...         return self.operation(x=x)
-
    >>> optimizer.reconstruct(
-   ...     ReasoningProgram(),
+   ...     Program(),
    ...     params={"root.a:operation": "double"},
    ... )(x=5).y
    10
+
+A native ``ChainOfThought`` extends its internal predictor signature. Wrap that
+implementation in ``TypedModule[YourExternalSignature]`` and mark its internals
+atomic when they should not participate in structural search:
+
+.. doctest::
+
+   >>> from dspy_structure import fixed
+
+   >>> class Reasoner(TypedModule[Transform]):
+   ...     def __init__(self):
+   ...         super().__init__()
+   ...         self.chain = fixed(dspy.ChainOfThought(Transform), descend=False)
+   ...
+   ...     def forward(self, x):
+   ...         return self.chain(x=x)
+
+This is an ordinary typed implementation suitable for explicit registration or
+``@register``. Executing its native chain still requires a configured task LM.
+Typing asserts behavioral compatibility; validation measures task correctness.
 
 Registered implementations and conditional children
 ---------------------------------------------------
 
 Registration asserts the chosen implementation's external contract. Therefore
 its root may contain arbitrary application implementation code; it does not
-need to pass the forwarding recognizer. Undeclared ordinary children still
-need their own explicit metadata or supported static forwarding evidence.
+need source inference. Active ordinary children declare their contracts through
+TypedModule/native predictors, or use explicit fixed boundaries.
 
 .. doctest::
 
-   >>> class Hierarchical(dspy.Module):
+   >>> class Hierarchical(TypedModule[Transform]):
    ...     def __init__(self):
    ...         super().__init__()
    ...         self.adjust = dspy.Predict(Adjust)
@@ -398,9 +465,7 @@ need their own explicit metadata or supported static forwarding evidence.
    ...     def forward(self, x):
    ...         return self.adjust(x=2 * x)
 
-   >>> class FixedOuter(dspy.Module):
-   ...     signature = ProgramOutput
-   ...
+   >>> class FixedOuter(TypedModule[ProgramOutput]):
    ...     def __init__(self):
    ...         super().__init__()
    ...         self.operation = dspy.Predict(Transform)
@@ -440,8 +505,7 @@ Explicit choices and manual opt-out
 ``ModuleChoice`` remains a lower-level control for candidate restrictions and
 shared selection keys. Set ``auto_discover=False`` to resolve only explicit
 placeholders and leave ordinary application code outside contract inference.
-This is useful when a composite's behavior is intentionally outside the
-restricted forwarding subset:
+This is useful when only explicitly embedded choices should be optimized:
 
 .. doctest::
 
@@ -467,8 +531,8 @@ restricted forwarding subset:
    6
 
 An unknown ordinary contract in automatic mode is an error; it is not silently
-treated as fixed code. Either declare that contract, use a supported forwarding
-wrapper, or opt out and put explicit placeholders at the intended locations.
+treated as fixed code. Declare it with TypedModule, mark fixed scaffolding, or opt out and put explicit
+placeholders at the intended locations.
 Discovery mode and established contracts are part of study compatibility.
 
 ``PairProgram`` demonstrates shared selection across distinct placeholders:
@@ -509,6 +573,5 @@ list/tuple indices use ``.i:0``; dictionary keys use ``.k:s:key`` or ``.k:i:1``.
 A chosen implementation appends ``::id`` before its child path. Shared
 selections use ``shared::key``. Names and IDs are percent-escaped, including
 dots. The first depth-first alias occurrence supplies the canonical identity.
-Use compatible native ``best_params`` when replaying real studies; inference
-can make an ordinary wrapper itself a choice and thereby change its active
-parameter paths.
+Use compatible native ``best_params`` when replaying real studies. Registered
+root contracts are choice points and determine their descendants' branch prefixes.

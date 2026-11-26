@@ -2,6 +2,66 @@
 
 Version: 1.0 | Status: implementation baseline | Working package: `dspy_structure`
 
+**2026-11-27 user amendment — formal legacy deprecation:** make native predictor
+contracts and TypedModule composite contracts canonical. Deprecate conventional
+composite signature attributes, parent/return Annotated contract declarations,
+restricted source-forwarding inference, StaticInferenceError naming, registry
+copy-helper imports, the resolver.DecisionSpec import and compiler-owned public session/core helpers. Retain these
+only as compatibility adapters, with actionable LegacyAPIWarning warnings and
+planned removal in the next breaking release. Migrate package internals, examples
+and main documentation to canonical interfaces. Isolate legacy contract machinery
+and load it only when used. ContractError is the canonical path/reason error;
+StaticInferenceError remains a warning alias for migration. Native DSPy signature
+attributes, ModuleChoice, explicit registries, fixed policies, resolve_program,
+native sampler hooks and supported extension protocols are not deprecated.
+Canonical examples/docs must run with legacy warnings treated as errors;
+compatibility tests explicitly assert warnings. This supersedes earlier guidance
+presenting all declaration/inference forms as equally recommended.
+
+**2026-11-27 user amendment — API boundaries and reviewed defects:** retain the
+simple TypedModule/decorator input and explicit ModuleChoice controls. Separate
+contract declarations from replacement policy with fixed(module, descend=True):
+keep this implementation while discovering its children; descend=False keeps
+the entire subtree atomic. Return the same native module without runtime wrappers.
+Explicit fixed scaffolding may omit a replacement contract. Active unresolved
+placeholders remain errors. Ignore discarded implementation interiors when a
+registered replacement will fulfill the enclosing contract; unknown active
+contracts still fail closed. Preserve aliases, sharing, conditional identities
+and intentional recursive decomposition.
+
+Centralize safe module-state reading/copy validation and declaration merging;
+reject mutable scalar-subclass sharing, support known standard immutable state,
+avoid unrelated setters and annotation-expression execution, validate native
+call behavior for inferred contracts, and apply identical conflict checks to all
+delegate paths. Install selected native modules before descendant decision context
+is projected. Reuse analysis within a compilation and inspect new active branches
+without instantiating inactive alternatives.
+
+Bind the registry snapshot when an optimizer first binds its study; retain it
+for that optimizer's compilation and replay even after package registrations
+change. A new optimizer validates its current registrations against a resumed
+study. Internal winner restoration uses the frozen snapshot. Identity schema 4
+includes selection policies; older identities reject explicitly. Offer pure
+resolve_program(student, params=..., registry=...) without a scorer or study.
+Allow validation-only compilation; scorer cost overrides must be honored. Keep
+semantic session plumbing private and document stable advanced metadata types.
+No new execution engine, portfolio discovery or custom serialization is added.
+
+**Latest user amendment, 2026-11-26 — decorator/package registration:** add
+``@register`` and ``@register(id=..., description=..., metadata=..., registry=...)``
+for concrete TypedModule classes. Infer their exact generic contract without
+instantiating or wrapping classes. Omitted registry targets the process-local
+package ComponentRegistry exposed by ``get_default_registry()``. Omitted ID is
+the class's module plus qualified name; explicit stable IDs are supported.
+StructuralOptimizer defaults to that registry when registry is omitted/None;
+an explicit registry remains isolated and is never merged. Each compile still
+freezes its registry snapshot. ComponentRegistry.clear() resets future contents
+without changing previous snapshots or compiled winners. Duplicate IDs remain
+errors. Normal Python imports execute opt-in decorators; do not scan packages,
+auto-enroll undecorated subclasses, instantiate inactive alternatives or expand
+active study portfolios. This amendment supersedes the earlier ban on global
+and import-time registration, without changing structural-only optimization.
+
 **Latest user amendment, 2026-11-26 — generic composite contracts:** provide
 ``TypedModule[S]`` as a thin native ``dspy.Module`` generic base, with S bound to
 a native DSPy signature. Discover concrete nominal bindings from class definitions
@@ -9,8 +69,9 @@ and inherited generic substitutions without constructing modules or running
 forward. Generic intermediate classes may remain unbound as definitions; their
 instances must resolve to one concrete contract before automatic compilation.
 Reject invalid parameters, unresolved bindings and conflicting declarations.
-Native signatures, existing Annotated declarations and restricted static
-forwarding inference remain supported. Registration stays explicit. At every
+Native signatures are supported directly. Existing Annotated declarations and
+restricted static forwarding inference remain only as deprecated compatibility
+routes that warn. Registration stays explicit. At every
 active nested level, matching registered alternatives become choices, including
 children introduced by selected alternatives; do not reselect the chosen root.
 A selected TypedModule's declared contract must match its registered contract.
@@ -25,19 +86,18 @@ This amendment supersedes the explicit-placeholder-only portions below; automati
 acquisition of implementations from a codebase remains deferred. Registry
 population stays explicit and fixed. ``auto_discover=True`` is the optimizer
 default, with false preserving manual-only resolution. Composite contracts use
-``signature = MySignature`` or a class-level
-``Annotated[dspy.Module, MySignature]`` attribute annotation, or
-``forward(...) -> Annotated[dspy.Prediction, MySignature]``. No schema matching
-is allowed. The subsequent user amendment below permits restricted static
-forwarding inference from an existing delegate's exact nominal contract.
+``TypedModule[MySignature]``. No schema matching is allowed. Earlier signature
+attributes, Annotated contracts and source forwarding are deprecated compatibility
+routes; their migration is documented in docs/guides/migration.rst.
 Unregistered contracts stay fixed. Selected implementation roots are already
 resolved; their children may introduce additional typed choices. Discovery mode
 and active source contracts participate in study/replay compatibility metadata.
 
-**Subsequent user amendment, 2026-11-26 — fail-closed static inference:** before
+**Deprecated compatibility recognizer (originally added 2026-11-26):** before
 automatic structural selection or evaluation, require an established contract
-for each native-discoverable module. Prefer declarations; otherwise inspect
-source without running forward. Accept only a direct unchanged delegated return,
+for each active discoverable module unless explicitly fixed. Prefer native/typed
+declarations. The compatibility fallback inspects source without running forward
+and warns only on success. Accept only a direct unchanged delegated return,
 or one delegated call assigned to a local name then returned unchanged. Resolve
 existing instance-attribute paths and constant indices into plain supported
 containers. Inputs must be identical named keywords matching the delegate's
@@ -45,18 +105,18 @@ signature, or an unchanged sole kwargs mapping. Reject branches, loops, computed
 or renamed arguments, output rewrites, defaults, positional delegation, dynamic
 targets, application descriptors/lookup overrides, decorators, async methods,
 unavailable source and contradictory input annotations. Raise public
-StaticInferenceError with module path, reason and declaration/manual-mode
+ContractError with module path, reason and typed/fixed/manual-mode
 recovery guidance. No runtime probing or schema inference is permitted.
 
 A selected registered candidate's root has the external contract asserted by
 registration and does not require source inference. Analyze its children normally.
 An inferred source wrapper may itself become an eligible choice, including at the
-root. Exact replay uses the same analysis. Study identity schema 3 records every
-established source contract, including unregistered fixed contracts, and rejects
+root. Exact replay uses the same analysis. Current study identity schema 4 records
+established frontier contracts and fixed policies, and rejects
 older/incompatible identities. Explicit `auto_discover=False` remains the manual
 lower-level path without automatic contract inference.
 
-This is the normative technical specification. `ARCHITECTURE.md` summarizes the system design. `GOAL.md` defines completion; `PLAN.md` defines sequencing. In case of conflict, preserve the agreed scope and requirements here, record the conflict, and prefer actual verified upstream APIs over illustrative code. This is a design, not an implemented or benchmarked system.
+This is the normative technical specification. `ARCHITECTURE.md` summarizes the system design. `GOAL.md` defines completion; `PLAN.md` defines sequencing. In case of conflict, preserve the agreed scope and requirements here, record the conflict, and prefer actual verified upstream APIs over illustrative code. Implementation and measured evidence are recorded in IMPLEMENTATION_STATUS.md.
 
 ## 1. Purpose
 
@@ -72,7 +132,7 @@ The research hypothesis is that a frozen DSPy decision model, conditioned on imp
 |---|---|
 | Contracts | Native `dspy.Signature`; exact nominal class identity |
 | Components | Native `dspy.Module`, explicitly registered factories/prototypes |
-| Composition | Native DSPy student with embedded `ModuleChoice` placeholders |
+| Composition | Native predictors and TypedModule composites; optional explicit ModuleChoice controls |
 | Optimization parameter | Module implementation ID only |
 | Search engine | Optuna, including native Random and TPE |
 | Semantic suggestion | DSPy experimental rich `Choice`, using native Jev or supported generative LM backend |
@@ -91,13 +151,15 @@ Do not fork DSPy or Optuna. Do not implement a new graph execution runtime, prog
 
 ## 3. Public usage and API
 
-The following is the intended public shape, not a claim that these extension APIs already exist. Examples must be executable once the package is implemented.
+The common API uses native predictors and typed composites. This example uses an
+explicit isolated registry; the README demonstrates the decorator/package-registry
+workflow. Application metrics, datasets and task/decision LMs are supplied by the caller.
 
 ```python
 import dspy
 import optuna
 from dspy_structure import (
-    ComponentRegistry, ModuleChoice, StructuralOptimizer, DecisionSampler,
+    ComponentRegistry, TypedModule, StructuralOptimizer, DecisionSampler,
     ProgramDescriptionMiddleware, SourceCodeMiddleware,
 )
 
@@ -113,21 +175,14 @@ class AssessRule(dspy.Signature):
     rule: str = dspy.InputField()
     assessment: str = dspy.OutputField()
 
-class Mapped(dspy.Module):
+class Mapped(TypedModule[AssessRules]):
     def __init__(self):
         super().__init__()
-        self.assessor = ModuleChoice(AssessRule)
+        self.assessor = dspy.Predict(AssessRule)
     def forward(self, document, rules):
         return dspy.Prediction(assessments=[
             self.assessor(document=document, rule=r).assessment for r in rules
         ])
-
-class Review(dspy.Module):
-    def __init__(self):
-        super().__init__()
-        self.assessor = ModuleChoice(AssessRules)
-    def forward(self, document, rules):
-        return self.assessor(document=document, rules=rules)
 
 registry = ComponentRegistry()
 registry.register(AssessRules, lambda: dspy.Predict(AssessRules), id="joint")
@@ -146,13 +201,17 @@ optimizer = StructuralOptimizer(
     max_full_evals=30,
     track_stats=True,
 )
-compiled = optimizer.compile(Review(), trainset=trainset, valset=valset)
+compiled = optimizer.compile(dspy.Predict(AssessRules), trainset=trainset, valset=valset)
 compiled.save("compiled/", save_program=True)
 ```
 
-Replacing the sampler with `optuna.samplers.RandomSampler(seed=42)` or `TPESampler(seed=42, multivariate=True, group=True)` must not change the registry, student, resolution algorithm or scoring protocol. Native TPE is the provisional default when no sampler is supplied. The semantic sampler is opt-in.
+Replacing the sampler with `optuna.samplers.RandomSampler(seed=42)` or `TPESampler(seed=42, multivariate=True, group=True)` must not change the registry, student, resolution algorithm or scoring protocol. Native TPE is the default when no sampler is supplied. The semantic sampler is opt-in.
 
-Proposed public classes: `ComponentRegistry`, `ComponentSpec`, `ModuleChoice`, `StructuralOptimizer`, `DecisionSampler`, `ScoringStrategy`, `ScoringResult`, `ProgramScoring`, `ContextMiddleware`, `DecisionContext`, `OptunaHistoryMiddleware`, `ProgramDescriptionMiddleware`, `SourceCodeMiddleware`. Export only useful public interfaces. Keep resolver, catalog and budget plumbing internal unless a demonstrated use warrants exposure.
+Public interfaces include `TypedModule`, `register`, `get_default_registry`,
+`StructuralOptimizer`, `ComponentRegistry`, `ComponentSpec`, `ModuleChoice`,
+`fixed`, `resolve_program`, the documented sampler/scoring/middleware protocols,
+`ContractError` and `LegacyAPIWarning`. The generated reference covers the exact
+export list. Keep resolver, catalog, copying and budget plumbing internal.
 
 ## 4. Component management (independent of optimization)
 
@@ -166,7 +225,7 @@ class ComponentSpec:
     metadata: Mapping[str, Any] = field(default_factory=dict)
 ```
 
-`ComponentRegistry` exposes `register(signature, factory, *, id, description="", metadata=None)`, `register_module(signature, module, *, id, ...)`, `find(signature)`, `get(component_id)`, and `snapshot()`. An explicit registry instance is supplied by the application. No globals, import-time registration or scanning. Future discovery/configuration adapters can call this same API. Registry and choice modules have no Optuna dependency; use lazy exports if needed to maintain clean import boundaries.
+`ComponentRegistry` exposes `register(signature, factory, *, id, description="", metadata=None)`, `register_module(signature, module, *, id, ...)`, `find(signature)`, `get(component_id)`, `snapshot()` and `clear()`. Applications may supply an isolated registry or opt into the package registry through `@register`. Only ordinary explicit imports execute decorators; there is no scanning or automatic subclass enrollment. Future discovery/configuration adapters can call this same API. Registry and choice modules have no Optuna dependency; lazy exports preserve that boundary.
 
 Requirements:
 - Signature must be a supported DSPy signature class. Match with class identity, not schema equality, name equality, instructions or LM inference. Different classes with the same schema are not eligible. No alias/adapter matching in v1.
@@ -198,7 +257,7 @@ Resolver input: student, frozen registry, and a minimal `suggest_categorical(nam
 
 Algorithm:
 1. Deep-copy student without clearing demonstrations, instructions, or pre-existing compile flags.
-2. Discover first unresolved placeholder in deterministic traversal order, including root. Use native `named_sub_modules()` and replacement helpers where they are sufficient. Inspect the pinned version: native traversal can deduplicate aliases; supplement only as needed to enumerate all incoming references and replace them consistently.
+2. Discover the first active registered contract or explicit unresolved placeholder in deterministic traversal order, including root. Respect fixed/atomic policies and prune discarded interiors. Use native `named_sub_modules()` and replacement helpers where they are sufficient. Native traversal deduplicates aliases; supplement only as needed to enumerate all incoming references and replace them consistently.
 3. Determine canonical logical path and eligible components; validate sharing and register decision metadata before invoking `suggest_categorical`. For repeated shared keys use/validate the same selection. Instantiate only the selected candidate. Replace all references to an aliased placeholder with that one instance.
 4. Discover nested choices introduced by the selected module; repeat. Maintain stable traversal order, record selections, enforce expansion limits; verify no unresolved placeholders remain before scoring.
 5. Return concrete module; no mutation of original student or registry prototypes. Do not retain resolver or catalog on the module.
@@ -313,7 +372,7 @@ Use upstream-style pre-commit Ruff lint/format hooks and match the pinned upstre
 
 ### 12.2 Testing and coverage quality gates (mandatory)
 
-Use pytest and coverage.py via pytest-cov, with **branch coverage enabled**. Prefer native DSPy and Optuna objects, pytest fixtures and parametrization; mock only external model-provider boundaries or deliberately isolated dependencies. Unit tests, real-library integration tests, regression tests for each bug, and deterministic end-to-end tests are required. Tests must be offline by default, independent of execution order, use fixed seeds where applicable, isolate temporary artifacts and clean up DSPy settings/caches and study state. Live provider tests must be explicitly opt-in and report skips honestly.
+Use pytest and coverage.py, with **branch coverage enabled**. Start coverage before pytest imports the custom warning category so import-time statements are included; the current quality command uses `coverage run -m pytest`. Pytest-cov remains available for focused measurements. Prefer native DSPy and Optuna objects, pytest fixtures and parametrization; mock only external model-provider boundaries or deliberately isolated dependencies. Unit tests, real-library integration tests, regression tests for each bug, and deterministic end-to-end tests are required. Tests must be offline by default, independent of execution order, use fixed seeds where applicable, isolate temporary artifacts and clean up DSPy settings/caches and study state. Live provider tests must be explicitly opt-in and report skips honestly.
 
 The following are project-specific acceptance thresholds, not claims about DSPy's own numerical coverage policy:
 
@@ -329,7 +388,9 @@ Provide reproducible commands, using the selected environment runner (for exampl
 uv run ruff check .
 uv run ruff format --check .
 uv run pre-commit run --all-files
-uv run pytest -q --cov=dspy_structure --cov-branch --cov-report=term-missing --cov-report=json:coverage.json
+uv run python -m coverage run -m pytest -W error::dspy_structure.errors.LegacyAPIWarning -q
+uv run python -m coverage json -o evidence/coverage.json
+uv run python -m coverage report -m
 # Run the documented separate coverage-threshold check and scoped type check.
 ```
 
@@ -347,7 +408,7 @@ Add a small CI workflow using these same commands on the declared minimum Python
 
 ## 14. Upstream verification references
 
-The following are starting points for the initial compatibility spike. Documentation may describe versions newer than an installed release; check actual source/version and record tested versions in the repo. References were reviewed during design, but no combined integration was executed.
+The following are starting points for compatibility verification. Documentation may describe versions newer than an installed release; check actual source/version and record tested versions in the repo. Executable integration tests and retained upstream settings verify the pinned versions; see IMPLEMENTATION_STATUS.md for results and revision identities.
 
 - DSPy contribution guide: https://github.com/stanfordnlp/dspy/blob/main/CONTRIBUTING.md — Google Python style, Ruff, pre-commit.
 - DSPy project settings: https://github.com/stanfordnlp/dspy/blob/main/pyproject.toml — Ruff rules and formatter, branch coverage and scoped type checks.

@@ -64,8 +64,9 @@ class EvaluationContext:
 
     Args:
         trainset: Caller-supplied training examples, available to custom scorers.
-        valset: Fixed nonempty selection dataset. If ``compile`` omitted valset,
-            the optimizer supplies trainset here.
+            If ``compile`` supplies only valset, that same dataset is exposed here.
+        valset: Fixed nonempty selection dataset. If ``compile`` supplies only
+            trainset, that same dataset is exposed here.
         selections: Active structural parameter names mapped to component IDs.
         occurrences: Occurrence paths mapped to structural parameter names;
             multiple paths may refer to a shared selection.

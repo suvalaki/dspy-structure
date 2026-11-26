@@ -9,8 +9,9 @@ import optuna
 import pytest
 
 from dspy_structure.choice import ModuleChoice
+from dspy_structure.decisions import DecisionSpec
 from dspy_structure.registry import ComponentRegistry
-from dspy_structure.resolver import DecisionSpec, resolve
+from dspy_structure.resolver import resolve
 from dspy_structure.sampler import DecisionSampler, validate_probabilities
 from tests.test_upstream_decision import install_provider_response, provider_lm
 
@@ -56,19 +57,22 @@ def test_native_optuna_semantic_distribution_and_diagnostics(monkeypatch, route)
     monkeypatch.setattr(sampler, "before_trial", record_before)
     study = optuna.create_study(direction="maximize", sampler=sampler)
     snapshot = registry()
-    sampler.bind(study, snapshot, "maximize label correctness", track_stats=True)
+    sampler._bind(study, snapshot, "maximize label correctness", track_stats=True)
 
     def objective(trial):
         try:
             result = resolve(
-                ModuleChoice(Contract), snapshot, trial, decision_sink=lambda spec: sampler.register(trial.number, spec)
+                ModuleChoice(Contract),
+                snapshot,
+                trial,
+                decision_sink=lambda spec: sampler._register(trial.number, spec),
             )
             assert result.program().label == "b"
             trial.set_user_attr("scoring_observations", {"note": "whole program"})
             return 100.0
         finally:
-            trial.set_user_attr("decision_probabilities", sampler.get_diagnostics(trial.number))
-            sampler.clear_trial(trial.number)
+            trial.set_user_attr("decision_probabilities", sampler._get_diagnostics(trial.number))
+            sampler._clear_trial(trial.number)
 
     try:
         study.optimize(objective, n_trials=2)
@@ -85,7 +89,7 @@ def test_native_optuna_semantic_distribution_and_diagnostics(monkeypatch, route)
         assert "optuna_history" in wire
         assert sampler._catalog == {}
     finally:
-        sampler.unbind()
+        sampler._unbind()
         lm.close()
     assert sampler._session is None
 
@@ -101,15 +105,15 @@ def test_seeded_weighted_draws_and_reseed(monkeypatch):
             sampler = DecisionSampler(lm=lm, seed=19, history=False)
             study = optuna.create_study(direction="maximize", sampler=sampler)
             snapshot = registry()
-            sampler.bind(study, snapshot, "test")
+            sampler._bind(study, snapshot, "test")
 
             def objective(trial, sampler=sampler, snapshot=snapshot):
-                sampler.register(trial.number, decision(snapshot))
+                sampler._register(trial.number, decision(snapshot))
                 try:
                     trial.suggest_categorical("root", ["a", "b"])
                     return 0.0
                 finally:
-                    sampler.clear_trial(trial.number)
+                    sampler._clear_trial(trial.number)
 
             study.optimize(objective, n_trials=150)
             sequences.append([t.params["root"] for t in study.trials])
@@ -117,7 +121,7 @@ def test_seeded_weighted_draws_and_reseed(monkeypatch):
             rng = sampler._weighted_rng
             sampler.reseed_rng()
             assert sampler._weighted_rng is not rng
-            sampler.unbind()
+            sampler._unbind()
         assert sequences[0] == sequences[1]
         assert len(requests) == 300
         assert "optuna_history" not in json.dumps(requests[0][1])
@@ -132,15 +136,15 @@ def test_prior_params_singleton_and_native_fallback(monkeypatch):
     sampler = DecisionSampler(lm=lm)
     study = optuna.create_study(direction="maximize", sampler=sampler)
     snapshot = registry()
-    sampler.bind(study, snapshot, "test")
+    sampler._bind(study, snapshot, "test")
 
     def objective(trial):
         # Native singleton bypasses sample_independent entirely.
-        sampler.register(
+        sampler._register(
             trial.number, replace(decision(snapshot, "root.singleton"), candidates=snapshot.components[:1])
         )
         assert trial.suggest_categorical("root.singleton", ["a"]) == "a"
-        sampler.register(trial.number, decision(snapshot, "root.next"))
+        sampler._register(trial.number, decision(snapshot, "root.next"))
         selected = trial.suggest_categorical("root.next", ["a", "b"])
         assert trial.suggest_categorical("root.next", ["a", "b"]) == selected
         trial.suggest_int("ordinary", 1, 3)
@@ -152,14 +156,14 @@ def test_prior_params_singleton_and_native_fallback(monkeypatch):
         assert "root.singleton" in json.dumps(requests[0][1])
         frozen = study.trials[0]
         only = replace(decision(snapshot), candidates=snapshot.components[:1])
-        sampler.register(frozen.number, only)
+        sampler._register(frozen.number, only)
         assert (
             sampler.sample_independent(study, frozen, "root", optuna.distributions.CategoricalDistribution(["a"]))
             == "a"
         )
         assert sampler.decision_calls == 1
     finally:
-        sampler.unbind()
+        sampler._unbind()
         lm.close()
 
 
@@ -173,31 +177,31 @@ def test_bound_lifecycle_and_contract_errors(monkeypatch):
     spec = decision(snapshot)
     try:
         with pytest.raises(RuntimeError, match="bound before"):
-            sampler.register(0, spec)
+            sampler._register(0, spec)
         with pytest.raises(ValueError, match="study's sampler"):
-            sampler.bind(other, snapshot, "test")
-        sampler.bind(study, snapshot, "test")
+            sampler._bind(other, snapshot, "test")
+        sampler._bind(study, snapshot, "test")
         with pytest.raises(RuntimeError, match="already bound"):
-            sampler.bind(study, snapshot, "test")
+            sampler._bind(study, snapshot, "test")
         trial = study.ask()
         frozen = study.get_trials()[-1]
         with pytest.raises(RuntimeError, match="Missing structural"):
             trial.suggest_categorical("root", ["a", "b"])
-        sampler.register(trial.number, spec)
-        sampler.register(trial.number, spec)
+        sampler._register(trial.number, spec)
+        sampler._register(trial.number, spec)
         with pytest.raises(ValueError, match="incompatible contract"):
-            sampler.register(trial.number, replace(spec, candidates=spec.candidates[:1]))
+            sampler._register(trial.number, replace(spec, candidates=spec.candidates[:1]))
         with pytest.raises(TypeError, match="categorical"):
             sampler.sample_independent(study, frozen, "root", optuna.distributions.FloatDistribution(0, 1))
         with pytest.raises(ValueError, match="does not match"):
             sampler.sample_independent(study, frozen, "root", optuna.distributions.CategoricalDistribution(["b", "a"]))
         with pytest.raises(RuntimeError, match="outside"):
             sampler.sample_independent(other, frozen, "root", optuna.distributions.CategoricalDistribution(["a", "b"]))
-        sampler.unbind()
-        sampler.unbind()
-        sampler.bind(study, snapshot, "test")
+        sampler._unbind()
+        sampler._unbind()
+        sampler._bind(study, snapshot, "test")
     finally:
-        sampler.unbind()
+        sampler._unbind()
         lm.close()
 
 
@@ -208,15 +212,15 @@ def test_middleware_cannot_alter_action_space(monkeypatch, change):
     sampler = DecisionSampler(lm=lm, middleware=[lambda context, environment: change(context)])
     study = optuna.create_study(direction="maximize", sampler=sampler)
     snapshot = registry()
-    sampler.bind(study, snapshot, "test")
+    sampler._bind(study, snapshot, "test")
     trial = study.ask()
-    sampler.register(trial.number, decision(snapshot))
+    sampler._register(trial.number, decision(snapshot))
     try:
         with pytest.raises(ValueError, match="changed the mandatory"):
             trial.suggest_categorical("root", ["a", "b"])
         assert requests == []
     finally:
-        sampler.unbind()
+        sampler._unbind()
         lm.close()
 
 
@@ -230,9 +234,9 @@ def test_custom_enrichment_context_limit_and_failed_requests(monkeypatch):
     sampler = DecisionSampler(lm=lm, middleware=[enrich], max_context_chars=10)
     study = optuna.create_study(direction="maximize", sampler=sampler)
     snapshot = registry()
-    sampler.bind(study, snapshot, "test")
+    sampler._bind(study, snapshot, "test")
     trial = study.ask()
-    sampler.register(trial.number, decision(snapshot))
+    sampler._register(trial.number, decision(snapshot))
     try:
         with pytest.raises(ValueError, match="exceeds"):
             trial.suggest_categorical("root", ["a", "b"])
@@ -241,7 +245,7 @@ def test_custom_enrichment_context_limit_and_failed_requests(monkeypatch):
         trial.suggest_categorical("root", ["a", "b"])
         assert "annotation" in json.dumps(requests[-1][1])
     finally:
-        sampler.unbind()
+        sampler._unbind()
         lm.close()
 
 
@@ -297,9 +301,9 @@ def test_malformed_real_jev_provider_evidence_fails_without_fallback(monkeypatch
     sampler = DecisionSampler(lm=lm)
     study = optuna.create_study(direction="maximize", sampler=sampler)
     snapshot = registry()
-    sampler.bind(study, snapshot, "test")
+    sampler._bind(study, snapshot, "test")
     trial = study.ask()
-    sampler.register(trial.number, decision(snapshot))
+    sampler._register(trial.number, decision(snapshot))
     try:
         with pytest.raises(error):
             trial.suggest_categorical("root", ["a", "b"])
@@ -307,7 +311,7 @@ def test_malformed_real_jev_provider_evidence_fails_without_fallback(monkeypatch
         assert trial.params == {}
         assert sampler.decision_calls == 1
     finally:
-        sampler.unbind()
+        sampler._unbind()
         lm.close()
 
 
@@ -319,9 +323,9 @@ def test_production_selector_preserves_task_model_and_adapter(monkeypatch):
     sampler = DecisionSampler(lm=lm)
     study = optuna.create_study(direction="maximize", sampler=sampler)
     snapshot = registry()
-    sampler.bind(study, snapshot, "test")
+    sampler._bind(study, snapshot, "test")
     trial = study.ask()
-    sampler.register(trial.number, decision(snapshot))
+    sampler._register(trial.number, decision(snapshot))
     try:
         with dspy.context(lm=task_lm, adapter=task_adapter):
             trial.suggest_categorical("root", ["a", "b"])
@@ -329,6 +333,6 @@ def test_production_selector_preserves_task_model_and_adapter(monkeypatch):
             assert dspy.settings.adapter is task_adapter
         assert task_lm.history == []
     finally:
-        sampler.unbind()
+        sampler._unbind()
         lm.close()
         task_lm.close()

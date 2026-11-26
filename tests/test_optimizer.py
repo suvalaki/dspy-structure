@@ -374,7 +374,7 @@ def test_recursive_architecture_failure_is_pruned_and_no_valid_trial_is_explicit
 
 def test_constructor_rejects_invalid_registry_scoring_identity_and_objective(registry):
     with pytest.raises(TypeError, match="registry"):
-        StructuralOptimizer(auto_discover=False, registry=None, metric=metric)
+        StructuralOptimizer(auto_discover=False, registry=object(), metric=metric)
     with pytest.raises(TypeError, match="scoring"):
         StructuralOptimizer(auto_discover=False, registry=registry, scoring=object())
     with pytest.raises(TypeError, match="study_identity"):

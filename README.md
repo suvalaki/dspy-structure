@@ -25,7 +25,7 @@ The examples are offline by default. A minimal application also needs no LM:
 import dspy
 import optuna
 
-from dspy_structure import ComponentRegistry, StructuralOptimizer, TypedModule
+from dspy_structure import StructuralOptimizer, TypedModule, register
 
 
 class Add(dspy.Signature):
@@ -35,13 +35,16 @@ class Add(dspy.Signature):
     y: int = dspy.OutputField()
 
 
-class Offset(TypedModule[Add]):
-    def __init__(self, offset):
-        super().__init__()
-        self.offset = offset
-
+@register(id="plus_one")
+class PlusOne(TypedModule[Add]):
     def forward(self, x):
-        return dspy.Prediction(y=x + self.offset)
+        return dspy.Prediction(y=x + 1)
+
+
+@register(id="plus_two")
+class PlusTwo(TypedModule[Add]):
+    def forward(self, x):
+        return dspy.Prediction(y=x + 2)
 
 
 class Program(TypedModule[Add]):
@@ -53,24 +56,9 @@ class Program(TypedModule[Add]):
         return self.add(x=x)
 
 
-registry = ComponentRegistry()
-
-registry.register(
-    Add,
-    lambda: Offset(1),
-    id="plus_one",
-)
-
-registry.register(
-    Add,
-    lambda: Offset(2),
-    id="plus_two",
-)
-
 examples = [dspy.Example(x=x, y=x + 2).with_inputs("x") for x in range(3)]
 
 optimizer = StructuralOptimizer(
-    registry=registry,
     metric=lambda example, prediction: example.y == prediction.y,
     sampler=optuna.samplers.RandomSampler(seed=42),
     max_full_evals=8,
@@ -79,13 +67,32 @@ optimizer = StructuralOptimizer(
 
 compiled = optimizer.compile(
     Program(),
-    trainset=examples,
     valset=examples,
 )
 
 print(compiled(x=10).y)
 print(optimizer.study.best_params, optimizer.study.best_value)
 ```
+
+`@register` adds a concrete `TypedModule[Signature]` class to the package registry
+when Python imports its defining module. The signature comes from the generic
+base; no factory runs during registration. Omit `registry` on the optimizer to
+use those registrations. Both bare `@register` and `@register(id="stable_name")`
+are supported; the default ID is the class's module plus qualified name.
+Explicit IDs are useful when the same code runs both as a script and an import.
+
+Import your implementation modules before compiling or reconstructing. Only
+decorated classes are enrolled; there is no package scanning or implicit
+registration of every subclass. An optimizer freezes its portfolio when first
+binding its study and retains it for later compilation and replay.
+Duplicate IDs raise an error, including after an explicit module reload. Use
+`get_default_registry()` to inspect the registry, and `.clear()` to reset it
+between independent sessions. Existing snapshots and compiled programs survive
+clearing; existing optimizers retain their bound portfolios too. Create a new
+optimizer to use newly registered alternatives. For isolated portfolios, pass an explicit `ComponentRegistry` to the
+optimizer; it is used alone. The decorator can also target that registry with
+`@register(registry=my_registry)`. Classes needing constructor arguments can
+use the existing explicit factory-registration API.
 
 For an ordinary program, use ``self.add = dspy.Predict(Add)`` inside your native
 module and pass that module to ``compile``. Automatic discovery is enabled by
@@ -94,23 +101,58 @@ custom composites as ``class Composite(TypedModule[MySignature])``. The generic
 contract is available from the class definition, including inherited concrete
 bindings. Discovery continues through every selected implementation's nested
 modules: registered contracts become choices, and unregistered contracts remain
-fixed. A selected root is not immediately selected again. Composite attributes
-can also declare ``add: Annotated[dspy.Module, Add]`` at class scope, or the
-composite can expose ``signature = Add``. ``ModuleChoice`` remains the
+fixed. A selected root is not immediately selected again. ``ModuleChoice`` remains the
 lower-level interface for explicit restrictions/sharing; set
 ``auto_discover=False`` for fully manual choice placement.
 
-Automatic discovery now fails closed if a composite's contract cannot be
-established. With inspectable Python source, a pure forwarding method can inherit
-its delegate's exact contract without an extra declaration. Branching, transformed
-inputs/results and unavailable source require a declared contract. The generic
-declaration above also works when pasted into an interactive session. Discovery
-never runs `forward` to guess a contract; failures raise `StaticInferenceError`.
+Contracts describe compatibility; optional `fixed` controls replacement at a
+particular occurrence. `fixed(module)` retains that implementation while allowing
+discovery in its children. `fixed(module, descend=False)` keeps the whole subtree
+atomic. This is useful for a typed implementation's internal native predictor:
+
+```python
+from dspy_structure import fixed
+
+
+class Direct(TypedModule[Add]):
+    def __init__(self):
+        super().__init__()
+        self.predict = fixed(dspy.Predict(Add))
+
+    def forward(self, x):
+        return self.predict(x=x)
+```
+
+`fixed` returns the same module, without an inference wrapper. Explicit
+`ModuleChoice` restrictions/sharing remain available. The
+[API layers guide](docs/guides/api_layers.rst) explains these controls and
+`resolve_program(student, params=..., registry=...)`, which materializes an
+architecture without requiring a metric or optimizer. Validation-only selection
+also works with `optimizer.compile(student, valset=examples)`.
+
+Canonical discovery uses native predictor signatures and `TypedModule` composite
+contracts. Unknown active contracts raise `ContractError`; fixed scaffolding can
+use `fixed`. Composite `.signature` attributes, `Annotated` contracts, source
+forwarding inference and compiler-owned compatibility methods are deprecated.
+They emit `LegacyAPIWarning` and are scheduled for removal in the next breaking
+release. See the [migration guide](docs/guides/migration.rst). Native predictors,
+explicit registries and `ModuleChoice` controls remain fully supported.
 
 ```sh
 uv run python -m examples.automatic
+
 uv run python -m examples.typed_nested
+
+uv run python -m examples.decorated
+
+uv run python -m examples.document_review --sampler tpe --budget 12
 ```
+
+The [document-review guide](docs/guides/document_review.rst) demonstrates the full
+ReviewDocument → ExtractFacts/AssessRules hierarchy, with two implementations for
+each of seven signatures. Fact extraction can select a parser-plus-summarizer
+composite or one flat implementation of the same contract. Its runnable example
+prints both architectures, optimizer configuration, actual trials and the winner.
 
 Full searchable Python documentation, executable use cases and parameter tables
 are in [docs/index.rst](docs/index.rst). Build and test them locally:
@@ -135,6 +177,10 @@ Factories must return fresh modules with equivalent initial state. Inactive
 factories are never invoked. Snapshots freeze portfolios and ordinary metadata,
 but cannot freeze closures or external resources. Unsafe native copying fails
 explicitly to preserve student and prototype isolation.
+Contract analysis avoids application annotation expressions and module hooks;
+native copying and selected factories still use their normal trusted Python
+protocols. Original students must have copyable state, even when some of their
+children will be replaced. There is no custom graph copier.
 Set/frozenset state supports immutable builtin scalar atoms and exact tuples or
 frozensets recursively containing them. Mutable unordered members fail explicitly
 because copy isolation cannot be verified safely.
@@ -280,12 +326,15 @@ uv run --locked --extra dev ruff check .
 uv run --locked --extra dev ruff format --check .
 uv run --locked --extra dev pre-commit run --all-files
 uv run --locked --extra dev ty check
-uv run --locked --extra dev pytest -q --cov=dspy_structure --cov-branch --cov-report=term-missing --cov-report=json:evidence/coverage.json --junitxml=evidence/pytest.xml
+uv run --locked --extra dev python -m coverage run -m pytest -W error::dspy_structure.errors.LegacyAPIWarning -q --junitxml=evidence/pytest.xml
+uv run --locked --extra dev python -m coverage json -o evidence/coverage.json
+uv run --locked --extra dev python -m coverage report -m
 uv run --locked --extra dev python scripts/check_coverage.py evidence/coverage.json
 uv run --locked --extra dev python -m benchmarks.run --seeds 0 1 --budget 20 --output evidence/benchmark.json
 ```
 
-CI uses the same quality commands and pinned tools. Ruff mirrors the pinned DSPy
+Coverage starts before pytest imports the warning category, so package imports
+are measured too. CI uses the same quality commands and pinned tools. Ruff mirrors the pinned DSPy
 release settings; typing covers registry, budget and scoring boundaries, not
 dynamic DSPy signatures. Coverage has no exclusions and enforces separate 90%
 statement, 85% branch and 85% per-module floors.

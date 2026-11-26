@@ -9,12 +9,19 @@ import pytest
 
 from dspy_structure import (
     ComponentRegistry,
+    ContractError,
     DecisionSampler,
     ScoringResult,
-    StaticInferenceError,
     StructuralOptimizer,
 )
+from dspy_structure.errors import LegacyAPIWarning
 from examples.offline_provider import offline_decision_lm
+
+
+def legacy_call(operation, *args, **kwargs):
+    """Assert the intentional deprecated route used by a compatibility test."""
+    with pytest.warns(LegacyAPIWarning, match="deprecated.*next breaking release.*Use"):
+        return operation(*args, **kwargs)
 
 
 class Contract(dspy.Signature):
@@ -63,7 +70,7 @@ class NestedAttributeForward(dspy.Module):
 def test_static_nested_attribute_target_reads_existing_native_contract():
     calls = []
     optimizer = StructuralOptimizer(registry=components(calls), metric=agreement, max_full_evals=1)
-    result = optimizer.compile(NestedAttributeForward(), trainset=data())
+    result = legacy_call(optimizer.compile, NestedAttributeForward(), trainset=data())
     assert result(x=4).y == 5
     assert set(optimizer.study.best_params) == {"root"}
     assert calls == ["created"]
@@ -89,7 +96,7 @@ def test_custom_module_lookup_rejected_before_traversal_or_copy(operation, kind)
     student = Dynamic() if kind == "lookup" else DynamicState()
     accesses.clear()
     optimizer = StructuralOptimizer(registry=components([]), metric=agreement, max_full_evals=1)
-    with pytest.raises(StaticInferenceError, match="static traversal"):
+    with pytest.raises(ContractError, match="static traversal"):
         if operation == "compile":
             optimizer.compile(student, trainset=data())
         else:
@@ -163,7 +170,7 @@ def test_unknown_root_fails_before_factories_score_study_or_provider(student):
         optimizer = StructuralOptimizer(
             registry=components(calls), scoring=scoring, sampler=sampler, max_metric_calls=2
         )
-        with pytest.raises(StaticInferenceError, match="root"):
+        with pytest.raises(ContractError, match="root"):
             optimizer.compile(student, trainset=data())
         assert requests == []
         assert sampler.decision_calls == 0
@@ -181,8 +188,8 @@ def test_unknown_nested_module_fails_even_with_declared_root_before_selection():
     calls = []
     scoring = InspectScoring()
     optimizer = StructuralOptimizer(registry=components(calls), scoring=scoring, max_metric_calls=2)
-    with pytest.raises(StaticInferenceError, match="child"):
-        optimizer.compile(student, trainset=data())
+    with pytest.raises(ContractError, match="child"):
+        legacy_call(optimizer.compile, student, trainset=data())
     assert optimizer.study is None
     assert calls == []
     assert scoring.estimates == scoring.scores == 0
@@ -196,25 +203,25 @@ def test_static_passthrough_inference_optimizes_root_and_replays_same_pipeline(s
     study.enqueue_trial({"root": "second"})
     student = Passthrough(Passthrough())
     optimizer = StructuralOptimizer(registry=components(calls), metric=agreement, study=study, max_full_evals=1)
-    result = optimizer.compile(student, trainset=data())
+    result = legacy_call(optimizer.compile, student, trainset=data())
     assert study.best_params == {"root": "second"}
     assert study.best_value == 100.0
     assert result(x=4).y == 5
     assert isinstance(student.child.child, dspy.Predict)
     assert calls == ["created"]
     before = optimizer.budget.used
-    replay = optimizer.reconstruct(student, trial_number=study.best_trial.number)
+    replay = legacy_call(optimizer.reconstruct, student, trial_number=study.best_trial.number)
     assert replay(x=4).y == 5
     assert calls == ["created", "created"]
     assert optimizer.budget.used == before
     with pytest.raises(ValueError):
-        optimizer.reconstruct(student, params={"root.a:child": "second"})
+        legacy_call(optimizer.reconstruct, student, params={"root.a:child": "second"})
 
 
 def test_annotated_return_accepts_arbitrary_code_without_executing_preflight():
     student = ReturnDeclared()
     optimizer = StructuralOptimizer(registry=ComponentRegistry(), metric=agreement, max_full_evals=1)
-    result = optimizer.compile(student, trainset=data())
+    result = legacy_call(optimizer.compile, student, trainset=data())
     assert result.forward_calls == 1
     assert student.forward_calls == 0
     assert result(x=5).y == 6
@@ -236,7 +243,7 @@ def test_class_annotated_child_bypasses_unavailable_child_source():
 
     calls = []
     optimizer = StructuralOptimizer(registry=components(calls), metric=agreement, max_full_evals=1)
-    result = optimizer.compile(DeclaredChild(), trainset=data())
+    result = legacy_call(optimizer.compile, DeclaredChild(), trainset=data())
     assert set(optimizer.study.best_params) == {"root.a:child"}
     assert calls == ["created"]
     assert result(x=1).y == 2
@@ -283,7 +290,7 @@ def test_unknown_child_in_selected_candidate_fails_as_configuration_before_scori
     registry.register(Contract, factory, id="invalid_child")
     scoring = InspectScoring()
     optimizer = StructuralOptimizer(registry=registry, scoring=scoring, max_metric_calls=1)
-    with pytest.raises(StaticInferenceError, match="child"):
+    with pytest.raises(ContractError, match="child"):
         optimizer.compile(dspy.Predict(Contract), trainset=data())
     assert calls == ["created"]
     assert scoring.estimates == scoring.scores == 0
@@ -291,14 +298,14 @@ def test_unknown_child_in_selected_candidate_fails_as_configuration_before_scori
     trial = optimizer.study.trials[0]
     assert trial.state is optuna.trial.TrialState.FAIL
     assert trial.user_attrs["metric_calls"] == 0
-    assert trial.user_attrs["structural_error"] == "StaticInferenceError"
+    assert trial.user_attrs["structural_error"] == "ContractError"
 
 
 def test_replay_preflight_rejects_unknown_student_before_factory_or_forward():
     calls = []
     optimizer = StructuralOptimizer(registry=components(calls), metric=agreement, max_full_evals=1)
     student = Unknown()
-    with pytest.raises(StaticInferenceError, match="root"):
+    with pytest.raises(ContractError, match="root"):
         optimizer.reconstruct(student, params={"root": "first"})
     assert calls == []
     assert student.forward_calls == 0
@@ -310,11 +317,11 @@ def test_resume_identity_tracks_known_unregistered_contracts():
     student.signature = Contract
     registry = ComponentRegistry()
     optimizer = StructuralOptimizer(registry=registry, metric=agreement, max_full_evals=1)
-    optimizer.compile(student, trainset=data())
+    legacy_call(optimizer.compile, student, trainset=data())
     student.signature = OtherContract
     resumed = StructuralOptimizer(registry=registry, metric=agreement, study=optimizer.study, max_full_evals=1)
     with pytest.raises(ValueError, match="incompatible"):
-        resumed.compile(student, trainset=data())
+        legacy_call(resumed.compile, student, trainset=data())
     assert len(optimizer.study.trials) == 1
 
 

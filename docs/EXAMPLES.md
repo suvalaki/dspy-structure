@@ -1,14 +1,33 @@
 # Examples and synthetic benchmark
 
-For the high-level typed-composite workflow, run
+For the full seven-contract document-review tree, run
+`uv run python -m examples.document_review --budget 12 --seed 7 --sampler tpe`
+and read the [document-review guide](guides/document_review.rst). Each signature
+has two decorated implementations. Hierarchical extraction uses parser and
+summarizer children; flat extraction performs both operations inline under the
+same contract, so those child parameters disappear. The JSON report shows both
+complete reference replays, their resolved trees and outputs, and actual native
+study results. The task uses five deterministic toy text-policy examples and
+no LM. Two complete reference architectures are explicitly enqueued for the
+demonstration; this is not a claim of unforced search performance.
+
+For the default decorator workflow, run
+`uv run python -m examples.decorated --budget 8 --seed 7`. Explicit `@register`
+definitions populate the package registry on normal application import; the
+optimizer needs no registry argument. The example uses a fixed unregistered
+pipeline with conditional typed/native child portfolios, no model calls, and
+one clearly labeled enqueued reference architecture. Run it in a fresh process;
+reloading decorated definitions with duplicate IDs fails strictly.
+
+For the optional isolated explicit-registry workflow, run
 `uv run python -m examples.typed_nested --budget 8 --seed 7` and see the
 [typed composition guide](guides/composition.rst). An unregistered typed pipeline
 contains two registered typed extraction alternatives, each introducing lower
 typed/native choices. The example replays both conditional branches and compiles
 with one explicitly enqueued reference architecture, using deterministic task
-modules and no LM. `uv run python -m examples.automatic` retains the ordinary
-source-backed forwarding example; legacy declarations and restricted static
-inference remain supported.
+modules and no LM. `uv run python -m examples.automatic` uses explicit generic
+contracts around ordinary native predictors. All public examples are migrated;
+`scripts/check_canonical_examples.py` rejects legacy API usage in fresh processes.
 
 The conditional example below demonstrates lower-level `ModuleChoice` controls,
 including explicit shared selection with independent nested choices.

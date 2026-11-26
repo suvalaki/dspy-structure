@@ -7,7 +7,8 @@ import dspy
 import pytest
 
 from dspy_structure.choice import ModuleChoice, UnresolvedModuleChoiceError
-from dspy_structure.registry import ComponentRegistry, strict_copy
+from dspy_structure.module_state import strict_copy
+from dspy_structure.registry import ComponentRegistry
 
 
 class Contract(dspy.Signature):

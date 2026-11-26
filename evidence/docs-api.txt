@@ -1,1 +1,1 @@
-Documented 16 public exports and 82 parameters.
+Documented 21 public exports and 94 parameters.

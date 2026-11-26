@@ -12,7 +12,7 @@ from contextlib import nullcontext
 import dspy
 import optuna
 
-from dspy_structure import ComponentRegistry, DecisionSampler, ModuleChoice, StructuralOptimizer
+from dspy_structure import ComponentRegistry, DecisionSampler, ModuleChoice, StructuralOptimizer, TypedModule
 from examples.offline_provider import offline_decision_lm
 
 
@@ -37,21 +37,21 @@ class PairContract(dspy.Signature):
     y: int = dspy.OutputField()
 
 
-class Identity(dspy.Module):
+class Identity(TypedModule[Transform]):
     """Keep the supplied integer."""
 
     def forward(self, x):
         return dspy.Prediction(y=x)
 
 
-class Double(dspy.Module):
+class Double(TypedModule[Transform]):
     """Double the supplied integer."""
 
     def forward(self, x):
         return dspy.Prediction(y=2 * x)
 
 
-class Offset(dspy.Module):
+class Offset(TypedModule[Adjust]):
     """Apply a configured deterministic offset."""
 
     def __init__(self, delta):
@@ -62,7 +62,7 @@ class Offset(dspy.Module):
         return dspy.Prediction(y=x + self.delta)
 
 
-class Staged(dspy.Module):
+class Staged(TypedModule[Transform]):
     """Double, then resolve an additional offset implementation."""
 
     def __init__(self):
@@ -73,15 +73,13 @@ class Staged(dspy.Module):
         return self.adjuster(x=2 * x)
 
 
-class PairProgram(dspy.Module):
+class PairProgram(TypedModule[PairContract]):
     """Share the outer strategy ID while keeping two concrete instances.
 
     When ``staged`` is selected, the two nested offsets remain independent.
     This gives eleven conditional architectures: identity, double, and nine
     pairs of offsets in the staged branch.
     """
-
-    signature = PairContract
 
     def __init__(self):
         super().__init__()

@@ -1,5 +1,32 @@
 # Implementation plan — DSPy Structural Optimizer
 
+2026-11-27 deprecation follow-up: isolate legacy composite metadata/source
+inference behind lazy compatibility adapters, emit actionable warnings, introduce
+canonical ContractError with deprecated importing alias, and migrate examples,
+internals and primary docs. Retain explicit composition/native sampler controls.
+Test all compatibility entry points and warning provenance, run canonical flows
+with LegacyAPIWarning as an error, add CI checks and a dedicated migration guide,
+then refresh supported-interpreter coverage and documentation evidence.
+
+2026-11-27 accepted review follow-up: fix contract/choice boundary recursion with
+fixed/atomic occurrence controls; retain explicit restrictions and sharing. Add
+regressions for mutable scalar copying, immutable native state, unchanged-setter
+rewrites, static call/annotation/conflict safety, discarded interiors, actual
+semantic partial structure, scorer subclass costs and historical-winner snapshot
+restoration. Consolidate state access and contract merging, reuse compile analysis,
+scope semantic sessions, add pure materialization and validation-only compilation.
+Update compatibility schema/docs and test both supported interpreters, native
+serialization/replay, semantic provider mocks and all quality/coverage gates.
+
+Latest accepted work (2026-11-26): add opt-in TypedModule class decoration that
+registers the inferred nominal contract in a package registry by default. Make
+the optimizer's explicit registry optional, preserve isolated overrides and
+frozen compile snapshots, and provide inspection/reset between sessions. Test
+decorator validation, unchanged classes, zero eager construction, import/duplicate
+semantics, default nested selection/replay, snapshot isolation, native deployment
+and Optuna-free imports. Update executable documentation and retained quality
+evidence without implementing package scanning or changing the resolver.
+
 Latest accepted work (2026-11-26): implement ``TypedModule[Signature]`` using native
 DSPy inheritance and standard generic introspection; feed its concrete contracts
 into existing discovery and selected-factory validation. Validate generic binding,

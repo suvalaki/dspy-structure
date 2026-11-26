@@ -6,13 +6,13 @@ import copy
 import inspect
 import json
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import Any, Protocol
 
 import optuna
 
-if TYPE_CHECKING:
-    from dspy_structure.registry import RegistrySnapshot
-    from dspy_structure.resolver import DecisionSpec
+from dspy_structure.decisions import DecisionSpec
+from dspy_structure.errors import warn_legacy
+from dspy_structure.registry import RegistrySnapshot
 
 
 @dataclass(frozen=True)
@@ -70,12 +70,20 @@ class DecisionContext:
         return replace(self, extensions={**self.extensions, namespace: json.loads(encoded)})
 
     def core(self) -> tuple[Any, ...]:
-        """Return mandatory immutable fields for middleware validation.
+        """Deprecated internal-field projection; enrich with with_extension.
+
+        Emits LegacyAPIWarning. Core comparison belongs to the sampler;
+        application middleware should return a context using with_extension.
 
         Returns:
             An immutable tuple excluding optional enrichment. The sampler
             compares this contract after every middleware invocation.
         """
+        warn_legacy("DecisionContext.core()", "DecisionContext.with_extension() for enrichment")
+        return self._core()
+
+    def _core(self) -> tuple[Any, ...]:
+        """Return mandatory immutable fields for internal middleware validation."""
         return (
             self.parameter_id,
             self.module_path,
@@ -142,6 +150,20 @@ class StudyHistory:
             Independent native FrozenTrials in the study's trial order.
         """
         return self._study.get_trials(deepcopy=True, states=states)
+
+    def _recent_completed(self, max_trials: int) -> list[optuna.trial.FrozenTrial]:
+        """Copy only bounded completed records needed by the built-in history.
+
+        Native history remains the source of truth. The un-copied query is used
+        only internally and never returned to custom middleware.
+        """
+        trials = self._study.get_trials(deepcopy=False, states=(optuna.trial.TrialState.COMPLETE,))
+        recent = trials[-max_trials:]
+        if recent:
+            best = self._study.best_trial
+            if all(trial.number != best.number for trial in recent):
+                recent = [best] + recent
+        return copy.deepcopy(recent)
 
     @property
     def best_trial(self) -> optuna.trial.FrozenTrial:
@@ -225,12 +247,7 @@ class OptunaHistoryMiddleware:
         self.max_trials = max_trials
 
     def __call__(self, context: DecisionContext, environment: ContextEnvironment) -> DecisionContext:
-        trials = environment.study.get_trials(states=(optuna.trial.TrialState.COMPLETE,))
-        recent = trials[-self.max_trials :]
-        if trials:
-            best = environment.study.best_trial
-            if all(trial.number != best.number for trial in recent):
-                recent = [best] + recent
+        recent = environment.study._recent_completed(self.max_trials)
         records = [
             {
                 "number": trial.number,

@@ -3,23 +3,26 @@ loading translations [en]... done
 myst v5.2.0: MdParserConfig(commonmark_only=False, gfm_only=False, enable_extensions=set(), disable_syntax=[], all_links_external=False, links_external_new_tab=False, url_schemes=('http', 'https', 'mailto', 'ftp'), ref_domains=None, fence_as_directive=set(), number_code_blocks=[], title_to_header=False, heading_anchors=0, heading_slug_func=None, heading_anchors_html_ids=True, html_meta={}, footnote_sort=True, footnote_transition=True, words_per_minute=200, substitutions={}, linkify_fuzzy_links=True, dmath_allow_labels=True, dmath_allow_space=True, dmath_allow_digits=True, dmath_double_inline=False, update_mathjax=True, mathjax_classes='tex2jax_process|mathjax_process|math|output_area', enable_checkboxes=False, strikethrough_single_tilde=False, colon_fence_exact_match=False, suppress_warnings=[], highlight_code_blocks=True)
 building [mo]: targets for 0 po files that are out of date
 writing output...
-building [doctest]: targets for 16 source files that are out of date
-updating environment: [new config] 16 added, 0 changed, 0 removed
-reading sources... [  6%] EXAMPLES
-reading sources... [ 12%] development
-reading sources... [ 19%] guides/composition
-reading sources... [ 25%] guides/persistence
-reading sources... [ 31%] guides/scoring
-reading sources... [ 38%] guides/search
-reading sources... [ 44%] guides/semantic
-reading sources... [ 50%] guides/troubleshooting
-reading sources... [ 56%] index
-reading sources... [ 62%] quickstart
-reading sources... [ 69%] reference/composition
-reading sources... [ 75%] reference/index
-reading sources... [ 81%] reference/optimization
-reading sources... [ 88%] reference/parameters
-reading sources... [ 94%] reference/scoring
+building [doctest]: targets for 19 source files that are out of date
+updating environment: [new config] 19 added, 0 changed, 0 removed
+reading sources... [  5%] EXAMPLES
+reading sources... [ 11%] development
+reading sources... [ 16%] guides/api_layers
+reading sources... [ 21%] guides/composition
+reading sources... [ 26%] guides/document_review
+reading sources... [ 32%] guides/migration
+reading sources... [ 37%] guides/persistence
+reading sources... [ 42%] guides/scoring
+reading sources... [ 47%] guides/search
+reading sources... [ 53%] guides/semantic
+reading sources... [ 58%] guides/troubleshooting
+reading sources... [ 63%] index
+reading sources... [ 68%] quickstart
+reading sources... [ 74%] reference/composition
+reading sources... [ 79%] reference/index
+reading sources... [ 84%] reference/optimization
+reading sources... [ 89%] reference/parameters
+reading sources... [ 95%] reference/scoring
 reading sources... [100%] reference/semantic
 
 looking for now-outdated files... none found
@@ -30,12 +33,38 @@ copying assets...
 copying assets: done
 running tests...
 
+Document: guides/api_layers
+---------------------------
+1 items passed all tests:
+  24 tests in default
+24 tests in 1 items.
+24 passed and 0 failed.
+Test passed.
+1 items passed all tests:
+   1 tests in default (cleanup code)
+1 tests in 1 items.
+1 passed and 0 failed.
+Test passed.
+
 Document: guides/composition
 ----------------------------
 1 items passed all tests:
-  56 tests in default
-56 tests in 1 items.
-56 passed and 0 failed.
+  72 tests in default
+72 tests in 1 items.
+72 passed and 0 failed.
+Test passed.
+1 items passed all tests:
+   1 tests in default (cleanup code)
+1 tests in 1 items.
+1 passed and 0 failed.
+Test passed.
+
+Document: guides/migration
+--------------------------
+1 items passed all tests:
+  10 tests in default
+10 tests in 1 items.
+10 passed and 0 failed.
 Test passed.
 1 items passed all tests:
    1 tests in default (cleanup code)
@@ -45,7 +74,7 @@ Test passed.
 
 Document: guides/persistence
 ----------------------------
-2026/11/26 23:11:39 WARNING dspy.primitives.base_module: Loading untrusted .pkl files can run arbitrary code, which may be dangerous. To avoid this, prefer saving using json format using module.save("module.json").
+2026/11/27 06:30:03 WARNING dspy.primitives.base_module: Loading untrusted .pkl files can run arbitrary code, which may be dangerous. To avoid this, prefer saving using json format using module.save("module.json").
 1 items passed all tests:
   29 tests in default
 29 tests in 1 items.
@@ -124,9 +153,9 @@ Test passed.
 Document: quickstart
 --------------------
 1 items passed all tests:
-  18 tests in default
-18 tests in 1 items.
-18 passed and 0 failed.
+  16 tests in default
+16 tests in 1 items.
+16 passed and 0 failed.
 Test passed.
 1 items passed all tests:
    1 tests in default (cleanup code)
@@ -136,7 +165,7 @@ Test passed.
 
 Doctest summary
 ===============
-  198 tests
+  246 tests
     0 failures in tests
     0 failures in setup code
     0 failures in cleanup code

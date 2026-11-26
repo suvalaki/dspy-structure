@@ -1,5 +1,256 @@
 # Implementation evidence and acceptance report
 
+## 2026-11-27: final goal acceptance
+
+All milestones M0–M6 and mandatory gates G01–G14 are satisfied for the current
+TypedModule/decorator API, preserved explicit controls and warning-backed legacy
+migration. The acceptance matrix below links the current evidence. The complete
+offline suites pass 600 tests on each supported interpreter, and the statement,
+branch and per-module coverage gates remain unchanged and passing. No mandatory
+feature is left as a stub; deferred functionality remains outside the package.
+
+Final clean, noneditable installation used
+`UV_PROJECT_ENVIRONMENT=.pre-commit-cache/final-install uv sync --locked --no-editable`.
+An isolated `python -I` smoke run imported the installed site-packages copy,
+registered typed alternatives, compiled/evaluated a native predictor and executed
+the winning module with LegacyAPIWarning as an error. Neither legacy contract
+adapter nor source inference was loaded. Pins remain DSPy 3.5.0, Optuna 5.1.0 and
+NumPy 2.5.5; see [final install transcript](evidence/final-install.txt).
+
+Refreshed the documented two-seed, 20-evaluation offline benchmark against the
+final code, also prohibiting deprecated APIs. All 14 runs reached the synthetic
+optimum 100: 280 search evaluations, 1,400 metric calls, 11 exhaustive reference
+architectures and 288 mocked decision calls. Every run stayed within its metric
+limit. JSON, CSV and console output are retained in `evidence/benchmark.*`.
+Uniform mocked evidence measures mechanics, not live semantic quality.
+
+Final publication uses the existing `main` branch in
+`https://github.com/suvalaki/dspy-structure`; GitHub CLI verified PRIVATE visibility
+and no divergence before committing. The connected GitHub app returned 404 for
+this private repository, so the authenticated CLI supplies repository operations.
+Live/paid provider calls remain unexecuted and optional. LAN documentation access
+still requires an administrator-managed Windows firewall exception; this is
+separate from the fully passing package acceptance gates.
+
+## 2026-11-27: formal legacy deprecation and canonical API migration
+
+Native predictor signatures and `TypedModule[Signature]` are the canonical
+contracts. Composite signature attributes, parent/return Annotated contracts and
+successful restricted source inference now emit actionable `LegacyAPIWarning`
+warnings, with removal planned for the next breaking release. No release version
+or calendar removal date is invented. Invalid/conflicting legacy contracts still
+fail validation, and failed inference raises `ContractError` without claiming a
+successful compatibility use. `StaticInferenceError` remains a warning-backed
+explicit-import alias, omitted from canonical exports and wildcard imports.
+
+Moved legacy declarations behind `legacy_contracts.py` and lazy source-inference
+loading. A fresh-process regression verifies canonical nested compilation never
+imports the annotation parser, legacy adapters or static recognizer. The generic
+base/decorator API gained no flags or runtime wrappers. Native predictor and
+ModuleChoice signatures, explicit registries/factories/prototypes, fixed/atomic
+boundaries, pure resolution, scoring/middleware and native Optuna hooks remain
+supported. Study identity remains schema 4; warning-only compatibility changes do
+not change choices or deployment serialization.
+
+Compiler session operations now use private implementations. Old sampler
+bind/unbind/register/clear_trial/get_diagnostics methods and DecisionContext.core
+warn and delegate. Registry state-helper imports also warn; applications should
+use supported native/registry/resolution operations rather than private helpers.
+The resolver.DecisionSpec import warns and returns the same record from the
+supported neutral `dspy_structure.decisions` location. Warnings identify the
+application filename/line, including importlib-mediated aliases; a regression
+caught and fixed double-skipping of importlib frames in warning provenance.
+
+Migrated ordinary examples and fixtures to TypedModule, removed legacy recipes
+from the main guides, and added `docs/guides/migration.rst` with replacement maps,
+intentional warning checks and canonical examples. Updated reference exports,
+README, architecture/specification and maintenance instructions. Sphinx and the
+fresh-process canonical CLI checker treat LegacyAPIWarning as an error; only
+compatibility cases explicitly assert expected warnings. CI uses the same policy.
+
+Added **34 regression/integration cases** beyond the 566-test review baseline.
+Final full suites pass **600 tests on Python 3.12.14 and 3.13.18**, both with legacy
+warnings as errors; Python 3.13 additionally treats ResourceWarning as an error.
+Both coverage gates pass at **1698/1730 statements = 98.1503%** and
+**719/748 branches = 96.1230%**, with all per-module floors satisfied and no
+threshold/exclusion changes. Coverage starts before pytest imports the custom
+warning category (`python -m coverage run -m pytest ...`); starting pytest-cov
+after that import had left import-time statements unmeasured, so local/CI commands
+were corrected rather than weakening the gates. Interpreter runs use separate
+coverage data files locally.
+
+Strict fresh HTML and **246 executable documentation checks** pass, with doctests
+and all **five canonical CLI examples** verified on both interpreters. API drift
+checks cover **21 public exports / 94 parameters**. Ruff lint/format, scoped ty,
+applicable pre-commit hooks and staged whitespace checks pass. Refreshed JSON,
+JUnit, CLI and documentation logs are retained in `evidence/`. The existing native
+Optuna group ExperimentalWarning remains visible. No live/paid provider calls,
+remote CI runs, commit or push are claimed. Mandatory G01–G14 remain satisfied.
+
+## 2026-11-27: reviewed API-boundary fixes and refactoring
+
+Implemented the requested review follow-up while preserving the normal native
+TypedModule/decorator workflow and explicit ModuleChoice restrictions/sharing.
+New `fixed(module, descend=True)` returns the same module and keeps its own
+implementation while allowing nested choices; `descend=False` keeps the subtree
+atomic. Marking unresolved placeholders is rejected. This supports same-signature
+native predictors inside registered wrappers without blanket suppression of
+intentional recursive decomposition. New `resolve_program` performs exact native
+FixedTrial materialization without a scorer, dataset or study.
+
+Moved physical-state inspection and native-copy validation into `module_state.py`.
+Exact scalar classification rejects mutable subclasses/shared Enum state, while
+known standard immutable regex/range/Decimal state is supported. Application
+dictionary/slot getters are not invoked by inspection, and unchanged fields are
+not reassigned during resolution. Aliases, tuples and explicit sharing remain
+covered. Native copying and selected factories still use trusted Python protocols;
+there is no custom graph copier. Original student state must remain copyable even
+when some original child implementations will later be discarded.
+
+Added restricted `annotations.py`, shared declaration merging and boundary-aware
+contract analysis. Unrelated annotation calls, custom subscriptions/operators,
+custom inferred call paths and contradictory off-traversal delegate declarations
+now fail or are skipped without executing application annotation expressions.
+Only active contracts require inference; discarded interiors are pruned while
+late alias annotations remain consistent. Active frontier lookup/state is checked
+before native copying. One compilation-local original analysis is reused for
+choice detection, identity and trials; copies and newly selected branches are
+still analyzed separately. Instrumented regressions assert these actual counts.
+
+Selected candidates are installed into the real copied graph before nested
+semantic decisions. Context therefore includes newly introduced children and
+fixed siblings across native attribute/list/dict/tuple locations. Stable advanced
+DecisionSpec metadata moved to `decisions.py`, with compatibility reexport from
+resolver and runtime-resolvable ContextEnvironment hints. Built-in bounded history
+copies only the selected window/best records; custom history queries retain their
+read-only copy semantics. Sampler bind/cleanup is scoped by a private context
+manager, preserving existing lower-level methods.
+
+An optimizer now retains its portfolio after first study binding, so later global
+imports/clear do not change its replay or historical-winner restoration. New
+optimizers still validate current registrations against resumed studies. Internal
+winner replay uses the frozen snapshot, and scorer subclasses retain their own
+cost estimator. Validation-only compilation is supported. Study identity schema
+4 records frontier contracts and fixed policies; older identities reject rather
+than silently change meaning. No new public session/configuration framework or
+execution IR was introduced.
+
+Added **90 regression/integration cases** since the 476-test baseline. The full
+suite passes **566 tests on Python 3.12.14 and 3.13.18**; the latter treats
+ResourceWarning as an error. Native downstream BootstrapFewShot and whole-program
+saving are tested on a fixed-predictor typed wrapper. Coverage on both is
+**1581/1606 statements = 98.4433%** and **689/710 branches = 97.0423%**; every
+substantive module exceeds its floor, with no threshold/exclusion changes.
+Remaining misses are defensive storage/alias/error paths, protocol/overload exits
+and prior unreachable annotation carriers; critical reviewed failures have direct
+regressions. Strict fresh HTML and **248 executable documentation checks** pass,
+including both supported interpreters. API checks cover **20 exports and 93
+parameters**. Ruff lint/format, expanded scoped ty and all applicable pre-commit
+hooks pass. New API-layer guidance,
+README, quickstart, persistence and parameter references document the supported
+high-level, explicit and extension interfaces and compatibility changes.
+
+Refreshed machine-readable test/coverage reports and executable-example evidence
+remain in `evidence/`. The document-review run still completes 12 trials/60 metric
+calls and scores 100; the decorated example completes 4 trials/12 calls and scores
+100. Both explicitly enqueue reference architectures and make no live requests.
+The existing native Optuna group experimental warning remains visible. No paid
+provider requests or remote CI execution are claimed. G01–G14 remain satisfied.
+
+## Document-review application: hierarchical and flat composite alternatives
+
+Added `examples/document_review.py` with the requested ReviewDocument →
+ExtractFacts(ParseDocument, Summarize) / AssessRules(CheckIndividualRule,
+CombineResults) hierarchy. Fourteen concrete decorated implementations provide
+two alternatives for each of seven exact nominal signatures. `ExtractFactsFlat`
+implements ExtractionSignature directly without parser/summarizer submodules;
+the existing resolver removes their inactive decisions. Batch assessment offers
+the same topology change for its checker/combiner subtree. Repeated runtime rule
+checks reuse one selected checker instance. No package implementation changed.
+
+The runnable application includes native TPE/Random study setup, package-registry
+selection, whole-program metric and five independently written gold examples,
+bounded compilation, exact replay, portfolio/configuration display, native trees,
+trial history and the winning prediction. Tasks are deterministic lexical text
+policies and need no LM. Hierarchical versus flat extraction references have
+seven versus five active parameters; flattening both composites leaves three.
+Two complete reference trials are explicitly enqueued before further native
+search so both requested shapes appear. Equal correctness does not prefer fewer
+modules; no cost or complexity objective is asserted.
+
+Actual retained TPE run (`--budget 12 --seed 7`) completed **12 trials / 60 metric
+calls**, with both reference shapes scoring **100**. JSON/log are retained in
+`evidence/document-review-example.*`. The new guide documents the exact tree,
+all portfolios, optimizer setup, conditional parameter maps and executed TPE and
+Random smoke runs. README and documentation navigation link the guide.
+
+Added **18 tests**, passing independently on both interpreters, covering all
+portfolios, actual native topology, hierarchy/flat/batch replay, root alternatives,
+original-state isolation, no provider calls, meaningful degradation from weaker
+parser/summary/rule/combiner alternatives, native samplers and CLI execution.
+Independent review found no blocking contract, data or documentation defect.
+The full suite now has **476 passing tests on Python 3.12.14 and 3.13.18**; the
+3.13 run treats ResourceWarning as an error. Coverage gates remain **98.3949%
+statements / 96.8635% branches** with unchanged floors/exclusions. Strict HTML
+and **224 documentation checks** pass (doctests on both interpreters), as do
+API drift, Ruff lint/format, scoped ty and all applicable pre-commit hooks.
+No live/paid requests were made.
+
+## Latest user amendment: decorator registration and package defaults
+
+Added public `@register` / `@register(id=..., description=..., metadata=...,
+registry=...)` for concrete TypedModule classes, plus `get_default_registry()`.
+The decorator infers the exact generic contract and returns the same class;
+it does not construct modules, execute forward or wrap native behavior. Bare
+decoration derives the implementation ID from the module plus qualified class
+name. Explicit stable IDs are supported. Normal Python imports execute opt-in
+decorators; there is no codebase scan or implicit subclass enrollment.
+
+`StructuralOptimizer(registry=None)` now defaults to the package's process-local
+ComponentRegistry. Explicit registries remain isolated and are never merged.
+Each compilation still freezes its initial snapshot. `ComponentRegistry.clear()`
+supports an explicit reset between independent sessions without invalidating
+already captured snapshots or compiled programs. Replay/resumption uses current
+registrations and rejects incompatible portfolios; clearing does not rerun cached
+imports. Duplicate IDs remain errors, including reloaded/re-executed declarations.
+This user amendment supersedes the earlier no-global-registration requirement.
+
+New negative tests exposed a pinned DSPy metaclass introspection gap: class call
+signatures can be variadic while native initializers require arguments. Factory
+registration now also binds native module-class `__new__` and `__init__` signatures
+without executing them. Direct/inherited required initializers and required
+allocators fail at registration. Existing non-module/uninspectable callable
+behavior is preserved, and configured factories remain the supported route for
+required constructor arguments.
+
+Added 37 test cases covering decoration, generic validation, metadata freezing,
+default IDs, duplicates, lifecycle, unchanged classes/callbacks, no eager work,
+Optuna-free fresh imports, default nested Random/TPE/semantic search, exact replay,
+strict explicit-registry isolation and mid-evaluation registration preserving
+the active snapshot. Same/fresh-process native save/load does not rerun decorators
+when classes are serialized by value; inference needs no search objects.
+
+Added `examples/decorated.py`, a six-class, three-contract portfolio with nested
+conditional choices and no registry builder. Actual fresh-process run with budget
+4/seed 7 replayed both branches (alpha/beta), used four trials/12 metric calls and
+scored 100 with its explicitly enqueued reference architecture. This demonstrates
+mechanics rather than search superiority. README, quickstart, composition guide,
+API/parameter references and documentation lifecycle isolation are updated. The
+public API drift checker now handles exported functions as well as classes.
+
+Validation on Python **3.12.14 and 3.13.18**: **458 pytest tests pass** on each
+(3.13 treats ResourceWarning as an error). Coverage is **1226/1246 statements =
+98.3949%** and **525/542 branches = 96.8635%** on both; every module passes its
+floor. Registry statements have 100% coverage; remaining overload exit branches
+are typing-only, with existing defensive/protocol paths otherwise unchanged.
+No exclusions or thresholds were changed. Strict fresh HTML builds and **224
+executable documentation checks** pass; doctests pass on both interpreters.
+API checks cover **18 exports and 87 parameters**. Ruff lint/format and scoped ty
+and all applicable pre-commit hooks pass. Refreshed reports and decorated-example
+JSON/log are retained in `evidence/`.
+No paid/live requests or remote CI execution are claimed; the existing native
+Optuna group experimental warning remains visible. G01–G14 remain satisfied.
+
 ## Latest user amendment: TypedModule and multilevel alternatives
 
 Implemented public `TypedModule[Signature]` as a thin native DSPy module generic.
@@ -174,13 +425,13 @@ Copied exact Ruff selection, ignores, formatting, Python 3.10 Ruff target and ap
 | M5 examples/benchmark | Passed | 7 example/harness tests; actual CLI output in `evidence/example.json`; measured 14-run benchmark in JSON/CSV with exhaustive reference and context ablations. |
 | M6 review/quality | Passed | Full 234-test suites on both interpreters, separate coverage gates, Ruff lint/format, scoped ty, pre-commit and clean installation. Findings below have direct regressions. |
 
-## Acceptance matrix
+## Current acceptance matrix
 
 | Gate | Result | Evidence |
 |---|---|---|
-| G01 install/imports | PASS | `uv sync --locked --extra dev` into fresh `.venv-clean`; [install/import transcript](evidence/clean-install.txt), [3.13 install](evidence/python313-sync.txt), `test_public_api.py` subprocess proves registry/choice imports do not load Optuna. |
-| G02 registration | PASS | `test_registry.py`: exact nominal classes, duplicate IDs, frozen metadata/order, fresh instances, optimized prototypes, factory/result validation and unsafe-copy errors. |
-| G03 native resolution | PASS | `test_resolver.py`: root/direct/list/dict/tuple/conditional/recursive choices, escaped branch IDs, inactive factories, bounds and hidden-location errors. |
+| G01 install/imports | PASS | Final locked noneditable installation and isolated execution in [final install transcript](evidence/final-install.txt); [3.13 install](evidence/python313-sync.txt), `test_public_api.py` subprocess proves registry/choice imports do not load Optuna. |
+| G02 registration | PASS | Registry, registration and default-registry tests: exact nominal classes, decorators, explicit isolation, duplicate IDs, frozen optimizer portfolios, fresh instances, optimized prototypes and unsafe-copy errors. |
+| G03 native resolution | PASS | Resolver, typed integration and document-review tests: root/direct/container choices, every nested typed level, hierarchical/flat alternatives, branch IDs, inactive factories, bounds and hidden-location errors. |
 | G04 sharing/isolation | PASS | Independent occurrences, explicit shared key/separate instances, object alias/same instance, ordinary aliases, unchanged student/prototypes and mutable-state failures. |
 | G05 native Optuna | PASS | `test_optimizer.py`, `test_upstream_optuna.py`: actual Random/TPE and SQLite study lifecycle, explicit optimum, conditional params, native winner and custom/default scoring. |
 | G06 native decision sampling | PASS | `test_upstream_decision.py`, `test_sampler.py`, integrated optimizer cases: real Choice/Predict/LM/adapter/provider to mocked HTTP bytes for Jev and generative routes; probabilities, malformed evidence and task isolation. |
@@ -188,12 +439,12 @@ Copied exact Ruff selection, ignores, formatting, Python 3.10 Ruff target and ap
 | G08 scoring | PASS | `test_scoring.py`, integrated custom scorer cases: exact native Evaluate percentage parity, optional trace forwarding, finite scalar/JSON observations, common reservation contract. |
 | G09 budgets | PASS | `test_budget.py`, `test_optimizer.py`: all modes, atomic concurrency, exceptions, reserve/release, swallowed breaches, unfunded semantic request bypass, no-valid-trial errors and bounded zero-call attempts. |
 | G10 reconstruction/deployment | PASS | `test_persistence.py`, `test_resume.py`: actual current winner state, strict FixedTrial replay, native trusted save/load, search-free fresh-process inference and subsequent BootstrapFewShot. |
-| G11 docs/examples | PASS | [README](README.md), [example/live instructions](docs/EXAMPLES.md), executable `examples.conditional`; 7 tests, offline CLI run retained. |
+| G11 docs/examples | PASS | README, Sphinx reference/guides and migration map; strict HTML, 246 executable documentation checks, 21 exports/94 parameters and all five canonical CLI examples on both interpreters. |
 | G12 benchmark | PASS | [raw JSON](evidence/benchmark.json), [CSV](evidence/benchmark.csv): 11 exhaustive architectures, Random/TPE/group TPE and four uniform semantic mock ablations, two seeds, equal budgets and per-trial measurements. |
 | G13 final review | PASS | Independent source/spec review, fixes below; no deferred subsystem, custom execution engine, duplicate search lifecycle or production fake provider evidence. |
 | G14 engineering quality | PASS | [pytest/JUnit](evidence/pytest.xml), [terminal result](evidence/pytest.txt), [coverage JSON](evidence/coverage.json), [separate threshold report](evidence/coverage-gate.json), [3.13 report](evidence/coverage-gate-python313.json), [Ruff](evidence/ruff-check.txt), [format](evidence/ruff-format.txt), [ty](evidence/ty-check.txt), [pre-commit](evidence/pre-commit.txt). |
 
-## Commands and numerical evidence
+## Original v1 commands and numerical evidence (historical)
 
 Run from this repository with uv on PATH:
 

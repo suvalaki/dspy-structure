@@ -6,7 +6,8 @@ import dspy
 import optuna
 import pytest
 
-from dspy_structure import ComponentRegistry, ModuleChoice, StructuralOptimizer
+from dspy_structure import ComponentRegistry, ModuleChoice, StructuralOptimizer, TypedModule
+from dspy_structure.errors import LegacyAPIWarning
 from dspy_structure.resolver import ArchitectureExpansionError, has_choices, resolve
 from examples.conditional import Adjust, Double, Identity, Offset, Transform
 
@@ -18,7 +19,11 @@ class GraphContract(dspy.Signature):
     y: int = dspy.OutputField()
 
 
-class OrdinaryStage(dspy.Module):
+class GraphRoot(TypedModule[GraphContract]):
+    """Canonical contract for a container-only test graph."""
+
+
+class OrdinaryStage(TypedModule[Transform]):
     def __init__(self):
         super().__init__()
         self.adjuster = dspy.Predict(Adjust)
@@ -27,7 +32,7 @@ class OrdinaryStage(dspy.Module):
         return self.adjuster(x=2 * x)
 
 
-class OrdinaryProgram(dspy.Module):
+class OrdinaryProgram(TypedModule[Transform]):
     def __init__(self):
         super().__init__()
         self.stage = dspy.Predict(Transform)
@@ -36,9 +41,7 @@ class OrdinaryProgram(dspy.Module):
         return self.stage(x=x)
 
 
-class TypedComposite(dspy.Module):
-    signature = Transform
-
+class TypedComposite(TypedModule[Transform]):
     def forward(self, x):
         return dspy.Prediction(y=x)
 
@@ -107,8 +110,7 @@ def test_unregistered_native_contract_stays_fixed_and_no_schema_matching():
 
 
 def test_aliases_share_one_selection_and_one_concrete_instance():
-    student = dspy.Module()
-    student.signature = GraphContract
+    student = GraphRoot()
     student.first = dspy.Predict(Transform)
     student.second = student.first
     resolution = resolve(
@@ -128,9 +130,10 @@ def test_later_annotated_alias_applies_contract_at_canonical_first_path():
             self.first = Identity()
             self.second = self.first
 
-    resolution = resolve(
-        Program(), registry().snapshot(), optuna.trial.FixedTrial({"root.a:first": "double"}), auto_discover=True
-    )
+    with pytest.warns(LegacyAPIWarning):
+        resolution = resolve(
+            Program(), registry().snapshot(), optuna.trial.FixedTrial({"root.a:first": "double"}), auto_discover=True
+        )
     assert resolution.program.first is resolution.program.second
     assert isinstance(resolution.program.first, Double)
 
@@ -173,7 +176,7 @@ def test_automatic_detection_requires_fixed_portfolio_context():
 
 
 def test_recursive_ordinary_candidates_have_bounded_expansion():
-    class Recursive(dspy.Module):
+    class Recursive(TypedModule[Transform]):
         def __init__(self):
             super().__init__()
             self.child = dspy.Predict(Transform)

@@ -5,13 +5,16 @@ from __future__ import annotations
 import copy
 import threading
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any
+from contextlib import contextmanager
+from typing import Any
 
 import dspy
 import numpy as np
 import optuna
 from dspy.experimental import Choice
 
+from dspy_structure.decisions import DecisionSpec
+from dspy_structure.errors import warn_legacy
 from dspy_structure.middleware import (
     ContextEnvironment,
     ContextMiddleware,
@@ -20,10 +23,7 @@ from dspy_structure.middleware import (
     StudyHistory,
     make_context,
 )
-
-if TYPE_CHECKING:
-    from dspy_structure.registry import RegistrySnapshot
-    from dspy_structure.resolver import DecisionSpec
+from dspy_structure.registry import RegistrySnapshot
 
 
 class DecisionSampler(optuna.samplers.RandomSampler):
@@ -100,6 +100,91 @@ class DecisionSampler(optuna.samplers.RandomSampler):
         objective_description: str,
         track_stats: bool = False,
     ) -> None:
+        """Deprecated manual compiler-session binding.
+
+        Configure this sampler on StructuralOptimizer; it owns compilation
+        sessions and cleanup. This compatibility method emits LegacyAPIWarning.
+
+        Args:
+            study: Native study that owns this sampler.
+            snapshot: Fixed registry snapshot for the compilation.
+            objective_description: Objective text included in decision context.
+            track_stats: Collect probability diagnostics for native trials.
+        """
+        warn_legacy(
+            "DecisionSampler.bind()",
+            "StructuralOptimizer(..., sampler=...) to configure DecisionSampler; compiler sessions manage binding internally",
+        )
+        return self._bind(study, snapshot, objective_description, track_stats)
+
+    def unbind(self) -> None:
+        """Deprecated manual session cleanup; configure StructuralOptimizer.
+
+        The compatibility method emits LegacyAPIWarning and retains idempotent
+        cleanup. Compilation sessions now own this lifetime internally.
+        """
+        warn_legacy(
+            "DecisionSampler.unbind()",
+            "StructuralOptimizer(..., sampler=...) to configure DecisionSampler; compiler sessions manage cleanup internally",
+        )
+        return self._unbind()
+
+    def register(self, trial_number: int, spec: DecisionSpec) -> None:
+        """Deprecated manual decision-metadata registration.
+
+        Configure this sampler on StructuralOptimizer, whose compiler supplies
+        active metadata. This compatibility method emits LegacyAPIWarning.
+
+        Args:
+            trial_number: Native trial number within the bound study.
+            spec: Active nominal contract, candidates and visible structure.
+        """
+        warn_legacy(
+            "DecisionSampler.register()",
+            "StructuralOptimizer(..., sampler=...) to configure DecisionSampler; the compiler supplies active decision metadata",
+        )
+        return self._register(trial_number, spec)
+
+    def clear_trial(self, trial_number: int) -> None:
+        """Deprecated manual trial-state cleanup.
+
+        Configure this sampler on StructuralOptimizer; the compiler clears
+        transient trial data. This compatibility method emits LegacyAPIWarning.
+
+        Args:
+            trial_number: Native trial number whose transient data ends.
+        """
+        warn_legacy(
+            "DecisionSampler.clear_trial()",
+            "StructuralOptimizer(..., sampler=...) to configure DecisionSampler; compiler sessions clear trial data internally",
+        )
+        return self._clear_trial(trial_number)
+
+    def get_diagnostics(self, trial_number: int) -> dict[str, Any]:
+        """Deprecated manual read of transient probability diagnostics.
+
+        Use StructuralOptimizer(track_stats=True) and read the native trial's
+        decision_probabilities user attribute. This emits LegacyAPIWarning.
+
+        Args:
+            trial_number: Native trial number in the current compilation.
+
+        Returns:
+            An independent diagnostic mapping, or an empty mapping when absent.
+        """
+        warn_legacy(
+            "DecisionSampler.get_diagnostics()",
+            "StructuralOptimizer(..., sampler=..., track_stats=True) and read native trial.user_attrs",
+        )
+        return self._get_diagnostics(trial_number)
+
+    def _bind(
+        self,
+        study: optuna.Study,
+        snapshot: RegistrySnapshot,
+        objective_description: str,
+        track_stats: bool = False,
+    ) -> None:
         """Bind one compilation and reset its metadata and invocation count.
 
         Called by StructuralOptimizer; application code normally supplies the
@@ -125,7 +210,7 @@ class DecisionSampler(optuna.samplers.RandomSampler):
         self._diagnostics.clear()
         self.decision_calls = 0
 
-    def unbind(self) -> None:
+    def _unbind(self) -> None:
         """Release compilation state after success or failure.
 
         Repeated calls are harmless. The invocation count remains available for
@@ -137,7 +222,22 @@ class DecisionSampler(optuna.samplers.RandomSampler):
             self._session = None
             self._session_lock.release()
 
-    def register(self, trial_number: int, spec: DecisionSpec) -> None:
+    @contextmanager
+    def _compilation_session(
+        self,
+        study: optuna.Study,
+        snapshot: RegistrySnapshot,
+        objective_description: str,
+        track_stats: bool = False,
+    ):
+        """Own the private bind/unbind lifetime for one compilation."""
+        self._bind(study, snapshot, objective_description, track_stats)
+        try:
+            yield self
+        finally:
+            self._unbind()
+
+    def _register(self, trial_number: int, spec: DecisionSpec) -> None:
         """Register active metadata before native ``suggest_categorical``.
 
         Args:
@@ -160,7 +260,7 @@ class DecisionSampler(optuna.samplers.RandomSampler):
             raise ValueError("Repeated decision metadata has an incompatible contract.")
         self._catalog[trial_number][spec.parameter_id] = spec
 
-    def clear_trial(self, trial_number: int) -> None:
+    def _clear_trial(self, trial_number: int) -> None:
         """Discard metadata and diagnostics after an objective finishes.
 
         Args:
@@ -172,7 +272,7 @@ class DecisionSampler(optuna.samplers.RandomSampler):
         self._catalog.pop(trial_number, None)
         self._diagnostics.pop(trial_number, None)
 
-    def get_diagnostics(self, trial_number: int) -> dict[str, Any]:
+    def _get_diagnostics(self, trial_number: int) -> dict[str, Any]:
         """Read copied diagnostics for persistence through the live native Trial.
 
         The optimizer writes these before ``clear_trial``. Creating a second
@@ -242,11 +342,11 @@ class DecisionSampler(optuna.samplers.RandomSampler):
             return ids[0]
         _, snapshot, objective, track_stats = self._session
         context = make_context(spec, trial, objective)
-        contract = context.core()
+        contract = context._core()
         environment = ContextEnvironment(StudyHistory(study), copy.deepcopy(trial), snapshot, spec)
         for enrich in self.middleware:
             context = enrich(context, environment)
-            if not isinstance(context, DecisionContext) or context.core() != contract:
+            if not isinstance(context, DecisionContext) or context._core() != contract:
                 raise ValueError("Context middleware changed the mandatory decision contract.")
         candidate = Choice[tuple((component_id, "") for component_id in ids)]
         signature = dspy.Signature(

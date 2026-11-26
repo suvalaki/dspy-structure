@@ -4,25 +4,26 @@ Compilation and reconstruction
 .. autoclass:: dspy_structure.StructuralOptimizer
    :members: compile, reconstruct
 
+Training data is optional when validation data is provided. An optimizer binds
+one frozen portfolio to its study and uses it for subsequent compilation and
+replay; a new optimizer validates current registrations when resuming a study.
+``resolve_program`` materializes selections without constructing an optimizer.
+
 .. autoexception:: dspy_structure.optimizer.CompilationError
 
-.. autoexception:: dspy_structure.StaticInferenceError
+.. autoexception:: dspy_structure.ContractError
 
-Automatic mode establishes ordinary module contracts before evaluation. It
-prefers a concrete ``TypedModule[Signature]`` declaration or native/module
-signature, then class-level occurrence metadata, then
-``Annotated[dspy.Prediction, Signature]`` forward-return metadata. Remaining
-undeclared composites must satisfy the restricted, inspectable AST forwarding
-matcher. Source unavailable, unsupported bodies and contradictory inference
-evidence raise ``StaticInferenceError`` with ``path`` and ``reason`` before
-executing the module. See :doc:`../guides/composition` for accepted syntax and
-explicit declaration alternatives.
+.. autoexception:: dspy_structure.LegacyAPIWarning
 
-An inferred wrapper with a registered contract becomes a choice at its own
-path, including ``root``. A chosen registered implementation's root contract is
-already asserted, so arbitrary implementation code is permitted there; ordinary
-children still need established contracts. ``auto_discover=False`` opts out of
-ordinary inference and resolves only explicit ``ModuleChoice`` placeholders.
+Automatic mode uses native predictor/placeholder signatures and concrete
+``TypedModule[Signature]`` declarations for composites. Unknown active contracts
+raise ``ContractError`` with ``path`` and ``reason`` before evaluation. Optional
+``fixed`` boundaries protect a module or atomic subtree, and discarded interiors
+do not require inference. ``auto_discover=False`` retains explicit-only controls.
+
+Composite signature attributes, Annotated contracts and source forwarding are
+deprecated compatibility routes. They emit ``LegacyAPIWarning`` and are described
+only in :doc:`../guides/migration`; canonical programs do not load that machinery.
 
 .. autoexception:: dspy_structure.resolver.ArchitectureExpansionError
 

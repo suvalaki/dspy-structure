@@ -9,12 +9,18 @@ ordinary typed modules, including ``TypedModule[Signature]`` composites and
 implementations. Matching uses the exact nominal
 signature class. Equal names or field schemas do not establish compatibility.
 
+``@register`` on a concrete typed class adds it to the package registry by
+default; importing its application module executes that explicit opt-in.
+Omitting ``StructuralOptimizer.registry`` uses the package registry. Supplying
+an explicit registry uses only that isolated portfolio, without merging package
+entries. Neither path scans code or automatically enrolls subclasses.
+
 ``ModuleChoice`` is a lower-level explicit control for eligible candidate
 subsets and shared selection keys. Existing placeholder-based programs remain
 supported. Set ``auto_discover=False`` when only explicitly embedded choices
 should be optimized. Declare a composite's external contract with
-``TypedModule[Signature]``. Legacy metadata and restricted unchanged-forwarding
-inference remain supported; arbitrary internal predictors do not determine a
+``TypedModule[Signature]``. Legacy metadata and unchanged-forwarding inference
+are deprecated migration routes; arbitrary internal predictors do not determine a
 composite's external contract. The optimizer does not reconstruct the original
 contract of a ``ChainOfThought`` from its transformed predictor signature.
 

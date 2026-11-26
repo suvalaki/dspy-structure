@@ -33,7 +33,7 @@ show_missing = true
 exclude_lines = []
 
 [tool.ty.src]
-include = ["src/dspy_structure/budget.py", "src/dspy_structure/scoring.py", "src/dspy_structure/registry.py", "src/dspy_structure/discovery.py", "src/dspy_structure/static_inference.py", "src/dspy_structure/typed_module.py"]
+include = ["src/dspy_structure/budget.py", "src/dspy_structure/scoring.py", "src/dspy_structure/registry.py", "src/dspy_structure/discovery.py", "src/dspy_structure/static_inference.py", "src/dspy_structure/typed_module.py", "src/dspy_structure/module_state.py", "src/dspy_structure/annotations.py", "src/dspy_structure/policy.py", "src/dspy_structure/decisions.py", "src/dspy_structure/errors.py", "src/dspy_structure/legacy_contracts.py"]
 
 [tool.ty.rules]
 missing-type-argument = "error"

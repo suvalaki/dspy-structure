@@ -9,11 +9,11 @@ import json
 import dspy
 import optuna
 
-from dspy_structure import ComponentRegistry, StructuralOptimizer
+from dspy_structure import ComponentRegistry, StructuralOptimizer, TypedModule
 from examples.conditional import Adjust, Double, Offset, Transform
 
 
-class Staged(dspy.Module):
+class Staged(TypedModule[Transform]):
     """A registered implementation with an ordinary native child predictor."""
 
     def __init__(self):
@@ -24,7 +24,7 @@ class Staged(dspy.Module):
         return self.adjuster(x=2 * x)
 
 
-class Program(dspy.Module):
+class Program(TypedModule[Transform]):
     """The original application has no ModuleChoice placeholders."""
 
     def __init__(self):

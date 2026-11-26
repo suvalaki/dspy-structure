@@ -54,7 +54,7 @@ Registration, discovery and resolution
      - Recovery
    * - A normal predictor is unchanged
      - Its exact nominal signature has no matching registered portfolio, or automatic discovery is disabled.
-     - Reuse the original signature class in registration; check ``auto_discover`` and supported typed declarations.
+     - Reuse the original signature class in registration; check ``auto_discover`` and native/TypedModule contracts.
    * - ``TypedModule`` generic parameter is unresolved
      - The runtime class is generic or the object was created directly with ``TypedModule[Signature]()``.
      - Define and instantiate a concrete subclass with all contract type variables bound. Instance ``__orig_class__`` is not a declaration.
@@ -64,15 +64,15 @@ Registration, discovery and resolution
    * - Factory's generic contract differs from registration
      - The selected typed implementation explicitly declares another external signature.
      - Correct the registration or the class's generic declaration. It fails before evaluation rather than overriding the type.
-   * - ``StaticInferenceError`` before execution
-     - An ordinary composite has no established contract, its source is unavailable, or its forward is outside the restricted unchanged-delegation subset.
-     - Read the module path and reason. Declare ``signature``, a class-level ``Annotated`` occurrence, or an ``Annotated[Prediction, Signature]`` return; alternatively use ``auto_discover=False`` with explicit placeholders.
+   * - ``ContractError`` before execution
+     - An active replaceable composite has no native/TypedModule contract.
+     - Read the module path and reason. Use ``TypedModule[Signature]`` or ``fixed`` scaffolding; manual ``ModuleChoice`` controls remain supported.
    * - Contradictory contract declarations
-     - Native signature, occurrence metadata, return metadata or inferred forwarding evidence do not establish one consistent nominal contract.
+     - Contract declarations identify different nominal classes; deprecated metadata is still checked during migration.
      - Correct the declaration at the reported module path. Equal schemas do not resolve a nominal contradiction.
    * - A wrapper has ``root`` parameters instead of child parameters
-     - Restricted forwarding inference establishes the wrapper's own contract, and that contract has a registered portfolio.
-     - Use the actual completed trial's active parameters. To keep an outer program fixed, explicitly establish its distinct unregistered outer contract; use manual mode when only placeholders should change.
+     - The wrapper's declared contract has a registered portfolio.
+     - Use the actual completed trial's active parameters. Use ``fixed`` to retain an outer implementation; use manual mode when only placeholders should change.
    * - ``No eligible components``
      - An explicit placeholder has no matching candidates, or its subset excludes all valid candidates.
      - Register the exact signature class and inspect the subset and registry order.
@@ -80,8 +80,14 @@ Registration, discovery and resolution
      - A candidate ID is missing or belongs to another signature.
      - Correct the ID or registration. Schema equality does not establish compatibility.
    * - Duplicate component ID
-     - Two registry entries use the same stable ID.
-     - Choose unique nonempty IDs across the entire registry.
+     - Two registrations or re-executed decorators use the same ID, including on module reload.
+     - Choose unique stable IDs. For a deliberate independent-run reset use clear(), then explicitly repopulate; cached imports do not rerun decorators.
+   * - Default optimizer has no alternatives
+     - Modules defining @register classes have not been imported, or the package registry was cleared.
+     - Import application implementations before compilation, or explicitly register existing classes after reset. The package performs no scanning or automatic subclass enrollment.
+   * - Decorated alternative is absent from an explicit registry
+     - Decoration used the package registry while the optimizer uses an isolated registry.
+     - Pass the same explicit registry to both decorator and optimizer. Package entries are never merged automatically.
    * - Incompatible shared choice portfolio
      - Equal ``shared_key`` values have different nominal signatures or eligible portfolios.
      - Use the same contract and canonical eligible portfolio, or separate keys.
@@ -108,7 +114,7 @@ This example's undeclared composite is rejected without executing its forward:
 
 .. doctest::
 
-   >>> from dspy_structure import StaticInferenceError
+   >>> from dspy_structure import ContractError
 
    >>> executions = []
 
@@ -125,20 +131,17 @@ This example's undeclared composite is rejected without executing its forward:
 
    >>> try:
    ...     strict.reconstruct(Undeclared(), params={})
-   ... except StaticInferenceError as error:
+   ... except ContractError as error:
    ...     print(error.path)
    root
 
    >>> executions
    []
 
-Provide explicit metadata for arithmetic, branching, loops, rewritten outputs,
-renamed or calculated arguments, dynamic targets, properties, defaults,
-decorators and async methods. Restricted inference accepts only an inspectable,
-ordinary synchronous forwarding method that returns an existing delegate's
-result unchanged and passes inputs through unchanged. ``_compiled=True`` does
-not supply a missing external composite contract. See :doc:`composition` for
-the exact accepted forms and a source-backed executable inference recipe.
+Declare ``TypedModule[Signature]`` for replaceable custom composites, or use
+``fixed`` for retained scaffolding. The native compiled flag alone does not
+establish a contract. Legacy Annotated/attribute/source contracts are deprecated;
+see :doc:`migration` for replacements and warning checks.
 
 Do not execute an unresolved lower-level placeholder. Compile it first:
 
@@ -264,7 +267,7 @@ Resume, replay and loading
      - Recovery
    * - Incompatible study metadata
      - Known registry, typed student, discovery, dependency, objective or revision settings changed.
-     - Restore matching settings or create a new study. Do not edit metadata to conceal drift.
+     - Restore matching settings or create a new study. Import the same decorated implementations before fresh-process replay; do not edit metadata to conceal drift.
    * - Study has no structural metadata
      - Existing completed trials were not created by this compatible structural optimizer.
      - Use a fresh native study rather than treating unrelated scores as architecture evidence.
@@ -295,15 +298,13 @@ finished. The executable cleanup pattern is in :doc:`persistence`.
 Supported boundaries
 --------------------
 
-Automatic discovery uses ``TypedModule[Signature]``, native signatures and explicit nominal annotations
-first, then restricted nonexecuting AST inference for unchanged forwarding
-wrappers. It does not perform general Python shape inference, discover a
+Canonical discovery uses ``TypedModule[Signature]`` and native predictor/placeholder
+contracts. Deprecated compatibility adapters are isolated and emit migration warnings. It does not perform general Python shape inference, discover a
 codebase, invent candidate implementations, learn signature adapters, mutate
 code, expand portfolios, or choose modules at inference time. Registration
 remains explicit and application-owned. A registered implementation's root
-contract is asserted by its registration; its implementation body need not
-match the forwarding recognizer. Undeclared ordinary children are still
-analyzed. Arbitrary behavioral compatibility remains the application's
+contract is asserted by its registration; its implementation body can be arbitrary.
+Active children need canonical contracts or explicit fixed boundaries. Arbitrary behavioral compatibility remains the application's
 assertion; native validation measures task correctness.
 
 This release supports fixed portfolios, conditional composition, serial

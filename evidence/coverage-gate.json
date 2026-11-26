@@ -1,18 +1,24 @@
 {
-  "statement_percent": 98.35661462612983,
-  "branch_percent": 97.1590909090909,
+  "statement_percent": 98.15028901734104,
+  "branch_percent": 96.12299465240642,
   "module_statement_percent": {
     "src\\dspy_structure\\__init__.py": 100.0,
+    "src\\dspy_structure\\annotations.py": 100.0,
     "src\\dspy_structure\\budget.py": 100.0,
     "src\\dspy_structure\\choice.py": 100.0,
-    "src\\dspy_structure\\discovery.py": 95.67901234567901,
-    "src\\dspy_structure\\middleware.py": 96.55172413793103,
-    "src\\dspy_structure\\optimizer.py": 99.02912621359224,
+    "src\\dspy_structure\\decisions.py": 100.0,
+    "src\\dspy_structure\\discovery.py": 94.9238578680203,
+    "src\\dspy_structure\\errors.py": 100.0,
+    "src\\dspy_structure\\legacy_contracts.py": 91.78082191780823,
+    "src\\dspy_structure\\middleware.py": 97.84946236559139,
+    "src\\dspy_structure\\module_state.py": 99.03846153846153,
+    "src\\dspy_structure\\optimizer.py": 99.04306220095694,
+    "src\\dspy_structure\\policy.py": 100.0,
     "src\\dspy_structure\\registry.py": 100.0,
-    "src\\dspy_structure\\resolver.py": 99.36708860759494,
-    "src\\dspy_structure\\sampler.py": 98.18181818181819,
+    "src\\dspy_structure\\resolver.py": 97.5,
+    "src\\dspy_structure\\sampler.py": 100.0,
     "src\\dspy_structure\\scoring.py": 96.61016949152543,
-    "src\\dspy_structure\\static_inference.py": 97.61904761904762,
+    "src\\dspy_structure\\static_inference.py": 99.2063492063492,
     "src\\dspy_structure\\typed_module.py": 100.0
   }
 }

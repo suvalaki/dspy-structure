@@ -23,11 +23,14 @@ jobs:
       - run: uv run --locked --extra dev ruff format --check .
       - run: uv run --locked --extra dev pre-commit run --all-files
       - run: uv run --locked --extra dev ty check
-      - run: uv run --locked --extra dev pytest -q --cov=dspy_structure --cov-branch --cov-report=term-missing --cov-report=json:evidence/coverage.json --junitxml=evidence/pytest.xml
+      - run: uv run --locked --extra dev python -m coverage run -m pytest -W error::dspy_structure.errors.LegacyAPIWarning -q --junitxml=evidence/pytest.xml
+      - run: uv run --locked --extra dev python -m coverage json -o evidence/coverage.json
+      - run: uv run --locked --extra dev python -m coverage report -m
       - run: uv run --locked --extra dev python scripts/check_coverage.py evidence/coverage.json
       - run: uv run --locked --extra dev --extra docs python scripts/check_docs.py
       - run: uv run --locked --extra docs sphinx-build -W --keep-going -b html docs docs/_build/html
       - run: uv run --locked --extra docs sphinx-build -W --keep-going -b doctest docs docs/_build/doctest
+      - run: uv run --locked --extra dev python scripts/check_canonical_examples.py
       - run: uv run --locked --extra dev python -m benchmarks.run --seeds 0 1 --budget 6 --output evidence/benchmark-ci.json
       - uses: actions/upload-artifact@v4
         if: always()

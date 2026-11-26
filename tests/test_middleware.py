@@ -7,6 +7,7 @@ import dspy
 import optuna
 import pytest
 
+from dspy_structure.decisions import DecisionSpec
 from dspy_structure.middleware import (
     ContextEnvironment,
     OptunaHistoryMiddleware,
@@ -16,7 +17,6 @@ from dspy_structure.middleware import (
     make_context,
 )
 from dspy_structure.registry import ComponentRegistry
-from dspy_structure.resolver import DecisionSpec
 
 
 class Contract(dspy.Signature):
@@ -51,7 +51,7 @@ def test_context_has_immutable_core_and_json_only_extensions():
     assert context.signature_name.endswith("Contract")
     assert {field[0] for field in context.fields} == {"text", "label"}
     enriched = context.with_extension("custom", {"facts": [1, 2]})
-    assert enriched.core() == context.core()
+    assert enriched._core() == context._core()
     assert context.extensions == {}
     assert json.loads(enriched.to_json())["extensions"]["custom"] == {"facts": [1, 2]}
     with pytest.raises(ValueError, match="namespace"):

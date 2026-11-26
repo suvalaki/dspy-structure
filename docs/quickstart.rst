@@ -28,7 +28,7 @@ a different contract and does not match by schema.
 
    >>> import dspy
    >>> import optuna
-   >>> from dspy_structure import ComponentRegistry, StructuralOptimizer, TypedModule
+   >>> from dspy_structure import StructuralOptimizer, TypedModule, register
 
    >>> class Add(dspy.Signature):
    ...     """Add an offset to an integer."""
@@ -36,13 +36,15 @@ a different contract and does not match by schema.
    ...     x: int = dspy.InputField()
    ...     y: int = dspy.OutputField()
 
-   >>> class Offset(TypedModule[Add]):
-   ...     def __init__(self, delta):
-   ...         super().__init__()
-   ...         self.delta = delta
-   ...
+   >>> @register(id="plus_one")
+   ... class PlusOne(TypedModule[Add]):
    ...     def forward(self, x):
-   ...         return dspy.Prediction(y=x + self.delta)
+   ...         return dspy.Prediction(y=x + 1)
+
+   >>> @register(id="plus_two")
+   ... class PlusTwo(TypedModule[Add]):
+   ...     def forward(self, x):
+   ...         return dspy.Prediction(y=x + 2)
 
    >>> class Program(TypedModule[Add]):
    ...     def __init__(self):
@@ -54,34 +56,26 @@ a different contract and does not match by schema.
 
 The generic declaration makes this snippet work in interactive sessions without
 source inspection. It asserts the exact nominal external contract and preserves
-ordinary native DSPy execution. Legacy signature/``Annotated`` declarations and
-restricted source-backed forwarding inference remain supported for existing
-modules. Unsupported undeclared composites raise ``StaticInferenceError`` before
+ordinary native DSPy execution. Old signature/``Annotated`` declarations and source-backed forwarding inference
+are deprecated; see :doc:`guides/migration` when upgrading existing modules. Unsupported undeclared composites raise ``ContractError`` before
 execution; discovery never probes ``forward`` to guess their contract.
 
-Register alternatives and compile
----------------------------------
+Compile using the decorated portfolio
+-------------------------------------
+
+The decorators explicitly register the unchanged typed classes in the package
+registry when Python executes their definitions. No ``make_registry`` function,
+code scanning, or automatic subclass enrollment is involved. Import the modules
+defining decorated alternatives before compilation. The optimizer uses the
+package registry when its ``registry`` argument is omitted; explicit registries
+remain available and isolated.
 
 The student contains a normal native predictor. No placeholder or runtime wrapper
-is needed. The registered portfolio supplies the replacement implementations;
+is needed. The decorated portfolio supplies replacement implementations;
 the original predictor is not implicitly added to that portfolio. To preserve it
 as an option, explicitly register it with ``register_module``.
 
 .. doctest::
-
-   >>> registry = ComponentRegistry()
-
-   >>> _ = registry.register(
-   ...     Add,
-   ...     lambda: Offset(1),
-   ...     id="plus_one",
-   ... )
-
-   >>> _ = registry.register(
-   ...     Add,
-   ...     lambda: Offset(2),
-   ...     id="plus_two",
-   ... )
 
    >>> data = [dspy.Example(x=x, y=x + 2).with_inputs("x") for x in range(3)]
 
@@ -89,7 +83,6 @@ as an option, explicitly register it with ``register_module``.
    ...     return float(example.y == prediction.y)
 
    >>> optimizer = StructuralOptimizer(
-   ...     registry=registry,
    ...     metric=agreement,
    ...     sampler=optuna.samplers.RandomSampler(seed=42),
    ...     max_full_evals=8,
@@ -100,7 +93,6 @@ as an option, explicitly register it with ``register_module``.
 
    >>> compiled = optimizer.compile(
    ...     student,
-   ...     trainset=data,
    ...     valset=data,
    ... )
 
@@ -121,6 +113,13 @@ whole program and records its score in native Optuna history. Default scoring
 retains native DSPy's percentage scale. This example requires no task LM because
 every selected implementation is deterministic Python. An unchanged native
 predictor still needs the application's usual LM configuration.
+
+Use explicit stable IDs for replay. Duplicate IDs, including from re-executed
+decorated definitions or module reloads, raise errors. For independent runs,
+``get_default_registry().clear()`` resets current registrations; it does not
+rerun cached imports or change existing compiled modules. See
+:doc:`guides/composition` for lifecycle control, isolated registries, configured
+factories and a fully decorated nested example.
 
 Next, see :doc:`guides/composition` for hierarchical and shared choices,
 :doc:`guides/search` for sampler controls, and :doc:`guides/scoring` for evaluation

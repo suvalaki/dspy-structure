@@ -6,7 +6,7 @@ import dspy
 import optuna
 import pytest
 
-from dspy_structure import ComponentRegistry, DecisionSampler, ScoringResult, StructuralOptimizer
+from dspy_structure import ComponentRegistry, DecisionSampler, ScoringResult, StructuralOptimizer, TypedModule
 from dspy_structure.resolver import resolve
 from examples.offline_provider import offline_decision_lm
 
@@ -32,6 +32,10 @@ class GraphContract(dspy.Signature):
     y: int = dspy.OutputField()
 
 
+class GraphRoot(TypedModule[GraphContract]):
+    """Canonical contract for a container-only test graph."""
+
+
 class Scale(dspy.Module):
     def __init__(self, factor):
         super().__init__()
@@ -41,9 +45,7 @@ class Scale(dspy.Module):
         return dspy.Prediction(y=self.factor * x)
 
 
-class TupleBranch(dspy.Module):
-    signature = Contract
-
+class TupleBranch(TypedModule[Contract]):
     def __init__(self):
         super().__init__()
         self.steps = (dspy.Predict(ChildContract),)
@@ -62,8 +64,7 @@ def components():
 
 
 def test_ordinary_predictors_inside_mixed_tuple_containers_are_resolved():
-    student = dspy.Module()
-    student.signature = GraphContract
+    student = GraphRoot()
     student.steps = (dspy.Predict(Contract), {"next": dspy.Predict(Contract)})
     params = {"root.a:steps.i:0": "two", "root.a:steps.i:1.k:s:next": "one"}
     result = resolve(student, components().snapshot(), optuna.trial.FixedTrial(params), auto_discover=True)
@@ -75,8 +76,7 @@ def test_ordinary_predictors_inside_mixed_tuple_containers_are_resolved():
 
 
 def test_ordinary_alias_in_tuple_and_dict_uses_canonical_first_occurrence():
-    student = dspy.Module()
-    student.signature = GraphContract
+    student = GraphRoot()
     predictor = dspy.Predict(Contract)
     student.steps = (predictor,)
     student.mirror = {"alias": predictor}
@@ -124,8 +124,7 @@ def test_selected_native_predictor_prototype_keeps_state_without_root_reselectio
 
 @pytest.mark.parametrize("key", [True, ("unsupported",)])
 def test_automatic_predictor_under_unsupported_structural_dictionary_key_fails(key):
-    student = dspy.Module()
-    student.signature = GraphContract
+    student = GraphRoot()
     student.items = {key: dspy.Predict(Contract)}
     with pytest.raises(TypeError, match="string or integer keys"):
         resolve(student, components().snapshot(), optuna.trial.FixedTrial({}), auto_discover=True)
@@ -133,8 +132,7 @@ def test_automatic_predictor_under_unsupported_structural_dictionary_key_fails(k
 
 def test_automatic_predictor_in_native_visible_custom_tuple_fails_explicitly():
     wrapper = namedtuple("Wrapper", ["child"])
-    student = dspy.Module()
-    student.signature = GraphContract
+    student = GraphRoot()
     student.wrapper = wrapper(dspy.Predict(Contract))
     # Native traversal sees tuple subclasses, but resolver only rebuilds plain
     # tuples. An eligible child must not silently escape structural selection.

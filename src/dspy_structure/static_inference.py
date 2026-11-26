@@ -1,34 +1,16 @@
-"""Restricted, nonexecuting contract inference for direct forwarding modules."""
+"""Deprecated forwarding-inference adapter, retained until the next breaking release."""
 
 import ast
 import inspect
 import textwrap
 from collections.abc import Callable
-from types import GetSetDescriptorType, MemberDescriptorType
-from typing import Any, NoReturn, get_type_hints
+from typing import Any, NoReturn
 
 import dspy
 
-
-class StaticInferenceError(ValueError):
-    """A module's contract cannot be established safely without executing it.
-
-    Args:
-        path: Structural occurrence path identifying the unsupported module.
-        reason: Concise diagnostic without source text, prompts or credentials.
-
-    Attributes:
-        path: The supplied structural occurrence path.
-        reason: The supplied diagnostic reason.
-    """
-
-    def __init__(self, path: str, reason: str):
-        self.path = path
-        self.reason = reason
-        super().__init__(
-            f"Cannot determine contract at {path}: {reason}. "
-            "Declare a TypedModule[Signature], native signature or Annotated contract, or use auto_discover=False."
-        )
+from dspy_structure.annotations import resolve_annotation
+from dspy_structure.errors import ContractError, warn_legacy
+from dspy_structure.module_state import instance_state as read_instance_state
 
 
 def infer_forward_contract(
@@ -61,25 +43,22 @@ def infer_forward_contract(
         The exact nominal contract of the delegated native module.
 
     Raises:
-        StaticInferenceError: Source or forwarding syntax is unsupported, target
+        ContractError: Source or forwarding syntax is unsupported, target
             access is dynamic, or input forwarding changes the nominal interface.
     """
 
     def fail(reason: str) -> NoReturn:
         name = f"{type(module).__module__}.{type(module).__qualname__}"
-        raise StaticInferenceError(path, name + ": " + reason)
+        raise ContractError(path, name + ": " + reason)
 
     def instance_state(owner: Any) -> dict[str, Any]:
-        attribute_lookup = inspect.getattr_static(type(owner), "__getattribute__", None)
-        if attribute_lookup is not object.__getattribute__ and attribute_lookup is not inspect.getattr_static(
-            dspy.Module, "__getattribute__"
-        ):
-            fail("delegate paths cannot use custom attribute lookup")
-        descriptor = inspect.getattr_static(type(owner), "__dict__", None)
-        if not isinstance(descriptor, (GetSetDescriptorType, MemberDescriptorType)):
-            fail("delegate paths require plain instance attribute storage")
-        return descriptor.__get__(owner, type(owner))
+        try:
+            return read_instance_state(owner, require_native_lookup=True)
+        except TypeError as error:
+            fail(str(error).lower())
 
+    if inspect.getattr_static(type(module), "__call__", None) is not inspect.getattr_static(dspy.Module, "__call__"):
+        fail("custom __call__ methods require an explicit contract declaration")
     if "forward" in instance_state(module):
         fail("instance-level forward overrides are unsupported")
     forward = inspect.getattr_static(type(module), "forward", None)
@@ -174,6 +153,7 @@ def infer_forward_contract(
         value = call.keywords[0].value
         if not isinstance(value, ast.Name) or value.id != inputs[0].name:
             fail("kwargs delegation must pass the same kwargs mapping unchanged")
+        warn_legacy("Static forwarding contract inference", "TypedModule[Signature]")
         return signature
     if any(
         item.kind not in (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
@@ -191,15 +171,9 @@ def infer_forward_contract(
         if item.annotation is inspect.Parameter.empty:
             continue
 
-        def input_annotation():
-            pass
-
-        input_annotation.__annotations__ = {"return": item.annotation}
         try:
-            annotation = get_type_hints(
-                input_annotation, globalns=forward.__globals__, localns=localns, include_extras=True
-            )["return"]
-        except (NameError, TypeError, SyntaxError):
+            annotation = resolve_annotation(item.annotation, forward.__globals__, localns)
+        except TypeError:
             fail("forward input annotation cannot be resolved for " + item.name)
         if annotation != signature.input_fields[item.name].annotation:
             fail("forward input annotation conflicts with the delegated signature for " + item.name)
@@ -207,4 +181,12 @@ def infer_forward_contract(
         fail("delegation must pass every signature input exactly once with the same keyword")
     if any(not isinstance(item.value, ast.Name) or item.value.id != item.arg for item in call.keywords):
         fail("delegation cannot rename, calculate or replace input values")
+    warn_legacy("Static forwarding contract inference", "TypedModule[Signature]")
     return signature
+
+
+def __getattr__(name: str):
+    if name == "StaticInferenceError":
+        warn_legacy("static_inference.StaticInferenceError", "dspy_structure.ContractError")
+        return ContractError
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

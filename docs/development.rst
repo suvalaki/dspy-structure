@@ -13,12 +13,16 @@ Run these commands from the repository root:
 
    uv run --locked --extra dev --extra docs python scripts/check_docs.py
 
+   uv run --locked --extra dev python scripts/check_canonical_examples.py
+
 HTML builds treat warnings as errors, including broken internal document links
 and autodoc import errors. Doctests execute offline recipes against the pinned
 DSPy and Optuna packages. The reference checker verifies that every public export
 has an API directive and that documented public parameter names agree with the
 actual signatures. CI runs all three checks and retains the HTML and doctest
-artifacts. No automatic public documentation deployment is configured for this
+artifacts. Docs and canonical examples treat ``LegacyAPIWarning`` as an error;
+the :doc:`guides/migration` guide captures expected warnings explicitly.
+No automatic public documentation deployment is configured for this
 private repository.
 
 Documentation uses Sphinx autodoc, Napoleon for Google Python docstrings, MyST

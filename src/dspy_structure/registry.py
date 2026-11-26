@@ -1,18 +1,18 @@
 """Explicit nominal DSPy component registration, independent of search engines."""
 
 import copy
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from enum import Enum
-from inspect import isbuiltin, isfunction, ismethod
 from inspect import signature as inspect_signature
-from pathlib import PurePath
 from types import MappingProxyType
-from typing import Any
+from typing import Any, TypeVar, overload
 
 import dspy
 
-from dspy_structure.typed_module import typed_contract
+from dspy_structure.errors import warn_legacy
+from dspy_structure.module_state import state_items as _module_state_items
+from dspy_structure.module_state import strict_copy as _strict_copy
+from dspy_structure.typed_module import TypedModule, typed_contract
 
 
 def validate_signature(signature: type[dspy.Signature]) -> None:
@@ -36,120 +36,6 @@ def _freeze(value: Any) -> Any:
     if isinstance(value, (set, frozenset)):
         return frozenset(_freeze(item) for item in value)
     return copy.deepcopy(value)
-
-
-def _state_items(value: Any) -> Iterator[tuple[object, Any]]:
-    """Read instance dictionary and all initialized native slots, including bases.
-
-    Slot descriptors are read from their declaring class so an overridden slot
-    name cannot hide a base slot. Private slots use Python's name mangling.
-    """
-    yield from getattr(value, "__dict__", {}).items()
-    for base in type(value).__mro__:
-        slots = vars(base).get("__slots__", ())
-        if isinstance(slots, str):
-            slots = (slots,)
-        for name in slots:
-            if name in ("__dict__", "__weakref__"):
-                continue
-            if name.startswith("__") and not name.endswith("__"):
-                class_name = base.__name__.lstrip("_")
-                if class_name:
-                    name = "_" + class_name + name
-            descriptor = vars(base)[name]
-            try:
-                item = descriptor.__get__(value, type(value))
-            except AttributeError:
-                continue
-            yield (base, name), item
-
-
-def _immutable_unordered_member(value: Any) -> bool:
-    """Recognize only immutable scalar data and exact immutable containers.
-
-    Unordered mutable members have no stable original-to-copy pairing. Reject
-    them rather than guessing a correspondence or silently accepting shared
-    mutable state. Exact types prevent custom tuple/scalar subclasses from
-    hiding mutable attributes behind an otherwise immutable container.
-    """
-    if type(value) in (str, bytes, int, float, complex, bool, type(None)):
-        return True
-    if type(value) in (tuple, frozenset):
-        return all(_immutable_unordered_member(item) for item in value)
-    return False
-
-
-def strict_copy(module: dspy.Module) -> dspy.Module:
-    """Copy with native DSPy semantics, rejecting unsafe shallow fallbacks.
-
-    Native DSPy may fall back to copying attributes independently. That can share
-    mutable state or split aliases. This validation rejects either outcome rather
-    than returning a program whose trials could mutate the student/prototype.
-
-    Set/frozenset state is supported only for immutable builtin scalar atoms and
-    exact tuples/frozensets recursively containing those atoms. Other unordered
-    members raise TypeError because safe copy correspondence cannot be verified.
-
-    Args:
-        module: Native DSPy student or registered prototype to copy.
-
-    Returns:
-        A native module copy retaining demonstrations, instructions, compilation
-        flags and supported object aliases, isolated from mutable original state.
-
-    Raises:
-        TypeError: Native copying returns a non-module, shares mutable state,
-            splits or merges aliases, or encounters unsupported unordered state.
-    """
-    copied = module.deepcopy()
-    if not isinstance(copied, dspy.Module):
-        raise TypeError("DSPy deepcopy must return a DSPy Module")
-    aliases: dict[int, int] = {}
-    reverse_aliases: dict[int, int] = {}
-
-    def validate(original: Any, clone: Any) -> None:
-        if isinstance(original, (str, bytes, int, float, complex, bool, type(None), type, Enum, PurePath)):
-            return
-        if ismethod(original):
-            validate(original.__self__, clone.__self__)
-            return
-        if isfunction(original) or isbuiltin(original):
-            return
-        old_id, new_id = id(original), id(clone)
-        if old_id in aliases:
-            if aliases[old_id] != new_id:
-                raise TypeError("DSPy copy broke a shared reference; unsupported mutable module state")
-            return
-        if new_id in reverse_aliases and reverse_aliases[new_id] != old_id:
-            raise TypeError("DSPy copy merged distinct mutable references")
-        aliases[old_id] = new_id
-        reverse_aliases[new_id] = old_id
-        if isinstance(original, (set, frozenset)) and not all(_immutable_unordered_member(item) for item in original):
-            raise TypeError(
-                "unsupported mutable unordered module state: set/frozenset members must be immutable "
-                "scalar atoms or exact tuples/frozensets of those atoms"
-            )
-        immutable_container = isinstance(original, (tuple, frozenset))
-        if immutable_container:
-            if isinstance(original, tuple):
-                for value, item in zip(original, clone, strict=True):
-                    validate(value, item)
-        state = dict(_state_items(original))
-        if original is clone and (not immutable_container or state):
-            raise TypeError("DSPy copy retained mutable module state; provide copyable state")
-        if isinstance(original, dict):
-            for (key, value), (new_key, item) in zip(original.items(), clone.items(), strict=True):
-                validate(key, new_key)
-                validate(value, item)
-        elif isinstance(original, list):
-            for value, item in zip(original, clone, strict=True):
-                validate(value, item)
-        copied_state = dict(_state_items(clone))
-        for name, value in state.items():
-            validate(value, copied_state[name])
-
-    validate(module, copied)
-    return copied
 
 
 @dataclass(frozen=True)
@@ -317,13 +203,18 @@ class ComponentRegistry:
             raise ValueError(f"Duplicate component ID: {id!r}")
         if not callable(factory):
             raise TypeError("factory must be callable")
-        try:
-            factory_signature = inspect_signature(factory)
-        except (TypeError, ValueError):
-            factory_signature = None
-        if factory_signature is not None:
+        callables_to_check: list[tuple[Callable[..., Any], tuple[Any, ...]]] = [(factory, ())]
+        if isinstance(factory, type) and issubclass(factory, dspy.Module):
+            # DSPy's metaclass exposes (*args, **kwargs) for module classes, so
+            # the class call signature alone cannot prove zero-argument creation.
+            callables_to_check += [(factory.__new__, (factory,)), (factory.__init__, (factory,))]
+        for callable_to_check, bound_receiver in callables_to_check:
             try:
-                factory_signature.bind()
+                factory_signature = inspect_signature(callable_to_check)
+            except (TypeError, ValueError):
+                continue
+            try:
+                factory_signature.bind(*bound_receiver)
             except TypeError as error:
                 raise TypeError("factory must accept zero arguments") from error
         spec = ComponentSpec(id, signature, factory, description, _freeze(metadata or {}))
@@ -364,9 +255,9 @@ class ComponentRegistry:
         """
         if not isinstance(module, dspy.Module):
             raise TypeError("prototype must be a DSPy Module")
-        prototype = strict_copy(module)
+        prototype = _strict_copy(module)
         return self.register(
-            signature, lambda: strict_copy(prototype), id=id, description=description, metadata=metadata
+            signature, lambda: _strict_copy(prototype), id=id, description=description, metadata=metadata
         )
 
     def find(self, signature: type[dspy.Signature]) -> tuple[ComponentSpec, ...]:
@@ -407,3 +298,124 @@ class ComponentRegistry:
             code and must stay stable throughout a study and its reconstruction.
         """
         return RegistrySnapshot(self.components)
+
+    def clear(self) -> None:
+        """Remove current registrations for an explicit application lifecycle reset.
+
+        Existing snapshots retain their records and portfolios. Clear between
+        independent runs; replay and study resumption still require the original
+        compatible registrations and stable factories.
+        """
+        self._components.clear()
+
+
+_default_registry = ComponentRegistry()
+ModuleClassT = TypeVar("ModuleClassT", bound=type[TypedModule[Any]])
+
+
+def __getattr__(name: str) -> Any:
+    """Warn when callers explicitly request historical state-helper locations."""
+    if name == "strict_copy":
+        warn_legacy(
+            "dspy_structure.registry.strict_copy",
+            "ComponentRegistry.register_module() or resolve_program(); copying is private to dspy_structure.module_state",
+        )
+        return _strict_copy
+    if name == "_state_items":
+        warn_legacy(
+            "dspy_structure.registry._state_items",
+            "native DSPy module APIs; physical state inspection is private to dspy_structure.module_state",
+        )
+        return _module_state_items
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def get_default_registry() -> ComponentRegistry:
+    """Return the package's process-local default component registry.
+
+    The registry begins empty and is populated only by explicit registration or
+    the ``register`` decorator. Importing a module that defines decorated classes
+    runs those registrations; the package performs no scanning or implicit
+    subclass registration. Duplicate IDs, including during reload, remain errors.
+
+    Returns:
+        The same mutable registry object on every call. Applications may use
+        ``clear`` between independent runs or supply isolated registries instead.
+    """
+    return _default_registry
+
+
+@overload
+def register(
+    module_class: ModuleClassT,
+    *,
+    id: str | None = None,
+    description: str = "",
+    metadata: Mapping[str, Any] | None = None,
+    registry: ComponentRegistry | None = None,
+) -> ModuleClassT: ...
+
+
+@overload
+def register(
+    module_class: None = None,
+    *,
+    id: str | None = None,
+    description: str = "",
+    metadata: Mapping[str, Any] | None = None,
+    registry: ComponentRegistry | None = None,
+) -> Callable[[ModuleClassT], ModuleClassT]: ...
+
+
+def register(
+    module_class: ModuleClassT | None = None,
+    *,
+    id: str | None = None,
+    description: str = "",
+    metadata: Mapping[str, Any] | None = None,
+    registry: ComponentRegistry | None = None,
+) -> ModuleClassT | Callable[[ModuleClassT], ModuleClassT]:
+    """Register a concrete TypedModule class, preserving the original class.
+
+    Use bare ``@register`` or configure ``@register(id="stable_id")``. The exact
+    nominal contract comes from the concrete generic class declaration. The class
+    is stored as a zero-argument factory; decoration never instantiates a module,
+    calls forward, or wraps native execution. Subclasses are not auto-registered.
+
+    Args:
+        module_class: Concrete TypedModule subclass for bare decoration. Leave
+            None, the default, when requesting a configured decorator.
+        id: Optional registry-wide implementation ID. None derives
+            ``module_class.__module__ + "." + module_class.__qualname__``.
+            An explicit nonempty ID is recommended for stability across renames.
+        description: Optional implementation description; defaults to empty.
+        metadata: Optional copied/frozen application information; defaults to an
+            empty mapping through normal registry registration.
+        registry: Explicit isolated ComponentRegistry, or None to use the
+            process-local singleton returned by ``get_default_registry``.
+
+    Returns:
+        The same class object for bare decoration, or a decorator returning that
+        same class object when called with configuration only.
+
+    Raises:
+        TypeError: The target is not a class with a concrete valid TypedModule
+            contract, its constructor requires arguments, or registry is invalid.
+        ValueError: The implementation ID is invalid or already registered. IDs
+            are never silently replaced, including when decorated code reloads.
+    """
+    if registry is not None and not isinstance(registry, ComponentRegistry):
+        raise TypeError("registry must be a ComponentRegistry")
+
+    def decorate(candidate: ModuleClassT) -> ModuleClassT:
+        if not isinstance(candidate, type):
+            raise TypeError("register requires a concrete TypedModule subclass")
+        signature = typed_contract(candidate)
+        if signature is None:
+            raise TypeError("register requires a concrete TypedModule subclass")
+        component_id = id if id is not None else f"{candidate.__module__}.{candidate.__qualname__}"
+        target = get_default_registry() if registry is None else registry
+        target.register(signature, candidate, id=component_id, description=description, metadata=metadata)
+        return candidate
+
+    return decorate if module_class is None else decorate(module_class)

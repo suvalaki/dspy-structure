@@ -1,214 +1,128 @@
-"""Establish declared or statically forwarded nominal DSPy module contracts.
+"""Establish native and TypedModule nominal DSPy module contracts.
 
-Declarations take precedence over restricted nonexecuting forwarding inference.
+Deprecated declarations and forwarding inference are lazy compatibility adapters.
 This module neither acquires implementations nor instantiates candidate factories.
 """
 
-import ast
 import inspect
 import sys
-from types import FunctionType, GetSetDescriptorType, MemberDescriptorType
-from typing import Annotated, Any, get_args, get_origin, get_type_hints
+from collections import deque
+from collections.abc import Callable
+from dataclasses import dataclass
+from types import FunctionType, ModuleType
+from typing import Annotated, Any, get_origin
 
 import dspy
 
-from dspy_structure.static_inference import StaticInferenceError, infer_forward_contract
+from dspy_structure.choice import ModuleChoice
+from dspy_structure.errors import ContractError
+from dspy_structure.module_state import StateInspectionError, instance_state
+from dspy_structure.policy import _fixed_policy
 from dspy_structure.typed_module import typed_contract
 
 
 def get_contract(module: dspy.Module) -> type[dspy.Signature] | None:
-    """Read native or generic contracts without schema or name inference.
+    """Read canonical native/TypedModule contracts and validate legacy duplicates.
 
     Args:
-        module: Native module or composite declaring a signature attribute or
-            a concrete ``TypedModule[Signature]`` class base.
+        module: Native Predict/ModuleChoice occurrence or a TypedModule composite.
 
     Returns:
-        The exact DSPy signature class, or None when no contract is declared.
-        A ChainOfThought's generated predictor
-        signature does not identify its original external contract.
+        The exact nominal DSPy signature class, or None when undeclared. Legacy
+        non-native .signature declarations remain readable with a warning.
 
     Raises:
         TypeError: A generic contract is unresolved or invalid.
-        ValueError: Generic and exposed signature declarations conflict.
+        ValueError: Generic and exposed legacy declarations conflict.
     """
-    signature = inspect.getattr_static(module, "signature", None)
     generic = typed_contract(module)
+    signature = inspect.getattr_static(module, "signature", None)
     if isinstance(signature, type) and issubclass(signature, dspy.Signature):
+        if not isinstance(module, (dspy.Predict, ModuleChoice)):
+            from dspy_structure.legacy_contracts import composite_contract
+
+            signature = composite_contract(module)
         if generic is not None and generic is not signature:
             raise ValueError("TypedModule and signature attribute declare conflicting nominal contracts")
         return signature
     return generic
 
 
-def _declares_annotated(hint: Any, globalns: dict[str, Any], localns: dict[str, Any]) -> bool:
-    """Recognize explicit Annotated syntax without evaluating annotations."""
+def _looks_annotated(hint: Any, owner: type, globalns: dict[str, Any]) -> bool:
     if get_origin(hint) is Annotated:
         return True
-    while isinstance(hint, str):
-        try:
-            expression = ast.parse(hint, mode="eval").body
-        except SyntaxError:
+    if type(hint) is not str:
+        return False
+    text = hint.strip().strip("\"'")
+    prefix = text.split("[", 1)[0].strip()
+    names = prefix.split(".")
+    if names[-1] == "Annotated":
+        return True
+    if not all(name.isidentifier() for name in names):
+        return False
+    localns = {**vars(owner), owner.__name__: owner}
+    value = localns.get(names[0], globalns.get(names[0]))
+    for name in names[1:]:
+        if type(value) is not ModuleType and not isinstance(value, type):
             return False
-        if isinstance(expression, ast.Constant) and isinstance(expression.value, str):
-            hint = expression.value
-            continue
-        if not isinstance(expression, ast.Subscript):
-            return False
-        target = expression.value
-        if isinstance(target, ast.Name):
-            return target.id == "Annotated" or localns.get(target.id, globalns.get(target.id)) is Annotated
-        return isinstance(target, ast.Attribute) and target.attr == "Annotated"
-    return False
+        value = inspect.getattr_static(value, name, None)
+    return value is Annotated or get_origin(value) is Annotated
 
 
 def attribute_contracts(module: dspy.Module) -> dict[str, type[dspy.Signature]]:
-    """Read inherited class-level ``Annotated[dspy.Module, Signature]`` hints.
-
-    Args:
-        module: Native parent module whose class annotations are inspected.
-
-    Returns:
-        Attribute names mapped to exact nominal signature classes. Module
-        subclasses are valid annotation bases. Plain module type hints, unrelated
-        unresolved annotations and Annotated metadata containing no DSPy signature
-        are ignored. Each inherited hint resolves in its declaring class's module.
-
-    Raises:
-        TypeError: An intended Annotated declaration cannot be resolved, contains
-            multiple DSPy signatures, or annotates a non-module base with a
-            DSPy contract.
-    """
-    declarations: dict[str, tuple[type[Any], Any]] = {}
-    for owner in reversed(type(module).__mro__):
-        for name, hint in vars(owner).get("__annotations__", {}).items():
-            if not isinstance(name, str):
-                raise TypeError("Class annotation names must be strings")
-            declarations[name] = (owner, hint)
-    contracts = {}
-    for name, (owner, raw_hint) in declarations.items():
+    """Read deprecated parent annotations only when contract metadata is present."""
+    for owner in type(module).__mro__:
         namespace = sys.modules.get(owner.__module__)
         globalns = vars(namespace) if namespace is not None else {}
-        localns = {**vars(owner), owner.__name__: owner}
+        annotations = vars(owner).get("__annotations__", {})
+        if any(
+            not isinstance(name, str) or _looks_annotated(hint, owner, globalns) for name, hint in annotations.items()
+        ):
+            from dspy_structure.legacy_contracts import attribute_contracts as legacy_attributes
 
-        def annotated_attribute():
-            pass
-
-        annotated_attribute.__annotations__ = {"return": raw_hint}
-        try:
-            hint = get_type_hints(annotated_attribute, globalns=globalns, localns=localns, include_extras=True)[
-                "return"
-            ]
-        except (NameError, TypeError, SyntaxError) as error:
-            if _declares_annotated(raw_hint, globalns, localns):
-                raise TypeError(f"Cannot resolve class annotations for {owner.__qualname__}.{name}") from error
-            continue
-        if get_origin(hint) is not Annotated:
-            continue
-        base, *metadata = get_args(hint)
-        signatures = [item for item in metadata if isinstance(item, type) and issubclass(item, dspy.Signature)]
-        if not signatures:
-            continue
-        if len(signatures) != 1:
-            raise TypeError(f"Attribute {name!r} declares multiple DSPy signature contracts")
-        if not isinstance(base, type) or not issubclass(base, dspy.Module):
-            raise TypeError(f"Attribute {name!r} must annotate a DSPy Module to declare a signature contract")
-        contracts[name] = signatures[0]
-    return contracts
+            return legacy_attributes(module)
+    return {}
 
 
 def forward_contract(module: dspy.Module, path: str) -> type[dspy.Signature] | None:
-    """Read an explicit ``Annotated[Prediction, Signature]`` return contract."""
+    """Read a deprecated Annotated return declaration only when one is present."""
     forward = inspect.getattr_static(module, "forward", None)
     if not isinstance(forward, FunctionType):
         return None
-    annotation = forward.__annotations__.get("return")
-    if annotation is None:
-        return None
-
-    def return_annotation():
-        pass
-
-    return_annotation.__annotations__ = {"return": annotation}
     owner = next(
         (cls for cls in type(module).__mro__ if vars(cls).get("forward") is forward),
         type(module),
     )
-    localns = {**vars(owner), owner.__name__: owner}
-    try:
-        hint = get_type_hints(return_annotation, globalns=forward.__globals__, localns=localns, include_extras=True)[
-            "return"
-        ]
-    except (NameError, TypeError, SyntaxError) as error:
-        if _declares_annotated(annotation, forward.__globals__, localns):
-            raise StaticInferenceError(path, "Cannot resolve the declared forward return contract") from error
-        return None
-    if get_origin(hint) is not Annotated:
-        return None
-    base, *metadata = get_args(hint)
-    signatures = [item for item in metadata if isinstance(item, type) and issubclass(item, dspy.Signature)]
-    if not signatures:
-        return None
-    if len(signatures) != 1 or not isinstance(base, type) or not issubclass(base, dspy.Prediction):
-        raise StaticInferenceError(path, "Use exactly one signature in Annotated[dspy.Prediction, Signature]")
-    return signatures[0]
+    if _looks_annotated(forward.__annotations__.get("return"), owner, forward.__globals__):
+        from dspy_structure.legacy_contracts import forward_contract as legacy_return
+
+        return legacy_return(module, path)
+    return None
 
 
-def discover_contracts(
+@dataclass(frozen=True)
+class ContractAnalysis:
+    """Compilation-local contracts and the active analysis frontier."""
+
+    contracts: dict[int, type[dspy.Signature]]
+    nodes: tuple[tuple[str, dspy.Module], ...]
+
+
+def _analyze_contracts(
     student: dspy.Module,
     *,
     infer: bool = False,
     root_contract: type[dspy.Signature] | None = None,
     path: str = "root",
-) -> dict[int, type[dspy.Signature]]:
-    """Collect native and annotated contracts before any module is replaced.
-
-    The prepass merges aliases by object identity so an annotation on a later
-    reference applies at the first canonical occurrence. Native traversal visits
-    compiled submodules too. It creates no modules and changes no student state.
-
-    Args:
-        student: Native DSPy module graph to inspect.
-        infer: Require a contract for every discovered module, inferring missing
-            composites through restricted source analysis. False reads declarations only.
-        root_contract: Asserted external contract of a selected registered factory
-            result. Its root implementation does not require source inference.
-        path: Diagnostic path prefix, including the active candidate branch.
-
-    Returns:
-        Module object IDs mapped to their exact declared signature classes.
-        IDs are compilation-local lookup keys, never persisted parameter names.
-
-    Raises:
-        TypeError: The student is not a DSPy module, annotations are invalid,
-            or an annotated attribute is missing, class-owned, or not a module.
-        ValueError: Native or aliased annotations declare conflicting nominal
-            contracts for the same module object.
-        StaticInferenceError: Strict analysis cannot establish a module contract
-            without executing forward, or encounters recursive forwarding.
-    """
+    stop_at: Callable[[dspy.Module, type[dspy.Signature] | None], bool] | None = None,
+) -> ContractAnalysis:
     if not isinstance(student, dspy.Module):
         raise TypeError("student must be a DSPy Module")
-    contracts = {}
-    named_nodes = []
-    # Native traversal yields a module before reading its state. Validate that
-    # access first, and call the native method unbound to avoid application lookup.
-    for name, module in dspy.Module.named_sub_modules(student, skip_compiled=False):
-        if not isinstance(module, dspy.Module):
-            continue
-        module_path = path + name.removeprefix("self")
-        if infer:
-            lookup = inspect.getattr_static(type(module), "__getattribute__", None)
-            if lookup is not object.__getattribute__ and lookup is not inspect.getattr_static(
-                dspy.Module, "__getattribute__"
-            ):
-                raise StaticInferenceError(module_path, "Custom module attribute lookup prevents static traversal")
-            state = inspect.getattr_static(type(module), "__dict__", None)
-            if not isinstance(state, (GetSetDescriptorType, MemberDescriptorType)):
-                raise StaticInferenceError(module_path, "Custom module state descriptors prevent static traversal")
-        named_nodes.append((module_path, module))
-    nodes = [module for _, module in named_nodes]
-    paths = {id(module): name for name, module in named_nodes}
+    contracts: dict[int, type[dspy.Signature]] = {}
+    paths: dict[int, str] = {id(student): path}
+    errors: dict[int, Exception] = {}
+    declared: set[int] = set()
+    children: dict[int, list[tuple[str, dspy.Module]]] = {}
 
     def merge(module: dspy.Module, signature: type[dspy.Signature]) -> None:
         previous = contracts.get(id(module))
@@ -218,55 +132,171 @@ def discover_contracts(
             )
         contracts[id(module)] = signature
 
-    for module in nodes:
+    def declarations(module: dspy.Module, module_path: str) -> None:
+        if id(module) in declared:
+            return
+        if infer:
+            # Even a replacement/opaque frontier node will be copied. Validate
+            # its own physical storage before stopping, without reading children.
+            try:
+                instance_state(module, require_native_lookup=True)
+            except StateInspectionError as error:
+                raise ContractError(module_path, str(error)) from error
+        declared.add(id(module))
+        paths.setdefault(id(module), module_path)
         selected_root = module is student and root_contract is not None
         generic = typed_contract(module) if selected_root else None
-        if selected_root and generic is not None:
-            # Registration asserts arbitrary native implementation behavior, but
-            # must not override an explicit generic declaration on a typed root.
-            declared = get_contract(module)
-            if declared is not None:
-                merge(module, declared)
-        signature = root_contract if module is student and root_contract is not None else get_contract(module)
-        if signature is not None:
-            merge(module, signature)
+        if not selected_root or generic is not None:
+            signature = get_contract(module)
+            if signature is not None:
+                merge(module, signature)
+        if selected_root:
+            merge(module, root_contract)
         if infer and (not selected_root or generic is not None):
-            declared_return = forward_contract(module, paths[id(module)])
-            if declared_return is not None:
-                merge(module, declared_return)
-    for module in nodes:
+            signature = forward_contract(module, module_path)
+            if signature is not None:
+                merge(module, signature)
+
+    def policy(module: dspy.Module) -> bool | None:
+        try:
+            return _fixed_policy(module)
+        except StateInspectionError as error:
+            raise ContractError(paths.get(id(module), path), str(error)) from error
+
+    def stopped(module: dspy.Module) -> bool:
+        if policy(module) is False:
+            return True
+        if module is student and root_contract is not None:
+            return False
+        return stop_at is not None and stop_at(module, contracts.get(id(module)))
+
+    def direct_children(module: dspy.Module, module_path: str) -> list[tuple[str, dspy.Module]]:
+        try:
+            state = instance_state(module, require_native_lookup=infer)
+        except TypeError as error:
+            raise ContractError(module_path, str(error)) from error
         for name, signature in attribute_contracts(module).items():
-            if name not in vars(module):
+            if name not in state:
                 raise TypeError(f"Annotated module attribute {name!r} must be initialized on the instance")
-            child = vars(module)[name]
+            child = state[name]
             if not isinstance(child, dspy.Module):
                 raise TypeError(f"Annotated module attribute {name!r} must contain a DSPy Module")
             merge(child, signature)
-    if infer:
-        active: set[int] = set()
+        result = []
+        seen: set[int] = set()
 
-        def determine(module: dspy.Module, module_path: str) -> type[dspy.Signature]:
-            known = contracts.get(id(module))
-            if known is not None:
-                return known
-            # Static target paths can reach an existing native module through
-            # plain object state outside native module traversal. Read its own
-            # declaration before considering any source inference.
-            if id(module) not in paths:
-                declared = get_contract(module) or forward_contract(module, module_path)
-                if declared is not None:
-                    merge(module, declared)
-                    return declared
-            if id(module) in active:
-                raise StaticInferenceError(module_path, "Recursive forwarding has no declared nominal contract")
-            active.add(id(module))
-            try:
-                signature = infer_forward_contract(module, path=module_path, contract_for=determine)
-                merge(module, signature)
-                return signature
-            finally:
-                active.remove(id(module))
+        def collect(value: Any, current_path: str) -> None:
+            if isinstance(value, dspy.Module):
+                result.append((current_path, value))
+                return
+            if id(value) in seen:
+                return
+            seen.add(id(value))
+            if isinstance(value, (list, tuple)):
+                items = list.__iter__(value) if isinstance(value, list) else tuple.__iter__(value)
+                for index, item in enumerate(items):
+                    collect(item, current_path + f"[{index}]")
+            elif isinstance(value, dict):
+                for key, item in dict.items(value):
+                    label = str(key) if type(key) in (str, int, bool) else "unsupported-key"
+                    collect(item, current_path + "[" + label + "]")
 
-        for module_path, module in named_nodes:
-            determine(module, module_path)
-    return contracts
+        for name, value in state.items():
+            if type(name) is not str:
+                raise TypeError("Module state attribute names must be native strings")
+            collect(value, module_path + "." + name)
+        return result
+
+    # Collect only declaration metadata before inference. This lets annotations on
+    # later aliases determine the canonical first occurrence. Errors below a
+    # subsequently replaced boundary are deferred and never become active errors.
+    queue = deque([(path, student)])
+    seen: set[int] = set()
+    while queue:
+        module_path, module = queue.popleft()
+        if id(module) in seen:
+            continue
+        seen.add(id(module))
+        try:
+            declarations(module, module_path)
+            if stopped(module):
+                continue
+            children[id(module)] = direct_children(module, module_path)
+            queue.extend(children[id(module)])
+        except (TypeError, ValueError) as error:
+            errors[id(module)] = error
+
+    active: set[int] = set()
+
+    def determine(module: dspy.Module, module_path: str) -> type[dspy.Signature] | None:
+        if id(module) in errors:
+            raise errors[id(module)]
+        declarations(module, module_path)
+        known = contracts.get(id(module))
+        if known is not None or not infer or policy(module) is not None:
+            return known
+        if id(module) in active:
+            raise ContractError(module_path, "Recursive forwarding has no declared nominal contract")
+        active.add(id(module))
+
+        def require_contract(delegate: dspy.Module, delegate_path: str) -> type[dspy.Signature]:
+            signature = determine(delegate, delegate_path)
+            if signature is None:
+                raise ContractError(delegate_path, "Fixed forwarding target has no declared nominal contract")
+            return signature
+
+        try:
+            from dspy_structure.legacy_contracts import infer_contract
+
+            signature = infer_contract(module, path=module_path, contract_for=require_contract)
+            merge(module, signature)
+            return signature
+        finally:
+            active.remove(id(module))
+
+    nodes = []
+    queue = deque([(path, student)])
+    seen.clear()
+    while queue:
+        module_path, module = queue.popleft()
+        if id(module) in seen:
+            continue
+        seen.add(id(module))
+        determine(module, module_path)
+        nodes.append((module_path, module))
+        if not stopped(module):
+            queue.extend(children.get(id(module), ()))
+    return ContractAnalysis(contracts, tuple(nodes))
+
+
+def discover_contracts(
+    student: dspy.Module,
+    *,
+    infer: bool = False,
+    root_contract: type[dspy.Signature] | None = None,
+    path: str = "root",
+    stop_at: Callable[[dspy.Module, type[dspy.Signature] | None], bool] | None = None,
+) -> dict[int, type[dspy.Signature]]:
+    """Read nominal contracts with optional boundary-aware strict inference.
+
+    Args:
+        student: Native DSPy graph to inspect without constructing alternatives.
+        infer: Infer missing active contracts with restricted source analysis.
+            False reads explicit declarations only. Explicitly fixed nodes may
+            omit their own contract while retaining analysis of their children.
+        root_contract: Registration's asserted external contract for an already
+            selected factory root. Its children are still analyzed unless opaque.
+        path: Diagnostic path prefix, including a selected candidate branch.
+        stop_at: Optional predicate stopping at replacement boundaries. The root
+            with root_contract bypasses this predicate because it is selected.
+
+    Returns:
+        Compilation-local object IDs mapped to exact nominal signature classes.
+        Later alias annotations are merged before inference of active modules.
+
+    Raises:
+        TypeError: Active declarations or structural attributes are invalid.
+        ValueError: Active declarations disagree on a nominal contract.
+        ContractError: An active contract cannot be inferred safely.
+    """
+    return _analyze_contracts(student, infer=infer, root_contract=root_contract, path=path, stop_at=stop_at).contracts

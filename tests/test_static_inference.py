@@ -1,12 +1,14 @@
 """Safe direct-forward inference without running program or model code."""
 
 import inspect
+import warnings
 from functools import wraps
 
 import dspy
 import pytest
 
-from dspy_structure.static_inference import StaticInferenceError, infer_forward_contract
+from dspy_structure.errors import ContractError, LegacyAPIWarning
+from dspy_structure.static_inference import infer_forward_contract
 
 
 class Contract(dspy.Signature):
@@ -82,7 +84,15 @@ def infer(module, callback=None):
         def callback(delegate, path):
             return delegate.signature
 
-    return infer_forward_contract(module, path="root.wrapper", contract_for=callback)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", LegacyAPIWarning)
+        try:
+            result = infer_forward_contract(module, path="root.wrapper", contract_for=callback)
+        except ContractError:
+            assert not caught
+            raise
+    assert any("Static forwarding contract inference" in str(item.message) for item in caught)
+    return result
 
 
 @pytest.mark.parametrize(
@@ -213,11 +223,11 @@ class DynamicGetattr(Direct):
     ],
 )
 def test_unsupported_forwarding_fails_explicitly_before_execution(module_type, reason):
-    with pytest.raises(StaticInferenceError, match=reason) as caught:
+    with pytest.raises(ContractError, match=reason) as caught:
         infer(module_type())
     assert caught.value.path == "root.wrapper"
     assert module_type.__qualname__ in caught.value.reason
-    assert "Annotated contract" in str(caught.value)
+    assert "TypedModule[Signature]" in str(caught.value)
 
 
 def test_property_target_is_not_evaluated():
@@ -229,7 +239,7 @@ def test_property_target_is_not_evaluated():
         def forward(self, x):
             return self.child(x=x)
 
-    with pytest.raises(StaticInferenceError, match="descriptors or properties"):
+    with pytest.raises(ContractError, match="descriptors or properties"):
         infer(PropertyTarget())
 
 
@@ -240,17 +250,17 @@ def test_custom_nested_attribute_lookup_is_not_evaluated():
 
     module = Nested()
     module.holder = Holder()
-    with pytest.raises(StaticInferenceError, match="custom attribute lookup"):
+    with pytest.raises(ContractError, match="custom attribute lookup"):
         infer(module)
 
 
 def test_nonmodule_callback_target_and_missing_instance_attribute_rejected():
     module = Direct()
     module.child = lambda **kwargs: None
-    with pytest.raises(StaticInferenceError, match="not a native DSPy module"):
+    with pytest.raises(ContractError, match="not a native DSPy module"):
         infer(module)
     del module.child
-    with pytest.raises(StaticInferenceError, match="existing instance attributes"):
+    with pytest.raises(ContractError, match="existing instance attributes"):
         infer(module)
 
 
@@ -261,10 +271,10 @@ def test_indexing_custom_containers_and_missing_keys_is_not_guessed():
 
     module = Indexed()
     module.parts = CustomList(module.parts)
-    with pytest.raises(StaticInferenceError, match="plain list"):
+    with pytest.raises(ContractError, match="plain list"):
         infer(module)
     module.parts = []
-    with pytest.raises(StaticInferenceError, match="existing module"):
+    with pytest.raises(ContractError, match="existing module"):
         infer(module)
 
 
@@ -277,14 +287,14 @@ def test_async_and_nonfunction_forward_rejected():
         forward = None
 
     for module in (AsyncForward(), Nonfunction()):
-        with pytest.raises(StaticInferenceError, match="ordinary synchronous Python method"):
+        with pytest.raises(ContractError, match="ordinary synchronous Python method"):
             infer(module)
 
 
 def test_instance_override_and_decorator_rejected():
     module = Direct()
     module.forward = lambda **kwargs: None
-    with pytest.raises(StaticInferenceError, match="instance-level forward"):
+    with pytest.raises(ContractError, match="instance-level forward"):
         infer(module)
 
     def decorate(function):
@@ -299,7 +309,7 @@ def test_instance_override_and_decorator_rejected():
         def forward(self, x):
             return self.child(x=x)
 
-    with pytest.raises(StaticInferenceError, match="decorated forward"):
+    with pytest.raises(ContractError, match="decorated forward"):
         infer(Decorated())
 
 
@@ -308,19 +318,19 @@ def test_unavailable_source_is_an_explicit_failure(monkeypatch):
         raise OSError("source unavailable")
 
     monkeypatch.setattr(inspect, "getsource", unavailable)
-    with pytest.raises(StaticInferenceError, match="source is unavailable"):
+    with pytest.raises(ContractError, match="source is unavailable"):
         infer(Direct())
 
 
 def test_invalid_contract_callback_and_cycle_failure_propagate():
-    with pytest.raises(StaticInferenceError, match="did not return a native DSPy signature"):
+    with pytest.raises(ContractError, match="did not return a native DSPy signature"):
         infer(Direct(), lambda module, path: None)
-    cycle_error = StaticInferenceError("root.cycle", "cyclic forwarding contracts")
+    cycle_error = ContractError("root.cycle", "cyclic forwarding contracts")
 
     def cycle(module, path):
         raise cycle_error
 
-    with pytest.raises(StaticInferenceError) as caught:
+    with pytest.raises(ContractError) as caught:
         infer(Direct(), cycle)
     assert caught.value is cycle_error
 
@@ -330,7 +340,7 @@ def test_conflicting_input_annotation_fails_without_forward_execution():
         def forward(self, x: str):
             return self.child(x=x)
 
-    with pytest.raises(StaticInferenceError, match="input annotation conflicts"):
+    with pytest.raises(ContractError, match="input annotation conflicts"):
         infer(WrongInputType())
 
 
@@ -340,7 +350,7 @@ def test_unresolvable_input_annotation_fails_closed():
             return self.child(x=x)
 
     MissingInputType.forward.__annotations__["x"] = "UnavailableInputType"
-    with pytest.raises(StaticInferenceError, match="input annotation cannot be resolved"):
+    with pytest.raises(ContractError, match="input annotation cannot be resolved"):
         infer(MissingInputType())
 
 
@@ -349,7 +359,7 @@ def test_annotated_kwargs_forwarding_is_explicitly_unsupported():
         def forward(self, **kwargs: int):
             return self.child(**kwargs)
 
-    with pytest.raises(StaticInferenceError, match="annotated kwargs forwarding"):
+    with pytest.raises(ContractError, match="annotated kwargs forwarding"):
         infer(AnnotatedMapping())
 
 
@@ -369,7 +379,7 @@ def test_slots_target_is_rejected_without_descriptor_evaluation():
     module = Nested()
     module.holder = Holder()
     module.holder.child = Delegate()
-    with pytest.raises(StaticInferenceError, match="descriptors or properties"):
+    with pytest.raises(ContractError, match="descriptors or properties"):
         infer(module)
 
 
@@ -379,7 +389,7 @@ def test_custom_signature_override_rejected():
             return self.child(x=x)
 
     CustomSignature.forward.__signature__ = inspect.Signature()
-    with pytest.raises(StaticInferenceError, match="custom forward signature metadata"):
+    with pytest.raises(ContractError, match="custom forward signature metadata"):
         infer(CustomSignature())
 
 
@@ -395,7 +405,7 @@ def test_decorator_without_wraps_and_aliased_methods_are_rejected():
         def forward(self, x):
             return self.child(x=x)
 
-    with pytest.raises(StaticInferenceError, match="decorated or aliased"):
+    with pytest.raises(ContractError, match="decorated or aliased"):
         infer(Decorated())
 
 

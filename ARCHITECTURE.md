@@ -1,6 +1,34 @@
 # DSPy Structural Optimizer — architecture
 
-Version 1.0 · Design baseline · Proposed, not implemented
+Version 1.0 · Current architecture · Implemented
+
+2026-11-27 deprecation amendment: native predictor signatures and
+`TypedModule[Signature]` are the canonical contract interfaces. Composite
+signature attributes, Annotated contracts and successful source inference are
+lazy compatibility adapters that emit `LegacyAPIWarning`, scheduled for removal
+in the next breaking release. `ContractError` replaces the old exception name.
+Compiler session bookkeeping is private; old methods and helper/metadata imports warn
+and delegate during migration. Explicit registries, `ModuleChoice`, `fixed`,
+`resolve_program`, native Optuna hooks and documented extension protocols remain
+supported. Canonical programs and examples must run with legacy warnings treated
+as errors. The migration guide supersedes the earlier inference recipes below.
+
+2026-11-27 review-fix amendment: contract metadata and replacement policy are
+separate. Optional fixed occurrence metadata protects a node or atomic subtree;
+ordinary typed/decorated discovery remains the common path. Safe module-state
+access/copying and contract declaration merging are shared internal utilities.
+A private compilation session holds a frozen registry for optimization and replay.
+Pure resolve_program materializes selections without scoring. Selected native
+branches are installed before semantic context is read. Stable enrichment records
+are distinct from private resolver/session plumbing; no new execution model exists.
+
+Latest user amendment: opt-in ``@register`` decorators can populate the package's
+process-local ComponentRegistry from concrete TypedModule generic contracts.
+StructuralOptimizer uses it when no explicit registry is supplied. Explicit
+registries remain isolated. Normal Python imports execute registration; no
+package scanning or runtime routing is introduced. Each optimizer retains the
+snapshot bound to its study, and clearing the mutable registry preserves earlier snapshots and
+compiled programs. Decorators return the native class unchanged.
 
 Latest user amendment: ``TypedModule[Signature]`` is the explicit generic contract
 interface for custom composites. It inherits native DSPy behavior unchanged;
@@ -13,17 +41,16 @@ or automatic portfolio acquisition is added.
 Implementation update, 2026-11-26: the package is implemented. The user has
 clarified that automatic discovery of choice locations in ordinary typed DSPy
 programs is the high-level interface; explicit ModuleChoice is the lower-level
-interface. Both feed the same native resolver. Registry acquisition remains
-manual. See the amendment at the top of SPEC.md and the executable documentation
+interface. Both feed the same native resolver. Registry enrollment remains
+explicit. See the amendment at the top of SPEC.md and the executable documentation
 under docs/ for the current API and supported contract declarations.
 
-Further user amendment: automatic mode now establishes missing composite contracts
-through a restricted static forwarding analysis. Unsupported or ambiguous modules
-fail with StaticInferenceError before evaluation; forward is never probed. This
-is a source-reading adapter feeding the existing resolver, not an execution IR.
+The earlier restricted static forwarding recognizer now exists only for deprecated
+compatibility. Unknown active contracts fail with ContractError before evaluation;
+forward is never probed. Canonical typed programs do not load this source adapter.
 Declared/registered contracts remain assertions of external compatibility.
 
-This document explains the architecture and its rationale. `SPEC.md` is the normative code specification, `GOAL.md` defines acceptance, and `PLAN.md` defines the implementation sequence. All proposed API names are extension interfaces, not assertions that they already exist upstream.
+This document explains the architecture and its rationale. `SPEC.md` is the normative code specification, `GOAL.md` defines acceptance, and `PLAN.md` defines the implementation sequence. Package API names describe this extension; upstream behavior is verified by executable integration tests.
 
 ## 1. Objective
 
@@ -39,7 +66,8 @@ The research hypothesis is that native DSPy decision-model probability evidence 
 flowchart TD
     Manual[Explicit registration] --> Registry[ComponentRegistry]
     Future[Future discovery and config loaders] -.-> Registry
-    Student[Native DSPy student with ModuleChoice] --> Resolver[Recursive module resolver]
+    Student[Native predictors and TypedModule composites] --> Resolver[Recursive module resolver]
+    Explicit[Optional ModuleChoice controls] --> Resolver
     Registry --> Resolver
     Optimizer[StructuralOptimizer] --> Resolver
     Optimizer --> Study[Optuna Study]
@@ -71,6 +99,13 @@ flowchart TD
 The registry is the boundary for future discovery/configuration adapters. An immutable snapshot fixes eligible portfolios for the duration of a study. The application controls registration, resources and candidate semantics.
 
 ### Composition
+
+Native predictor signatures and `TypedModule[Signature]` composite declarations
+establish exact nominal contracts before evaluation. Each active registered
+contract becomes a structural choice, including children introduced by selected
+alternatives. `fixed` separately controls replacement of a node or atomic subtree.
+The lower-level placeholder below adds restrictions and explicit sharing to that
+same resolver.
 
 `ModuleChoice` is a native `dspy.Module` placeholder that holds the required signature, optional eligible IDs and optional shared key. It does not hold instantiated alternatives. Ordinary DSPy modules may contain these placeholders and ordinary fixed submodules. Unresolved placeholders fail if executed.
 
@@ -164,8 +199,8 @@ No new program IR, execution runtime, model client, mutation engine, history ser
 
 Match the actual pinned DSPy upstream style, Ruff settings and relevant pre-commit/type-checking conventions. Use deterministic pytest unit and real-library integration tests by default offline, mock external provider boundaries only as needed, and enforce at least 90% overall statement coverage, 85% overall branch coverage and 85% statement coverage per substantive module. The numerical thresholds are project requirements, not a claim about DSPy's thresholds. Follow SPEC.md for detailed quality requirements and GOAL.md for the acceptance gates. No claim of superior search performance without real measurements.
 
-## 10. Risks and decisions still to validate
+## 10. Verified integration and remaining limits
 
-Compatibility spikes must establish actual pinned DSPy/Optuna API behavior: module copying and reference sharing, dynamic Choice probability extraction in both supported routes, metric-call accounting under native evaluation, and reconstruction/save/load with subsequent native optimizer compatibility. The design was based on upstream documentation/source review, not an executed combined prototype.
+Executable compatibility tests establish pinned DSPy/Optuna behavior for module copying and reference sharing, dynamic Choice probability extraction in both supported routes, metric-call accounting under native evaluation, and reconstruction/save/load with subsequent native optimizer compatibility. Both decision routes use mocked provider HTTP boundaries in offline tests. Live semantic quality and provider availability have not been measured; no positive research result is required or claimed. See IMPLEMENTATION_STATUS.md and evidence/ for actual results and supported boundaries.
 
-Provisional engineering defaults (not independently user-selected): standalone package designed for upstream compatibility; native TPE if unspecified; history window 20 plus best; 20/50/100 full-evaluation auto presets; sequential architecture trials; explicit failure on invalid probability evidence; finite recursion limits; one scalar maximized objective. See SPEC.md for exact normative behavior, and validate or document any necessary deviations before implementation.
+Implemented engineering defaults: standalone package designed for upstream compatibility; native TPE if unspecified; history window 20 plus best; 20/50/100 full-evaluation auto presets; sequential architecture trials; explicit failure on invalid probability evidence; finite recursion limits; one scalar maximized objective. See SPEC.md for exact normative behavior. Application factories, external resources, task correctness and compatible replay conditions remain application responsibilities.

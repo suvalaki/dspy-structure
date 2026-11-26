@@ -15,14 +15,14 @@ StructuralOptimizer construction
      - Default
      - Meaning and interactions
    * - ``registry``
-     - Required
-     - Explicit fixed implementations keyed by exact signature class; snapshotted per compile.
+     - ``None``
+     - Use the package registry populated by explicit decorators/registrations. An explicit ComponentRegistry stays isolated and is never merged. Frozen when the optimizer first binds its study.
    * - ``metric`` / ``scoring``
      - Exactly one required
      - Whole-program native metric or custom strategy with a positive declared call bound.
    * - ``auto_discover``
      - ``True``
-     - Establish ordinary module contracts from metadata, then restricted static forwarding inference. Unknown contracts fail before execution. False resolves only explicit placeholders.
+     - Discover choices from native predictors and TypedModule contracts. Unknown active contracts fail before execution; deprecated compatibility routes warn. False resolves only explicit placeholders.
    * - ``sampler``
      - Native TPE
      - Supply Random, TPE or DecisionSampler. Conflicts with a supplied study.
@@ -59,32 +59,21 @@ exclusive. None measures LM requests, tokens, dollars or hard wall-clock time.
 Native task failures can consume zero metric calls. A default finite attempt cap
 prevents endlessly evaluating zero-call failures.
 
-Automatic contracts and inference
----------------------------------
+Canonical contracts and compatibility
+--------------------------------------
 
-Automatic mode uses a concrete ``TypedModule[Signature]`` or native/module ``signature`` first, class-level
-``Annotated[dspy.Module, Signature]`` occurrence metadata next, and a
-``forward`` return annotation of ``Annotated[dspy.Prediction, Signature]`` next.
-Contradictions are errors; these declarations do not enable schema/name matching.
-For still-undetermined composites, restricted AST inference accepts an unchanged
-direct delegated return, or a delegated-call assignment immediately returned by
-name. Inputs must be passed by their original keywords without renaming,
-calculation or defaults. A pure unchanged ``**kwargs`` passthrough is supported.
+Native ``dspy.Predict(Signature)`` and explicit ``ModuleChoice(Signature)`` retain
+upstream/placeholder signature metadata. Custom composites use
+``TypedModule[Signature]``. Matching uses exact nominal class identity, never
+schema/name equality. Registration asserts a selected candidate's external
+contract; its body can be arbitrary. Active children use typed/native contracts
+or explicit fixed boundaries.
 
-Inference never executes ``forward``, invokes a model, or evaluates examples.
-Unknown source, branches, loops, result rewriting, positional call arguments,
-dynamic targets, properties, decorators and async methods require an explicit
-contract instead. ``StaticInferenceError`` reports an actionable ``path`` and
-``reason`` when the contract cannot be established safely. The compiled flag
-alone does not declare a composite's external contract.
-
-A newly inferred wrapper is itself eligible when its established signature has
-a registered portfolio. Consequently a pure ordinary forwarding wrapper may
-have an active ``root`` parameter instead of a child parameter. Registration
-asserts a selected candidate's external contract, so its own implementation body
-can be arbitrary; its ordinary children are analyzed recursively. For fully
-manual control, set ``auto_discover=False`` and use explicit placeholders. See
-:doc:`../guides/composition` for executable recipes and exact limits.
+Old composite signature attributes, parent/return Annotated contracts and source
+forwarding inference are deprecated and emit ``LegacyAPIWarning``. They remain
+only for migration; see :doc:`../guides/migration`. Unknown active contracts raise
+``ContractError`` with ``path`` and ``reason``. For manual choice placement,
+``auto_discover=False`` and ``ModuleChoice`` remain fully supported.
 
 TypedModule and native callbacks
 --------------------------------
@@ -104,8 +93,8 @@ its own initializer must explicitly accept and forward ``callbacks`` if it
 wants to expose that option. Forward inputs and other initializer arguments
 belong to the application module, not to the generic helper.
 
-Generic declarations, native signatures, class-level occurrence annotations and
-forward-return annotations must agree when several identify the same module.
+Generic declarations and native contracts must agree. Deprecated declarations
+are still checked for contradictions during migration.
 Typing does not synthesize a ``signature`` attribute or prove behavior. Native
 inference/save/load remain in use; deployed typed classes need the extension
 installed for their base class, while registry/study/sampler objects are not
@@ -114,9 +103,10 @@ inference dependencies.
 Compile and reconstruct
 -----------------------
 
-``compile(student, *, trainset, valset=None, n_trials=None, timeout=None)`` takes
-a native DSPy module. ``trainset`` is required and retained in evaluation context.
-``valset=None`` reuses trainset; explicit validation data must be nonempty.
+``compile(student, *, trainset=None, valset=None, n_trials=None, timeout=None)`` takes
+a native DSPy module. Supply nonempty validation data, or training data to reuse
+for selection. Omitted training data defaults to the validation sequence in the
+scoring context. Explicit validation data must be nonempty.
 ``n_trials`` is a positive native attempt cap. If omitted, the metric-call limit
 also caps attempts. A program without active choices gets one trial.
 ``timeout`` must be positive and finite and is checked at trial boundaries.
@@ -129,7 +119,28 @@ Use unchanged contracts, factories, initial states and discovery mode.
 Registry and explicit placeholders
 ----------------------------------
 
-``register(signature, factory, *, id, description='', metadata=None)`` requires
+``@register`` and ``@register(id='stable', description='', metadata=None,
+registry=None)`` enroll a concrete ``TypedModule[Signature]`` class. The optional
+``module_class`` argument is the class supplied by bare decoration; when None,
+the function returns a configured decorator. Both forms return the same class
+object and never instantiate it. ``id=None`` derives ``module + '.' + qualname``;
+explicit nonempty stable IDs are recommended across imports, renames and replay.
+``description`` and copied/frozen ``metadata`` follow normal registry semantics.
+``registry=None`` targets the process-local package registry; an explicit registry
+is used alone. A concrete valid generic contract and zero-required-argument
+constructor are required. Invalid classes/contracts/registries/constructors raise
+``TypeError``; duplicate or invalid IDs raise ``ValueError``, including on reload.
+
+``get_default_registry()`` always returns the same process-local mutable
+``ComponentRegistry``. Only explicit registration and executed decorators add
+classes; ordinary subclassing does not. ``clear()`` removes current entries for
+an explicit lifecycle reset, preserving existing snapshots and optimizer-bound
+portfolios. Create a new optimizer to use the changed registry; a new optimizer
+resuming an existing study validates compatibility. Schema 4 includes fixed and
+atomic policies, and rejects older identities explicitly. Import matching
+application implementations before fresh-process replay.
+
+``ComponentRegistry.register(signature, factory, *, id, description='', metadata=None)`` requires
 an actual DSPy signature class, a zero-argument callable and a globally unique,
 nonempty ID. Registration does not call the factory. ``register_module`` takes a
 native module prototype in place of factory and preserves its copied state.

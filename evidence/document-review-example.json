@@ -1,0 +1,338 @@
+{
+  "conditions": "offline deterministic text policies; two complete reference trials explicitly enqueued",
+  "sampler": "tpe",
+  "configuration": {
+    "seed": 7,
+    "max_full_evals": 12,
+    "validation_examples": 5,
+    "enqueued_reference_trials": 2
+  },
+  "portfolio": {
+    "ParsingSignature": [
+      "parse-sentences",
+      "parse-lines"
+    ],
+    "SummarySignature": [
+      "summary-all",
+      "summary-first"
+    ],
+    "ExtractionSignature": [
+      "extract-hierarchical",
+      "extract-flat"
+    ],
+    "RuleSignature": [
+      "rule-words",
+      "rule-substring"
+    ],
+    "CombinationSignature": [
+      "combine-all",
+      "combine-first"
+    ],
+    "AssessmentSignature": [
+      "assess-individual",
+      "assess-batch"
+    ],
+    "ReviewSignature": [
+      "review-pipeline",
+      "review-unique"
+    ]
+  },
+  "reference_replays": {
+    "hierarchical": {
+      "params": {
+        "root": "review-pipeline",
+        "root::review-pipeline.a:extract_facts": "extract-hierarchical",
+        "root::review-pipeline.a:extract_facts::extract-hierarchical.a:parse_document": "parse-sentences",
+        "root::review-pipeline.a:extract_facts::extract-hierarchical.a:summarize": "summary-all",
+        "root::review-pipeline.a:assess_rules": "assess-individual",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:check_individual_rule": "rule-words",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:combine_results": "combine-all"
+      },
+      "tree": [
+        {
+          "path": "self",
+          "implementation": "ReviewDocument",
+          "signature": "ReviewSignature"
+        },
+        {
+          "path": "self.extract_facts",
+          "implementation": "ExtractFacts",
+          "signature": "ExtractionSignature"
+        },
+        {
+          "path": "self.assess_rules",
+          "implementation": "AssessRules",
+          "signature": "AssessmentSignature"
+        },
+        {
+          "path": "self.extract_facts.parse_document",
+          "implementation": "ParseDocument",
+          "signature": "ParsingSignature"
+        },
+        {
+          "path": "self.extract_facts.summarize",
+          "implementation": "Summarize",
+          "signature": "SummarySignature"
+        },
+        {
+          "path": "self.assess_rules.check_individual_rule",
+          "implementation": "CheckIndividualRule",
+          "signature": "RuleSignature"
+        },
+        {
+          "path": "self.assess_rules.combine_results",
+          "implementation": "CombineResults",
+          "signature": "CombinationSignature"
+        }
+      ],
+      "output": {
+        "facts": [
+          "the archive is encrypted",
+          "access is logged"
+        ],
+        "violations": [],
+        "approved": true
+      }
+    },
+    "flat": {
+      "params": {
+        "root": "review-pipeline",
+        "root::review-pipeline.a:extract_facts": "extract-flat",
+        "root::review-pipeline.a:assess_rules": "assess-individual",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:check_individual_rule": "rule-words",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:combine_results": "combine-all"
+      },
+      "tree": [
+        {
+          "path": "self",
+          "implementation": "ReviewDocument",
+          "signature": "ReviewSignature"
+        },
+        {
+          "path": "self.extract_facts",
+          "implementation": "ExtractFactsFlat",
+          "signature": "ExtractionSignature"
+        },
+        {
+          "path": "self.assess_rules",
+          "implementation": "AssessRules",
+          "signature": "AssessmentSignature"
+        },
+        {
+          "path": "self.assess_rules.check_individual_rule",
+          "implementation": "CheckIndividualRule",
+          "signature": "RuleSignature"
+        },
+        {
+          "path": "self.assess_rules.combine_results",
+          "implementation": "CombineResults",
+          "signature": "CombinationSignature"
+        }
+      ],
+      "output": {
+        "facts": [
+          "the archive is encrypted",
+          "access is logged"
+        ],
+        "violations": [],
+        "approved": true
+      }
+    }
+  },
+  "best_score": 100.0,
+  "best_params": {
+    "root": "review-pipeline",
+    "root::review-pipeline.a:extract_facts": "extract-hierarchical",
+    "root::review-pipeline.a:extract_facts::extract-hierarchical.a:parse_document": "parse-sentences",
+    "root::review-pipeline.a:extract_facts::extract-hierarchical.a:summarize": "summary-all",
+    "root::review-pipeline.a:assess_rules": "assess-individual",
+    "root::review-pipeline.a:assess_rules::assess-individual.a:check_individual_rule": "rule-words",
+    "root::review-pipeline.a:assess_rules::assess-individual.a:combine_results": "combine-all"
+  },
+  "best_tree": [
+    {
+      "path": "self",
+      "implementation": "ReviewDocument",
+      "signature": "ReviewSignature"
+    },
+    {
+      "path": "self.extract_facts",
+      "implementation": "ExtractFacts",
+      "signature": "ExtractionSignature"
+    },
+    {
+      "path": "self.assess_rules",
+      "implementation": "AssessRules",
+      "signature": "AssessmentSignature"
+    },
+    {
+      "path": "self.extract_facts.parse_document",
+      "implementation": "ParseDocument",
+      "signature": "ParsingSignature"
+    },
+    {
+      "path": "self.extract_facts.summarize",
+      "implementation": "Summarize",
+      "signature": "SummarySignature"
+    },
+    {
+      "path": "self.assess_rules.check_individual_rule",
+      "implementation": "CheckIndividualRule",
+      "signature": "RuleSignature"
+    },
+    {
+      "path": "self.assess_rules.combine_results",
+      "implementation": "CombineResults",
+      "signature": "CombinationSignature"
+    }
+  ],
+  "prediction": {
+    "facts": [
+      "the archive is encrypted",
+      "access is logged"
+    ],
+    "violations": [],
+    "approved": true
+  },
+  "metric_calls": 60,
+  "trials": [
+    {
+      "number": 0,
+      "params": {
+        "root": "review-pipeline",
+        "root::review-pipeline.a:extract_facts": "extract-hierarchical",
+        "root::review-pipeline.a:extract_facts::extract-hierarchical.a:parse_document": "parse-sentences",
+        "root::review-pipeline.a:extract_facts::extract-hierarchical.a:summarize": "summary-all",
+        "root::review-pipeline.a:assess_rules": "assess-individual",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:check_individual_rule": "rule-words",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:combine_results": "combine-all"
+      },
+      "score": 100.0
+    },
+    {
+      "number": 1,
+      "params": {
+        "root": "review-pipeline",
+        "root::review-pipeline.a:extract_facts": "extract-flat",
+        "root::review-pipeline.a:assess_rules": "assess-individual",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:check_individual_rule": "rule-words",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:combine_results": "combine-all"
+      },
+      "score": 100.0
+    },
+    {
+      "number": 2,
+      "params": {
+        "root": "review-unique",
+        "root::review-unique.a:extract_facts": "extract-flat",
+        "root::review-unique.a:assess_rules": "assess-individual",
+        "root::review-unique.a:assess_rules::assess-individual.a:check_individual_rule": "rule-words",
+        "root::review-unique.a:assess_rules::assess-individual.a:combine_results": "combine-first"
+      },
+      "score": 60.0
+    },
+    {
+      "number": 3,
+      "params": {
+        "root": "review-unique",
+        "root::review-unique.a:extract_facts": "extract-hierarchical",
+        "root::review-unique.a:extract_facts::extract-hierarchical.a:parse_document": "parse-lines",
+        "root::review-unique.a:extract_facts::extract-hierarchical.a:summarize": "summary-first",
+        "root::review-unique.a:assess_rules": "assess-individual",
+        "root::review-unique.a:assess_rules::assess-individual.a:check_individual_rule": "rule-substring",
+        "root::review-unique.a:assess_rules::assess-individual.a:combine_results": "combine-first"
+      },
+      "score": 0.0
+    },
+    {
+      "number": 4,
+      "params": {
+        "root": "review-pipeline",
+        "root::review-pipeline.a:extract_facts": "extract-hierarchical",
+        "root::review-pipeline.a:extract_facts::extract-hierarchical.a:parse_document": "parse-sentences",
+        "root::review-pipeline.a:extract_facts::extract-hierarchical.a:summarize": "summary-all",
+        "root::review-pipeline.a:assess_rules": "assess-batch"
+      },
+      "score": 100.0
+    },
+    {
+      "number": 5,
+      "params": {
+        "root": "review-pipeline",
+        "root::review-pipeline.a:extract_facts": "extract-hierarchical",
+        "root::review-pipeline.a:extract_facts::extract-hierarchical.a:parse_document": "parse-sentences",
+        "root::review-pipeline.a:extract_facts::extract-hierarchical.a:summarize": "summary-all",
+        "root::review-pipeline.a:assess_rules": "assess-individual",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:check_individual_rule": "rule-words",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:combine_results": "combine-all"
+      },
+      "score": 100.0
+    },
+    {
+      "number": 6,
+      "params": {
+        "root": "review-pipeline",
+        "root::review-pipeline.a:extract_facts": "extract-hierarchical",
+        "root::review-pipeline.a:extract_facts::extract-hierarchical.a:parse_document": "parse-lines",
+        "root::review-pipeline.a:extract_facts::extract-hierarchical.a:summarize": "summary-first",
+        "root::review-pipeline.a:assess_rules": "assess-individual",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:check_individual_rule": "rule-substring",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:combine_results": "combine-first"
+      },
+      "score": 0.0
+    },
+    {
+      "number": 7,
+      "params": {
+        "root": "review-pipeline",
+        "root::review-pipeline.a:extract_facts": "extract-flat",
+        "root::review-pipeline.a:assess_rules": "assess-batch"
+      },
+      "score": 100.0
+    },
+    {
+      "number": 8,
+      "params": {
+        "root": "review-unique",
+        "root::review-unique.a:extract_facts": "extract-hierarchical",
+        "root::review-unique.a:extract_facts::extract-hierarchical.a:parse_document": "parse-sentences",
+        "root::review-unique.a:extract_facts::extract-hierarchical.a:summarize": "summary-all",
+        "root::review-unique.a:assess_rules": "assess-batch"
+      },
+      "score": 100.0
+    },
+    {
+      "number": 9,
+      "params": {
+        "root": "review-pipeline",
+        "root::review-pipeline.a:extract_facts": "extract-hierarchical",
+        "root::review-pipeline.a:extract_facts::extract-hierarchical.a:parse_document": "parse-sentences",
+        "root::review-pipeline.a:extract_facts::extract-hierarchical.a:summarize": "summary-all",
+        "root::review-pipeline.a:assess_rules": "assess-individual",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:check_individual_rule": "rule-words",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:combine_results": "combine-all"
+      },
+      "score": 100.0
+    },
+    {
+      "number": 10,
+      "params": {
+        "root": "review-unique",
+        "root::review-unique.a:extract_facts": "extract-flat",
+        "root::review-unique.a:assess_rules": "assess-batch"
+      },
+      "score": 100.0
+    },
+    {
+      "number": 11,
+      "params": {
+        "root": "review-pipeline",
+        "root::review-pipeline.a:extract_facts": "extract-flat",
+        "root::review-pipeline.a:assess_rules": "assess-individual",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:check_individual_rule": "rule-words",
+        "root::review-pipeline.a:assess_rules::assess-individual.a:combine_results": "combine-all"
+      },
+      "score": 100.0
+    }
+  ]
+}

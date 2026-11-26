@@ -1,0 +1,67 @@
+{
+  "conditions": "explicit decorator import; deterministic offline tasks; complete reference enqueued",
+  "registered_ids": [
+    "decorated-lower",
+    "decorated-preserve",
+    "decorated-first",
+    "decorated-last",
+    "decorated-impl1",
+    "decorated-impl2"
+  ],
+  "replays": [
+    {
+      "params": {
+        "root.a:extractor": "decorated-impl1",
+        "root.a:extractor::decorated-impl1.a:normalizer": "decorated-lower"
+      },
+      "output": "alpha"
+    },
+    {
+      "params": {
+        "root.a:extractor": "decorated-impl2",
+        "root.a:extractor::decorated-impl2.a:selector": "decorated-last",
+        "root.a:extractor::decorated-impl2.a:selector::decorated-last.a:normalizer": "decorated-lower"
+      },
+      "output": "beta"
+    }
+  ],
+  "best_score": 100.0,
+  "best_params": {
+    "root.a:extractor": "decorated-impl1",
+    "root.a:extractor::decorated-impl1.a:normalizer": "decorated-lower"
+  },
+  "output": "alpha",
+  "metric_calls": 12,
+  "trials": [
+    {
+      "params": {
+        "root.a:extractor": "decorated-impl1",
+        "root.a:extractor::decorated-impl1.a:normalizer": "decorated-lower"
+      },
+      "score": 100.0
+    },
+    {
+      "params": {
+        "root.a:extractor": "decorated-impl2",
+        "root.a:extractor::decorated-impl2.a:selector": "decorated-last",
+        "root.a:extractor::decorated-impl2.a:selector::decorated-last.a:normalizer": "decorated-lower"
+      },
+      "score": 0.0
+    },
+    {
+      "params": {
+        "root.a:extractor": "decorated-impl1",
+        "root.a:extractor::decorated-impl1.a:normalizer": "decorated-preserve"
+      },
+      "score": 0.0
+    },
+    {
+      "params": {
+        "root.a:extractor": "decorated-impl2",
+        "root.a:extractor::decorated-impl2.a:selector": "decorated-first",
+        "root.a:extractor::decorated-impl2.a:selector::decorated-first.a:normalizer": "decorated-preserve"
+      },
+      "score": 0.0
+    }
+  ]
+}

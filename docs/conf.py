@@ -1,12 +1,16 @@
 """Offline Sphinx configuration for API references and executable recipes."""
 
 import sys
+import warnings
+from importlib import import_module
 from importlib.metadata import version as distribution_version
 from pathlib import Path
 
 repository = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(repository / "src"))
 sys.path.insert(0, str(repository))
+
+warnings.filterwarnings("error", category=import_module("dspy_structure").LegacyAPIWarning)
 
 project = "DSPy Structure"
 release = distribution_version("dspy-structure")
@@ -36,6 +40,8 @@ dspy.configure_cache(enable_disk_cache=False, enable_memory_cache=True)
 from examples.conditional import (PairProgram, Transform, Adjust, Identity, Double,
     Staged, Offset, make_registry, dataset, metric)
 from dspy_structure import (ComponentRegistry, ModuleChoice, StructuralOptimizer,
-    DecisionSampler, ProgramScoring, ScoringResult, EvaluationContext)
+    DecisionSampler, ProgramScoring, ScoringResult, EvaluationContext,
+    get_default_registry, register)
+get_default_registry().clear()
 """
-doctest_global_cleanup = "dspy.cache.memory_cache.clear()"
+doctest_global_cleanup = "get_default_registry().clear(); dspy.cache.memory_cache.clear()"

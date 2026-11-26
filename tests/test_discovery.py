@@ -6,6 +6,13 @@ import dspy
 import pytest
 
 from dspy_structure.discovery import attribute_contracts, discover_contracts, get_contract
+from dspy_structure.errors import LegacyAPIWarning
+
+
+def legacy_call(operation, *args, **kwargs):
+    """Assert the intentional deprecated route used by a compatibility test."""
+    with pytest.warns(LegacyAPIWarning, match="deprecated.*next breaking release.*Use"):
+        return operation(*args, **kwargs)
 
 
 class Contract(dspy.Signature):
@@ -53,7 +60,7 @@ def test_explicit_composite_signature_and_compiled_children_are_discovered():
             self._compiled = True
 
     program = Composite()
-    contracts = discover_contracts(program)
+    contracts = legacy_call(discover_contracts, program)
     assert contracts[id(program)] is Contract
     assert contracts[id(program.child)] is SameSchema
 
@@ -72,8 +79,8 @@ def test_inherited_forward_reference_annotation_is_resolved():
         pass
 
     program = ChildParent()
-    assert attribute_contracts(program) == {"child": Contract}
-    assert discover_contracts(program)[id(program.child)] is Contract
+    assert legacy_call(attribute_contracts, program) == {"child": Contract}
+    assert legacy_call(discover_contracts, program)[id(program.child)] is Contract
     assert not hasattr(program.child, "signature")
 
 
@@ -92,8 +99,8 @@ def test_module_subclass_annotation_allowed_plain_hints_and_unrelated_metadata_i
             self.untyped = dspy.Module()
 
     parent = Parent()
-    assert attribute_contracts(parent) == {"native": Contract}
-    assert discover_contracts(parent) == {id(parent.native): Contract}
+    assert legacy_call(attribute_contracts, parent) == {"native": Contract}
+    assert legacy_call(discover_contracts, parent) == {id(parent.native): Contract}
 
 
 def test_unresolvable_forward_reference_is_an_explicit_failure():
@@ -125,7 +132,7 @@ def test_unresolved_plain_annotation_does_not_block_inherited_typed_module():
 
     Parent.__annotations__ = {"client": "MissingClient"}
     parent = Parent()
-    assert discover_contracts(parent) == {id(parent.child): Contract}
+    assert legacy_call(discover_contracts, parent) == {id(parent.child): Contract}
 
 
 def test_nonstring_annotation_keys_fail_clearly():
@@ -181,7 +188,7 @@ def test_annotated_attributes_must_be_initialized_instance_modules(kind):
     if kind == "nonmodule":
         parent.child = "invalid"
     with pytest.raises(TypeError, match="Annotated module attribute"):
-        discover_contracts(parent)
+        legacy_call(discover_contracts, parent)
 
 
 def test_annotation_conflicting_with_native_signature_rejected():
@@ -193,7 +200,7 @@ def test_annotation_conflicting_with_native_signature_rejected():
             self.child = dspy.Predict(SameSchema)
 
     with pytest.raises(ValueError, match="Conflicting nominal contracts"):
-        discover_contracts(Parent())
+        legacy_call(discover_contracts, Parent())
 
 
 def test_later_alias_contract_prepass_and_conflicting_aliases():
@@ -206,19 +213,19 @@ def test_later_alias_contract_prepass_and_conflicting_aliases():
             self.second = self.first
 
     parent = Parent()
-    assert discover_contracts(parent) == {id(parent.first): Contract}
+    assert legacy_call(discover_contracts, parent) == {id(parent.first): Contract}
 
     class ConflictingParent(Parent):
         first: Annotated[dspy.Module, SameSchema]
 
     with pytest.raises(ValueError, match="Conflicting nominal contracts"):
-        discover_contracts(ConflictingParent())
+        legacy_call(discover_contracts, ConflictingParent())
 
 
 def test_discovery_does_not_mutate_modules_or_create_alternatives():
     parent = ForwardParent()
     original = dict(vars(parent.child))
-    assert discover_contracts(parent) == {id(parent.child): Contract}
+    assert legacy_call(discover_contracts, parent) == {id(parent.child): Contract}
     assert vars(parent.child) == original
     with pytest.raises(TypeError, match="student must be a DSPy Module"):
         discover_contracts(object())

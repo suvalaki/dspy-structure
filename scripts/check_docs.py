@@ -7,7 +7,7 @@ from pathlib import Path
 import dspy_structure
 
 METHODS = {
-    "ComponentRegistry": ("register", "register_module", "find", "get", "snapshot"),
+    "ComponentRegistry": ("register", "register_module", "find", "get", "snapshot", "clear"),
     "ComponentSpec": ("instantiate",),
     "StructuralOptimizer": ("compile", "reconstruct"),
     "DecisionContext": ("with_extension", "to_json"),
@@ -18,17 +18,22 @@ METHODS = {
 
 
 def main() -> None:
-    """Fail if an exported class or its public parameters lack documentation."""
+    """Fail if an exported class/function or its parameters lack documentation."""
     root = Path(__file__).resolve().parents[1]
     reference = "\n".join(path.read_text(encoding="utf-8") for path in (root / "docs/reference").glob("*.rst"))
     failures = []
     checked = 0
     for name in dspy_structure.__all__:
-        cls = getattr(dspy_structure, name)
-        directive = "autoexception" if issubclass(cls, BaseException) else "autoclass"
+        exported = getattr(dspy_structure, name)
+        if inspect.isclass(exported):
+            directive = "autoexception" if issubclass(exported, BaseException) else "autoclass"
+        else:
+            directive = "autofunction"
         if f".. {directive}:: dspy_structure.{name}\n" not in reference:
             failures.append(f"Missing API reference for {name}")
-        targets = [(name, cls)] + [(f"{name}.{method}", getattr(cls, method)) for method in METHODS.get(name, ())]
+        targets = [(name, exported)] + [
+            (f"{name}.{method}", getattr(exported, method)) for method in METHODS.get(name, ())
+        ]
         for label, target in targets:
             doc = inspect.getdoc(target) or ""
             parameters = inspect.signature(target).parameters.values()

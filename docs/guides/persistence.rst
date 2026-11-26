@@ -288,8 +288,11 @@ nominal signatures, ordered candidate IDs, dependencies and optional
 ``study_identity``. Known mismatches fail explicitly. It cannot hash arbitrary
 closures, data, metric semantics, external resources or model configuration.
 Maintain those invariants yourself and use ``study_identity`` as a caller-managed
-revision when they change. A registry snapshot fixes eligible portfolios during
-each compile; adding candidates before a resumed run is incompatible.
+revision when they change. An optimizer retains its registry snapshot after
+first binding its study, including during later compilation and replay. New
+optimizers validate their current portfolios when resuming a study. Schema 4
+records fixed/atomic policies; older identities reject explicitly. Use
+``resolve_program`` to materialize selections without a scorer or study.
 
 The native best trial determines the returned winner across both historical and
 new trials. A historical winner is reconstructed from its params, so persisted

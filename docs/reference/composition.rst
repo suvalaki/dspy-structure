@@ -11,11 +11,22 @@ is no generated predictor, signature class, execution wrapper or custom
 serialization format. See :doc:`../guides/composition` for generic inheritance,
 nominal identity, conditional children, errors and the runnable typed example.
 
+.. autofunction:: dspy_structure.register
+
+.. autofunction:: dspy_structure.get_default_registry
+
+.. autofunction:: dspy_structure.fixed
+
+.. autofunction:: dspy_structure.resolve_program
+
 .. autoclass:: dspy_structure.ComponentRegistry
-   :members: register, register_module, find, get, snapshot, components
+   :members: register, register_module, find, get, snapshot, clear, components
 
 .. autoclass:: dspy_structure.ComponentSpec
    :members: instantiate
 
 .. autoclass:: dspy_structure.ModuleChoice
    :members: forward
+
+.. autoclass:: dspy_structure.registry.RegistrySnapshot
+   :members: find, get

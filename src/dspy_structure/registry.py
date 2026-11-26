@@ -12,6 +12,8 @@ from typing import Any
 
 import dspy
 
+from dspy_structure.typed_module import typed_contract
+
 
 def validate_signature(signature: type[dspy.Signature]) -> None:
     """Require an actual nominal DSPy signature class.
@@ -192,12 +194,19 @@ class ComponentSpec:
             freshness, equivalent initial state and behavior are caller contracts.
 
         Raises:
-            TypeError: The factory does not return a ``dspy.Module``. Exceptions
-                raised by application factory code propagate unchanged.
+            TypeError: The factory does not return a ``dspy.Module``, or its
+                generic contract is invalid or differs from registration.
+                Exceptions raised by application factory code propagate unchanged.
         """
         module = self.factory()
         if not isinstance(module, dspy.Module):
             raise TypeError(f"Factory {self.id!r} did not return a DSPy Module")
+        declared = typed_contract(module)
+        if declared is not None and declared is not self.signature:
+            raise TypeError(
+                f"Factory {self.id!r} declares TypedModule[{declared.__qualname__}], "
+                f"but is registered for {self.signature.__qualname__}"
+            )
         return module
 
 

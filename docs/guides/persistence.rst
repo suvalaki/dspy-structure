@@ -5,6 +5,12 @@ There are three different artifacts: an architecture's selected component IDs,
 the actual evaluated native DSPy module, and the Optuna study. Choose the one
 that preserves the information needed for your next step.
 
+Typed composites still use native DSPy inference and serialization. When a
+saved application's classes inherit ``TypedModule``, install ``dspy_structure``
+with DSPy and the application code at deployment so Python can import that
+base class. This is a class dependency, not an inference dependency on a
+registry, Optuna study, sampler or decision model.
+
 .. list-table:: Choose an artifact
    :header-rows: 1
    :widths: 25 35 40

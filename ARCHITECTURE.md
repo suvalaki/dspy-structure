@@ -2,6 +2,14 @@
 
 Version 1.0 · Design baseline · Proposed, not implemented
 
+Latest user amendment: ``TypedModule[Signature]`` is the explicit generic contract
+interface for custom composites. It inherits native DSPy behavior unchanged;
+standard Python generic introspection supplies exact nominal contracts to the
+existing discovery prepass. Every selected implementation's nested modules pass
+through the same registry lookup and resolver. Unregistered contracts stay fixed;
+invalid/unbound/conflicting generic contracts fail explicitly. No execution graph
+or automatic portfolio acquisition is added.
+
 Implementation update, 2026-11-26: the package is implemented. The user has
 clarified that automatic discovery of choice locations in ordinary typed DSPy
 programs is the high-level interface; explicit ModuleChoice is the lower-level

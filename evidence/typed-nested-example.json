@@ -1,0 +1,59 @@
+{
+  "conditions": "deterministic offline task; first complete reference architecture enqueued",
+  "replays": [
+    {
+      "params": {
+        "root.a:extractor": "impl1",
+        "root.a:extractor::impl1.a:normalizer": "lower"
+      },
+      "output": "alpha"
+    },
+    {
+      "params": {
+        "root.a:extractor": "impl2",
+        "root.a:extractor::impl2.a:selector": "last",
+        "root.a:extractor::impl2.a:selector::last.a:normalizer": "lower"
+      },
+      "output": "beta"
+    }
+  ],
+  "best_score": 100.0,
+  "best_params": {
+    "root.a:extractor": "impl1",
+    "root.a:extractor::impl1.a:normalizer": "lower"
+  },
+  "output": "alpha",
+  "metric_calls": 12,
+  "trials": [
+    {
+      "params": {
+        "root.a:extractor": "impl1",
+        "root.a:extractor::impl1.a:normalizer": "lower"
+      },
+      "score": 100.0
+    },
+    {
+      "params": {
+        "root.a:extractor": "impl2",
+        "root.a:extractor::impl2.a:selector": "last",
+        "root.a:extractor::impl2.a:selector::last.a:normalizer": "lower"
+      },
+      "score": 0.0
+    },
+    {
+      "params": {
+        "root.a:extractor": "impl1",
+        "root.a:extractor::impl1.a:normalizer": "preserve"
+      },
+      "score": 0.0
+    },
+    {
+      "params": {
+        "root.a:extractor": "impl2",
+        "root.a:extractor::impl2.a:selector": "first",
+        "root.a:extractor::impl2.a:selector::first.a:normalizer": "preserve"
+      },
+      "score": 0.0
+    }
+  ]
+}

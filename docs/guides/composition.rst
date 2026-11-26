@@ -16,14 +16,184 @@ establish nominal compatibility. A registered candidate's external contract is
 the contract asserted by its registration. Its root is already selected and is
 not immediately selected again. Its eligible children are analyzed recursively.
 
+Declare composites with TypedModule
+-----------------------------------
+
+Use ``TypedModule[YourSignature]`` as the normal interface for application
+composites. It is a thin subclass of native ``dspy.Module`` with a generic
+nominal contract. Write an ordinary forward method; generic typing changes
+neither execution nor prediction values and does not add runtime routing.
+Contract discovery reads the class's generic binding without calling forward
+or synthesizing a ``signature`` attribute.
+
+The runnable ``examples.typed_nested`` application uses an unregistered outer
+``PipelineSignature``. Its ``ExtractionSignature`` child has registered
+alternatives ``Impl1`` and ``Impl2``. Both are ordinary typed composites:
+
+.. literalinclude:: ../../examples/typed_nested.py
+   :language: python
+   :pyobject: Pipeline
+
+.. literalinclude:: ../../examples/typed_nested.py
+   :language: python
+   :pyobject: Impl1
+
+.. literalinclude:: ../../examples/typed_nested.py
+   :language: python
+   :pyobject: Impl2
+
+``Impl1`` introduces an ordinary native normalizer predictor. ``Impl2``
+introduces a typed token-selector choice, whose selected implementation in turn
+contains a native normalizer choice. All those lower-level contracts have
+registered portfolios. Discovery therefore continues at every active nested
+level in supported native module attributes, lists, dictionaries and ordinary
+tuples; typing is not limited to the outermost module. Only the chosen
+registered branch is instantiated. Arbitrary custom holder objects are not
+traversed for replacement; an eligible choice hidden there fails clearly.
+
+.. doctest::
+
+   >>> from examples.typed_nested import (
+   ...     Pipeline,
+   ...     make_registry as make_typed_registry,
+   ...     replay_parameters,
+   ... )
+
+   >>> typed_optimizer = StructuralOptimizer(
+   ...     registry=make_typed_registry(),
+   ...     metric=lambda example, prediction: float(example.result == prediction.result),
+   ...     max_full_evals=1,
+   ... )
+
+   >>> first_params, second_params = replay_parameters()
+
+   >>> for name, candidate_id in first_params.items():
+   ...     print(name, "=", candidate_id)
+   root.a:extractor = impl1
+   root.a:extractor::impl1.a:normalizer = lower
+
+   >>> for name, candidate_id in second_params.items():
+   ...     print(name, "=", candidate_id)
+   root.a:extractor = impl2
+   root.a:extractor::impl2.a:selector = last
+   root.a:extractor::impl2.a:selector::last.a:normalizer = lower
+
+   >>> first = typed_optimizer.reconstruct(Pipeline(), params=first_params)
+
+   >>> second = typed_optimizer.reconstruct(Pipeline(), params=second_params)
+
+   >>> first(text="ALPHA beta").result, second(text="ALPHA beta").result
+   ('alpha', 'beta')
+
+The pipeline's own established contract has no registered portfolio, so the
+pipeline remains fixed and the first parameter is ``root.a:extractor``. If its
+outer contract also had registered alternatives, the outer module would be a
+choice too. ``ExtractionSignature`` and the lower-level ``TokenSignature`` have
+the same field schema in this example but remain different nominal classes.
+Their portfolios are not interchangeable.
+
+Run the complete bounded offline application, including native optimization:
+
+.. code-block:: console
+
+   uv run python -m examples.typed_nested --budget 8 --seed 7
+
+It prints both replayed branch architectures and actual trial history. All task
+modules return deterministic native ``dspy.Prediction`` values; no LM is needed.
+One complete reference architecture is explicitly enqueued. This demonstrates
+the API and budget accounting rather than search superiority.
+
+Inheritance, generic binding and callbacks
+------------------------------------------
+
+A concrete subclass keeps its inherited nominal contract. Generic intermediate
+classes are also supported, including rebinding through another type variable;
+bind the runtime class to one actual DSPy signature before discovery:
+
+.. doctest::
+
+   >>> from typing import Generic, TypeVar
+   >>> from dspy_structure import TypedModule
+
+   >>> S = TypeVar("S", bound=dspy.Signature)
+
+   >>> class GenericStage(TypedModule[S], Generic[S]):
+   ...     pass
+
+   >>> class ConcreteStage(GenericStage[Transform]):
+   ...     def forward(self, x):
+   ...         return dspy.Prediction(y=x)
+
+   >>> class InheritedStage(ConcreteStage):
+   ...     pass
+
+   >>> generic_optimizer = StructuralOptimizer(
+   ...     registry=make_registry(),
+   ...     metric=metric,
+   ...     max_full_evals=1,
+   ... )
+
+   >>> generic_optimizer.reconstruct(
+   ...     InheritedStage(),
+   ...     params={"root": "double"},
+   ... )(x=4).y
+   8
+
+   >>> hasattr(ConcreteStage(), "signature")
+   False
+
+   >>> try:
+   ...     generic_optimizer.reconstruct(GenericStage(), params={})
+   ... except TypeError as error:
+   ...     print("unresolved" in str(error))
+   True
+
+A missing or unbound type variable, a non-signature type argument, or conflicting
+nominal contracts inherited through multiple bases raises ``TypeError``. A
+type-variable bound is not a concrete selection. A diamond carrying the same
+signature class is allowed; two same-schema but distinct signature classes
+conflict. Instantiate a concrete subclass such as ``ConcreteStage()`` rather
+than ``TypedModule[Transform]()``: instance ``__orig_class__`` metadata is not
+used to recover a missing class declaration.
+
+``TypedModule`` retains DSPy's inherited constructor, including
+``callbacks=None``. These are native module callbacks, not Optuna study
+callbacks. Subclasses with their own initializer should forward that option to
+``super().__init__(callbacks=callbacks)`` when they expose it:
+
+.. doctest::
+
+   >>> from dspy.utils.callback import BaseCallback
+
+   >>> callback = BaseCallback()
+
+   >>> module = ConcreteStage(callbacks=[callback])
+
+   >>> module.callbacks == [callback]
+   True
+
+The type argument asserts behavioral compatibility; it does not verify arbitrary
+implementation semantics. A selected factory returning a typed module with a
+different generic contract fails with ``TypeError`` before evaluation. A generic
+contract contradicting an explicit ``signature``, occurrence annotation or
+forward-return contract also fails rather than being overwritten. Legacy
+metadata remains available for existing application modules, as described next.
+
+Deployment stays native DSPy. The compiled result has ordinary execution,
+copying, callbacks, compile flags and save/load behavior. If deployed classes
+inherit ``TypedModule``, install ``dspy_structure`` alongside DSPy and your
+application code so that Python can import their base class. No registry,
+Optuna study, sampler or decision model is needed for compiled inference.
+
 Contract declarations come first
 --------------------------------
 
 The optimizer uses available explicit metadata before restricted source
 inference:
 
-1. A native or conventional module ``signature`` attribute containing a DSPy
-   signature class.
+1. A concrete ``TypedModule[Signature]`` generic declaration, or a native or
+   conventional module ``signature`` attribute containing a DSPy signature
+   class. If both are present, they must identify the same nominal class.
 2. Class-level occurrence metadata such as
    ``operation: Annotated[dspy.Module, Transform]`` on the containing module.
 3. A forward return annotation such as

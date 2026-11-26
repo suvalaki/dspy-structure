@@ -1,5 +1,13 @@
 # Implementation plan — DSPy Structural Optimizer
 
+Latest accepted work (2026-11-26): implement ``TypedModule[Signature]`` using native
+DSPy inheritance and standard generic introspection; feed its concrete contracts
+into existing discovery and selected-factory validation. Validate generic binding,
+inheritance, nominal conflicts and native copy/save/load, then exercise registered
+alternatives at multiple nested levels with conditional branch identities, aliases,
+native/semantic samplers and exact replay. Update the executable nested example,
+Python documentation and retained quality evidence on both supported interpreters.
+
 Further accepted work (2026-11-26): add restricted static contract inference for
 unchanged forwarding methods and explicit return contracts; reject unresolved
 automatic programs before scoring. Reuse the same resolver, selected-root

@@ -31,7 +31,14 @@ def main() -> None:
         targets = [(name, cls)] + [(f"{name}.{method}", getattr(cls, method)) for method in METHODS.get(name, ())]
         for label, target in targets:
             doc = inspect.getdoc(target) or ""
-            for param in inspect.signature(target).parameters.values():
+            parameters = inspect.signature(target).parameters.values()
+            if isinstance(target, type) and all(
+                param.kind in (param.VAR_POSITIONAL, param.VAR_KEYWORD) for param in parameters
+            ):
+                # Native generic module classes may expose a variadic __new__
+                # while retaining explicit parameters on their inherited init.
+                parameters = inspect.signature(target.__init__).parameters.values()
+            for param in parameters:
                 if param.name in ("self", "cls") or param.kind in (param.VAR_POSITIONAL, param.VAR_KEYWORD):
                     continue
                 checked += 1

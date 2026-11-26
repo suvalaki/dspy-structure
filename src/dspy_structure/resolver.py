@@ -8,7 +8,7 @@ from urllib.parse import quote
 import dspy
 
 from dspy_structure.choice import ModuleChoice
-from dspy_structure.discovery import discover_contracts
+from dspy_structure.discovery import discover_contracts, get_contract
 from dspy_structure.registry import ComponentSpec, RegistrySnapshot, _state_items, strict_copy
 
 
@@ -48,10 +48,21 @@ def _encode(value: str) -> str:
     return quote(value, safe="").replace(".", "%2E")
 
 
-def _hidden_choice(value: Any, seen: set[int], automatic_ids: set[int] | None = None) -> bool:
+def _hidden_choice(
+    value: Any,
+    seen: set[int],
+    automatic_ids: set[int] | None = None,
+    automatic_signatures: set[type[dspy.Signature]] | None = None,
+) -> bool:
     """Detect accessible choices in unsupported objects without interpreting them."""
     if isinstance(value, ModuleChoice) or (automatic_ids is not None and id(value) in automatic_ids):
         return True
+    if automatic_signatures is not None and isinstance(value, dspy.Module):
+        # Native traversal cannot see modules held by arbitrary application
+        # objects. Recognize declared eligible contracts in that state so an
+        # unsupported container cannot silently hide automatic choices.
+        if get_contract(value) in automatic_signatures:
+            return True
     if id(value) in seen or isinstance(value, type):
         return False
     seen.add(id(value))
@@ -61,7 +72,7 @@ def _hidden_choice(value: Any, seen: set[int], automatic_ids: set[int] | None = 
     elif isinstance(value, (list, tuple, set, frozenset)):
         children = list(value)
     children.extend(item for _, item in _state_items(value))
-    return any(_hidden_choice(child, seen, automatic_ids) for child in children)
+    return any(_hidden_choice(child, seen, automatic_ids, automatic_signatures) for child in children)
 
 
 def has_choices(student: dspy.Module, snapshot: RegistrySnapshot | None = None, *, auto_discover: bool = False) -> bool:
@@ -113,6 +124,7 @@ def resolve(
     active_tuples: set[int] = set()
     contracts = discover_contracts(program, infer=True) if auto_discover else {}
     automatic_ids = {node_id for node_id, signature in contracts.items() if snapshot.find(signature)}
+    automatic_signatures = {item.signature for item in snapshot.components} if auto_discover else None
     resolved_choices: dict[int, tuple[dspy.Module, str]] = {}
 
     def visit(value: Any, path: str, depth: int, *, discover_self: bool = True) -> Any:
@@ -203,13 +215,13 @@ def resolve(
                     suffix = ".k:s:" + _encode(key)
                 elif isinstance(key, int) and not isinstance(key, bool):
                     suffix = f".k:i:{key}"
-                elif _hidden_choice(child, set(), automatic_ids):
+                elif _hidden_choice(child, set(), automatic_ids, automatic_signatures):
                     raise TypeError("Structural dictionaries require string or integer keys")
                 else:
                     continue
                 value[key] = visit(child, path + suffix, depth)
         elif type(value) is tuple:
-            if not _hidden_choice(value, set(), automatic_ids):
+            if not _hidden_choice(value, set(), automatic_ids, automatic_signatures):
                 memo[id(value)] = value
                 return value
             if id(value) in active_tuples:
@@ -219,8 +231,8 @@ def resolve(
             active_tuples.remove(id(value))
             memo[id(value)] = result
             return result
-        elif _hidden_choice(value, set(), automatic_ids):
-            raise TypeError(f"ModuleChoice is hidden in an unsupported container at {path}")
+        elif _hidden_choice(value, set(), automatic_ids, automatic_signatures):
+            raise TypeError(f"Structural choice is hidden in an unsupported container at {path}")
         return value
 
     program = visit(program, "root", 0)

@@ -4,11 +4,13 @@ from importlib import import_module
 
 from dspy_structure.choice import ModuleChoice
 from dspy_structure.registry import ComponentRegistry, ComponentSpec
+from dspy_structure.typed_module import TypedModule
 
 __all__ = [
     "ComponentRegistry",
     "ComponentSpec",
     "ModuleChoice",
+    "TypedModule",
     "StructuralOptimizer",
     "DecisionSampler",
     "ScoringStrategy",

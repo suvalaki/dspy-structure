@@ -4,17 +4,19 @@ Configure structural search
 Search changes implementation identity inside a native DSPy program. It does
 not change prompts, demonstrations, model weights, implementation code or the
 registered portfolio. By default, ``StructuralOptimizer`` discovers eligible
-ordinary typed modules, including ``dspy.Predict(Signature)``, and recursively
-resolves matching registered implementations. Matching uses the exact nominal
+ordinary typed modules, including ``TypedModule[Signature]`` composites and
+``dspy.Predict(Signature)``, and recursively resolves matching registered
+implementations. Matching uses the exact nominal
 signature class. Equal names or field schemas do not establish compatibility.
 
 ``ModuleChoice`` is a lower-level explicit control for eligible candidate
 subsets and shared selection keys. Existing placeholder-based programs remain
 supported. Set ``auto_discover=False`` when only explicitly embedded choices
-should be optimized. A composite's external nominal contract must be explicitly
-available through a supported declaration; the optimizer does not infer it
-from arbitrary internal predictors or reconstruct the original contract of a
-``ChainOfThought`` from its transformed predictor signature.
+should be optimized. Declare a composite's external contract with
+``TypedModule[Signature]``. Legacy metadata and restricted unchanged-forwarding
+inference remain supported; arbitrary internal predictors do not determine a
+composite's external contract. The optimizer does not reconstruct the original
+contract of a ``ChainOfThought`` from its transformed predictor signature.
 
 Choose a native sampler
 -----------------------

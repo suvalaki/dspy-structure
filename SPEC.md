@@ -2,6 +2,22 @@
 
 Version: 1.0 | Status: implementation baseline | Working package: `dspy_structure`
 
+**Latest user amendment, 2026-11-26 — generic composite contracts:** provide
+``TypedModule[S]`` as a thin native ``dspy.Module`` generic base, with S bound to
+a native DSPy signature. Discover concrete nominal bindings from class definitions
+and inherited generic substitutions without constructing modules or running
+forward. Generic intermediate classes may remain unbound as definitions; their
+instances must resolve to one concrete contract before automatic compilation.
+Reject invalid parameters, unresolved bindings and conflicting declarations.
+Native signatures, existing Annotated declarations and restricted static
+forwarding inference remain supported. Registration stays explicit. At every
+active nested level, matching registered alternatives become choices, including
+children introduced by selected alternatives; do not reselect the chosen root.
+A selected TypedModule's declared contract must match its registered contract.
+This is contract metadata only: reuse native execution, copying and serialization,
+without a metaclass, runtime wrapper or custom serializer. A deployed subclass
+retains its normal dependency on the TypedModule base package.
+
 **2026-11-26 user amendment:** ordinary DSPy programs are the high-level input.
 Discover choice points automatically from native nominal signature classes and
 explicitly typed composite contracts. ``ModuleChoice`` is the lower-level API.

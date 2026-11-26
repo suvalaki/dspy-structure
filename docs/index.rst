@@ -5,10 +5,12 @@ Build ordinary DSPy programs, register alternative implementations for their
 nominal signature types, and optimize the resulting conditional architecture.
 The compiled result is a native DSPy module with no search runtime at inference.
 
-Native predictors expose their contracts through ``signature``. Composite modules
-can declare their own signature or use a class-level ``Annotated`` attribute.
-Automatic choice discovery is enabled by default. ``ModuleChoice`` remains the
-lower-level API for candidate restrictions and explicit selection sharing.
+Native predictors expose their contracts through ``signature``. Declare ordinary
+composites with ``TypedModule[YourSignature]``; eligible typed and native children
+are discovered recursively. Legacy signature/``Annotated`` declarations and
+restricted static forwarding inference remain supported. Automatic discovery
+is enabled by default. ``ModuleChoice`` remains the lower-level API for candidate
+restrictions and explicit selection sharing.
 
 .. toctree::
    :maxdepth: 2

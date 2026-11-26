@@ -27,7 +27,7 @@ class StaticInferenceError(ValueError):
         self.reason = reason
         super().__init__(
             f"Cannot determine contract at {path}: {reason}. "
-            "Declare a native signature or Annotated contract, or use auto_discover=False."
+            "Declare a TypedModule[Signature], native signature or Annotated contract, or use auto_discover=False."
         )
 
 

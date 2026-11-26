@@ -28,8 +28,7 @@ a different contract and does not match by schema.
 
    >>> import dspy
    >>> import optuna
-   >>> from typing import Annotated
-   >>> from dspy_structure import ComponentRegistry, StructuralOptimizer
+   >>> from dspy_structure import ComponentRegistry, StructuralOptimizer, TypedModule
 
    >>> class Add(dspy.Signature):
    ...     """Add an offset to an integer."""
@@ -37,7 +36,7 @@ a different contract and does not match by schema.
    ...     x: int = dspy.InputField()
    ...     y: int = dspy.OutputField()
 
-   >>> class Offset(dspy.Module):
+   >>> class Offset(TypedModule[Add]):
    ...     def __init__(self, delta):
    ...         super().__init__()
    ...         self.delta = delta
@@ -45,19 +44,20 @@ a different contract and does not match by schema.
    ...     def forward(self, x):
    ...         return dspy.Prediction(y=x + self.delta)
 
-   >>> class Program(dspy.Module):
+   >>> class Program(TypedModule[Add]):
    ...     def __init__(self):
    ...         super().__init__()
    ...         self.add = dspy.Predict(Add)
    ...
-   ...     def forward(self, x) -> Annotated[dspy.Prediction, Add]:
+   ...     def forward(self, x):
    ...         return self.add(x=x)
 
-The explicit return contract makes this snippet work in interactive sessions,
-where source inspection may be unavailable. In a source-backed Python file,
-this exact unchanged forwarding method can also be inferred without the return
-annotation. Unsupported or ambiguous methods raise ``StaticInferenceError``
-before structural selection or evaluation; discovery never probes ``forward``.
+The generic declaration makes this snippet work in interactive sessions without
+source inspection. It asserts the exact nominal external contract and preserves
+ordinary native DSPy execution. Legacy signature/``Annotated`` declarations and
+restricted source-backed forwarding inference remain supported for existing
+modules. Unsupported undeclared composites raise ``StaticInferenceError`` before
+execution; discovery never probes ``forward`` to guess their contract.
 
 Register alternatives and compile
 ---------------------------------

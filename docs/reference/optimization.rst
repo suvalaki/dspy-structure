@@ -9,7 +9,8 @@ Compilation and reconstruction
 .. autoexception:: dspy_structure.StaticInferenceError
 
 Automatic mode establishes ordinary module contracts before evaluation. It
-prefers a native/module signature, then class-level occurrence metadata, then
+prefers a concrete ``TypedModule[Signature]`` declaration or native/module
+signature, then class-level occurrence metadata, then
 ``Annotated[dspy.Prediction, Signature]`` forward-return metadata. Remaining
 undeclared composites must satisfy the restricted, inspectable AST forwarding
 matcher. Source unavailable, unsupported bodies and contradictory inference

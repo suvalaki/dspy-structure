@@ -55,6 +55,15 @@ Registration, discovery and resolution
    * - A normal predictor is unchanged
      - Its exact nominal signature has no matching registered portfolio, or automatic discovery is disabled.
      - Reuse the original signature class in registration; check ``auto_discover`` and supported typed declarations.
+   * - ``TypedModule`` generic parameter is unresolved
+     - The runtime class is generic or the object was created directly with ``TypedModule[Signature]()``.
+     - Define and instantiate a concrete subclass with all contract type variables bound. Instance ``__orig_class__`` is not a declaration.
+   * - Invalid or conflicting generic contract
+     - A type argument is not a DSPy signature, or inherited branches establish different nominal classes.
+     - Use one exact signature class throughout concrete generic inheritance. Same-schema classes are still distinct.
+   * - Factory's generic contract differs from registration
+     - The selected typed implementation explicitly declares another external signature.
+     - Correct the registration or the class's generic declaration. It fails before evaluation rather than overriding the type.
    * - ``StaticInferenceError`` before execution
      - An ordinary composite has no established contract, its source is unavailable, or its forward is outside the restricted unchanged-delegation subset.
      - Read the module path and reason. Declare ``signature``, a class-level ``Annotated`` occurrence, or an ``Annotated[Prediction, Signature]`` return; alternatively use ``auto_discover=False`` with explicit placeholders.
@@ -286,7 +295,7 @@ finished. The executable cleanup pattern is in :doc:`persistence`.
 Supported boundaries
 --------------------
 
-Automatic discovery uses native signatures and explicit nominal annotations
+Automatic discovery uses ``TypedModule[Signature]``, native signatures and explicit nominal annotations
 first, then restricted nonexecuting AST inference for unchanged forwarding
 wrappers. It does not perform general Python shape inference, discover a
 codebase, invent candidate implementations, learn signature adapters, mutate

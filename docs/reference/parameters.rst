@@ -62,7 +62,7 @@ prevents endlessly evaluating zero-call failures.
 Automatic contracts and inference
 ---------------------------------
 
-Automatic mode uses a native/module ``signature`` first, class-level
+Automatic mode uses a concrete ``TypedModule[Signature]`` or native/module ``signature`` first, class-level
 ``Annotated[dspy.Module, Signature]`` occurrence metadata next, and a
 ``forward`` return annotation of ``Annotated[dspy.Prediction, Signature]`` next.
 Contradictions are errors; these declarations do not enable schema/name matching.
@@ -85,6 +85,31 @@ asserts a selected candidate's external contract, so its own implementation body
 can be arbitrary; its ordinary children are analyzed recursively. For fully
 manual control, set ``auto_discover=False`` and use explicit placeholders. See
 :doc:`../guides/composition` for executable recipes and exact limits.
+
+TypedModule and native callbacks
+--------------------------------
+
+``TypedModule[Signature]`` declares a composite's exact external nominal
+contract. Instantiate a concrete subclass, with all inherited type variables
+bound to one actual DSPy signature class. Directly instantiating
+``TypedModule[Signature]()`` leaves its runtime class unbound for discovery;
+instance ``__orig_class__`` is deliberately ignored. Missing, invalid or
+conflicting generic bindings raise ``TypeError``. A selected factory's explicit
+generic contract must agree with its registered signature.
+
+``callbacks=None`` is the inherited native DSPy initializer option. Supply native
+DSPy callback objects to observe normal module events. It neither configures
+Optuna study callbacks nor changes structural selection. A subclass that defines
+its own initializer must explicitly accept and forward ``callbacks`` if it
+wants to expose that option. Forward inputs and other initializer arguments
+belong to the application module, not to the generic helper.
+
+Generic declarations, native signatures, class-level occurrence annotations and
+forward-return annotations must agree when several identify the same module.
+Typing does not synthesize a ``signature`` attribute or prove behavior. Native
+inference/save/load remain in use; deployed typed classes need the extension
+installed for their base class, while registry/study/sampler objects are not
+inference dependencies.
 
 Compile and reconstruct
 -----------------------

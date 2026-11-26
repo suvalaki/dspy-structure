@@ -21,7 +21,8 @@ def test_registry_layer_does_not_import_optuna():
         [
             sys.executable,
             "-c",
-            "from dspy_structure import ComponentRegistry, ModuleChoice; import sys; assert 'optuna' not in sys.modules",
+            "from dspy_structure import ComponentRegistry, ModuleChoice, TypedModule; "
+            "import sys; assert 'optuna' not in sys.modules",
         ],
         capture_output=True,
         text=True,

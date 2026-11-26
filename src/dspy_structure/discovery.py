@@ -13,23 +13,32 @@ from typing import Annotated, Any, get_args, get_origin, get_type_hints
 import dspy
 
 from dspy_structure.static_inference import StaticInferenceError, infer_forward_contract
+from dspy_structure.typed_module import typed_contract
 
 
 def get_contract(module: dspy.Module) -> type[dspy.Signature] | None:
-    """Read an exposed native ``signature`` without schema or name inference.
+    """Read native or generic contracts without schema or name inference.
 
     Args:
-        module: Native module or composite exposing a ``signature`` attribute.
+        module: Native module or composite declaring a signature attribute or
+            a concrete ``TypedModule[Signature]`` class base.
 
     Returns:
-        The exact DSPy signature class, or None when the attribute is absent,
-        a string, or other metadata. A ChainOfThought's generated predictor
+        The exact DSPy signature class, or None when no contract is declared.
+        A ChainOfThought's generated predictor
         signature does not identify its original external contract.
+
+    Raises:
+        TypeError: A generic contract is unresolved or invalid.
+        ValueError: Generic and exposed signature declarations conflict.
     """
     signature = inspect.getattr_static(module, "signature", None)
+    generic = typed_contract(module)
     if isinstance(signature, type) and issubclass(signature, dspy.Signature):
+        if generic is not None and generic is not signature:
+            raise ValueError("TypedModule and signature attribute declare conflicting nominal contracts")
         return signature
-    return None
+    return generic
 
 
 def _declares_annotated(hint: Any, globalns: dict[str, Any], localns: dict[str, Any]) -> bool:
@@ -210,10 +219,18 @@ def discover_contracts(
         contracts[id(module)] = signature
 
     for module in nodes:
+        selected_root = module is student and root_contract is not None
+        generic = typed_contract(module) if selected_root else None
+        if selected_root and generic is not None:
+            # Registration asserts arbitrary native implementation behavior, but
+            # must not override an explicit generic declaration on a typed root.
+            declared = get_contract(module)
+            if declared is not None:
+                merge(module, declared)
         signature = root_contract if module is student and root_contract is not None else get_contract(module)
         if signature is not None:
             merge(module, signature)
-        if infer and not (module is student and root_contract is not None):
+        if infer and (not selected_root or generic is not None):
             declared_return = forward_contract(module, paths[id(module)])
             if declared_return is not None:
                 merge(module, declared_return)

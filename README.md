@@ -24,8 +24,8 @@ The examples are offline by default. A minimal application also needs no LM:
 ```python
 import dspy
 import optuna
-from typing import Annotated
-from dspy_structure import ComponentRegistry, StructuralOptimizer
+
+from dspy_structure import ComponentRegistry, StructuralOptimizer, TypedModule
 
 
 class Add(dspy.Signature):
@@ -35,7 +35,7 @@ class Add(dspy.Signature):
     y: int = dspy.OutputField()
 
 
-class Offset(dspy.Module):
+class Offset(TypedModule[Add]):
     def __init__(self, offset):
         super().__init__()
         self.offset = offset
@@ -44,12 +44,12 @@ class Offset(dspy.Module):
         return dspy.Prediction(y=x + self.offset)
 
 
-class Program(dspy.Module):
+class Program(TypedModule[Add]):
     def __init__(self):
         super().__init__()
         self.add = dspy.Predict(Add)
 
-    def forward(self, x) -> Annotated[dspy.Prediction, Add]:
+    def forward(self, x):
         return self.add(x=x)
 
 
@@ -89,21 +89,27 @@ print(optimizer.study.best_params, optimizer.study.best_value)
 
 For an ordinary program, use ``self.add = dspy.Predict(Add)`` inside your native
 module and pass that module to ``compile``. Automatic discovery is enabled by
-default when the exact signature class has registered alternatives. Composite
-attributes can declare ``add: Annotated[dspy.Module, Add]`` at class scope, or
-the composite can expose ``signature = Add``. ``ModuleChoice`` remains the
+default when the exact signature class has registered alternatives. Declare
+custom composites as ``class Composite(TypedModule[MySignature])``. The generic
+contract is available from the class definition, including inherited concrete
+bindings. Discovery continues through every selected implementation's nested
+modules: registered contracts become choices, and unregistered contracts remain
+fixed. A selected root is not immediately selected again. Composite attributes
+can also declare ``add: Annotated[dspy.Module, Add]`` at class scope, or the
+composite can expose ``signature = Add``. ``ModuleChoice`` remains the
 lower-level interface for explicit restrictions/sharing; set
 ``auto_discover=False`` for fully manual choice placement.
 
 Automatic discovery now fails closed if a composite's contract cannot be
 established. With inspectable Python source, a pure forwarding method can inherit
 its delegate's exact contract without an extra declaration. Branching, transformed
-inputs/results and unavailable source require a declared contract. The return
-annotation above also works when pasted into an interactive session. Discovery
+inputs/results and unavailable source require a declared contract. The generic
+declaration above also works when pasted into an interactive session. Discovery
 never runs `forward` to guess a contract; failures raise `StaticInferenceError`.
 
 ```sh
 uv run python -m examples.automatic
+uv run python -m examples.typed_nested
 ```
 
 Full searchable Python documentation, executable use cases and parameter tables
@@ -123,6 +129,8 @@ Applications may register native `Predict`, `ChainOfThought`, composite modules,
 or preoptimized prototypes using `register_module`. Registration asserts the
 external behavioral contract; it does not infer it from internal predictors.
 Signature matching uses exact class identity. Same-schema classes are distinct.
+An explicitly declared ``TypedModule`` contract must match its registration;
+unbound generic parameters and contradictory declarations fail explicitly.
 Factories must return fresh modules with equivalent initial state. Inactive
 factories are never invoked. Snapshots freeze portfolios and ordinary metadata,
 but cannot freeze closures or external resources. Unsafe native copying fails
@@ -159,6 +167,10 @@ replayed = optimizer.reconstruct(
 compiled.save("compiled/", save_program=True)
 loaded = dspy.load("compiled/", allow_pickle=True)
 ```
+
+Programs subclassing `TypedModule` retain that base-class dependency when loaded;
+install `dspy_structure` in their deployment environment. Inference does not
+require a registry, study or decision model.
 
 `student` is the same original architecture used for compilation. Replay uses
 native `FixedTrial` and unchanged factories, without sampling or evaluation.

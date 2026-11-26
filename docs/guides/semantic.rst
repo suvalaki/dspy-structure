@@ -5,7 +5,9 @@ Semantic decisions and context
 categorical parameters. The registry and the metric stay the same when you
 switch between semantic sampling, Random, and TPE. Ordinary typed DSPy modules
 are the primary input: the optimizer discovers matching registered portfolios
-from their exact nominal signature classes. Explicit ``ModuleChoice``
+from their exact nominal signature classes. Composites normally declare that
+class with ``TypedModule[Signature]``; eligible nested typed/native children are
+discovered recursively within supported structural containers. Explicit ``ModuleChoice``
 placeholders remain available for candidate restrictions and shared selections.
 
 For each active structural parameter, the sampler creates a native DSPy

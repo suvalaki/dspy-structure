@@ -1,5 +1,60 @@
 # Implementation evidence and acceptance report
 
+## Latest user amendment: TypedModule and multilevel alternatives
+
+Implemented public `TypedModule[Signature]` as a thin native DSPy module generic.
+Standard `get_original_bases`, `get_origin` and `get_args` inspection resolves
+concrete nominal contracts from class definitions, inherited generic bindings,
+type-variable rebinding and compatible diamonds. No metaclass, attribute hook,
+signature synthesis, forward probing or instance `__orig_class__` recovery is
+used. Native execution, callbacks, copying and serialization remain inherited.
+Unbound/invalid/conflicting generic contracts fail explicitly; other declaration
+channels must agree. A selected typed factory's declaration must match its
+registered contract, including through the manual lower-level API.
+
+The existing discovery prepass and resolver now consume generic contracts.
+Every active nested level in supported attributes/lists/dictionaries/tuples can
+select its registered alternatives; selected roots are fulfilled once while
+their children remain discoverable. Unregistered contracts stay fixed. Review
+found and fixed eligible typed/native modules hidden inside unsupported custom
+holders escaping selection: these now raise TypeError before scoring. No global
+implementation scanning, new engine or deferred feature was introduced. Study
+identity schema 3 remains appropriate because it already records the established
+nominal contracts, independent of their declaration syntax.
+
+Added 26 generic/native compatibility cases and 30 multilevel integration cases.
+They validate three active choice levels, both extraction implementations and
+tokenization branches, inactive factories, aliases/independence, native Random
+and TPE, real DSPy decision adapters with offline provider mocking, exact replay,
+prototype isolation, contract conflicts and no-work unbound-generic preflight.
+Native whole-program and state-only save/load pass. Fresh-process deployment
+loads the saved three-level graph while blocking Optuna, optimizer, sampler and
+test-module imports. Typed subclasses retain the normal deployment dependency
+on the `TypedModule` base package. Registry/choice/typed imports remain Optuna-free.
+
+Added `examples/typed_nested.py`: `Pipeline` contains interchangeable
+`Impl1`/`Impl2` for `ExtractionSignature`; their native/typed descendants introduce
+additional conditional choices. Actual offline run with budget 4 and seed 7
+replayed both branches, ran four trials/12 metric calls and scored 100 with the
+explicitly enqueued reference architecture. This is a mechanics demonstration,
+not a search-performance claim. README, quickstart, guides, API and parameter
+references use/document the generic interface while retaining prior declarations
+and manual ModuleChoice. API drift checks now inspect inherited constructors
+when native class signatures are variadic.
+
+Validation on Python **3.12.14 and 3.13.18**: **421 pytest tests pass** on each;
+the 3.13 run treats ResourceWarning as an error. **1197/1217 statements = 98.3566%**
+and **513/528 branches = 97.1591%** on both interpreters; every substantive module
+passes its floor and `typed_module.py` has 100% statements/branches. Thresholds
+and exclusions are unchanged. Strict fresh Sphinx HTML builds and **198 executable
+documentation checks** pass; doctests pass on both interpreters. Drift checks
+cover **16 public exports and 82 parameters**. Ruff lint/format and scoped ty,
+now including the generic helper, and all applicable pre-commit hooks pass.
+Refreshed reports remain in `evidence/`,
+including `typed-nested-example.json` and standard pydoc output. No paid/live
+provider request or remote CI execution is claimed. The existing Optuna group
+experimental warning remains visible. G01–G14 remain satisfied.
+
 Delivered v0.1.0 on 2026-11-26. **G01–G14 pass** on the local Windows environments described below. No required implementation remains stubbed. Live requests, live research results and remote GitHub Actions execution are not claimed. The initial baseline is retained in Git commit `03de528`; the typed-discovery and Python-documentation update below records the current local implementation and refreshed evidence.
 
 ## User amendment: typed discovery and robust Python documentation

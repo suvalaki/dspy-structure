@@ -1,9 +1,14 @@
 # Examples and synthetic benchmark
 
-For the high-level ordinary-program workflow, run
-`uv run python -m examples.automatic` and see the
-[typed composition guide](guides/composition.rst). That example uses ordinary
-native predictors and discovers nested choices automatically.
+For the high-level typed-composite workflow, run
+`uv run python -m examples.typed_nested --budget 8 --seed 7` and see the
+[typed composition guide](guides/composition.rst). An unregistered typed pipeline
+contains two registered typed extraction alternatives, each introducing lower
+typed/native choices. The example replays both conditional branches and compiles
+with one explicitly enqueued reference architecture, using deterministic task
+modules and no LM. `uv run python -m examples.automatic` retains the ordinary
+source-backed forwarding example; legacy declarations and restricted static
+inference remain supported.
 
 The conditional example below demonstrates lower-level `ModuleChoice` controls,
 including explicit shared selection with independent nested choices.

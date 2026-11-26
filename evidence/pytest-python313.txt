@@ -1,7 +1,9 @@
-........................................................................ [ 25%]
-........................................................................ [ 51%]
-........................................................................ [ 76%]
-..................................................................       [100%]
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 78%]
+........................................................................ [ 98%]
+.....                                                                    [100%]
 ============================== warnings summary ===============================
 tests/test_examples.py::test_exhaustive_reference_and_measured_benchmark
   C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\benchmarks\run.py:69: ExperimentalWarning: Argument ``group`` is an experimental feature. The interface can change in the future.
@@ -11,19 +13,20 @@ tests/test_examples.py::test_exhaustive_reference_and_measured_benchmark
 =============================== tests coverage ================================
 ______________ coverage: platform win32, python 3.13.18-final-0 _______________
 
-Name                               Stmts   Miss Branch BrPart  Cover   Missing
-------------------------------------------------------------------------------
-src\dspy_structure\__init__.py        13      0      2      0   100%
-src\dspy_structure\budget.py          77      0     12      0   100%
-src\dspy_structure\choice.py          21      0      8      0   100%
-src\dspy_structure\discovery.py       83      5     46      2    95%   34, 38-39, 49, 82
-src\dspy_structure\middleware.py      87      3     16      1    96%   14-15, 198
-src\dspy_structure\optimizer.py      206      2     90      1    99%   274-275
-src\dspy_structure\registry.py       151      0     74      1    99%   55->57
-src\dspy_structure\resolver.py       151      1     78      2    99%   22->exit, 223
-src\dspy_structure\sampler.py        110      2     42      1    98%   25-26
-src\dspy_structure\scoring.py         59      2     16      0    97%   109, 127
-------------------------------------------------------------------------------
-TOTAL                                958     15    384      8    98%
+Name                                     Stmts   Miss Branch BrPart  Cover   Missing
+------------------------------------------------------------------------------------
+src\dspy_structure\__init__.py              13      0      2      0   100%
+src\dspy_structure\budget.py                77      0     12      0   100%
+src\dspy_structure\choice.py                21      0      8      0   100%
+src\dspy_structure\discovery.py            152      7     84      4    95%   38, 42-43, 53, 86, 121, 189, 240->243
+src\dspy_structure\middleware.py            87      3     16      1    96%   14-15, 198
+src\dspy_structure\optimizer.py            206      2     90      1    99%   276-277
+src\dspy_structure\registry.py             151      0     74      1    99%   55->57
+src\dspy_structure\resolver.py             154      1     80      2    99%   22->exit, 228
+src\dspy_structure\sampler.py              110      2     42      1    98%   25-26
+src\dspy_structure\scoring.py               59      2     16      0    97%   109, 127
+src\dspy_structure\static_inference.py     126      3     72      3    97%   80, 98, 104->106, 195
+------------------------------------------------------------------------------------
+TOTAL                                     1156     20    496     13    98%
 Coverage JSON written to file evidence/coverage-python313.json
-282 passed, 1 warning in 14.78s
+365 passed, 1 warning in 16.60s

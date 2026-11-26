@@ -4,6 +4,65 @@ Delivered v0.1.0 on 2026-11-26. **G01–G14 pass** on the local Windows environm
 
 ## User amendment: typed discovery and robust Python documentation
 
+### Subsequent restricted static-inference update
+
+The user explicitly requested restricted static inference and an error when an
+automatic program cannot be determined. Added `static_inference.py` and public
+`StaticInferenceError(path, reason)`. Automatic compile/replay now requires a
+nominal contract for every native-discoverable module. Native signatures,
+class-level occurrence declarations and `Annotated[dspy.Prediction, Signature]`
+forward return annotations take precedence. Undeclared composites must have
+inspectable source proving an unchanged direct delegated return or one assigned
+delegated result returned unchanged. Named keyword inputs must match the exact
+delegate fields; a sole unchanged kwargs mapping is also supported. No model,
+forward method, property or dynamic delegate lookup is executed for inference.
+
+Branches, loops, output rewrites, changed inputs, defaults, positional delegation,
+decorators, async/dynamic methods, unavailable source and conflicting input
+annotations fail explicitly with module location, reason and declaration/manual
+mode recovery. Inference cycles also fail. Signature properties are inspected
+statically rather than invoked. Inherited return annotations resolve in the
+declaring class namespace. There is no runtime probing, source execution,
+replacement evaluator or new execution representation.
+
+An inferred source wrapper may itself become a registered choice, including at
+`root`; conditional nested identities follow that root. Selected candidate roots
+use the contract asserted by registration and are not re-inferred/reselected;
+their children are analyzed normally before scoring. Initial student ambiguity
+fails before study creation, factory invocation, selector calls or metric work.
+Ambiguity in a selected factory's child fails that native trial before scoring,
+with zero metric calls; inactive factories remain uninstantiated.
+
+Manual `auto_discover=False` retains explicit-only behavior. The legacy optimizer
+test suite explicitly selects that mode, while new dedicated tests cover strict
+automatic behavior. The paired example now declares a distinct, unregistered
+outer PairContract so its shared child choices retain their intended structure.
+Study identity schema 3 records all established contracts, including fixed
+unregistered ones; incompatible older schemas fail rather than migrate silently.
+
+Validation: **365 pytest tests pass on Python 3.12.14 and 3.13.18**; strict Sphinx
+HTML builds and **177 executable documentation checks** pass. API drift checks
+cover 15 public exports and 78 parameters. Statement coverage is **1136/1156 =
+98.2699%**, branch coverage **483/496 = 97.3790%**; every module remains above the
+required floor, with no threshold/exclusion changes. New direct tests cover
+accepted syntax, error cases, source availability, annotations, properties,
+aliases/cycles, root choices/replay, native samplers, precompiled prototypes and
+no-forward/no-provider/no-scorer preflight. Ruff lint/format, scoped ty (including
+the static matcher) and pre-commit pass. Existing Optuna's experimental group
+warning remains visible. Reports under evidence/ are refreshed for this update;
+the earlier typed-discovery report below describes its historical baseline.
+
+Final review also rejects custom module attribute lookup/state descriptors before
+native traversal or copying in automatic compile and replay. Regressions assert
+those application hooks are never invoked, rather than merely checking the final
+exception. Supported source-backed wrappers and pinned native DSPy lookup continue
+to pass. The original student's forward is not probed to infer its contract.
+
+Remaining uncovered lines are defensive source/AST validation, annotation carrier
+function bodies and previously documented protocol/TYPE_CHECKING/guard paths;
+critical rejection paths have direct tests. No live provider call was made. The
+validation results were recorded before committing and publishing this update.
+
 The user clarified after initial delivery that ordinary DSPy programs must be the primary input and ModuleChoice is a lower-level API. The user explicitly selected native signatures plus explicitly typed composite contracts. This supersedes the placeholder-only baseline; explicit acquisition of a fixed registry remains unchanged.
 
 Implemented `discovery.py`, default `StructuralOptimizer(auto_discover=True)`, and integration with the existing resolver/reconstruction lifecycle. Native `Predict.signature` and composite `signature` attributes use exact class identity. Class-level `Annotated[dspy.Module, Signature]` declarations express external composite contracts. A prepass merges alias contracts before replacement; contradictory contracts fail. Unrelated unresolved typing-only annotations do not block discovery. Selected candidate roots are already fulfilled while their ordinary typed children can introduce conditional choices. Native ChainOfThought discards the original nominal contract when extending its internal signature, so a containing attribute annotation is required to replace the whole composite under that original contract. No guessing from schemas or internal predictors is introduced.

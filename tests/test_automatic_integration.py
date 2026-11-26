@@ -25,6 +25,13 @@ class ChildContract(dspy.Signature):
     y: int = dspy.OutputField()
 
 
+class GraphContract(dspy.Signature):
+    """Unregistered contract keeps container-only test roots fixed."""
+
+    x: int = dspy.InputField()
+    y: int = dspy.OutputField()
+
+
 class Scale(dspy.Module):
     def __init__(self, factor):
         super().__init__()
@@ -56,6 +63,7 @@ def components():
 
 def test_ordinary_predictors_inside_mixed_tuple_containers_are_resolved():
     student = dspy.Module()
+    student.signature = GraphContract
     student.steps = (dspy.Predict(Contract), {"next": dspy.Predict(Contract)})
     params = {"root.a:steps.i:0": "two", "root.a:steps.i:1.k:s:next": "one"}
     result = resolve(student, components().snapshot(), optuna.trial.FixedTrial(params), auto_discover=True)
@@ -68,6 +76,7 @@ def test_ordinary_predictors_inside_mixed_tuple_containers_are_resolved():
 
 def test_ordinary_alias_in_tuple_and_dict_uses_canonical_first_occurrence():
     student = dspy.Module()
+    student.signature = GraphContract
     predictor = dspy.Predict(Contract)
     student.steps = (predictor,)
     student.mirror = {"alias": predictor}
@@ -116,6 +125,7 @@ def test_selected_native_predictor_prototype_keeps_state_without_root_reselectio
 @pytest.mark.parametrize("key", [True, ("unsupported",)])
 def test_automatic_predictor_under_unsupported_structural_dictionary_key_fails(key):
     student = dspy.Module()
+    student.signature = GraphContract
     student.items = {key: dspy.Predict(Contract)}
     with pytest.raises(TypeError, match="string or integer keys"):
         resolve(student, components().snapshot(), optuna.trial.FixedTrial({}), auto_discover=True)
@@ -124,6 +134,7 @@ def test_automatic_predictor_under_unsupported_structural_dictionary_key_fails(k
 def test_automatic_predictor_in_native_visible_custom_tuple_fails_explicitly():
     wrapper = namedtuple("Wrapper", ["child"])
     student = dspy.Module()
+    student.signature = GraphContract
     student.wrapper = wrapper(dspy.Predict(Contract))
     # Native traversal sees tuple subclasses, but resolver only rebuilds plain
     # tuples. An eligible child must not silently escape structural selection.

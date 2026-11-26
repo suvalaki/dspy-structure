@@ -1,5 +1,14 @@
 # Implementation plan — DSPy Structural Optimizer
 
+Further accepted work (2026-11-26): add restricted static contract inference for
+unchanged forwarding methods and explicit return contracts; reject unresolved
+automatic programs before scoring. Reuse the same resolver, selected-root
+registration assertions and FixedTrial replay. Cover successful forms and direct
+failure paths, no-forward/no-provider preflight, source availability, annotations,
+aliases/cycles, inferred-root identities and study schema compatibility. Preserve
+manual mode and explicitly declared arbitrary composites. Update executable docs,
+run both supported interpreters and retain coverage/quality evidence.
+
 Post-v1 user amendment (2026-11-26): add automatic typed choice-location discovery
 as the primary interface, preserving ModuleChoice as the lower-level interface.
 Use native signatures and explicitly typed composite contracts; reuse the existing

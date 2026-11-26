@@ -1,5 +1,7 @@
-Uninstalled 1 package in 2ms
-Installed 1 package in 11ms
+   Building dspy-structure @ file:///C:/Users/david/Documents/Codex/2026-11-26/create-a-new-codex-project-git/dspy-structure
+      Built dspy-structure @ file:///C:/Users/david/Documents/Codex/2026-11-26/create-a-new-codex-project-git/dspy-structure
+Uninstalled 1 package in 8ms
+Installed 1 package in 8ms
 ruff (lint)..............................................................Passed
 ruff format..............................................................Passed
 ty (internal types)......................................................Passed

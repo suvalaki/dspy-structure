@@ -69,7 +69,9 @@ def test_real_native_samplers_return_actual_evaluated_winner_and_replay(registry
     study = optuna.create_study(direction="maximize", sampler=sampler_type(seed=7))
     study.enqueue_trial({"root.a:choice": "nested", "root.a:choice::nested.a:inner": "good"})
     student = Student()
-    optimizer = StructuralOptimizer(registry=registry, metric=metric, study=study, max_full_evals=3, track_stats=True)
+    optimizer = StructuralOptimizer(
+        auto_discover=False, registry=registry, metric=metric, study=study, max_full_evals=3, track_stats=True
+    )
     winner = optimizer.compile(student, trainset=data, valset=data, n_trials=3)
     assert optimizer.study is study
     assert isinstance(student.choice, ModuleChoice)
@@ -96,14 +98,14 @@ def test_real_native_samplers_return_actual_evaluated_winner_and_replay(registry
     [({}, 20), ({"auto": "light"}, 20), ({"auto": "medium"}, 50), ({"auto": "heavy"}, 100), ({"max_full_evals": 2}, 2)],
 )
 def test_primary_budget_modes_use_validation_set_equivalents(registry, data, kwargs, full_evals):
-    optimizer = StructuralOptimizer(registry=registry, metric=metric, **kwargs)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, metric=metric, **kwargs)
     optimizer.compile(Student(), trainset=data, n_trials=1)
     assert optimizer.budget.limit == full_evals * len(data)
     assert optimizer.budget.used == len(data)
 
 
 def test_metric_budget_stops_without_partial_evaluation_or_extra_decision(registry, data):
-    optimizer = StructuralOptimizer(registry=registry, metric=metric, max_metric_calls=7)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, metric=metric, max_metric_calls=7)
     winner = optimizer.compile(Student(), trainset=data)
     assert winner is not None
     assert optimizer.budget.limit == 7
@@ -113,7 +115,7 @@ def test_metric_budget_stops_without_partial_evaluation_or_extra_decision(regist
 
 def test_student_without_choices_is_copied_and_evaluated_once(registry, data):
     student = Offset()
-    optimizer = StructuralOptimizer(registry=registry, metric=metric, max_metric_calls=100)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, metric=metric, max_metric_calls=100)
     winner = optimizer.compile(student, trainset=data, n_trials=20)
     assert winner is not student
     assert winner.calls == len(data)
@@ -124,7 +126,9 @@ def test_student_without_choices_is_copied_and_evaluated_once(registry, data):
 
 
 def test_track_stats_false_retains_only_required_trial_observations(registry, data):
-    optimizer = StructuralOptimizer(registry=registry, metric=metric, max_full_evals=1, track_stats=False)
+    optimizer = StructuralOptimizer(
+        auto_discover=False, registry=registry, metric=metric, max_full_evals=1, track_stats=False
+    )
     winner = optimizer.compile(Student(), trainset=data)
     assert not optimizer.stats
     assert not hasattr(winner, "structural_stats")
@@ -145,33 +149,35 @@ def test_track_stats_false_retains_only_required_trial_observations(registry, da
 )
 def test_invalid_budget_configuration_fails_explicitly(registry, kwargs):
     with pytest.raises((TypeError, ValueError)):
-        StructuralOptimizer(registry=registry, metric=metric, **kwargs)
+        StructuralOptimizer(auto_discover=False, registry=registry, metric=metric, **kwargs)
 
 
 def test_constructor_requires_one_scoring_source_and_one_sampler_source(registry):
     with pytest.raises(ValueError):
-        StructuralOptimizer(registry=registry)
+        StructuralOptimizer(auto_discover=False, registry=registry)
     with pytest.raises(ValueError):
-        StructuralOptimizer(registry=registry, metric=metric, scoring=object())
+        StructuralOptimizer(auto_discover=False, registry=registry, metric=metric, scoring=object())
     study = optuna.create_study(direction="maximize")
     with pytest.raises(ValueError):
-        StructuralOptimizer(registry=registry, metric=metric, sampler=optuna.samplers.RandomSampler(), study=study)
+        StructuralOptimizer(
+            auto_discover=False, registry=registry, metric=metric, sampler=optuna.samplers.RandomSampler(), study=study
+        )
 
 
 @pytest.mark.parametrize("directions", [["minimize"], ["maximize", "maximize"]])
 def test_non_scalar_maximize_studies_are_rejected(registry, directions):
     study = optuna.create_study(directions=directions)
     with pytest.raises(ValueError):
-        StructuralOptimizer(registry=registry, metric=metric, study=study)
+        StructuralOptimizer(auto_discover=False, registry=registry, metric=metric, study=study)
 
 
 def test_empty_evaluation_set_and_insufficient_budget_fail_before_search(registry, data):
-    optimizer = StructuralOptimizer(registry=registry, metric=metric, max_full_evals=1)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, metric=metric, max_full_evals=1)
     with pytest.raises(ValueError):
         optimizer.compile(Student(), trainset=[])
     with pytest.raises(ValueError):
         optimizer.compile(Student(), trainset=data, valset=[])
-    insufficient = StructuralOptimizer(registry=registry, metric=metric, max_metric_calls=1)
+    insufficient = StructuralOptimizer(auto_discover=False, registry=registry, metric=metric, max_metric_calls=1)
     with pytest.raises((ValueError, RuntimeError)):
         insufficient.compile(Student(), trainset=data)
     assert insufficient.budget.used == 0
@@ -179,13 +185,13 @@ def test_empty_evaluation_set_and_insufficient_budget_fail_before_search(registr
 
 @pytest.mark.parametrize("n_trials", [0, -1, True, 1.5])
 def test_compile_rejects_invalid_native_trial_limits(registry, data, n_trials):
-    optimizer = StructuralOptimizer(registry=registry, metric=metric)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, metric=metric)
     with pytest.raises(ValueError):
         optimizer.compile(Student(), trainset=data, n_trials=n_trials)
 
 
 def test_reconstruct_rejects_missing_invalid_extra_or_inactive_params(registry, data):
-    optimizer = StructuralOptimizer(registry=registry, metric=metric, max_full_evals=1)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, metric=metric, max_full_evals=1)
     optimizer.compile(Student(), trainset=data)
     for params in (
         {},
@@ -211,13 +217,17 @@ def test_resume_uses_native_historical_winner_and_current_run_budget(registry, d
         storages.append(initial_storage)
         study = optuna.create_study(storage=initial_storage, study_name="structural", direction="maximize")
         study.enqueue_trial({"root.a:choice": "good"})
-        first = StructuralOptimizer(registry=registry, metric=metric, study=study, max_full_evals=1)
+        first = StructuralOptimizer(
+            auto_discover=False, registry=registry, metric=metric, study=study, max_full_evals=1
+        )
         assert first.compile(Student(), trainset=data)(x=1).y == 3
         restored_storage = optuna.storages.RDBStorage(storage_url)
         storages.append(restored_storage)
         resumed = optuna.load_study(storage=restored_storage, study_name="structural")
         resumed.enqueue_trial({"root.a:choice": "bad"})
-        second = StructuralOptimizer(registry=registry, metric=metric, study=resumed, max_full_evals=1)
+        second = StructuralOptimizer(
+            auto_discover=False, registry=registry, metric=metric, study=resumed, max_full_evals=1
+        )
         historical_winner = second.compile(Student(), trainset=data)
         assert historical_winner(x=1).y == 3
         assert resumed.best_trial.number == 0
@@ -225,7 +235,9 @@ def test_resume_uses_native_historical_winner_and_current_run_budget(registry, d
         assert len(resumed.trials) == 2
         registry.register(Number, lambda: Offset(8), id="new")
         with pytest.raises(ValueError):
-            StructuralOptimizer(registry=registry, metric=metric, study=resumed).compile(Student(), trainset=data)
+            StructuralOptimizer(auto_discover=False, registry=registry, metric=metric, study=resumed).compile(
+                Student(), trainset=data
+            )
     finally:
         for storage in storages:
             storage.remove_session()
@@ -235,11 +247,21 @@ def test_resume_uses_native_historical_winner_and_current_run_budget(registry, d
 def test_resume_rejects_conflicting_study_identity(registry, data):
     study = optuna.create_study(direction="maximize")
     first = StructuralOptimizer(
-        registry=registry, metric=metric, study=study, study_identity="dataset-v1", max_full_evals=1
+        auto_discover=False,
+        registry=registry,
+        metric=metric,
+        study=study,
+        study_identity="dataset-v1",
+        max_full_evals=1,
     )
     first.compile(Student(), trainset=data)
     second = StructuralOptimizer(
-        registry=registry, metric=metric, study=study, study_identity="dataset-v2", max_full_evals=1
+        auto_discover=False,
+        registry=registry,
+        metric=metric,
+        study=study,
+        study_identity="dataset-v2",
+        max_full_evals=1,
     )
     with pytest.raises(ValueError):
         second.compile(Student(), trainset=data)
@@ -259,7 +281,9 @@ def test_custom_variable_scorer_releases_unused_reservations_and_retains_observa
     study = optuna.create_study(direction="maximize")
     study.enqueue_trial({"root.a:choice": "good"})
     study.enqueue_trial({"root.a:choice": "bad"})
-    optimizer = StructuralOptimizer(registry=registry, scoring=VariableScoring(), study=study, max_metric_calls=4)
+    optimizer = StructuralOptimizer(
+        auto_discover=False, registry=registry, scoring=VariableScoring(), study=study, max_metric_calls=4
+    )
     winner = optimizer.compile(Student(), trainset=data, n_trials=2)
     assert winner(x=4).y == 6
     assert optimizer.budget.used == 2
@@ -274,7 +298,7 @@ def test_custom_scorer_exception_records_actual_calls_and_releases_reservation(r
             super().score(program, context)
             raise RuntimeError("scoring failed")
 
-    optimizer = StructuralOptimizer(registry=registry, scoring=FailedScoring(), max_metric_calls=5)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, scoring=FailedScoring(), max_metric_calls=5)
     with pytest.raises(RuntimeError, match="scoring failed"):
         optimizer.compile(Student(), trainset=data)
     assert optimizer.budget.used == 1
@@ -296,7 +320,9 @@ def test_caught_custom_scorer_overflow_is_never_published(registry, data):
                 pass
             return ScoringResult(1.0)
 
-    optimizer = StructuralOptimizer(registry=registry, scoring=BreachedScoring(), max_metric_calls=5)
+    optimizer = StructuralOptimizer(
+        auto_discover=False, registry=registry, scoring=BreachedScoring(), max_metric_calls=5
+    )
     with pytest.raises(BudgetContractError):
         optimizer.compile(Student(), trainset=data)
     assert optimizer.budget.used == 1
@@ -309,7 +335,9 @@ def test_custom_scorer_requires_positive_integer_bound(registry, data, estimate)
         def estimate_metric_calls(self, context):
             return estimate
 
-    optimizer = StructuralOptimizer(registry=registry, scoring=InvalidEstimate(), max_metric_calls=5)
+    optimizer = StructuralOptimizer(
+        auto_discover=False, registry=registry, scoring=InvalidEstimate(), max_metric_calls=5
+    )
     with pytest.raises(ValueError):
         optimizer.compile(Student(), trainset=data)
     assert optimizer.budget.used == 0
@@ -323,7 +351,7 @@ def test_zero_actual_cost_scorer_is_still_bounded_by_native_trial_limit(registry
         def score(self, program, context):
             return ScoringResult(1.0)
 
-    optimizer = StructuralOptimizer(registry=registry, scoring=NoCalls(), max_metric_calls=4)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, scoring=NoCalls(), max_metric_calls=4)
     optimizer.compile(Student(), trainset=data)
     assert optimizer.budget.used == 0
     assert len(optimizer.study.trials) <= 4
@@ -337,7 +365,7 @@ def test_recursive_architecture_failure_is_pruned_and_no_valid_trial_is_explicit
 
     registry = ComponentRegistry()
     registry.register(Number, Recursive, id="recursive")
-    optimizer = StructuralOptimizer(registry=registry, metric=metric, max_metric_calls=1)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, metric=metric, max_metric_calls=1)
     with pytest.raises(RuntimeError):
         optimizer.compile(ModuleChoice(Number), trainset=data[:1], n_trials=2)
     assert optimizer.budget.used == 0
@@ -346,25 +374,27 @@ def test_recursive_architecture_failure_is_pruned_and_no_valid_trial_is_explicit
 
 def test_constructor_rejects_invalid_registry_scoring_identity_and_objective(registry):
     with pytest.raises(TypeError, match="registry"):
-        StructuralOptimizer(registry=None, metric=metric)
+        StructuralOptimizer(auto_discover=False, registry=None, metric=metric)
     with pytest.raises(TypeError, match="scoring"):
-        StructuralOptimizer(registry=registry, scoring=object())
+        StructuralOptimizer(auto_discover=False, registry=registry, scoring=object())
     with pytest.raises(TypeError, match="study_identity"):
-        StructuralOptimizer(registry=registry, metric=metric, study_identity=1)
+        StructuralOptimizer(auto_discover=False, registry=registry, metric=metric, study_identity=1)
     for description in (None, "", 1):
         with pytest.raises(ValueError, match="objective_description"):
-            StructuralOptimizer(registry=registry, metric=metric, objective_description=description)
+            StructuralOptimizer(
+                auto_discover=False, registry=registry, metric=metric, objective_description=description
+            )
 
 
 @pytest.mark.parametrize("timeout", [0, -1, True, float("nan"), float("inf"), "1"])
 def test_compile_rejects_invalid_native_timeout(registry, data, timeout):
-    optimizer = StructuralOptimizer(registry=registry, metric=metric)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, metric=metric)
     with pytest.raises(ValueError, match="timeout"):
         optimizer.compile(Student(), trainset=data, timeout=timeout)
 
 
 def test_compile_rejects_non_native_student(registry, data):
-    optimizer = StructuralOptimizer(registry=registry, metric=metric)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, metric=metric)
     with pytest.raises(TypeError, match="student"):
         optimizer.compile(object(), trainset=data)
 
@@ -372,7 +402,9 @@ def test_compile_rejects_non_native_student(registry, data):
 def test_custom_declared_cost_cannot_fit_is_pruned_before_any_metric(registry, data):
     study = optuna.create_study(direction="maximize")
     study.enqueue_trial({"root.a:choice": "good"})
-    optimizer = StructuralOptimizer(registry=registry, scoring=VariableScoring(), study=study, max_metric_calls=1)
+    optimizer = StructuralOptimizer(
+        auto_discover=False, registry=registry, scoring=VariableScoring(), study=study, max_metric_calls=1
+    )
     with pytest.raises(RuntimeError, match="completed"):
         optimizer.compile(Student(), trainset=data)
     assert optimizer.budget.used == 0
@@ -385,7 +417,7 @@ def test_custom_scorer_must_return_validated_scoring_result(registry, data):
         def score(self, program, context):
             return 100.0
 
-    optimizer = StructuralOptimizer(registry=registry, scoring=WrongResult(), max_metric_calls=5)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, scoring=WrongResult(), max_metric_calls=5)
     with pytest.raises(TypeError, match="ScoringResult"):
         optimizer.compile(Student(), trainset=data)
     assert optimizer.budget.used == 0
@@ -400,7 +432,7 @@ def test_custom_scorer_observations_are_revalidated_before_storage(registry, dat
             result.observations["examples"].append(object())
             return result
 
-    optimizer = StructuralOptimizer(registry=registry, scoring=MutatedResult(), max_metric_calls=5)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, scoring=MutatedResult(), max_metric_calls=5)
     with pytest.raises(ValueError, match="observations"):
         optimizer.compile(Student(), trainset=data)
     trial = optimizer.study.trials[0]
@@ -411,7 +443,7 @@ def test_custom_scorer_observations_are_revalidated_before_storage(registry, dat
 def test_native_completed_study_without_structural_metadata_is_not_resumable(registry, data):
     study = optuna.create_study(direction="maximize")
     study.optimize(lambda _: 1.0, n_trials=1)
-    optimizer = StructuralOptimizer(registry=registry, metric=metric, study=study)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, metric=metric, study=study)
     with pytest.raises(ValueError, match="metadata"):
         optimizer.compile(Student(), trainset=data)
 
@@ -419,9 +451,11 @@ def test_native_completed_study_without_structural_metadata_is_not_resumable(reg
 def test_historical_winner_returned_when_current_budget_cannot_fund_new_default_score(registry, data):
     study = optuna.create_study(direction="maximize")
     study.enqueue_trial({"root.a:choice": "good"})
-    first = StructuralOptimizer(registry=registry, metric=metric, study=study, max_full_evals=1)
+    first = StructuralOptimizer(auto_discover=False, registry=registry, metric=metric, study=study, max_full_evals=1)
     first.compile(Student(), trainset=data)
-    second = StructuralOptimizer(registry=registry, metric=metric, study=study, max_metric_calls=1, track_stats=True)
+    second = StructuralOptimizer(
+        auto_discover=False, registry=registry, metric=metric, study=study, max_metric_calls=1, track_stats=True
+    )
     replay = second.compile(Student(), trainset=data)
     assert replay(x=1).y == 3
     assert len(study.trials) == 1
@@ -430,7 +464,7 @@ def test_historical_winner_returned_when_current_budget_cannot_fund_new_default_
 
 
 def test_reconstruct_before_compile_and_noncomplete_trial_boundaries(registry, data):
-    optimizer = StructuralOptimizer(registry=registry, metric=metric)
+    optimizer = StructuralOptimizer(auto_discover=False, registry=registry, metric=metric)
     with pytest.raises(ValueError, match="No study"):
         optimizer.reconstruct(Student(), trial_number=0)
     assert optimizer.reconstruct(Student(), params={"root.a:choice": "good"})(x=1).y == 3
@@ -459,7 +493,9 @@ def test_optimizer_rejects_concurrent_compile_without_corrupting_active_run(regi
             context.budget.consume()
             return ScoringResult(1.0)
 
-    optimizer = StructuralOptimizer(registry=registry, scoring=BlockingScoring(), max_metric_calls=1)
+    optimizer = StructuralOptimizer(
+        auto_discover=False, registry=registry, scoring=BlockingScoring(), max_metric_calls=1
+    )
     with ThreadPoolExecutor(max_workers=1) as pool:
         first = pool.submit(optimizer.compile, Student(), trainset=data)
         try:
@@ -480,7 +516,7 @@ def test_full_semantic_compile_uses_native_probability_adapters_and_cleans_sessi
     student = Student()
     student.choice = ModuleChoice(Number, candidates=["bad", "good"])
     optimizer = StructuralOptimizer(
-        registry=registry, metric=metric, sampler=sampler, max_metric_calls=7, track_stats=True
+        auto_discover=False, registry=registry, metric=metric, sampler=sampler, max_metric_calls=7, track_stats=True
     )
     try:
         winner = optimizer.compile(student, trainset=data)
@@ -502,7 +538,9 @@ def test_semantic_default_budget_precheck_avoids_unfunded_provider_calls(monkeyp
     requests = install_provider_response(monkeypatch, {"bad": 0.0, "good": 1.0})
     lm = provider_lm("jev")
     sampler = DecisionSampler(lm=lm)
-    optimizer = StructuralOptimizer(registry=registry, metric=metric, sampler=sampler, max_metric_calls=1)
+    optimizer = StructuralOptimizer(
+        auto_discover=False, registry=registry, metric=metric, sampler=sampler, max_metric_calls=1
+    )
     try:
         with pytest.raises(RuntimeError, match="fund"):
             optimizer.compile(Student(), trainset=data)
@@ -520,7 +558,9 @@ def test_semantic_invalid_native_evidence_fails_and_cleans_bound_state(monkeypat
     sampler = DecisionSampler(lm=lm)
     student = Student()
     student.choice = ModuleChoice(Number, candidates=["bad", "good"])
-    optimizer = StructuralOptimizer(registry=registry, metric=metric, sampler=sampler, max_metric_calls=3)
+    optimizer = StructuralOptimizer(
+        auto_discover=False, registry=registry, metric=metric, sampler=sampler, max_metric_calls=3
+    )
     try:
         with pytest.raises(dspy.LMProviderError, match="probabilities"):
             optimizer.compile(student, trainset=data)

@@ -55,9 +55,15 @@ Registration, discovery and resolution
    * - A normal predictor is unchanged
      - Its exact nominal signature has no matching registered portfolio, or automatic discovery is disabled.
      - Reuse the original signature class in registration; check ``auto_discover`` and supported typed declarations.
-   * - A composite is unchanged or has an ambiguous contract
-     - It does not expose a supported external nominal contract, or declarations disagree.
-     - Declare the composite contract explicitly as described in :doc:`composition`; do not infer it from arbitrary children.
+   * - ``StaticInferenceError`` before execution
+     - An ordinary composite has no established contract, its source is unavailable, or its forward is outside the restricted unchanged-delegation subset.
+     - Read the module path and reason. Declare ``signature``, a class-level ``Annotated`` occurrence, or an ``Annotated[Prediction, Signature]`` return; alternatively use ``auto_discover=False`` with explicit placeholders.
+   * - Contradictory contract declarations
+     - Native signature, occurrence metadata, return metadata or inferred forwarding evidence do not establish one consistent nominal contract.
+     - Correct the declaration at the reported module path. Equal schemas do not resolve a nominal contradiction.
+   * - A wrapper has ``root`` parameters instead of child parameters
+     - Restricted forwarding inference establishes the wrapper's own contract, and that contract has a registered portfolio.
+     - Use the actual completed trial's active parameters. To keep an outer program fixed, explicitly establish its distinct unregistered outer contract; use manual mode when only placeholders should change.
    * - ``No eligible components``
      - An explicit placeholder has no matching candidates, or its subset excludes all valid candidates.
      - Register the exact signature class and inspect the subset and registry order.
@@ -86,6 +92,44 @@ Registration, discovery and resolution
 Different Python signature classes remain different contracts even if they have
 identical fields and instructions. String signatures can create new classes;
 keep an explicit named class when identity needs to match.
+
+Unknown ordinary contracts are errors in automatic mode. The optimizer does
+not run the program to discover their shape or silently treat them as fixed.
+This example's undeclared composite is rejected without executing its forward:
+
+.. doctest::
+
+   >>> from dspy_structure import StaticInferenceError
+
+   >>> executions = []
+
+   >>> class Undeclared(dspy.Module):
+   ...     def forward(self, x):
+   ...         executions.append(x)
+   ...         return dspy.Prediction(y=x + 1)
+
+   >>> strict = StructuralOptimizer(
+   ...     registry=make_registry(),
+   ...     metric=metric,
+   ...     max_full_evals=1,
+   ... )
+
+   >>> try:
+   ...     strict.reconstruct(Undeclared(), params={})
+   ... except StaticInferenceError as error:
+   ...     print(error.path)
+   root
+
+   >>> executions
+   []
+
+Provide explicit metadata for arithmetic, branching, loops, rewritten outputs,
+renamed or calculated arguments, dynamic targets, properties, defaults,
+decorators and async methods. Restricted inference accepts only an inspectable,
+ordinary synchronous forwarding method that returns an existing delegate's
+result unchanged and passes inputs through unchanged. ``_compiled=True`` does
+not supply a missing external composite contract. See :doc:`composition` for
+the exact accepted forms and a source-backed executable inference recipe.
 
 Do not execute an unresolved lower-level placeholder. Compile it first:
 
@@ -242,12 +286,16 @@ finished. The executable cleanup pattern is in :doc:`persistence`.
 Supported boundaries
 --------------------
 
-Automatic discovery follows supported nominal type declarations in the native
-module graph. It does not discover a codebase, invent candidate implementations,
-learn signature adapters, mutate code, expand portfolios, or choose modules at
-inference time. Registration remains explicit and application-owned. Arbitrary
-behavioral compatibility is the application's assertion; native validation
-measures task correctness.
+Automatic discovery uses native signatures and explicit nominal annotations
+first, then restricted nonexecuting AST inference for unchanged forwarding
+wrappers. It does not perform general Python shape inference, discover a
+codebase, invent candidate implementations, learn signature adapters, mutate
+code, expand portfolios, or choose modules at inference time. Registration
+remains explicit and application-owned. A registered implementation's root
+contract is asserted by its registration; its implementation body need not
+match the forwarding recognizer. Undeclared ordinary children are still
+analyzed. Arbitrary behavioral compatibility remains the application's
+assertion; native validation measures task correctness.
 
 This release supports fixed portfolios, conditional composition, serial
 architecture trials, one scalar objective, native DSPy scoring, and native

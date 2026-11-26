@@ -11,6 +11,13 @@ from dspy_structure.resolver import ArchitectureExpansionError, has_choices, res
 from examples.conditional import Adjust, Double, Identity, Offset, Transform
 
 
+class GraphContract(dspy.Signature):
+    """Unregistered outer contract for tests of stored child graphs."""
+
+    x: int = dspy.InputField()
+    y: int = dspy.OutputField()
+
+
 class OrdinaryStage(dspy.Module):
     def __init__(self):
         super().__init__()
@@ -55,7 +62,7 @@ def agreement(example, prediction):
 def test_native_contract_nominal_and_conditional_resolution_without_placeholders():
     student = OrdinaryProgram()
     snapshot = registry().snapshot()
-    params = {"root.a:stage": "staged", "root.a:stage::staged.a:adjuster": "one"}
+    params = {"root": "staged", "root::staged.a:adjuster": "one"}
     resolution = resolve(student, snapshot, optuna.trial.FixedTrial(params), auto_discover=True)
     assert resolution.program(x=10).y == 21
     assert resolution.selections == params
@@ -67,7 +74,7 @@ def test_native_contract_nominal_and_conditional_resolution_without_placeholders
 @pytest.mark.parametrize("sampler_type", [optuna.samplers.RandomSampler, optuna.samplers.TPESampler])
 def test_compile_ordinary_hierarchical_program_with_native_samplers(sampler_type):
     study = optuna.create_study(direction="maximize", sampler=sampler_type(seed=0))
-    study.enqueue_trial({"root.a:stage": "staged", "root.a:stage::staged.a:adjuster": "one"})
+    study.enqueue_trial({"root": "staged", "root::staged.a:adjuster": "one"})
     optimizer = StructuralOptimizer(registry=registry(), metric=agreement, study=study, max_full_evals=3)
     student = OrdinaryProgram()
     winner = optimizer.compile(student, trainset=data())
@@ -101,6 +108,7 @@ def test_unregistered_native_contract_stays_fixed_and_no_schema_matching():
 
 def test_aliases_share_one_selection_and_one_concrete_instance():
     student = dspy.Module()
+    student.signature = GraphContract
     student.first = dspy.Predict(Transform)
     student.second = student.first
     resolution = resolve(
@@ -112,6 +120,7 @@ def test_aliases_share_one_selection_and_one_concrete_instance():
 
 def test_later_annotated_alias_applies_contract_at_canonical_first_path():
     class Program(dspy.Module):
+        signature = GraphContract
         second: Annotated[dspy.Module, Transform]
 
         def __init__(self):

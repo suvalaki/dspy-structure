@@ -24,9 +24,10 @@ def main() -> None:
     failures = []
     checked = 0
     for name in dspy_structure.__all__:
-        if f".. autoclass:: dspy_structure.{name}\n" not in reference:
-            failures.append(f"Missing API reference for {name}")
         cls = getattr(dspy_structure, name)
+        directive = "autoexception" if issubclass(cls, BaseException) else "autoclass"
+        if f".. {directive}:: dspy_structure.{name}\n" not in reference:
+            failures.append(f"Missing API reference for {name}")
         targets = [(name, cls)] + [(f"{name}.{method}", getattr(cls, method)) for method in METHODS.get(name, ())]
         for label, target in targets:
             doc = inspect.getdoc(target) or ""

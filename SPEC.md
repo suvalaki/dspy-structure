@@ -10,11 +10,35 @@ acquisition of implementations from a codebase remains deferred. Registry
 population stays explicit and fixed. ``auto_discover=True`` is the optimizer
 default, with false preserving manual-only resolution. Composite contracts use
 ``signature = MySignature`` or a class-level
-``Annotated[dspy.Module, MySignature]`` attribute annotation. No schema matching
-or inference of a parent's external contract from its children is allowed.
+``Annotated[dspy.Module, MySignature]`` attribute annotation, or
+``forward(...) -> Annotated[dspy.Prediction, MySignature]``. No schema matching
+is allowed. The subsequent user amendment below permits restricted static
+forwarding inference from an existing delegate's exact nominal contract.
 Unregistered contracts stay fixed. Selected implementation roots are already
 resolved; their children may introduce additional typed choices. Discovery mode
 and active source contracts participate in study/replay compatibility metadata.
+
+**Subsequent user amendment, 2026-11-26 — fail-closed static inference:** before
+automatic structural selection or evaluation, require an established contract
+for each native-discoverable module. Prefer declarations; otherwise inspect
+source without running forward. Accept only a direct unchanged delegated return,
+or one delegated call assigned to a local name then returned unchanged. Resolve
+existing instance-attribute paths and constant indices into plain supported
+containers. Inputs must be identical named keywords matching the delegate's
+signature, or an unchanged sole kwargs mapping. Reject branches, loops, computed
+or renamed arguments, output rewrites, defaults, positional delegation, dynamic
+targets, application descriptors/lookup overrides, decorators, async methods,
+unavailable source and contradictory input annotations. Raise public
+StaticInferenceError with module path, reason and declaration/manual-mode
+recovery guidance. No runtime probing or schema inference is permitted.
+
+A selected registered candidate's root has the external contract asserted by
+registration and does not require source inference. Analyze its children normally.
+An inferred source wrapper may itself become an eligible choice, including at the
+root. Exact replay uses the same analysis. Study identity schema 3 records every
+established source contract, including unregistered fixed contracts, and rejects
+older/incompatible identities. Explicit `auto_discover=False` remains the manual
+lower-level path without automatic contract inference.
 
 This is the normative technical specification. `ARCHITECTURE.md` summarizes the system design. `GOAL.md` defines completion; `PLAN.md` defines sequencing. In case of conflict, preserve the agreed scope and requirements here, record the conflict, and prefer actual verified upstream APIs over illustrative code. This is a design, not an implemented or benchmarked system.
 

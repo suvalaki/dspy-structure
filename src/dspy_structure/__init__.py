@@ -20,6 +20,7 @@ __all__ = [
     "OptunaHistoryMiddleware",
     "ProgramDescriptionMiddleware",
     "SourceCodeMiddleware",
+    "StaticInferenceError",
 ]
 
 
@@ -41,6 +42,7 @@ def __getattr__(name: str):
         "OptunaHistoryMiddleware": "middleware",
         "ProgramDescriptionMiddleware": "middleware",
         "SourceCodeMiddleware": "middleware",
+        "StaticInferenceError": "static_inference",
     }
     if name not in modules:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

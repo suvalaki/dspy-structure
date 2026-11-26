@@ -43,8 +43,10 @@ class StructuralOptimizer(Teleprompter):
         study_identity: Optional caller revision for data, code, model and metric.
         objective_description: Text describing the maximization task to the selector.
         auto_discover: Defaults to True. Replace ordinary modules whose native
-            signature or explicitly declared composite contract has a registered
-            portfolio. False resolves only explicit ModuleChoice placeholders.
+            signature, declared contract or statically proven forwarding contract
+            has a registered portfolio. Unknown/unsupported composite contracts
+            raise StaticInferenceError before evaluation. False resolves only
+            explicit ModuleChoice placeholders without static inference.
 
     Attributes:
         study: Native Optuna study, created on first compile unless supplied.
@@ -142,7 +144,7 @@ class StructuralOptimizer(Teleprompter):
             return [spec.id for spec in candidates]
 
         return {
-            "schema": 2,
+            "schema": 3,
             "auto_discover": self.auto_discover,
             "dependencies": {"dspy": dspy.__version__, "optuna": optuna.__version__, "numpy": np.__version__},
             "registry": [[spec.id, nominal(spec.signature)] for spec in snapshot.components],
@@ -165,13 +167,11 @@ class StructuralOptimizer(Teleprompter):
     def _automatic_identity(self, student: dspy.Module, snapshot: RegistrySnapshot) -> list:
         if not self.auto_discover:
             return []
-        contracts = discover_contracts(student)
+        contracts = discover_contracts(student, infer=True)
         return [
             [path, f"{signature.__module__}.{signature.__qualname__}", [spec.id for spec in snapshot.find(signature)]]
             for path, module in student.named_sub_modules()
-            if not isinstance(module, ModuleChoice)
-            and (signature := contracts.get(id(module))) is not None
-            and snapshot.find(signature)
+            if not isinstance(module, ModuleChoice) and (signature := contracts.get(id(module))) is not None
         ]
 
     def _check_identity(self, student: dspy.Module, snapshot: RegistrySnapshot, *, initialize: bool = False) -> None:
@@ -218,6 +218,8 @@ class StructuralOptimizer(Teleprompter):
             TypeError: Module contracts, factories, copying or scorer results are invalid.
             RuntimeError: This optimizer or its semantic sampler is already compiling.
             CompilationError: No valid completed trial can be returned.
+            StaticInferenceError: An automatic contract cannot be established
+                from declarations or the supported static forwarding patterns.
 
         Configuration, probability and native evaluation errors propagate with
         accounting retained on the failed native trial. Expansion overflow is
@@ -373,8 +375,8 @@ class StructuralOptimizer(Teleprompter):
         """
         if (trial_number is None) == (params is None):
             raise ValueError("Supply exactly one of trial_number or params")
-        has_choices(student)
         snapshot = self.registry.snapshot()
+        has_choices(student, snapshot, auto_discover=self.auto_discover)
         if self.study is not None:
             self._check_identity(student, snapshot)
         elif trial_number is not None:

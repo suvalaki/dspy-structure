@@ -1,14 +1,18 @@
-"""Read explicit nominal contracts from native DSPy modules and type annotations.
+"""Establish declared or statically forwarded nominal DSPy module contracts.
 
-This module discovers declared contracts, not implementations or source code.
-It neither instantiates candidates nor imports an optimization engine.
+Declarations take precedence over restricted nonexecuting forwarding inference.
+This module neither acquires implementations nor instantiates candidate factories.
 """
 
 import ast
+import inspect
 import sys
+from types import FunctionType, GetSetDescriptorType, MemberDescriptorType
 from typing import Annotated, Any, get_args, get_origin, get_type_hints
 
 import dspy
+
+from dspy_structure.static_inference import StaticInferenceError, infer_forward_contract
 
 
 def get_contract(module: dspy.Module) -> type[dspy.Signature] | None:
@@ -22,7 +26,7 @@ def get_contract(module: dspy.Module) -> type[dspy.Signature] | None:
         a string, or other metadata. A ChainOfThought's generated predictor
         signature does not identify its original external contract.
     """
-    signature = getattr(module, "signature", None)
+    signature = inspect.getattr_static(module, "signature", None)
     if isinstance(signature, type) and issubclass(signature, dspy.Signature):
         return signature
     return None
@@ -104,7 +108,50 @@ def attribute_contracts(module: dspy.Module) -> dict[str, type[dspy.Signature]]:
     return contracts
 
 
-def discover_contracts(student: dspy.Module) -> dict[int, type[dspy.Signature]]:
+def forward_contract(module: dspy.Module, path: str) -> type[dspy.Signature] | None:
+    """Read an explicit ``Annotated[Prediction, Signature]`` return contract."""
+    forward = inspect.getattr_static(module, "forward", None)
+    if not isinstance(forward, FunctionType):
+        return None
+    annotation = forward.__annotations__.get("return")
+    if annotation is None:
+        return None
+
+    def return_annotation():
+        pass
+
+    return_annotation.__annotations__ = {"return": annotation}
+    owner = next(
+        (cls for cls in type(module).__mro__ if vars(cls).get("forward") is forward),
+        type(module),
+    )
+    localns = {**vars(owner), owner.__name__: owner}
+    try:
+        hint = get_type_hints(return_annotation, globalns=forward.__globals__, localns=localns, include_extras=True)[
+            "return"
+        ]
+    except (NameError, TypeError, SyntaxError) as error:
+        if _declares_annotated(annotation, forward.__globals__, localns):
+            raise StaticInferenceError(path, "Cannot resolve the declared forward return contract") from error
+        return None
+    if get_origin(hint) is not Annotated:
+        return None
+    base, *metadata = get_args(hint)
+    signatures = [item for item in metadata if isinstance(item, type) and issubclass(item, dspy.Signature)]
+    if not signatures:
+        return None
+    if len(signatures) != 1 or not isinstance(base, type) or not issubclass(base, dspy.Prediction):
+        raise StaticInferenceError(path, "Use exactly one signature in Annotated[dspy.Prediction, Signature]")
+    return signatures[0]
+
+
+def discover_contracts(
+    student: dspy.Module,
+    *,
+    infer: bool = False,
+    root_contract: type[dspy.Signature] | None = None,
+    path: str = "root",
+) -> dict[int, type[dspy.Signature]]:
     """Collect native and annotated contracts before any module is replaced.
 
     The prepass merges aliases by object identity so an annotation on a later
@@ -113,6 +160,11 @@ def discover_contracts(student: dspy.Module) -> dict[int, type[dspy.Signature]]:
 
     Args:
         student: Native DSPy module graph to inspect.
+        infer: Require a contract for every discovered module, inferring missing
+            composites through restricted source analysis. False reads declarations only.
+        root_contract: Asserted external contract of a selected registered factory
+            result. Its root implementation does not require source inference.
+        path: Diagnostic path prefix, including the active candidate branch.
 
     Returns:
         Module object IDs mapped to their exact declared signature classes.
@@ -123,22 +175,48 @@ def discover_contracts(student: dspy.Module) -> dict[int, type[dspy.Signature]]:
             or an annotated attribute is missing, class-owned, or not a module.
         ValueError: Native or aliased annotations declare conflicting nominal
             contracts for the same module object.
+        StaticInferenceError: Strict analysis cannot establish a module contract
+            without executing forward, or encounters recursive forwarding.
     """
     if not isinstance(student, dspy.Module):
         raise TypeError("student must be a DSPy Module")
     contracts = {}
-    nodes = [module for _, module in student.named_sub_modules(skip_compiled=False) if isinstance(module, dspy.Module)]
+    named_nodes = []
+    # Native traversal yields a module before reading its state. Validate that
+    # access first, and call the native method unbound to avoid application lookup.
+    for name, module in dspy.Module.named_sub_modules(student, skip_compiled=False):
+        if not isinstance(module, dspy.Module):
+            continue
+        module_path = path + name.removeprefix("self")
+        if infer:
+            lookup = inspect.getattr_static(type(module), "__getattribute__", None)
+            if lookup is not object.__getattribute__ and lookup is not inspect.getattr_static(
+                dspy.Module, "__getattribute__"
+            ):
+                raise StaticInferenceError(module_path, "Custom module attribute lookup prevents static traversal")
+            state = inspect.getattr_static(type(module), "__dict__", None)
+            if not isinstance(state, (GetSetDescriptorType, MemberDescriptorType)):
+                raise StaticInferenceError(module_path, "Custom module state descriptors prevent static traversal")
+        named_nodes.append((module_path, module))
+    nodes = [module for _, module in named_nodes]
+    paths = {id(module): name for name, module in named_nodes}
 
     def merge(module: dspy.Module, signature: type[dspy.Signature]) -> None:
         previous = contracts.get(id(module))
         if previous is not None and previous is not signature:
-            raise ValueError("Conflicting nominal contracts for one DSPy module instance")
+            raise ValueError(
+                f"Conflicting nominal contracts at {paths.get(id(module), path)} for one DSPy module instance"
+            )
         contracts[id(module)] = signature
 
     for module in nodes:
-        signature = get_contract(module)
+        signature = root_contract if module is student and root_contract is not None else get_contract(module)
         if signature is not None:
             merge(module, signature)
+        if infer and not (module is student and root_contract is not None):
+            declared_return = forward_contract(module, paths[id(module)])
+            if declared_return is not None:
+                merge(module, declared_return)
     for module in nodes:
         for name, signature in attribute_contracts(module).items():
             if name not in vars(module):
@@ -147,4 +225,31 @@ def discover_contracts(student: dspy.Module) -> dict[int, type[dspy.Signature]]:
             if not isinstance(child, dspy.Module):
                 raise TypeError(f"Annotated module attribute {name!r} must contain a DSPy Module")
             merge(child, signature)
+    if infer:
+        active: set[int] = set()
+
+        def determine(module: dspy.Module, module_path: str) -> type[dspy.Signature]:
+            known = contracts.get(id(module))
+            if known is not None:
+                return known
+            # Static target paths can reach an existing native module through
+            # plain object state outside native module traversal. Read its own
+            # declaration before considering any source inference.
+            if id(module) not in paths:
+                declared = get_contract(module) or forward_contract(module, module_path)
+                if declared is not None:
+                    merge(module, declared)
+                    return declared
+            if id(module) in active:
+                raise StaticInferenceError(module_path, "Recursive forwarding has no declared nominal contract")
+            active.add(id(module))
+            try:
+                signature = infer_forward_contract(module, path=module_path, contract_for=determine)
+                merge(module, signature)
+                return signature
+            finally:
+                active.remove(id(module))
+
+        for module_path, module in named_nodes:
+            determine(module, module_path)
     return contracts

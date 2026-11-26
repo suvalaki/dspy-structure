@@ -1,27 +1,12 @@
 Running Sphinx v9.1.1
 loading translations [en]... done
-making output directory... done
+loading pickled environment... done
 myst v5.2.0: MdParserConfig(commonmark_only=False, gfm_only=False, enable_extensions=set(), disable_syntax=[], all_links_external=False, links_external_new_tab=False, url_schemes=('http', 'https', 'mailto', 'ftp'), ref_domains=None, fence_as_directive=set(), number_code_blocks=[], title_to_header=False, heading_anchors=0, heading_slug_func=None, heading_anchors_html_ids=True, html_meta={}, footnote_sort=True, footnote_transition=True, words_per_minute=200, substitutions={}, linkify_fuzzy_links=True, dmath_allow_labels=True, dmath_allow_space=True, dmath_allow_digits=True, dmath_double_inline=False, update_mathjax=True, mathjax_classes='tex2jax_process|mathjax_process|math|output_area', enable_checkboxes=False, strikethrough_single_tilde=False, colon_fence_exact_match=False, suppress_warnings=[], highlight_code_blocks=True)
 building [mo]: targets for 0 po files that are out of date
 writing output...
 building [doctest]: targets for 16 source files that are out of date
-updating environment: [new config] 16 added, 0 changed, 0 removed
-reading sources... [  6%] EXAMPLES
-reading sources... [ 12%] development
-reading sources... [ 19%] guides/composition
-reading sources... [ 25%] guides/persistence
-reading sources... [ 31%] guides/scoring
-reading sources... [ 38%] guides/search
-reading sources... [ 44%] guides/semantic
-reading sources... [ 50%] guides/troubleshooting
-reading sources... [ 56%] index
-reading sources... [ 62%] quickstart
-reading sources... [ 69%] reference/composition
-reading sources... [ 75%] reference/index
-reading sources... [ 81%] reference/optimization
-reading sources... [ 88%] reference/parameters
-reading sources... [ 94%] reference/scoring
-reading sources... [100%] reference/semantic
+updating environment: 0 added, 1 changed, 0 removed
+reading sources... [100%] reference/optimization
 
 looking for now-outdated files... none found
 pickling environment... done
@@ -34,9 +19,9 @@ running tests...
 Document: guides/composition
 ----------------------------
 1 item passed all tests:
-  27 tests in default
-27 tests in 1 item.
-27 passed.
+  34 tests in default
+34 tests in 1 item.
+34 passed.
 Test passed.
 1 item passed all tests:
    1 test in default (cleanup code)
@@ -46,7 +31,7 @@ Test passed.
 
 Document: guides/persistence
 ----------------------------
-2026/11/26 19:45:17 WARNING dspy.primitives.base_module: Loading untrusted .pkl files can run arbitrary code, which may be dangerous. To avoid this, prefer saving using json format using module.save("module.json").
+2026/11/26 22:39:39 WARNING dspy.primitives.base_module: Loading untrusted .pkl files can run arbitrary code, which may be dangerous. To avoid this, prefer saving using json format using module.save("module.json").
 1 item passed all tests:
   29 tests in default
 29 tests in 1 item.
@@ -112,9 +97,9 @@ Test passed.
 Document: guides/troubleshooting
 --------------------------------
 1 item passed all tests:
-   7 tests in default
-7 tests in 1 item.
-7 passed.
+  13 tests in default
+13 tests in 1 item.
+13 passed.
 Test passed.
 1 item passed all tests:
    1 test in default (cleanup code)
@@ -125,9 +110,9 @@ Test passed.
 Document: quickstart
 --------------------
 1 item passed all tests:
-  18 tests in default
-18 tests in 1 item.
-18 passed.
+  19 tests in default
+19 tests in 1 item.
+19 passed.
 Test passed.
 1 item passed all tests:
    1 test in default (cleanup code)
@@ -137,7 +122,7 @@ Test passed.
 
 Doctest summary
 ===============
-  163 tests
+  177 tests
     0 failures in tests
     0 failures in setup code
     0 failures in cleanup code

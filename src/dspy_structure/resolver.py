@@ -70,10 +70,11 @@ def has_choices(student: dspy.Module, snapshot: RegistrySnapshot | None = None, 
         raise TypeError("student must be a DSPy Module")
     if auto_discover and snapshot is None:
         raise ValueError("Automatic discovery requires a registry snapshot")
+    contracts = discover_contracts(student, infer=True) if auto_discover else {}
     native = any(True for _ in student.named_sub_modules(type_=ModuleChoice))
     if not native and _hidden_choice(student, set()):
         raise TypeError("ModuleChoice is hidden in an unsupported container")
-    automatic = auto_discover and any(snapshot.find(signature) for signature in discover_contracts(student).values())
+    automatic = auto_discover and any(snapshot.find(signature) for signature in contracts.values())
     return native or automatic
 
 
@@ -100,6 +101,8 @@ def resolve(
         raise TypeError("student must be a DSPy Module")
     if max_depth < 1 or max_choices < 1:
         raise ValueError("expansion limits must be positive")
+    if auto_discover:
+        discover_contracts(student, infer=True)
     program = strict_copy(student)
     memo: dict[int, Any] = {}
     retained_objects: list[Any] = []
@@ -108,7 +111,7 @@ def resolve(
     shared: dict[str, tuple[type[dspy.Signature], tuple[str, ...]]] = {}
     count = 0
     active_tuples: set[int] = set()
-    contracts = discover_contracts(program) if auto_discover else {}
+    contracts = discover_contracts(program, infer=True) if auto_discover else {}
     automatic_ids = {node_id for node_id, signature in contracts.items() if snapshot.find(signature)}
     resolved_choices: dict[int, tuple[dspy.Module, str]] = {}
 
@@ -173,7 +176,9 @@ def resolve(
             # are preserved independently of shared selection keys.
             resolved_choices[id(value)] = (concrete, path)
             if auto_discover:
-                candidate_contracts = discover_contracts(concrete)
+                candidate_contracts = discover_contracts(
+                    concrete, infer=True, root_contract=choice.signature, path=path + "::" + _encode(selected)
+                )
                 contracts.update(candidate_contracts)
                 automatic_ids.update(
                     node_id for node_id, signature in candidate_contracts.items() if snapshot.find(signature)

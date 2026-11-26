@@ -1,5 +1,5 @@
 Parameter selection guide
-==========================
+=========================
 
 Exact Python signatures, data fields, return types and raised errors are in the
 :doc:`index`. This page explains how the main settings work together.
@@ -22,7 +22,7 @@ StructuralOptimizer construction
      - Whole-program native metric or custom strategy with a positive declared call bound.
    * - ``auto_discover``
      - ``True``
-     - Discover ordinary typed modules. False resolves only explicit placeholders.
+     - Establish ordinary module contracts from metadata, then restricted static forwarding inference. Unknown contracts fail before execution. False resolves only explicit placeholders.
    * - ``sampler``
      - Native TPE
      - Supply Random, TPE or DecisionSampler. Conflicts with a supplied study.
@@ -59,8 +59,35 @@ exclusive. None measures LM requests, tokens, dollars or hard wall-clock time.
 Native task failures can consume zero metric calls. A default finite attempt cap
 prevents endlessly evaluating zero-call failures.
 
+Automatic contracts and inference
+---------------------------------
+
+Automatic mode uses a native/module ``signature`` first, class-level
+``Annotated[dspy.Module, Signature]`` occurrence metadata next, and a
+``forward`` return annotation of ``Annotated[dspy.Prediction, Signature]`` next.
+Contradictions are errors; these declarations do not enable schema/name matching.
+For still-undetermined composites, restricted AST inference accepts an unchanged
+direct delegated return, or a delegated-call assignment immediately returned by
+name. Inputs must be passed by their original keywords without renaming,
+calculation or defaults. A pure unchanged ``**kwargs`` passthrough is supported.
+
+Inference never executes ``forward``, invokes a model, or evaluates examples.
+Unknown source, branches, loops, result rewriting, positional call arguments,
+dynamic targets, properties, decorators and async methods require an explicit
+contract instead. ``StaticInferenceError`` reports an actionable ``path`` and
+``reason`` when the contract cannot be established safely. The compiled flag
+alone does not declare a composite's external contract.
+
+A newly inferred wrapper is itself eligible when its established signature has
+a registered portfolio. Consequently a pure ordinary forwarding wrapper may
+have an active ``root`` parameter instead of a child parameter. Registration
+asserts a selected candidate's external contract, so its own implementation body
+can be arbitrary; its ordinary children are analyzed recursively. For fully
+manual control, set ``auto_discover=False`` and use explicit placeholders. See
+:doc:`../guides/composition` for executable recipes and exact limits.
+
 Compile and reconstruct
-------------------------
+-----------------------
 
 ``compile(student, *, trainset, valset=None, n_trials=None, timeout=None)`` takes
 a native DSPy module. ``trainset`` is required and retained in evaluation context.

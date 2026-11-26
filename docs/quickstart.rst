@@ -28,6 +28,7 @@ a different contract and does not match by schema.
 
    >>> import dspy
    >>> import optuna
+   >>> from typing import Annotated
    >>> from dspy_structure import ComponentRegistry, StructuralOptimizer
 
    >>> class Add(dspy.Signature):
@@ -49,8 +50,14 @@ a different contract and does not match by schema.
    ...         super().__init__()
    ...         self.add = dspy.Predict(Add)
    ...
-   ...     def forward(self, x):
+   ...     def forward(self, x) -> Annotated[dspy.Prediction, Add]:
    ...         return self.add(x=x)
+
+The explicit return contract makes this snippet work in interactive sessions,
+where source inspection may be unavailable. In a source-backed Python file,
+this exact unchanged forwarding method can also be inferred without the return
+annotation. Unsupported or ambiguous methods raise ``StaticInferenceError``
+before structural selection or evaluation; discovery never probes ``forward``.
 
 Register alternatives and compile
 ---------------------------------
@@ -101,7 +108,7 @@ as an option, explicitly register it with ``register_module``.
    12
 
    >>> optimizer.study.best_params
-   {'root.a:add': 'plus_two'}
+   {'root': 'plus_two'}
 
    >>> optimizer.study.best_value
    100.0

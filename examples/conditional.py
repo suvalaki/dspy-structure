@@ -30,6 +30,13 @@ class Adjust(dspy.Signature):
     y: int = dspy.OutputField()
 
 
+class PairContract(dspy.Signature):
+    """Sum two independently adjusted integer transformations."""
+
+    x: int = dspy.InputField()
+    y: int = dspy.OutputField()
+
+
 class Identity(dspy.Module):
     """Keep the supplied integer."""
 
@@ -73,6 +80,8 @@ class PairProgram(dspy.Module):
     This gives eleven conditional architectures: identity, double, and nine
     pairs of offsets in the staged branch.
     """
+
+    signature = PairContract
 
     def __init__(self):
         super().__init__()

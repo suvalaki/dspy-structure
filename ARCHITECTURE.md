@@ -9,6 +9,12 @@ interface. Both feed the same native resolver. Registry acquisition remains
 manual. See the amendment at the top of SPEC.md and the executable documentation
 under docs/ for the current API and supported contract declarations.
 
+Further user amendment: automatic mode now establishes missing composite contracts
+through a restricted static forwarding analysis. Unsupported or ambiguous modules
+fail with StaticInferenceError before evaluation; forward is never probed. This
+is a source-reading adapter feeding the existing resolver, not an execution IR.
+Declared/registered contracts remain assertions of external compatibility.
+
 This document explains the architecture and its rationale. `SPEC.md` is the normative code specification, `GOAL.md` defines acceptance, and `PLAN.md` defines the implementation sequence. All proposed API names are extension interfaces, not assertions that they already exist upstream.
 
 ## 1. Objective

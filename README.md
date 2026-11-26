@@ -24,6 +24,7 @@ The examples are offline by default. A minimal application also needs no LM:
 ```python
 import dspy
 import optuna
+from typing import Annotated
 from dspy_structure import ComponentRegistry, StructuralOptimizer
 
 
@@ -48,7 +49,7 @@ class Program(dspy.Module):
         super().__init__()
         self.add = dspy.Predict(Add)
 
-    def forward(self, x):
+    def forward(self, x) -> Annotated[dspy.Prediction, Add]:
         return self.add(x=x)
 
 
@@ -93,6 +94,13 @@ attributes can declare ``add: Annotated[dspy.Module, Add]`` at class scope, or
 the composite can expose ``signature = Add``. ``ModuleChoice`` remains the
 lower-level interface for explicit restrictions/sharing; set
 ``auto_discover=False`` for fully manual choice placement.
+
+Automatic discovery now fails closed if a composite's contract cannot be
+established. With inspectable Python source, a pure forwarding method can inherit
+its delegate's exact contract without an extra declaration. Branching, transformed
+inputs/results and unavailable source require a declared contract. The return
+annotation above also works when pasted into an interactive session. Discovery
+never runs `forward` to guess a contract; failures raise `StaticInferenceError`.
 
 ```sh
 uv run python -m examples.automatic

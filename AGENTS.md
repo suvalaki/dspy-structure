@@ -2,7 +2,7 @@
 
 Read `ARCHITECTURE.md` (system design), `SPEC.md` (normative technical specification), `GOAL.md` (delivery and acceptance gates), and `PLAN.md` (sequencing) before implementation. The task is to deliver the working v1 package and evidence, not to expand the architecture.
 
-- Reuse DSPy signatures/modules/traversal/evaluation/decision types/serialization and Optuna search/trials/storage. Only implement missing structural integration. No automatic discovery, dynamic portfolios, mutation, nested prompt optimization, model training, runtime routing or new execution/optimization engine.
+- Reuse DSPy signatures/modules/traversal/evaluation/decision types/serialization and Optuna search/trials/storage. Only implement missing structural integration. User amendments permit typed choice-location discovery and restricted, nonexecuting static forwarding inference, with explicit errors for undetermined contracts. No automatic codebase discovery/portfolio acquisition, dynamic portfolios, mutation, nested prompt optimization, model training, runtime routing or new execution/optimization engine.
 - Verify pinned upstream APIs through executable tests before relying on pseudocode. Prefer small dependency surface, native conventions, deterministic tests and documented explicit failures.
 - Keep registry, native module resolution, scoring and semantic context concerns distinct. Structural optimizer changes implementation selection only. Do not change registered component state or original student.
 - Preserve existing repository conventions and unrelated user changes. Run tests at each gate. Do not invent credentials, pay for model calls by default, or report unexecuted work as complete. Record real blockers/deviations in `IMPLEMENTATION_STATUS.md`.

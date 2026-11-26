@@ -1,0 +1,44 @@
+"""DSPy structural implementation selection, with lazy optimization imports."""
+
+from importlib import import_module
+
+from dspy_structure.choice import ModuleChoice
+from dspy_structure.registry import ComponentRegistry, ComponentSpec
+
+__all__ = [
+    "ComponentRegistry",
+    "ComponentSpec",
+    "ModuleChoice",
+    "StructuralOptimizer",
+    "DecisionSampler",
+    "ScoringStrategy",
+    "ScoringResult",
+    "ProgramScoring",
+    "EvaluationContext",
+    "ContextMiddleware",
+    "DecisionContext",
+    "OptunaHistoryMiddleware",
+    "ProgramDescriptionMiddleware",
+    "SourceCodeMiddleware",
+]
+
+
+def __getattr__(name: str):
+    modules = {
+        "StructuralOptimizer": "optimizer",
+        "DecisionSampler": "sampler",
+        "ScoringStrategy": "scoring",
+        "ScoringResult": "scoring",
+        "ProgramScoring": "scoring",
+        "EvaluationContext": "scoring",
+        "ContextMiddleware": "middleware",
+        "DecisionContext": "middleware",
+        "OptunaHistoryMiddleware": "middleware",
+        "ProgramDescriptionMiddleware": "middleware",
+        "SourceCodeMiddleware": "middleware",
+    }
+    if name not in modules:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    value = getattr(import_module(f"dspy_structure.{modules[name]}"), name)
+    globals()[name] = value
+    return value

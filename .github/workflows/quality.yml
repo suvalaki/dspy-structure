@@ -1,0 +1,33 @@
+name: Quality
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  offline:
+    strategy:
+      matrix:
+        python: ["3.12", "3.13"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d
+        with:
+          version: "0.13.10"
+      - run: uv sync --locked --extra dev
+      - run: uv run --locked --extra dev ruff check .
+      - run: uv run --locked --extra dev ruff format --check .
+      - run: uv run --locked --extra dev pre-commit run --all-files
+      - run: uv run --locked --extra dev ty check
+      - run: uv run --locked --extra dev pytest -q --cov=dspy_structure --cov-branch --cov-report=term-missing --cov-report=json:evidence/coverage.json --junitxml=evidence/pytest.xml
+      - run: uv run --locked --extra dev python scripts/check_coverage.py evidence/coverage.json
+      - run: uv run --locked --extra dev python -m benchmarks.run --seeds 0 1 --budget 6 --output evidence/benchmark-ci.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-python-${{ matrix.python }}
+          path: evidence/

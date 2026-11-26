@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=77.0.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dspy-structure"
+version = "0.1.0"
+description = "Structural implementation selection for native DSPy programs using Optuna"
+requires-python = ">=3.12,<3.14"
+dependencies = ["dspy==3.5.0", "optuna==5.1.0", "numpy==2.5.5"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "coverage==7.17.5", "ruff==0.15.0", "pre-commit==4.7.0", "ty==0.0.89", "virtualenv==21.15.13"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+
+[tool.coverage.run]
+branch = true
+source = ["dspy_structure"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = []
+
+[tool.ty.src]
+include = ["src/dspy_structure/budget.py", "src/dspy_structure/scoring.py", "src/dspy_structure/registry.py"]
+
+[tool.ty.rules]
+missing-type-argument = "error"
+unsound-return-statement = "error"
+unused-ignore-comment = "error"
+
+[tool.ruff]
+include = ["src/dspy_structure/**/*.py", "tests/**/*.py", "examples/**/*.py", "benchmarks/**/*.py", "scripts/**/*.py"]
+line-length = 120
+indent-width = 4
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "C", "B", "UP", "N", "RUF", "Q"]
+ignore = ["B027", "FBT003", "C901", "E501", "UP035", "RUF005", "B904", "F403", "E721", "UP031", "RUF022"]
+fixable = ["ALL"]
+unfixable = []
+
+[tool.ruff.format]
+docstring-code-format = false
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.ruff.lint.isort]
+known-first-party = ["dspy_structure"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "TID252", "ARG001"]
+"__init__.py" = ["F401"]

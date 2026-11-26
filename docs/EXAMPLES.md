@@ -1,0 +1,58 @@
+# Examples and synthetic benchmark
+
+Run from the repository root after `uv sync --locked --extra dev`:
+
+```sh
+uv run python -m examples.conditional --sampler random --budget 8 --seed 0
+uv run python -m examples.conditional --sampler tpe --budget 8 --seed 0
+uv run python -m examples.conditional --sampler semantic-mock --budget 8 --seed 0
+uv run python -m benchmarks.run --seeds 0 1 --budget 8 --output evidence/benchmark.json
+```
+
+The deterministic task returns `4*x+1`. The student sums two integer transforms,
+with their outer implementation IDs tied by `shared_key="strategy"`. Shared
+selection creates two separate concrete instances. Selecting `staged` introduces
+one independent offset choice in each instance. The fixed conditional space has
+eleven architectures; two reach the exhaustive optimum of 100 under the native
+DSPy evaluation scale. No optimum is enqueued in the benchmark. One full
+evaluation costs five metric calls, and all policies receive the same limit.
+
+The semantic mock passes synthetic uniform probability evidence through native
+DSPy `Predict`, rich `Choice`, `LM`, Jev provider translation and the Optuna
+sampler. A scoped HTTP transport patch intercepts every request and restores the
+original transport on exit. This patch is process-wide while active: run these
+examples sequentially. No task or decision provider is called by default.
+
+The mock ignores semantic content, descriptions, source and measured history.
+Prior-only, history, description and source runs demonstrate that each context
+configuration executes; they do not test semantic reasoning or establish search
+superiority. Given the same seed, these mock ablations intentionally produce the
+same architectures. Default TPE startup is ten trials, so the eight-trial smoke
+run primarily exercises its startup sampling. A larger explicit budget tests
+post-startup behavior, for example `--budget 20`.
+
+The harness writes raw JSON and adjacent per-trial CSV: best-so-far score versus
+cumulative metric calls, native trial state and parameters, unique completed
+architectures, decision calls, and elapsed time. Full JSON also contains the
+eleven exhaustive reference measurements, run summaries, dependency versions,
+seeds, limits and measurement conditions. Timing varies by machine; architecture
+reproducibility does not imply identical timing or live model outputs. Mock HTTP
+evidence reports no real LM token usage.
+
+Live decision providers are optional and may incur cost. Configure the chosen
+provider's credentials using the native DSPy/lm15 environment conventions. For
+example, configure `TYPESAFE_API_KEY` for Jev or `OPENAI_API_KEY` for OpenAI. Then
+explicitly opt in:
+
+```sh
+uv run python -m examples.conditional --sampler semantic-live --decision-model typesafe:jev-latest --allow-live --budget 3
+uv run python -m examples.conditional --sampler semantic-live --decision-model openai/gpt-4o-mini --allow-live --budget 3
+```
+
+The installed DSPy version uses native Jev naming `typesafe:jev-latest` and
+default `model_type="auto"`. For a generative provider, the semantic sampler uses
+the native JSONAdapter locally, preserving the application's task LM and
+adapter. Live requests have not been run as part of offline acceptance. Context
+includes the declared signature, current selections, visible structure and
+completed program scores; descriptions and source are only disclosed when their
+middleware is explicitly supplied.

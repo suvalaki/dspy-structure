@@ -1,0 +1,87 @@
+# Implementation evidence and acceptance report
+
+Delivered v0.1.0 on 2026-11-26. **G01–G14 pass** on the local Windows environments described below. No required implementation remains stubbed. Live requests, live research results and remote GitHub Actions execution are not claimed.
+
+## Baseline and upstream audit
+
+Extracted the six supplied design files into the existing empty `dspy-structure` Git repository. Read all five governing documents in full before implementation. No existing implementation or unrelated user changes were present. Used the parallel ownership requested in AGENTS/PLAN; integration and independent review were completed locally. This report records implementation validation before the initial GitHub publication.
+
+Tested dependency pins: DSPy **3.5.0**, Optuna **5.1.0**, NumPy **2.5.5**, uv **0.13.10**. Full locked dependencies are in [uv.lock](uv.lock). Both Python **3.12.14** and **3.13.18** run the complete offline suite; supported Python range is 3.12–3.13. See [versions](evidence/versions.txt) and [secondary versions](evidence/versions-python313.txt).
+
+Audited DSPy release tag `3.5.0`, commit `4e9db7a83e71e4c36315a2402ae7ffd0c6493404` (annotated tag object `c1c498fae08a331fd2057c1d68869d7ca2f94056`). Retained CONTRIBUTING, pyproject, pre-commit and relevant CI files in [evidence/upstream](evidence/upstream). The release process assigns wheel versions; tagged pyproject reads 3.4.1, while the installed wheel reports 3.5.0 and exposes native rich Choice. Source: [immutable release revision](https://github.com/stanfordnlp/dspy/tree/4e9db7a83e71e4c36315a2402ae7ffd0c6493404).
+
+Copied exact Ruff selection, ignores, formatting, Python 3.10 Ruff target and applicable per-file conventions. Adapted paths and first-party identity; omitted irrelevant vendor/release settings. Added the required format hook. Pinned upstream Ruff 0.15.0, hooks v5.0.0 and ty 0.0.89; package-level pre-commit is 4.7.0. Coverage inherits **none** of upstream's broad exclusions. Scoped typing covers registry, budget and scoring, with upstream's three strict rules; dynamic DSPy signatures are outside that claim. CI uses these same commands/tools on Python 3.12 and 3.13 and uploads evidence.
+
+## Milestone execution
+
+| Milestone | Result | Executed evidence |
+|---|---|---|
+| M0 upstream validation | Passed | Retained `test_upstream_*` tests: native copy/traversal/serialization, Evaluate/errors/threads, Jev and generative HTTP adapters, Optuna hook order/storage/FixedTrial. Composition 4, evaluation 5 and decision 3 spikes passed before their workstream implementation; Optuna integration spike 5 passed before compile integration validation. |
+| M1 composition | Passed | Initial 46 registry/resolver/native tests, later expanded to 71 composition/persistence checks after independent review; nominal identity, copy isolation, lazy factories, root/nested/container resolution, sharing, bounded recursion and exact replay. |
+| M2 evaluation/compile | Passed | Initial 50 budget/scoring tests; 61 optimizer/upstream Optuna tests after integration. Real Random/TPE, enqueued optimum, native errors, SQLite resume, variable reservations, stopping, no-choice path and winner state. |
+| M3 semantic/context | Passed | 38 targeted tests: both real native adapter routes with provider-HTTP mocks, 300 weighted draws, malformed evidence, history/context, middleware immutability, isolation and session teardown. |
+| M4 persistence | Passed | Native full-program save/load in fresh process with Optuna/extension imports forbidden, selector-free inference, JSON state load after replay, real BootstrapFewShot on eligible uncompiled result, precompiled demos/flags. |
+| M5 examples/benchmark | Passed | 7 example/harness tests; actual CLI output in `evidence/example.json`; measured 14-run benchmark in JSON/CSV with exhaustive reference and context ablations. |
+| M6 review/quality | Passed | Full 234-test suites on both interpreters, separate coverage gates, Ruff lint/format, scoped ty, pre-commit and clean installation. Findings below have direct regressions. |
+
+## Acceptance matrix
+
+| Gate | Result | Evidence |
+|---|---|---|
+| G01 install/imports | PASS | `uv sync --locked --extra dev` into fresh `.venv-clean`; [install/import transcript](evidence/clean-install.txt), [3.13 install](evidence/python313-sync.txt), `test_public_api.py` subprocess proves registry/choice imports do not load Optuna. |
+| G02 registration | PASS | `test_registry.py`: exact nominal classes, duplicate IDs, frozen metadata/order, fresh instances, optimized prototypes, factory/result validation and unsafe-copy errors. |
+| G03 native resolution | PASS | `test_resolver.py`: root/direct/list/dict/tuple/conditional/recursive choices, escaped branch IDs, inactive factories, bounds and hidden-location errors. |
+| G04 sharing/isolation | PASS | Independent occurrences, explicit shared key/separate instances, object alias/same instance, ordinary aliases, unchanged student/prototypes and mutable-state failures. |
+| G05 native Optuna | PASS | `test_optimizer.py`, `test_upstream_optuna.py`: actual Random/TPE and SQLite study lifecycle, explicit optimum, conditional params, native winner and custom/default scoring. |
+| G06 native decision sampling | PASS | `test_upstream_decision.py`, `test_sampler.py`, integrated optimizer cases: real Choice/Predict/LM/adapter/provider to mocked HTTP bytes for Jev and generative routes; probabilities, malformed evidence and task isolation. |
+| G07 middleware | PASS | `test_middleware.py`: bounded native complete-trial history plus best, descriptions/source opt-in, unavailable source, custom enrichment, history disabled and immutable core. |
+| G08 scoring | PASS | `test_scoring.py`, integrated custom scorer cases: exact native Evaluate percentage parity, optional trace forwarding, finite scalar/JSON observations, common reservation contract. |
+| G09 budgets | PASS | `test_budget.py`, `test_optimizer.py`: all modes, atomic concurrency, exceptions, reserve/release, swallowed breaches, unfunded semantic request bypass, no-valid-trial errors and bounded zero-call attempts. |
+| G10 reconstruction/deployment | PASS | `test_persistence.py`, `test_resume.py`: actual current winner state, strict FixedTrial replay, native trusted save/load, search-free fresh-process inference and subsequent BootstrapFewShot. |
+| G11 docs/examples | PASS | [README](README.md), [example/live instructions](docs/EXAMPLES.md), executable `examples.conditional`; 7 tests, offline CLI run retained. |
+| G12 benchmark | PASS | [raw JSON](evidence/benchmark.json), [CSV](evidence/benchmark.csv): 11 exhaustive architectures, Random/TPE/group TPE and four uniform semantic mock ablations, two seeds, equal budgets and per-trial measurements. |
+| G13 final review | PASS | Independent source/spec review, fixes below; no deferred subsystem, custom execution engine, duplicate search lifecycle or production fake provider evidence. |
+| G14 engineering quality | PASS | [pytest/JUnit](evidence/pytest.xml), [terminal result](evidence/pytest.txt), [coverage JSON](evidence/coverage.json), [separate threshold report](evidence/coverage-gate.json), [3.13 report](evidence/coverage-gate-python313.json), [Ruff](evidence/ruff-check.txt), [format](evidence/ruff-format.txt), [ty](evidence/ty-check.txt), [pre-commit](evidence/pre-commit.txt). |
+
+## Commands and numerical evidence
+
+Run from this repository with uv on PATH:
+
+```sh
+uv sync --locked --extra dev
+uv run --locked --extra dev ruff check .
+uv run --locked --extra dev ruff format --check .
+uv run --locked --extra dev pre-commit run --all-files
+uv run --locked --extra dev ty check
+uv run --locked --extra dev pytest -q --cov=dspy_structure --cov-branch --cov-report=term-missing --cov-report=json:evidence/coverage.json --junitxml=evidence/pytest.xml
+uv run --locked --extra dev python scripts/check_coverage.py evidence/coverage.json
+uv run --locked --extra dev python -m examples.conditional --sampler semantic-mock --budget 3 --seed 0
+uv run --locked --extra dev python -m benchmarks.run --seeds 0 1 --budget 20 --output evidence/benchmark.json
+```
+
+Primary result: **234 passed**, no skipped/xfail core tests. **837/846 statements = 98.9362%; 321/328 branches = 97.8659%**. Every module exceeds 85% statements; minimum is scoring at 96.6102%. Source-only coverage includes constructors, exceptions, imports and protocol declarations. No coverage exclusions or rule relaxations were added. Secondary interpreter runs the same suite and threshold check; its terminal/JUnit/JSON reports are retained separately. The native Optuna experimental group warning is expected and is not filtered.
+
+Uncovered review: two TYPE_CHECKING imports each in sampler/middleware, two Protocol method bodies in scoring, the defensive final unresolved-choice assertion, and an objective-level fixed-cost guard already blocked by sequential precheck/callback. Remaining partial branches include Protocol declarations, a defensive slot-name condition and these guards. Critical invariant failure paths have direct tests; no artificial tests were added for unreachable defensive paths. See machine-readable missing lines/branches for exact locations.
+
+The benchmark actually executed 14 runs × 20 trials = **280 search evaluations**, each 5 calls, totaling **1,400 search metric calls**, plus **55 exhaustive reference calls**. All policies reached the synthetic optimum 100 for seeds 0 and 1. Semantic mock runs each made 36 decision requests (288 total). Mock evidence is uniform and ignores context; prior/history/description/source ablations therefore intentionally produce identical selections. This is mechanics evidence, not semantic superiority. Both TPE policies ran beyond their 10-trial startup period. Elapsed time, best-so-far, unique architectures, native states, params and cumulative calls are retained; real token usage is unavailable for mocked HTTP evidence.
+
+## Architectural decisions and review fixes
+
+- Native DSPy traversal deduplicates aliases; a small alias-aware structural replacement helper supplements it. No new execution representation/runtime exists.
+- Native DSPy copy fallback can share mutable state and split aliases. Reuse native copy, then validate isolation; reject unsafe fallback. Tests cover bound methods, inherited/private slots, objects with both dict/slots, container subclass attributes and unsupported mutable unordered state.
+- Sets/frozensets in state support immutable builtin scalar atoms and exact tuples/frozensets recursively containing them. Other unordered members fail explicitly because their isolation cannot be validated safely without a separate copying framework.
+- Native Jev naming is `typesafe:jev-latest` with `engine="lm15"`, model type auto. Generative decisions use a local native JSONAdapter. Both routes traverse actual rich Choice probability extraction; only HTTP transport bytes are mocked.
+- Optuna categorical distributions have no arbitrary weights API; the semantic adapter uses standard NumPy weighted choice. Trial probability attrs are written through the existing live objective trial, avoiding private IDs and extra lifecycle hooks.
+- Native Evaluate calls the metric with `(example, prediction)` and uses percentage scores. Program failures before a metric consume zero metric calls; caught metric errors still consume their invocation. Native failure-score/max-error policy is preserved.
+- No reusable native reservation utility matched this contract. A small locked reservation counter enforces declarations, counts failed metrics and catches swallowed breaches.
+- Revalidate scorer objectives/observations at the native storage boundary because nested dict/list observations can change after dataclass construction. Equivalent reversed/full candidate subsets now share canonical compatibility metadata.
+- Current-run budgets on resume, first winner on ties, native trial caps, historical reconstruction and caller-provided revision responsibilities follow SPEC. Actual evaluated current winner state is retained; no program-wide compiled flag is added.
+- Tests isolate native DSPy settings and fresh memory-only caches, close LMs and explicitly remove/dispose native SQLite sessions/engines. Python 3.13 exposed resource warnings; cleanup fixes were verified with `-W error::ResourceWarning` without warning filters.
+
+## Environment notes, limits and unexecuted work
+
+Windows `python` initially resolved to an unavailable Store shim and uv was absent. Created `.venv` with the bundled runtime. Sandbox cache permissions, setuptools' brace-containing redirected paths, Git shared-memory startup and Python version-link creation required approved command execution. Clean locked installation succeeded; a second interpreter was installed only inside `.python` with no registry/bin changes.
+
+For local pre-commit, inherited empty Git credential-config values were lost by Windows child-process spawning. The quality invocation set process-local `GIT_CONFIG_COUNT=0` for local checks. Because this new repo's files are untracked, `GIT_INDEX_FILE=.quality-index; git add -A` supplied a temporary index to `pre-commit --all-files`; the user's real Git index was not staged. `PATH` included `.venv/Scripts`, and `UV_CACHE_DIR`/`PRE_COMMIT_HOME` pointed inside the workspace. CI runs ordinary checked-out tracked files and needs neither workaround.
+
+Explicit scope limits: choices in arbitrary custom containers or structural cyclic tuples fail clearly; ordinary supported tuples and nonstructural cycles work. Mutable external resources/closures and arbitrary factory equivalence remain application obligations. Historical study replay preserves architecture, not unsaved evaluation-mutated state. Live providers require explicit authorization and native credentials; use the commands in `docs/EXAMPLES.md`. **No live/paid requests or live semantic benchmark were run.** Remote CI is configured but has not been triggered here. No unresolved mandatory gate blocker remains.

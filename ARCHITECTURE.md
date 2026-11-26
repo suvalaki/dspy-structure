@@ -1,0 +1,150 @@
+# DSPy Structural Optimizer — architecture
+
+Version 1.0 · Design baseline · Proposed, not implemented
+
+This document explains the architecture and its rationale. `SPEC.md` is the normative code specification, `GOAL.md` defines acceptance, and `PLAN.md` defines the implementation sequence. All proposed API names are extension interfaces, not assertions that they already exist upstream.
+
+## 1. Objective
+
+Introduce implementation identity as a compile-time optimization parameter in DSPy. A nominal signature may have multiple registered implementations: a direct prediction, a mapping over independently assessed inputs, a batch strategy, a multi-stage program or deterministic computation. Implementations may contain additional unresolved choices. Optimize the whole resolved program against a supplied metric, not an assumed sum of local scores.
+
+For a student P and fixed registry R, each valid conditional configuration z resolves to a concrete native DSPy module P(z). Search for a configuration maximizing the scalar validation objective J(P(z)). The length and active parameters of z can depend on earlier choices. The search does not modify prompts, demos, weights, implementation code or the registry.
+
+The research hypothesis is that native DSPy decision-model probability evidence conditioned on semantic and empirical context can improve optimization efficiency relative to black-box search. This is a hypothesis to measure, not a required positive benchmark outcome.
+
+## 2. Architecture and dependency boundaries
+
+```mermaid
+flowchart TD
+    Manual[Explicit registration] --> Registry[ComponentRegistry]
+    Future[Future discovery and config loaders] -.-> Registry
+    Student[Native DSPy student with ModuleChoice] --> Resolver[Recursive module resolver]
+    Registry --> Resolver
+    Optimizer[StructuralOptimizer] --> Resolver
+    Optimizer --> Study[Optuna Study]
+    Resolver --> Bridge[Decision metadata bridge]
+    Resolver --> Trial[Trial suggest_categorical]
+    Study --> Trial
+    Trial --> Native[Native Optuna sampler]
+    Trial --> Decision[DecisionSampler]
+    Bridge --> Decision
+    Study --> Middleware[Context middleware]
+    Middleware --> Decision
+    Decision --> DSPy[DSPy Predict and experimental Choice]
+    DSPy --> Weighted[Standard weighted categorical draw]
+    Weighted --> Resolver
+    Native --> Resolver
+    Resolver --> Concrete[Concrete native DSPy program]
+    Concrete --> Scoring[ScoringStrategy]
+    Scoring --> Evaluate[Default DSPy Evaluate]
+    Scoring --> Budget[DSPy-style metric budget]
+    Scoring --> Study
+    Study --> Winner[Best completed trial]
+    Winner --> Final[Resolved native DSPy module]
+```
+
+### Component management
+
+`ComponentRegistry` is an application-owned, explicitly populated collection of `ComponentSpec` records. Index by exact DSPy signature class identity. IDs are stable, unique strings. Factories instantiate fresh modules; module prototypes retain existing optimized state via copying. Registry metadata may include descriptions and application information, but not optimization scores or search policies. The registry does not import Optuna, discover components automatically or depend on optimization.
+
+The registry is the boundary for future discovery/configuration adapters. An immutable snapshot fixes eligible portfolios for the duration of a study. The application controls registration, resources and candidate semantics.
+
+### Composition
+
+`ModuleChoice` is a native `dspy.Module` placeholder that holds the required signature, optional eligible IDs and optional shared key. It does not hold instantiated alternatives. Ordinary DSPy modules may contain these placeholders and ordinary fixed submodules. Unresolved placeholders fail if executed.
+
+Resolution copies the student, discovers placeholders using upstream traversal where suitable, requests categorical selections and replaces placeholders with concrete modules. Recursively resolve choices introduced by selected implementations. Never instantiate inactive branches. Supplement upstream traversal only where necessary for alias-aware replacement and containers. Support root choices, deterministic branch-qualified IDs and bounded expansion. Final inference uses ordinary DSPy semantics with no registry or sampler dependency.
+
+### Optimization
+
+`StructuralOptimizer.compile(student, trainset=..., valset=...)` integrates the resolver with `study.optimize`. The study owns categorical parameters, trial lifecycle, persistence, objective values and history. Native Random and TPE samplers must work on exactly the same space as the semantic sampler. Architecture trials are sequential in v1; native DSPy example-level concurrency remains available.
+
+`DecisionSampler` is the minimal Optuna sampler adapter for native DSPy experimental `Choice` probability evidence. It is not a new stochastic optimization algorithm. The resolver registers the current signature, path and eligible candidates before `trial.suggest_categorical`. The sampler enriches context, obtains probabilities using native DSPy Jev or supported generative decision route, validates evidence, and draws using a standard weighted categorical primitive. Optuna persists the ID. Its ordinary RandomSampler does not provide a public arbitrary-probability option; the adapter supplies that missing bridge. No custom annealing, numerical calibration, exploration schedule or learned policy weights.
+
+### Scoring and budgets
+
+`ScoringStrategy` receives a resolved program plus evaluation context and returns a scalar objective and JSON-compatible additional observations. Default `ProgramScoring` delegates to native `dspy.Evaluate` over a fixed validation set. The scorer owns evaluations; middleware owns their presentation. Component-level scoring is an extension point, not a required v1 implementation.
+
+Use DSPy-style evaluation budget modes (`auto`, `max_full_evals`, `max_metric_calls`) plus native Optuna time/trial limits. Reserve a conservative metric-call upper bound before starting an evaluation; account for actual calls, including failures, and release unused reservations. Never publish incomplete evaluations as equivalent full scores. Metric calls are not tokens or monetary cost.
+
+## 3. Choice identity and sharing
+
+| Case | Expected semantics |
+|---|---|
+| Distinct placeholders, same signature | Independent parameters and instances |
+| Distinct placeholders, same explicit shared key | Same candidate ID, separate instances |
+| Multiple references to same placeholder object | One parameter and same concrete instance |
+| Nested choice in different candidate branches | Distinct branch-qualified parameter identities |
+| Runtime loop calling same selected module | No additional structural parameter |
+
+Shared keys require identical nominal contracts and canonical portfolios. Preserve ordinary module aliases and preoptimized state; use native DSPy copy functionality and verify its alias behavior. Candidate factory results must be stable across trials. Fixed candidate sets do not guarantee termination: cap depth and expansion without forbidding finite recursive decomposition.
+
+## 4. Trial lifecycle
+
+```mermaid
+sequenceDiagram
+    participant O as StructuralOptimizer
+    participant T as Optuna trial
+    participant R as Resolver
+    participant S as DecisionSampler (optional)
+    participant E as ScoringStrategy
+    O->>O: Freeze registry, validate budget and study
+    O->>T: Native study.optimize objective
+    T->>R: Copy student and resolve
+    loop Each active unresolved choice
+        R->>R: Find eligible components, register decision metadata
+        R->>T: suggest_categorical(name, ids)
+        T->>S: Sample if semantic sampler selected
+        S->>S: Build context, native DSPy Choice, weighted draw
+        S-->>T: Candidate ID
+        T-->>R: Selected ID
+        R->>R: Instantiate selected component, replace aliases
+    end
+    R-->>T: Concrete module and selections
+    T->>E: Reserve budget and evaluate
+    E-->>T: Objective and observations
+    T-->>O: Completed trial, native history
+    O->>O: Stop when budget or native stopping limit reached
+    O-->>O: Return best concrete native DSPy module
+```
+
+The sequence shows the semantic route; native Optuna samplers bypass the semantic bridge. `FixedTrial` replays the same resolver without any sampling. No bespoke ask/tell lifecycle, no extra history database, no architecture-specific execution engine.
+
+## 5. Context is the policy adaptation mechanism
+
+The frozen decision model produces probabilities p(a | C) over eligible implementation IDs. C changes as native Optuna trial scores accumulate. Sequential decisions see prior choices in the same trial. The model receives current nominal signature, candidate identities, module path, visible partial program and objective. Default history middleware supplies bounded recent completed trials and the best trial using native Optuna history. Optional middleware adds descriptions or source. Future custom middleware may add trace-derived context, local scores or summaries. Middleware cannot alter the action space or run hidden extra evaluations. Source and trace disclosure are explicit opt-ins.
+
+Unmeasured implementations are eligible; absence of evidence is not a zero score. Program scores describe whole configurations, not causal contribution of a single component. No forced exhaustive pre-evaluation. Zero-probability candidates cannot be sampled by that distribution; native alternative samplers remain available. No assertion that context conditioning improves monotonically or trains model weights.
+
+## 6. Return, replay and deployment
+
+Return the best successfully evaluated concrete native DSPy module, preserving its selected state where practical. Retain the native study on the optimizer, with optional lightweight stats following DSPy conventions. Do not indiscriminately mark the entire module `_compiled` and thereby prevent compatible subsequent optimization. Native DSPy full-program save/load is the deployment path; state-only save requires rebuilding the architecture. Replay uses `FixedTrial` with the same student and unchanged registered factories. Reproducibility of architecture does not imply identical stochastic outputs. Native serialization containing executable objects is for trusted artifacts only.
+
+## 7. Reuse versus new functionality
+
+| Reuse | Implement only the missing bridge |
+|---|---|
+| DSPy signatures, modules, execution, copy, traversal | Nominal registration, placeholders, reference-preserving recursive replacement |
+| Optuna categorical distributions, samplers and studies | Semantic decision metadata bridge and probability-weighted adapter |
+| DSPy rich Choice, Predict, LM, caches | Context construction, configurable middleware |
+| DSPy Evaluate | Pluggable scorer and budget accounting |
+| Optuna FixedTrial, DSPy save/load | Thin replay and winner restoration |
+| GEPA, MIPROv2, Flex | No new optimizer implementation; external composition only |
+
+No new program IR, execution runtime, model client, mutation engine, history service, prompt optimizer, or statistical search engine.
+
+## 8. Implementation scope and future work
+
+**V1:** explicit registration, native embedded placeholders, fixed portfolios with conditional topology, independent/shared selection, native samplers, native DSPy semantic decision adapter, context middleware, native full-program scoring plus extension interface, evaluation budgets, native serialization and trial replay, tests and reproducible benchmark harness.
+
+**Deferred:** automatic codebase discovery and config loaders (independent registry acquisition); portfolio expansion and revision management; integrated Flex/GEPA mutation and promotion; component-specific scorer and invocation cache; runtime choices; distributed trials; numerical policy updates or decision-model training. Structural optimization selects implementations only; prompt and demonstration optimization may be performed separately using native DSPy optimizers. Future component-specific scoring must distinguish actual input, target, selected implementation state, metric and evaluation environment. Independent invocation scores are not equivalent to scores for joint inputs.
+
+## 9. Quality and acceptance
+
+Match the actual pinned DSPy upstream style, Ruff settings and relevant pre-commit/type-checking conventions. Use deterministic pytest unit and real-library integration tests by default offline, mock external provider boundaries only as needed, and enforce at least 90% overall statement coverage, 85% overall branch coverage and 85% statement coverage per substantive module. The numerical thresholds are project requirements, not a claim about DSPy's thresholds. Follow SPEC.md for detailed quality requirements and GOAL.md for the acceptance gates. No claim of superior search performance without real measurements.
+
+## 10. Risks and decisions still to validate
+
+Compatibility spikes must establish actual pinned DSPy/Optuna API behavior: module copying and reference sharing, dynamic Choice probability extraction in both supported routes, metric-call accounting under native evaluation, and reconstruction/save/load with subsequent native optimizer compatibility. The design was based on upstream documentation/source review, not an executed combined prototype.
+
+Provisional engineering defaults (not independently user-selected): standalone package designed for upstream compatibility; native TPE if unspecified; history window 20 plus best; 20/50/100 full-evaluation auto presets; sequential architecture trials; explicit failure on invalid probability evidence; finite recursion limits; one scalar maximized objective. See SPEC.md for exact normative behavior, and validate or document any necessary deviations before implementation.

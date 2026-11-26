@@ -1,0 +1,54 @@
+# Implementation plan — DSPy Structural Optimizer
+
+This plan is an execution sequence for `GOAL.md` and `SPEC.md`. Do not implement later-stage optional capabilities before required gates. Milestones are ordered by dependency; each ends with executable evidence. Run relevant pytest and Ruff checks in each workstream, record coverage of implemented modules, and enforce full package thresholds at M6.
+
+## M0 — Inspect and validate upstream integration
+
+Inspect repository, existing tooling and dependencies. Establish a tested DSPy/Optuna version pair (or pinned commit where release does not support decision types). Set up project/lock and offline pytest. Audit the pinned DSPy CONTRIBUTING.md, pyproject.toml, pre-commit configuration and relevant CI; mirror Ruff lint/format rules and applicable hooks, adapt package paths and import identity, record the upstream revision and differences. Configure pytest-cov branch coverage, separate threshold checks, and a minimal CI workflow per SPEC.md §12. Create small disposable spikes or retained compatibility tests:
+
+- Native DSPy `Module` traversal, copy, path replacement, aliases, lists/dicts/tuples, precompiled predictor state and root placeholder. Identify actual helper names; compare native traversal deduplication to alias-aware needs.
+- Actual dynamic rich `Choice` signature, nonempty output description, `.probabilities` via native DSPy routes. Use offline fake provider response through real adapter boundaries for both routes; inspect real API if optional credentials provided. Confirm selector LM isolation.
+- Native Optuna sample hook ordering, already-selected params, shared repeated suggestion, conditional branch IDs and `FixedTrial` replay. Confirm ordinary categorical sampling has no arbitrary weighted parameter; standard weighted primitive is sufficient.
+- Native `Evaluate` result and metric invocation/error/thread behaviour; native save/load and downstream compile compatibility. Inspect MIPROv2/GEPA budgeting precedent.
+
+Record versions, exact commands, outcomes, APIs requiring deviations and any real blocker in `IMPLEMENTATION_STATUS.md`. Do not add a replacement framework if a spike fails. Gate: compatibility facts proven or explicitly limited; package toolchain runs.
+
+## M1 — Registry and native composition
+
+Implement registry/spec, frozen snapshot, module prototypes, `ModuleChoice` and internal resolution. Build deterministic tests using small real DSPy modules with Python-only forward methods. Implement canonical parameter identity, alias-aware replacement (reuse native utilities), candidate restrictions, sharing, cycle/expansion guards. Start with `FixedTrial` replay; no sampler or scoring dependency yet. Add tests for inactive factories never invoked and original/prototype state unchanged. Gate: G02–G04 and replay portion of G10.
+
+## M2 — Scoring, budget and native Optuna compilation
+
+In parallel with M1 once interfaces are fixed, implement `ScoringStrategy`, `ScoringResult`, default `ProgramScoring` and reservation-based metric budget. Test with real native Evaluate including example-level threading and failure paths. Integrate StructuralOptimizer with actual `study.optimize`, native Random/TPE, scalar maximize, study config checks, trial attributes and stopping callback. Retain best program, expose study and reconstruction. No decision-model code required for this stage. Gate: G05, G08, G09 and deterministic winner tests. Use explicit enqueued trial to prove exact optimum in test; unforced search for benchmarks.
+
+## M3 — Semantic sampler and context pipeline
+
+Parallelizable after M1 establishes DecisionSpec/bridge contract. Implement native `DecisionSampler` as an Optuna sampler; register per-trial metadata before `suggest_categorical`, bind/unbind session, extract validated native Choice probability evidence and use standard weighted categorical draw. Implement minimal context/middleware pipeline and default Optuna history; optional descriptions/source, history opt-out and custom enrichment. Test actual native decision adapters through mocked provider responses, including two backend paths, correct choice distribution, previous choices, changed history, singleton bypass and malformed probability evidence. Test source unavailable and action-space immutability. Gate: G06–G07 and full structural compile using semantic sampler.
+
+## M4 — Persistence and native compatibility
+
+Validate full-program serialization and state-only save after replay. Assert resolved winner has no search objects/choices and can execute with decision model disabled. Verify subsequent native optimizer on eligible resolved student, with previously compiled prototype behavior documented. Test study resumption/reconstruction incompatibility and budget scope. Gate: G10.
+
+## M5 — Examples and experiments
+
+Create runnable deterministic example demonstrating conditional choices, registry, shared selection, standard and semantic samplers (offline mock mode explicitly labeled). Add optional provider example with clear opt-in. Implement small exhaustive benchmark reference; compare Random, TPE (and multivariate/group when supported) and semantic mock, configurable seeds and budgets, unique architectures, best score versus metric calls, elapsed time and decision calls; optional live semantic/ablation path. Output raw CSV/JSON or console data using simple standard libraries, no dashboard. Run smoke benchmark and store real output. Gate: G11–G12.
+
+## M6 — Review and handoff
+
+Run clean install, full offline tests, Ruff lint and format checks, applicable pre-commit and scoped type checks. Run coverage with branch measurement and enforce G14 (90% statements, 85% branches overall; 85% statements per substantive module); inspect missing lines/branches and add meaningful regression tests before acceptance. Record raw coverage totals, per-file results, commands and any justified exclusions. Verify CI configuration matches the local commands and pinned upstream style. Review implementation against every requirement in SPEC.md and G01–G14; check for scope creep, hardcoded provider responses in production, accidentally serialized optimizer objects, hidden mutable state, budget exhaustion, and duplicate functionality. Run a fresh-process save/load test. Review docs against actual API, correct examples. Update status and final report with exact versions/commands and results. Gate: all feasible mandatory criteria satisfied; list any true blockers, never mark unexecuted tests passed.
+
+## Parallel work breakdown (if multi-agent tooling is available)
+
+| Workstream | Owns | Dependencies |
+|---|---|---|
+| A: Composition | registry.py, choice.py, resolver.py, their tests | M0 DSPy spike |
+| B: Evaluation | scoring.py, budget.py, their tests | M0 Evaluate spike |
+| C: Decision policy | sampler.py, middleware.py, their tests | Agreed DecisionSpec/metadata interface from A; M0 Choice/Optuna spikes |
+| D: Integration | optimizer.py, integration tests | A/B public interfaces; C for semantic integration |
+| E: Validation | examples, benchmarks, README, independent review | Agreed public API; executable integrated package |
+
+Coordinator owns pyproject/lock, shared interfaces, merge decisions and status. Freeze interfaces before parallel implementation; use disjoint file ownership and small diffs. Review each branch against SPEC.md, integrate tests and resolve conflicts rather than blindly merge. If no subagents, execute milestones serially. Do not require multi-agent machinery in the delivered package.
+
+## Status template
+
+In `IMPLEMENTATION_STATUS.md`, record each milestone: status (pending/in progress/passed/blocked), changed files, test commands and outputs, deviations with rationale, and next dependency. Maintain gate matrix G01–G14. At completion record real versus mocked tests, credential-dependent skips, exact version/commit, benchmark conditions and limitations. Keep the log concise and factual.

@@ -1,0 +1,5 @@
+Python 3.12.14
+DSPy 3.5.0
+Optuna 5.1.0
+NumPy 2.5.5
+Executable C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.venv\Scripts\python.exe

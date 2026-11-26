@@ -1,0 +1,13 @@
+{
+  "sampler": "semantic-mock",
+  "evidence": "synthetic uniform HTTP provider responses",
+  "best_score": 50.0,
+  "params": {
+    "shared::strategy": "double"
+  },
+  "metric_calls": 15,
+  "mock_decision_http_calls": 3,
+  "input": 10,
+  "output": 40,
+  "shared_strategy_separate_instances": true
+}

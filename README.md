@@ -1,7 +1,8 @@
 # DSPy Structure
 
-Select explicitly registered implementations inside native DSPy programs with
-Optuna. Implementations may introduce further choices. Compilation returns the
+Select explicitly registered implementations inside ordinary native DSPy programs
+with Optuna. Choice locations are discovered from native signature types and
+explicitly typed composite contracts. Implementations may introduce further choices. Compilation returns the
 best evaluated ordinary DSPy module; inference needs no registry or sampler.
 
 Tested pins: DSPy **3.5.0**, Optuna **5.1.0**, NumPy **2.5.5**. Python 3.12–3.13.
@@ -23,12 +24,15 @@ The examples are offline by default. A minimal application also needs no LM:
 ```python
 import dspy
 import optuna
-from dspy_structure import ComponentRegistry, ModuleChoice, StructuralOptimizer
+from dspy_structure import ComponentRegistry, StructuralOptimizer
+
 
 class Add(dspy.Signature):
     """Add an offset to an integer."""
+
     x: int = dspy.InputField()
     y: int = dspy.OutputField()
+
 
 class Offset(dspy.Module):
     def __init__(self, offset):
@@ -38,10 +42,32 @@ class Offset(dspy.Module):
     def forward(self, x):
         return dspy.Prediction(y=x + self.offset)
 
+
+class Program(dspy.Module):
+    def __init__(self):
+        super().__init__()
+        self.add = dspy.Predict(Add)
+
+    def forward(self, x):
+        return self.add(x=x)
+
+
 registry = ComponentRegistry()
-registry.register(Add, lambda: Offset(1), id="plus_one")
-registry.register(Add, lambda: Offset(2), id="plus_two")
+
+registry.register(
+    Add,
+    lambda: Offset(1),
+    id="plus_one",
+)
+
+registry.register(
+    Add,
+    lambda: Offset(2),
+    id="plus_two",
+)
+
 examples = [dspy.Example(x=x, y=x + 2).with_inputs("x") for x in range(3)]
+
 optimizer = StructuralOptimizer(
     registry=registry,
     metric=lambda example, prediction: example.y == prediction.y,
@@ -49,10 +75,41 @@ optimizer = StructuralOptimizer(
     max_full_evals=8,
     track_stats=True,
 )
-compiled = optimizer.compile(ModuleChoice(Add), trainset=examples, valset=examples)
+
+compiled = optimizer.compile(
+    Program(),
+    trainset=examples,
+    valset=examples,
+)
+
 print(compiled(x=10).y)
 print(optimizer.study.best_params, optimizer.study.best_value)
 ```
+
+For an ordinary program, use ``self.add = dspy.Predict(Add)`` inside your native
+module and pass that module to ``compile``. Automatic discovery is enabled by
+default when the exact signature class has registered alternatives. Composite
+attributes can declare ``add: Annotated[dspy.Module, Add]`` at class scope, or
+the composite can expose ``signature = Add``. ``ModuleChoice`` remains the
+lower-level interface for explicit restrictions/sharing; set
+``auto_discover=False`` for fully manual choice placement.
+
+```sh
+uv run python -m examples.automatic
+```
+
+Full searchable Python documentation, executable use cases and parameter tables
+are in [docs/index.rst](docs/index.rst). Build and test them locally:
+
+```sh
+uv sync --locked --extra dev --extra docs
+uv run --locked --extra docs sphinx-build -W --keep-going -b html docs docs/_build/html
+uv run --locked --extra docs sphinx-build -W --keep-going -b doctest docs docs/_build/doctest
+uv run --locked --extra dev --extra docs python scripts/check_docs.py
+```
+
+Open `docs/_build/html/index.html` for the generated site. Documentation output
+is local/CI-only; this private repository has no public documentation deployment.
 
 Applications may register native `Predict`, `ChainOfThought`, composite modules,
 or preoptimized prototypes using `register_module`. Registration asserts the
@@ -68,8 +125,8 @@ because copy isolation cannot be verified safely.
 
 ## Composition and replay
 
-Put `ModuleChoice(Signature, candidates=None, shared_key=None)` in an ordinary
-module attribute, list, dictionary or tuple. Unresolved execution fails.
+For explicit control, put `ModuleChoice(Signature, candidates=None, shared_key=None)`
+in an ordinary module attribute, list, dictionary or tuple. Unresolved execution fails.
 Distinct placeholders select independently. An equal `shared_key` ties candidate
 IDs while creating separate instances; exact placeholder aliases produce one
 instance. Nested choices in those separate instances remain independent.
@@ -85,8 +142,12 @@ cycles are preserved. Recursive candidate expansion is bounded to depth 32 and
 256 choices; overflow is a pruned architecture, never a low score.
 
 ```python
-replayed = optimizer.reconstruct(student, trial_number=optimizer.study.best_trial.number)
+replayed = optimizer.reconstruct(
+    student,
+    trial_number=optimizer.study.best_trial.number,
+)
 # Or supply params=optimizer.study.best_params, exclusively.
+
 compiled.save("compiled/", save_program=True)
 loaded = dspy.load("compiled/", allow_pickle=True)
 ```
@@ -124,10 +185,18 @@ configurations; unmeasured implementations remain unknown. Set `history=False`
 for a frozen-prior ablation. Add middleware in order:
 
 ```python
-from dspy_structure import DecisionSampler, ProgramDescriptionMiddleware, SourceCodeMiddleware
+from dspy_structure import (
+    DecisionSampler,
+    ProgramDescriptionMiddleware,
+    SourceCodeMiddleware,
+)
+
 sampler = DecisionSampler(
     lm=decision_lm,
-    middleware=[ProgramDescriptionMiddleware(), SourceCodeMiddleware(max_chars=4000)],
+    middleware=[
+        ProgramDescriptionMiddleware(),
+        SourceCodeMiddleware(max_chars=4000),
+    ],
     seed=42,
 )
 ```

@@ -2,6 +2,20 @@
 
 Version: 1.0 | Status: implementation baseline | Working package: `dspy_structure`
 
+**2026-11-26 user amendment:** ordinary DSPy programs are the high-level input.
+Discover choice points automatically from native nominal signature classes and
+explicitly typed composite contracts. ``ModuleChoice`` is the lower-level API.
+This amendment supersedes the explicit-placeholder-only portions below; automatic
+acquisition of implementations from a codebase remains deferred. Registry
+population stays explicit and fixed. ``auto_discover=True`` is the optimizer
+default, with false preserving manual-only resolution. Composite contracts use
+``signature = MySignature`` or a class-level
+``Annotated[dspy.Module, MySignature]`` attribute annotation. No schema matching
+or inference of a parent's external contract from its children is allowed.
+Unregistered contracts stay fixed. Selected implementation roots are already
+resolved; their children may introduce additional typed choices. Discovery mode
+and active source contracts participate in study/replay compatibility metadata.
+
 This is the normative technical specification. `ARCHITECTURE.md` summarizes the system design. `GOAL.md` defines completion; `PLAN.md` defines sequencing. In case of conflict, preserve the agreed scope and requirements here, record the conflict, and prefer actual verified upstream APIs over illustrative code. This is a design, not an implemented or benchmarked system.
 
 ## 1. Purpose

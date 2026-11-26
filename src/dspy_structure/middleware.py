@@ -22,6 +22,19 @@ class DecisionContext:
     Core fields contain only immutable strings and tuples. Middleware returns a
     replacement with enriched ``extensions``; the sampler verifies the core.
     ``visible_structure`` is a JSON string, avoiding live module disclosure.
+
+    Attributes:
+        parameter_id: Stable branch-qualified Optuna parameter identity.
+        module_path: Current occurrence path in the visible DSPy structure.
+        signature_name: Fully qualified nominal signature name for presentation.
+        instructions: Native signature instructions.
+        fields: Immutable triples of field name, annotation text and field role.
+        candidate_ids: Ordered eligible registered implementation IDs.
+        selections: Earlier selections in the same trial, as immutable pairs.
+        visible_structure: JSON text describing currently visible structure.
+        objective_description: Application's scalar maximization objective text.
+        extensions: Namespaced JSON enrichment. Use ``with_extension`` to
+            produce a new context without changing the mandatory contract.
     """
 
     parameter_id: str
@@ -36,14 +49,33 @@ class DecisionContext:
     extensions: dict[str, Any] = field(default_factory=dict)
 
     def with_extension(self, namespace: str, value: Any) -> DecisionContext:
-        """Return independently copied JSON enrichment under a nonempty name."""
+        """Return a new context with copied JSON enrichment under a namespace.
+
+        Args:
+            namespace: Nonempty application or middleware namespace.
+            value: JSON-compatible data; no factories or live runtime objects.
+
+        Returns:
+            A replacement context whose core contract is unchanged. The value
+            is copied through a strict JSON serialization round trip.
+
+        Raises:
+            TypeError: The enrichment is not JSON serializable.
+            ValueError: The namespace is empty or values include nonfinite JSON
+                numbers.
+        """
         if not isinstance(namespace, str) or not namespace:
             raise ValueError("Extension namespace must be a nonempty string.")
         encoded = json.dumps(value, allow_nan=False)
         return replace(self, extensions={**self.extensions, namespace: json.loads(encoded)})
 
     def core(self) -> tuple[Any, ...]:
-        """Return the immutable action contract for middleware validation."""
+        """Return mandatory immutable fields for middleware validation.
+
+        Returns:
+            An immutable tuple excluding optional enrichment. The sampler
+            compares this contract after every middleware invocation.
+        """
         return (
             self.parameter_id,
             self.module_path,
@@ -57,7 +89,20 @@ class DecisionContext:
         )
 
     def to_json(self, max_chars: int = 65536) -> str:
-        """Serialize only the bounded JSON projection sent to the decision LM."""
+        """Serialize a bounded JSON projection for the configured decision LM.
+
+        Args:
+            max_chars: Maximum serialized character count, not token count.
+
+        Returns:
+            JSON containing mandatory fields and namespaced enrichment, without
+            live module, registry, factory, sampler or study objects.
+
+        Raises:
+            TypeError: Directly supplied enrichment is not JSON serializable.
+            ValueError: Context is invalid JSON or exceeds the character bound.
+                Oversize context is rejected rather than silently truncated.
+        """
         projection = {
             "parameter_id": self.parameter_id,
             "module_path": self.module_path,
@@ -79,24 +124,48 @@ class StudyHistory:
 
     Returned native FrozenTrials are independent deep copies. This is an API
     boundary for cooperative middleware, not a Python security sandbox.
+
+    Args:
+        study: Native Optuna study queried by history middleware.
     """
 
     def __init__(self, study: optuna.Study):
         self._study = study
 
     def get_trials(self, *, states=None) -> list[optuna.trial.FrozenTrial]:
-        """Read copied native trials without exposing trial mutation methods."""
+        """Read copied native trials without exposing trial mutation methods.
+
+        Args:
+            states: Optional native trial-state filter passed to Optuna.
+
+        Returns:
+            Independent native FrozenTrials in the study's trial order.
+        """
         return self._study.get_trials(deepcopy=True, states=states)
 
     @property
     def best_trial(self) -> optuna.trial.FrozenTrial:
-        """Read the native best trial as an independent copy."""
+        """Read the native best completed trial as an independent copy.
+
+        Raises:
+            ValueError: The native study has no completed trial.
+        """
         return self._study.best_trial
 
 
 @dataclass(frozen=True)
 class ContextEnvironment:
-    """Read-only inputs for enrichment, including only current candidates."""
+    """Read-only inputs for cooperative context enrichment.
+
+    Attributes:
+        study: Query-only facade returning copied native trial records.
+        trial: Independent native FrozenTrial for the current sampling hook.
+        registry: Fixed registry snapshot, with application-owned factories.
+        decision: Current active decision and its eligible candidate records.
+
+    Middleware must not invoke factories, sampling, scoring or hidden model
+    calls. Python object access is not a security isolation mechanism.
+    """
 
     study: StudyHistory
     trial: optuna.trial.FrozenTrial
@@ -105,13 +174,50 @@ class ContextEnvironment:
 
 
 class ContextMiddleware(Protocol):
-    """Pure enrichment: no sampling, hidden evaluation or study mutation."""
+    """Protocol for pure namespaced context enrichment.
 
-    def __call__(self, context: DecisionContext, environment: ContextEnvironment) -> DecisionContext: ...
+    Implement ``__call__(context, environment)`` and return a DecisionContext
+    with the same mandatory core, usually via ``context.with_extension``.
+    Enrichers run after default history and in their supplied order. They may
+    read available evidence but may not sample, mutate trials, change candidate
+    IDs or run hidden metrics/model requests. Additional measured observations
+    belong to explicitly budgeted scoring strategies.
+    """
+
+    def __call__(self, context: DecisionContext, environment: ContextEnvironment) -> DecisionContext:
+        """Enrich the context without changing its mandatory core.
+
+        Args:
+            context: Current immutable decision contract and JSON extensions.
+            environment: Read-only study queries, copied native trial, registry
+                snapshot and active decision metadata.
+
+        Returns:
+            A context with the same mandatory fields and additional JSON data.
+        """
+        ...
 
 
 class OptunaHistoryMiddleware:
-    """Add recent complete configurations and the best, without duplication."""
+    """Add recent completed configurations and the best, without duplication.
+
+    Args:
+        max_trials: Positive recent-completed-trial window, default twenty. An
+            older best trial is added once outside that window, so the payload
+            can contain ``max_trials + 1`` records.
+
+    Raises:
+        ValueError: The window is not a positive integer.
+
+    The ``optuna_history`` namespace includes native trial number, complete
+    parameter configuration, objective value and ``scoring_observations``.
+    Failed and pruned trials are omitted. Unmeasured candidates remain unknown;
+    whole-program scores do not estimate individual causal contributions.
+
+    DecisionSampler enables the default window automatically. To replace it,
+    construct the sampler with ``history=False`` and explicitly supply this
+    middleware with the desired window.
+    """
 
     def __init__(self, max_trials: int = 20):
         if isinstance(max_trials, bool) or not isinstance(max_trials, int) or max_trials <= 0:
@@ -138,7 +244,13 @@ class OptunaHistoryMiddleware:
 
 
 class ProgramDescriptionMiddleware:
-    """Disclose registered descriptions and factory docstrings on explicit opt-in."""
+    """Opt in to registered descriptions and factory docstring disclosure.
+
+    Adds the ``program_descriptions`` namespace for currently eligible
+    candidates, without instantiating inactive factories. Missing descriptions
+    and docstrings are empty strings. This middleware is not enabled by
+    default: enrichment is application data sent to a live decision provider.
+    """
 
     def __call__(self, context: DecisionContext, environment: ContextEnvironment) -> DecisionContext:
         descriptions = {
@@ -154,6 +266,19 @@ class SourceCodeMiddleware:
     Factory source may not contain the complete implementation. Source is
     application data sent to the configured decision provider; it is never
     enabled by default.
+
+    Args:
+        max_chars: Positive source character bound per eligible candidate;
+            default four thousand. This is separate from the sampler's total
+            context character bound and is not a token budget.
+
+    Raises:
+        ValueError: The per-candidate bound is not a positive integer.
+
+    Adds ``factory_source`` with an explicit notice, source text and truncation
+    flags. Uninspectable factories are marked unavailable instead of inventing
+    their source. A factory may delegate to code not present in this snippet.
+    Review this disclosure before using it with a live model provider.
     """
 
     def __init__(self, max_chars: int = 4000):
@@ -175,7 +300,17 @@ class SourceCodeMiddleware:
 
 
 def make_context(spec: DecisionSpec, trial: optuna.trial.FrozenTrial, objective: str) -> DecisionContext:
-    """Project nominal DSPy metadata without factories or inactive modules."""
+    """Project nominal DSPy metadata without factories or inactive modules.
+
+    Args:
+        spec: Registered metadata for the current active structural choice.
+        trial: Native frozen view containing earlier choices in the same trial.
+        objective: Text describing the application's maximization objective.
+
+    Returns:
+        Mandatory immutable context with an initially empty enrichment mapping.
+        Subsequent middleware owns optional descriptions, source and history.
+    """
     fields = tuple(
         (name, str(info.annotation), str(info.json_schema_extra.get("__dspy_field_type", "")))
         for name, info in spec.signature.fields.items()

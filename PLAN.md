@@ -1,5 +1,15 @@
 # Implementation plan — DSPy Structural Optimizer
 
+Post-v1 user amendment (2026-11-26): add automatic typed choice-location discovery
+as the primary interface, preserving ModuleChoice as the lower-level interface.
+Use native signatures and explicitly typed composite contracts; reuse the existing
+resolver and Optuna lifecycle. Extend upstream, alias/conditional/container,
+replay, semantic and isolation regressions, then rerun all quality/coverage gates.
+In parallel, build robust Sphinx Python documentation with generated API
+references, complete parameter descriptions, numerous offline executable guides,
+strict warning-free builds, drift checks and matching CI validation. No automatic
+public hosting or live-provider calls are part of this amendment.
+
 This plan is an execution sequence for `GOAL.md` and `SPEC.md`. Do not implement later-stage optional capabilities before required gates. Milestones are ordered by dependency; each ends with executable evidence. Run relevant pytest and Ruff checks in each workstream, record coverage of implemented modules, and enforce full package thresholds at M6.
 
 ## M0 — Inspect and validate upstream integration

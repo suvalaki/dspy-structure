@@ -28,6 +28,19 @@ class MetricBudget:
 
     Args:
         limit: Maximum actual metric invocations during this compilation.
+
+    Attributes:
+        limit: Positive integer cap on metric invocations. Its unit is calls,
+            including metric exceptions, rather than LM requests or tokens.
+
+    Raises:
+        ValueError: Limit is not a positive non-boolean integer.
+
+    The optimizer constructs this internal budget for each ``compile`` call.
+    Scoring extensions normally receive its reservation through
+    ``EvaluationContext.budget``. The counter is safe for native DSPy
+    example-level worker threads; it does not enable concurrent architecture
+    trials. Historical study expenditure does not reduce a new call's limit.
     """
 
     def __init__(self, limit: int):
@@ -45,7 +58,12 @@ class MetricBudget:
 
     @property
     def remaining(self) -> int:
-        """Return capacity available for a new reservation."""
+        """Return capacity available for a new reservation.
+
+        This subtracts actual invocations and unused capacity still held by
+        open reservations. Capacity returns when a reservation closes without
+        spending its entire bound.
+        """
         with self._lock:
             return self.limit - self._used - self._reserved
 
@@ -54,6 +72,18 @@ class MetricBudget:
 
         The reservation starts immediately; use it as a context manager or call
         ``close`` in a ``finally`` block to release unused capacity.
+
+        Args:
+            bound: Positive non-boolean integer upper bound for one complete
+                scoring operation. Reserve before starting its metric work.
+
+        Returns:
+            Active reservation that atomically accounts for metric invocations.
+
+        Raises:
+            ValueError: Bound is not a positive integer.
+            BudgetExhaustedError: Available capacity cannot fund the declared
+                bound. No metric invocation has started at this point.
         """
         _positive_integer(bound, "bound")
         with self._lock:
@@ -69,6 +99,16 @@ class Reservation:
     Construct with :meth:`MetricBudget.reserve`. Custom scoring strategies must
     call wrapped metrics or ``consume`` for every metric invocation. Calls made
     outside this interface cannot be observed or enforced.
+
+    Attributes:
+        bound: Declared upper bound for this scoring operation.
+        used: Actual permitted invocations, including metrics that raised.
+        breached: Sticky flag indicating refused work after the bound or after
+            closing, even if native evaluation caught the original error.
+
+    Closing releases unused capacity. A successful context-manager exit raises
+    ``BudgetContractError`` when ``breached`` is set, preventing a caught breach
+    from silently publishing a partial evaluation as a complete score.
     """
 
     def __init__(self, budget: MetricBudget, bound: int):
@@ -91,7 +131,16 @@ class Reservation:
             return self._breached
 
     def consume(self) -> None:
-        """Account for one invocation immediately before executing a metric."""
+        """Account for one invocation immediately before executing a metric.
+
+        Prefer ``wrap`` for ordinary metric functions. Use this method for an
+        equivalent explicit accounting boundary in a custom scorer. Failed
+        metrics still spend the invocation already counted here.
+
+        Raises:
+            BudgetContractError: The bound is exhausted or the reservation is
+                closed. Refused work does not increase actual consumption.
+        """
         with self._budget._lock:
             if not self._active or self._used >= self.bound:
                 self._breached = True
@@ -105,6 +154,15 @@ class Reservation:
 
         Accounting happens before execution, so raised metrics consume budget.
         The wrapper accepts optional trace arguments exactly as the metric does.
+
+        Args:
+            metric: Application callable with any native metric signature.
+
+        Returns:
+            Callable preserving the metric's arguments, return value, name and
+            exception behavior while adding atomic pre-invocation accounting.
+            Calling it after exhaustion or close raises BudgetContractError
+            before invoking the application metric.
         """
 
         @wraps(metric)

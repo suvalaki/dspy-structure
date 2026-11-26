@@ -1,7 +1,7 @@
-........................................................................ [ 30%]
-........................................................................ [ 61%]
-........................................................................ [ 92%]
-..................                                                       [100%]
+........................................................................ [ 25%]
+........................................................................ [ 51%]
+........................................................................ [ 76%]
+..................................................................       [100%]
 ============================== warnings summary ===============================
 tests/test_examples.py::test_exhaustive_reference_and_measured_benchmark
   C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\benchmarks\run.py:69: ExperimentalWarning: Argument ``group`` is an experimental feature. The interface can change in the future.
@@ -13,16 +13,17 @@ ______________ coverage: platform win32, python 3.13.18-final-0 _______________
 
 Name                               Stmts   Miss Branch BrPart  Cover   Missing
 ------------------------------------------------------------------------------
-src\dspy_structure\__init__.py        11      0      2      0   100%
+src\dspy_structure\__init__.py        13      0      2      0   100%
 src\dspy_structure\budget.py          77      0     12      0   100%
 src\dspy_structure\choice.py          21      0      8      0   100%
-src\dspy_structure\middleware.py      86      2     18      2    96%   14-15, 110->exit
-src\dspy_structure\optimizer.py      197      2     86      1    99%   219-220
-src\dspy_structure\registry.py       151      0     74      1    99%   48->50
-src\dspy_structure\resolver.py       134      1     70      2    99%   21->exit, 201
+src\dspy_structure\discovery.py       83      5     46      2    95%   34, 38-39, 49, 82
+src\dspy_structure\middleware.py      87      3     16      1    96%   14-15, 198
+src\dspy_structure\optimizer.py      206      2     90      1    99%   274-275
+src\dspy_structure\registry.py       151      0     74      1    99%   55->57
+src\dspy_structure\resolver.py       151      1     78      2    99%   22->exit, 223
 src\dspy_structure\sampler.py        110      2     42      1    98%   25-26
-src\dspy_structure\scoring.py         59      2     16      0    97%   60, 64
+src\dspy_structure\scoring.py         59      2     16      0    97%   109, 127
 ------------------------------------------------------------------------------
-TOTAL                                846      9    328      7    99%
+TOTAL                                958     15    384      8    98%
 Coverage JSON written to file evidence/coverage-python313.json
-234 passed, 1 warning in 12.35s
+282 passed, 1 warning in 14.78s

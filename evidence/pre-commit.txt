@@ -1,3 +1,5 @@
+Uninstalled 1 package in 2ms
+Installed 1 package in 11ms
 ruff (lint)..............................................................Passed
 ruff format..............................................................Passed
 ty (internal types)......................................................Passed

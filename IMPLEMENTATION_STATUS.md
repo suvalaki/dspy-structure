@@ -1,6 +1,42 @@
 # Implementation evidence and acceptance report
 
-Delivered v0.1.0 on 2026-11-26. **G01–G14 pass** on the local Windows environments described below. No required implementation remains stubbed. Live requests, live research results and remote GitHub Actions execution are not claimed.
+Delivered v0.1.0 on 2026-11-26. **G01–G14 pass** on the local Windows environments described below. No required implementation remains stubbed. Live requests, live research results and remote GitHub Actions execution are not claimed. The initial baseline is retained in Git commit `03de528`; the typed-discovery and Python-documentation update below records the current local implementation and refreshed evidence.
+
+## User amendment: typed discovery and robust Python documentation
+
+The user clarified after initial delivery that ordinary DSPy programs must be the primary input and ModuleChoice is a lower-level API. The user explicitly selected native signatures plus explicitly typed composite contracts. This supersedes the placeholder-only baseline; explicit acquisition of a fixed registry remains unchanged.
+
+Implemented `discovery.py`, default `StructuralOptimizer(auto_discover=True)`, and integration with the existing resolver/reconstruction lifecycle. Native `Predict.signature` and composite `signature` attributes use exact class identity. Class-level `Annotated[dspy.Module, Signature]` declarations express external composite contracts. A prepass merges alias contracts before replacement; contradictory contracts fail. Unrelated unresolved typing-only annotations do not block discovery. Selected candidate roots are already fulfilled while their ordinary typed children can introduce conditional choices. Native ChainOfThought discards the original nominal contract when extending its internal signature, so a containing attribute annotation is required to replace the whole composite under that original contract. No guessing from schemas or internal predictors is introduced.
+
+`auto_discover=False` preserves fully manual placeholder control. Unregistered contracts remain fixed; the original source module is not implicitly added to the registered portfolio. Discovery mode and discovered source contracts are recorded in study identity schema 2. Old schema-1 studies reject resumption explicitly; unchanged architecture can be rebuilt in a new study or replayed from trusted params before binding a study. No automatic migration or external factory fingerprinting is claimed.
+
+Added `examples/automatic.py`, which contains ordinary native predictors throughout the student and selected hierarchy. Actual run selected staged → plus_one, scored 100, and returned 21 for input 10 without provider requests. New regressions cover automatic native/typed/root/container/conditional choices, later alias annotations, selected-root termination, recursive bounds, preserved prototype state, exact nominal matching, schema compatibility, manual opt-out and real semantic provider-boundary integration. Review found and fixed typed choices being skipped inside plain tuples and unsupported tuple subclasses escaping explicit failure.
+
+Added Sphinx 9.1.1, MyST 5.2.0 and Furo 2025.12.19 in a separate pinned `docs` extra. The generated site has searchable guides, API indexes and source links; all 14 public exports and 76 public parameters are checked against runtime signatures/docstrings. Guides cover ordinary and explicit composition, hierarchical choices, sharing, restrictions, Random/TPE configuration, semantic mock/live setup, history/context ablations, custom middleware, scoring, all budgets, replay, native save/load, SQLite resume and troubleshooting. Public docstrings now include Google-style arguments, returns, errors and relevant defaults/attributes. Standard `pydoc`/`help` can discover lazy exports through `__dir__` without changing normal lazy-import behavior.
+
+Validation for this update:
+
+- **282 pytest tests pass on both Python 3.12.14 and 3.13.18**, including resource-warning-as-error execution on 3.13. No core skips/xfails. The existing native Optuna group experimental warning remains visible.
+- **943/958 statements = 98.4342%; 376/384 branches = 97.9167%**. Each module exceeds the 85% statement floor; new discovery.py has 93.9759% statements. Separate coverage checks pass on both interpreters with no exclusions/threshold changes. Refreshed machine-readable reports remain in evidence/.
+- Strict fresh HTML documentation build passes without Sphinx warnings. **163 executable documentation checks pass on both interpreters**, including setup/cleanup; provider requests are mocked or excluded from executable live snippets. Search index, API index and source links were checked in 27 generated HTML pages.
+- API/parameter drift checker, Ruff lint/format, scoped ty (now including discovery), standard pydoc export rendering and pre-commit pass. CI installs the docs extra, runs API coverage plus strict HTML/doctest builds, and uploads generated docs alongside quality evidence. No public docs hosting is configured.
+
+Reproduction from the repository root:
+
+```sh
+uv sync --locked --extra dev --extra docs
+uv run --locked --extra docs sphinx-build -W --keep-going -E -b html docs docs/_build/html
+uv run --locked --extra docs sphinx-build -W --keep-going -E -b doctest docs docs/_build/doctest
+uv run --locked --extra dev --extra docs python scripts/check_docs.py
+uv run --locked --extra dev --extra docs pytest -q --cov=dspy_structure --cov-branch --cov-report=term-missing --cov-report=json:evidence/coverage.json
+uv run --locked --extra dev --extra docs python scripts/check_coverage.py evidence/coverage.json
+uv run python -m examples.automatic
+uv run python -m pydoc dspy_structure.StructuralOptimizer
+```
+
+Open `docs/_build/html/index.html` locally. Documentation evidence is retained in `evidence/docs-html.txt`, `docs-doctest.txt`, `docs-doctest-python313.txt` and `docs-api.txt`. The original baseline milestone narrative below is historical; current numerical evidence is in this update and the refreshed reports.
+
+Documentation readability follow-up: reformatted quickstart, all six guides and README examples with separated definitions/steps, vertical configuration arguments and expanded dictionaries. Added spacing between shell commands. Formatting preserved parsed Python syntax trees and every doctest's expected output/options. Strict HTML and all 163 executable documentation checks pass; the public API/parameter regression and Ruff checks also pass. Rebuilt local HTML and refreshed documentation evidence. No runtime code changed in this follow-up.
 
 ## Baseline and upstream audit
 

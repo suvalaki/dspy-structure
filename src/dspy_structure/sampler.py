@@ -32,13 +32,41 @@ class DecisionSampler(optuna.samplers.RandomSampler):
     Args:
         lm: Independent native DSPy decision LM, using Jev or a generative route.
         middleware: Optional ordered pure context enrichers, after history.
-        history: False disables history for controlled ablations.
+        history: Add the default twenty-completed-trial history enricher before
+            user middleware. False disables it for controlled ablations or
+            replacement with an explicitly configured history middleware.
         seed: Seed for local standard weighted draws and nonstructural fallback.
         max_context_chars: Reject oversize serialized context instead of silently
             dropping mandatory context. Source disclosure is opt-in middleware.
 
-    Zero-probability candidates cannot be selected. Model weights never change;
-    adaptation comes only from context. Sequential architecture trials only.
+    Raises:
+        TypeError: ``lm`` is not a native ``dspy.LM``.
+        ValueError: The serialized-context character bound is not positive.
+
+    The optimizer discovers structural parameters from eligible nominally typed
+    DSPy modules, or from explicit lower-level ``ModuleChoice`` placeholders.
+    Its resolver supplies active candidate metadata before Optuna's sampling
+    hook. This adapter changes neither the registry nor the search space.
+
+    Probability evidence comes from native DSPy rich ``Choice`` outputs. Labels
+    must match the eligible implementation IDs exactly; probabilities must be
+    finite, nonnegative and have positive total mass. The adapter normalizes
+    that mass and draws with NumPy's standard weighted categorical primitive.
+    Invalid evidence fails explicitly, without a uniform fallback. A
+    zero-probability candidate cannot be selected.
+
+    The selector has its own LM and locally uses native JSONAdapter formatting;
+    native Jev routing still uses DSPy's decision adapter. The task LM and
+    adapter are preserved. Model weights never change: adaptation comes only
+    from context. A seeded RNG reproduces weighted draws for identical evidence,
+    but does not control provider responses or task-model stochasticity.
+
+    Architecture trials are sequential. One sampler can be bound to only one
+    compilation at a time. ``decision_calls`` counts selector invocations in the
+    current compilation, including invocations whose provider request fails;
+    native caching/retries can make that differ from actual HTTP requests.
+    Singleton distributions bypass the selector. Nonstructural parameters
+    delegate to native RandomSampler behavior.
     """
 
     def __init__(
@@ -72,7 +100,21 @@ class DecisionSampler(optuna.samplers.RandomSampler):
         objective_description: str,
         track_stats: bool = False,
     ) -> None:
-        """Bind one compilation; simultaneous or nested reuse fails explicitly."""
+        """Bind one compilation and reset its metadata and invocation count.
+
+        Called by StructuralOptimizer; application code normally supplies the
+        sampler to the optimizer rather than binding sessions directly.
+
+        Args:
+            study: Native study that owns this sampler.
+            snapshot: Fixed registry snapshot for this compilation.
+            objective_description: Objective text included in mandatory context.
+            track_stats: Collect lightweight probability diagnostics per trial.
+
+        Raises:
+            RuntimeError: The sampler is already bound to another compilation.
+            ValueError: The study owns a different sampler.
+        """
         if not self._session_lock.acquire(blocking=False):
             raise RuntimeError("DecisionSampler is already bound to a compilation.")
         if study.sampler is not self:
@@ -84,7 +126,11 @@ class DecisionSampler(optuna.samplers.RandomSampler):
         self.decision_calls = 0
 
     def unbind(self) -> None:
-        """Release all trial metadata, including after a failed compilation."""
+        """Release compilation state after success or failure.
+
+        Repeated calls are harmless. The invocation count remains available for
+        reporting until the next ``bind`` resets it.
+        """
         self._catalog.clear()
         self._diagnostics.clear()
         if self._session is not None:
@@ -92,7 +138,17 @@ class DecisionSampler(optuna.samplers.RandomSampler):
             self._session_lock.release()
 
     def register(self, trial_number: int, spec: DecisionSpec) -> None:
-        """Register exact active metadata before Optuna suggest_categorical."""
+        """Register active metadata before native ``suggest_categorical``.
+
+        Args:
+            trial_number: Public native trial number within the bound study.
+            spec: Exact nominal contract, ordered candidates and visible path.
+
+        Raises:
+            RuntimeError: No compilation session is bound.
+            ValueError: Repeated metadata changes a parameter's nominal signature
+                or ordered candidate portfolio.
+        """
         if self._session is None:
             raise RuntimeError("DecisionSampler must be bound before registering decisions.")
         previous = self._catalog.setdefault(trial_number, {}).get(spec.parameter_id)
@@ -105,7 +161,14 @@ class DecisionSampler(optuna.samplers.RandomSampler):
         self._catalog[trial_number][spec.parameter_id] = spec
 
     def clear_trial(self, trial_number: int) -> None:
-        """Discard metadata as soon as the corresponding objective finishes."""
+        """Discard metadata and diagnostics after an objective finishes.
+
+        Args:
+            trial_number: Native trial number whose active session data ends.
+
+        Persist any requested diagnostics through the live native Trial before
+        clearing them. Clearing an unknown trial number is harmless.
+        """
         self._catalog.pop(trial_number, None)
         self._diagnostics.pop(trial_number, None)
 
@@ -114,11 +177,23 @@ class DecisionSampler(optuna.samplers.RandomSampler):
 
         The optimizer writes these before ``clear_trial``. Creating a second
         Optuna Trial inside a sampler hook would rerun ``before_trial``.
+
+        Args:
+            trial_number: Native trial number in the current compilation.
+
+        Returns:
+            An independent JSON-compatible dictionary keyed by structural
+            parameter, or an empty dictionary when diagnostics were not enabled
+            or the trial was cleared.
         """
         return copy.deepcopy(self._diagnostics.get(trial_number, {}))
 
     def reseed_rng(self) -> None:
-        """Match Optuna's entropy reseeding convention for independent RNGs."""
+        """Reseed both RNGs from entropy, following native Optuna convention.
+
+        Explicit reseeding replaces seeded sequence reproducibility. It does
+        not make concurrent architecture optimization supported.
+        """
         super().reseed_rng()
         self._weighted_rng = np.random.default_rng()
 
@@ -129,7 +204,28 @@ class DecisionSampler(optuna.samplers.RandomSampler):
         param_name: str,
         param_distribution: optuna.distributions.BaseDistribution,
     ) -> Any:
-        """Use native DSPy evidence only for explicitly registered parameters."""
+        """Use native DSPy evidence for an active structural categorical ID.
+
+        This is Optuna's independent-sampling hook; applications use ordinary
+        trial suggestions through StructuralOptimizer rather than calling it.
+
+        Args:
+            study: Native study associated with the current hook invocation.
+            trial: Native frozen view, including previous parameter selections.
+            param_name: Stable branch-qualified structural parameter identity.
+            param_distribution: Native categorical distribution for the IDs.
+
+        Returns:
+            A selected registered implementation ID, or the native fallback
+            value for an unrelated nonstructural parameter.
+
+        Raises:
+            RuntimeError: Structural metadata or the matching session is missing.
+            TypeError: A registered structural parameter is not categorical.
+            ValueError: Distribution order, middleware contract, context bounds
+                or probability evidence is invalid. Native DSPy/provider errors
+                propagate without conversion to random selections.
+        """
         spec = self._catalog.get(trial.number, {}).get(param_name)
         if spec is None:
             if param_name == "root" or param_name.startswith(("root.", "root::", "shared::")):
@@ -181,7 +277,19 @@ class DecisionSampler(optuna.samplers.RandomSampler):
 
 
 def validate_probabilities(evidence: Any, ids: tuple[str, ...]) -> np.ndarray:
-    """Validate exact labels and finite nonnegative positive-total evidence."""
+    """Align and normalize validated native probability evidence.
+
+    Args:
+        evidence: Provider probability mapping retained by rich DSPy Choice.
+        ids: Eligible IDs in the native Optuna categorical order.
+
+    Returns:
+        A NumPy vector in ``ids`` order with unit total mass.
+
+    Raises:
+        ValueError: Labels differ, a value is not numeric, values are nonfinite
+            or negative, or total mass is not finite and positive.
+    """
     if not isinstance(evidence, dict) or set(evidence) != set(ids):
         raise ValueError("Choice probabilities must contain exactly the eligible labels.")
     if any(isinstance(evidence[key], bool) or not isinstance(evidence[key], (int, float)) for key in ids):

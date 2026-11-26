@@ -14,6 +14,7 @@ from optuna.trial import TrialState
 
 from dspy_structure.budget import BudgetExhaustedError, MetricBudget, _positive_integer
 from dspy_structure.choice import ModuleChoice
+from dspy_structure.discovery import discover_contracts
 from dspy_structure.registry import ComponentRegistry, RegistrySnapshot
 from dspy_structure.resolver import ArchitectureExpansionError, has_choices, resolve
 from dspy_structure.sampler import DecisionSampler
@@ -41,6 +42,18 @@ class StructuralOptimizer(Teleprompter):
         track_stats: Attach a small JSON summary to the winner and optimizer.
         study_identity: Optional caller revision for data, code, model and metric.
         objective_description: Text describing the maximization task to the selector.
+        auto_discover: Defaults to True. Replace ordinary modules whose native
+            signature or explicitly declared composite contract has a registered
+            portfolio. False resolves only explicit ModuleChoice placeholders.
+
+    Attributes:
+        study: Native Optuna study, created on first compile unless supplied.
+        budget: Current/most recent compilation's metric-call counter, initially None.
+        stats: Optional JSON-compatible summary when track_stats is True; otherwise None.
+
+    Raises:
+        TypeError: Registry, scorer or automatic-discovery flag has an invalid type.
+        ValueError: Required options are missing, conflict, or violate budget/study constraints.
 
     Budget modes are exclusive; when all are unset, ``auto="light"`` applies.
     The default native trial cap is the metric-call limit (including failed and
@@ -63,8 +76,12 @@ class StructuralOptimizer(Teleprompter):
         track_stats: bool = False,
         study_identity: str | None = None,
         objective_description: str = "Maximize the whole-program validation metric.",
+        auto_discover: bool = True,
     ):
         super().__init__()
+        if not isinstance(auto_discover, bool):
+            raise TypeError("auto_discover must be a boolean")
+        self.auto_discover = auto_discover
         if not isinstance(registry, ComponentRegistry):
             raise TypeError("registry must be a ComponentRegistry")
         if (metric is None) == (scoring is None):
@@ -125,7 +142,8 @@ class StructuralOptimizer(Teleprompter):
             return [spec.id for spec in candidates]
 
         return {
-            "schema": 1,
+            "schema": 2,
+            "auto_discover": self.auto_discover,
             "dependencies": {"dspy": dspy.__version__, "optuna": optuna.__version__, "numpy": np.__version__},
             "registry": [[spec.id, nominal(spec.signature)] for spec in snapshot.components],
             "student": f"{type(student).__module__}.{type(student).__qualname__}",
@@ -141,7 +159,20 @@ class StructuralOptimizer(Teleprompter):
             "revision": self.study_identity,
             "objective": self.objective_description,
             "scoring": f"{type(self.scoring).__module__}.{type(self.scoring).__qualname__}",
+            "automatic_choices": self._automatic_identity(student, snapshot),
         }
+
+    def _automatic_identity(self, student: dspy.Module, snapshot: RegistrySnapshot) -> list:
+        if not self.auto_discover:
+            return []
+        contracts = discover_contracts(student)
+        return [
+            [path, f"{signature.__module__}.{signature.__qualname__}", [spec.id for spec in snapshot.find(signature)]]
+            for path, module in student.named_sub_modules()
+            if not isinstance(module, ModuleChoice)
+            and (signature := contracts.get(id(module))) is not None
+            and snapshot.find(signature)
+        ]
 
     def _check_identity(self, student: dspy.Module, snapshot: RegistrySnapshot, *, initialize: bool = False) -> None:
         identity = self._identity(student, snapshot)
@@ -167,6 +198,30 @@ class StructuralOptimizer(Teleprompter):
         If valset is omitted, trainset is reused for selection. Native timeout
         applies at trial boundaries and does not cancel an active evaluation.
         Historical expenditure is retained on trials; budgets cover this call.
+
+        Args:
+            student: An ordinary native DSPy module, optionally containing explicit
+                ModuleChoice placeholders. The original student is never modified.
+            trainset: Examples exposed to custom scorers and used for selection
+                when valset is omitted.
+            valset: Fixed nonempty selection data. None reuses trainset.
+            n_trials: Additional positive native attempt cap. None uses the metric
+                call limit as a finite attempt cap. A no-choice student gets one trial.
+            timeout: Positive finite native timeout in seconds, checked between trials.
+
+        Returns:
+            The native best completed trial's concrete DSPy module. Current-run
+            winning state is retained; a historical winner is reconstructed.
+
+        Raises:
+            ValueError: Data/settings are invalid or the study is incompatible.
+            TypeError: Module contracts, factories, copying or scorer results are invalid.
+            RuntimeError: This optimizer or its semantic sampler is already compiling.
+            CompilationError: No valid completed trial can be returned.
+
+        Configuration, probability and native evaluation errors propagate with
+        accounting retained on the failed native trial. Expansion overflow is
+        pruned and insufficient budget stops search without a partial objective.
         """
         if not self._compile_lock.acquire(blocking=False):
             raise RuntimeError("This optimizer is already compiling")
@@ -176,7 +231,8 @@ class StructuralOptimizer(Teleprompter):
             self._compile_lock.release()
 
     def _compile(self, student, trainset, valset, n_trials, timeout):
-        choices_present = has_choices(student)
+        snapshot = self.registry.snapshot()
+        choices_present = has_choices(student, snapshot, auto_discover=self.auto_discover)
         trainset = tuple(trainset)
         valset = tuple(trainset if valset is None else valset)
         if not valset:
@@ -190,7 +246,6 @@ class StructuralOptimizer(Teleprompter):
             or timeout <= 0
         ):
             raise ValueError("timeout must be positive and finite")
-        snapshot = self.registry.snapshot()
         limit = self.max_metric_calls
         if limit is None:
             full_evals = self.max_full_evals or {"light": 20, "medium": 50, "heavy": 100}[self.auto]
@@ -219,7 +274,7 @@ class StructuralOptimizer(Teleprompter):
                     self.study.stop()
                     raise optuna.TrialPruned("Metric budget cannot fund a full evaluation")
                 sink = (lambda spec: sampler.register(trial.number, spec)) if semantic else None
-                resolved = resolve(student, snapshot, trial, decision_sink=sink)
+                resolved = resolve(student, snapshot, trial, decision_sink=sink, auto_discover=self.auto_discover)
                 trial.set_user_attr("structural_selections", resolved.selections)
                 trial.set_user_attr("structural_occurrences", resolved.occurrences)
                 context = EvaluationContext(trainset, valset, resolved.selections, resolved.occurrences)
@@ -297,7 +352,25 @@ class StructuralOptimizer(Teleprompter):
         trial_number: int | None = None,
         params: Mapping[str, str] | None = None,
     ) -> dspy.Module:
-        """Replay exactly one source via FixedTrial, without sampling or scoring."""
+        """Replay exactly one source via FixedTrial, without sampling or scoring.
+
+        Args:
+            student: Original ordinary or explicit-choice student, with unchanged
+                contracts, factories and initial state.
+            trial_number: Completed native trial number from this optimizer's
+                study. Mutually exclusive with params.
+            params: Exact active parameter-to-component-ID mapping. Can be used
+                before compile; mutually exclusive with trial_number.
+
+        Returns:
+            A freshly resolved native module with the replayed architecture.
+
+        Raises:
+            ValueError: Neither/both sources supplied, missing/inactive/extra
+                selections, unknown/incomplete trial, or incompatible study.
+            KeyError: A selected component ID is not registered.
+            TypeError: Contracts, student copying or factory results are invalid.
+        """
         if (trial_number is None) == (params is None):
             raise ValueError("Supply exactly one of trial_number or params")
         has_choices(student)
@@ -312,7 +385,7 @@ class StructuralOptimizer(Teleprompter):
                 raise ValueError("trial_number must identify a completed trial")
             params = matches[0].params
         fixed_params = dict(params)
-        resolved = resolve(student, snapshot, optuna.trial.FixedTrial(fixed_params))
+        resolved = resolve(student, snapshot, optuna.trial.FixedTrial(fixed_params), auto_discover=self.auto_discover)
         if resolved.selections != fixed_params:
             raise ValueError("Replay parameters contain extra or inactive structural choices")
         return resolved.program

@@ -23,6 +23,11 @@ __all__ = [
 ]
 
 
+def __dir__() -> list[str]:
+    """Expose lazy public classes to help(), pydoc and editor introspection."""
+    return sorted(set(globals()) | set(__all__))
+
+
 def __getattr__(name: str):
     modules = {
         "StructuralOptimizer": "optimizer",

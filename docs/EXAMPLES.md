@@ -1,5 +1,13 @@
 # Examples and synthetic benchmark
 
+For the high-level ordinary-program workflow, run
+`uv run python -m examples.automatic` and see the
+[typed composition guide](guides/composition.rst). That example uses ordinary
+native predictors and discovers nested choices automatically.
+
+The conditional example below demonstrates lower-level `ModuleChoice` controls,
+including explicit shared selection with independent nested choices.
+
 Run from the repository root after `uv sync --locked --extra dev`:
 
 ```sh

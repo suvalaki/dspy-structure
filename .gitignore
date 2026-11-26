@@ -12,3 +12,4 @@ dist/
 .venv-clean/
 .venv-313/
 .python/
+docs/_build/

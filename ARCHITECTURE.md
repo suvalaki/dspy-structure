@@ -2,6 +2,13 @@
 
 Version 1.0 · Design baseline · Proposed, not implemented
 
+Implementation update, 2026-11-26: the package is implemented. The user has
+clarified that automatic discovery of choice locations in ordinary typed DSPy
+programs is the high-level interface; explicit ModuleChoice is the lower-level
+interface. Both feed the same native resolver. Registry acquisition remains
+manual. See the amendment at the top of SPEC.md and the executable documentation
+under docs/ for the current API and supported contract declarations.
+
 This document explains the architecture and its rationale. `SPEC.md` is the normative code specification, `GOAL.md` defines acceptance, and `PLAN.md` defines the implementation sequence. All proposed API names are extension interfaces, not assertions that they already exist upstream.
 
 ## 1. Objective

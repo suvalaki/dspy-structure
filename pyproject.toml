@@ -11,6 +11,11 @@ dependencies = ["dspy==3.5.0", "optuna==5.1.0", "numpy==2.5.5"]
 
 [project.optional-dependencies]
 dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "coverage==7.17.5", "ruff==0.15.0", "pre-commit==4.7.0", "ty==0.0.89", "virtualenv==21.15.13"]
+docs = [
+    "furo==2025.12.19",
+    "myst-parser==5.2.0",
+    "sphinx==9.1.1",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -28,7 +33,7 @@ show_missing = true
 exclude_lines = []
 
 [tool.ty.src]
-include = ["src/dspy_structure/budget.py", "src/dspy_structure/scoring.py", "src/dspy_structure/registry.py"]
+include = ["src/dspy_structure/budget.py", "src/dspy_structure/scoring.py", "src/dspy_structure/registry.py", "src/dspy_structure/discovery.py"]
 
 [tool.ty.rules]
 missing-type-argument = "error"
@@ -36,7 +41,7 @@ unsound-return-statement = "error"
 unused-ignore-comment = "error"
 
 [tool.ruff]
-include = ["src/dspy_structure/**/*.py", "tests/**/*.py", "examples/**/*.py", "benchmarks/**/*.py", "scripts/**/*.py"]
+include = ["src/dspy_structure/**/*.py", "tests/**/*.py", "examples/**/*.py", "benchmarks/**/*.py", "scripts/**/*.py", "docs/**/*.py"]
 line-length = 120
 indent-width = 4
 target-version = "py310"

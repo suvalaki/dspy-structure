@@ -9,6 +9,7 @@ import dspy_structure
 
 
 def test_public_exports():
+    assert set(dspy_structure.__all__) <= set(dir(dspy_structure))
     for name in dspy_structure.__all__:
         assert getattr(dspy_structure, name) is not None
     with pytest.raises(AttributeError, match="has no attribute"):

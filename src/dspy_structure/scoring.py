@@ -14,7 +14,25 @@ from dspy_structure.budget import BudgetContractError, Reservation
 
 @dataclass(frozen=True)
 class ScoringResult:
-    """A finite scalar maximization objective and JSON-compatible observations."""
+    """Store a finite maximization objective and empirical observations.
+
+    Args:
+        objective: Finite real scalar; larger values are better. Native
+            ``ProgramScoring`` uses DSPy's percentage scale. A custom strategy
+            may use another consistent scale within its study.
+        observations: JSON-compatible mapping recorded on the native Optuna
+            trial as ``scoring_observations``. Nested values are copied through
+            JSON encoding; objects, sets and non-finite numbers are rejected.
+
+    Attributes:
+        objective: Validated objective converted to a Python float.
+        observations: Copied JSON-compatible observations. These describe the
+            whole scored program; they do not establish component-level credit.
+
+    Raises:
+        ValueError: The objective is non-real, boolean or non-finite, or the
+            observations cannot be encoded as a JSON mapping.
+    """
 
     objective: float
     observations: Mapping[str, Any] = field(default_factory=dict)
@@ -43,6 +61,19 @@ class EvaluationContext:
     scorers must wrap every metric with ``context.budget.wrap(metric)`` or call
     ``consume`` immediately before each invocation. A full-evaluation budget
     unit is ``len(valset)`` calls even for a custom strategy.
+
+    Args:
+        trainset: Caller-supplied training examples, available to custom scorers.
+        valset: Fixed nonempty selection dataset. If ``compile`` omitted valset,
+            the optimizer supplies trainset here.
+        selections: Active structural parameter names mapped to component IDs.
+        occurrences: Occurrence paths mapped to structural parameter names;
+            multiple paths may refer to a shared selection.
+        budget: Current metric reservation, or None during cost estimation.
+
+    The frozen dataclass does not freeze application examples or the mappings'
+    nested contents. Scorers should treat the context as read-only and return
+    new observations through :class:`ScoringResult`.
     """
 
     trainset: Sequence[dspy.Example]
@@ -53,14 +84,46 @@ class EvaluationContext:
 
 
 class ScoringStrategy(Protocol):
-    """Declare a positive cost upper bound, then score through the common budget."""
+    """Declare a cost bound and score a resolved native program.
+
+    Implement both methods on an ordinary Python object and pass it as
+    ``StructuralOptimizer(scoring=...)`` instead of supplying ``metric``.
+    Cost estimation runs after structural resolution and before reservation.
+    Scoring receives the reservation and must account for every metric call.
+    No base-class inheritance or runtime wrapper on the deployed module is
+    required. Scorers must keep their objective and evaluation conditions
+    comparable across trials.
+    """
 
     def estimate_metric_calls(self, context: EvaluationContext) -> int:
-        """Return a conservative positive upper bound for the next full score."""
+        """Declare the next complete score's conservative metric-call bound.
+
+        Args:
+            context: Evaluation data and active selections, with budget unset.
+
+        Returns:
+            Positive integer upper bound. It may depend on active selections.
+            The optimizer reserves it before calling ``score`` and stops if it
+            cannot fit. Unused capacity is released after scoring.
+        """
         ...
 
     def score(self, program: dspy.Module, context: EvaluationContext) -> ScoringResult:
-        """Score a resolved program without invoking an optimizer or sampler."""
+        """Score a resolved program through the current metric reservation.
+
+        Args:
+            program: Concrete native DSPy module for this trial.
+            context: Evaluation data and active selections, with budget set.
+
+        Returns:
+            Complete finite objective and JSON-compatible observations. Return
+            a ``ScoringResult``, rather than a bare number or partial score.
+
+        Every metric invocation must use ``context.budget.wrap(metric)`` or an
+        immediate ``consume`` call, including invocations that may raise. The
+        optimizer cannot observe uninstrumented work. Do not invoke additional
+        structural or prompt optimizers from this method.
+        """
         ...
 
 
@@ -69,7 +132,23 @@ class ProgramScoring:
 
     Args:
         metric: A native DSPy metric, called as ``metric(example, prediction)``.
-        num_threads: Native evaluator example-level concurrency, if specified.
+            Metrics may accept an optional trace argument; the wrapper preserves
+            their calling convention. Native Evaluate supplies two arguments.
+        num_threads: Positive example-level worker count, or None to use DSPy's
+            native setting. Architecture trials remain sequential.
+
+    Attributes:
+        metric: Application metric used for every validation example.
+        num_threads: Requested native evaluator concurrency.
+
+    Raises:
+        TypeError: Metric is not callable.
+        ValueError: An explicit worker count is not a positive integer.
+
+    Native failure scores and ``dspy.settings.max_errors`` remain in effect.
+    Task failures before a metric starts consume no metric calls; exceptions
+    raised inside the metric consume one. The scorer neither changes prompts
+    nor rescales DSPy's rounded percentage result.
     """
 
     def __init__(self, metric: Callable[..., float], num_threads: int | None = None):
@@ -83,13 +162,40 @@ class ProgramScoring:
         self.num_threads = num_threads
 
     def estimate_metric_calls(self, context: EvaluationContext) -> int:
-        """Return one invocation per validation example."""
+        """Return the cost of one full pass over the validation set.
+
+        Args:
+            context: Fixed evaluation data; no active reservation is needed.
+
+        Returns:
+            Number of validation examples, each allowing one metric invocation.
+
+        Raises:
+            ValueError: The validation set is empty.
+        """
         if not context.valset:
             raise ValueError("valset must contain at least one example")
         return len(context.valset)
 
     def score(self, program: dspy.Module, context: EvaluationContext) -> ScoringResult:
-        """Evaluate the fixed full validation set with native error semantics."""
+        """Evaluate the fixed full validation set using native DSPy semantics.
+
+        Args:
+            program: Fully resolved native DSPy module.
+            context: Nonempty validation data and an active metric reservation.
+
+        Returns:
+            Native ``Evaluate(...)(program).score`` in a ``ScoringResult``.
+            Default observations are empty.
+
+        Raises:
+            ValueError: The validation set is empty.
+            BudgetContractError: No reservation is available or native
+                evaluation caught a reservation breach.
+            Exception: Native evaluation cancels after its configured error
+                threshold. The optimizer records actual attempted metric calls
+                and releases unused reservation capacity on this path.
+        """
         self.estimate_metric_calls(context)
         if context.budget is None:
             raise BudgetContractError("Scoring requires an active metric reservation")

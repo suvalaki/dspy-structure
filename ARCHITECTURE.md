@@ -2,6 +2,13 @@
 
 Version 1.0 · Current architecture · Implemented
 
+Constructor configuration is explicit registration metadata expressed through
+standard partial factories: `@register(init_args=(...), init_kwargs={...})` binds
+the class constructor without changing that class or constructing a candidate.
+Existing registry/resolver logic still constructs only selected alternatives.
+Containers are captured shallowly and values remain application-owned references;
+this adds no dependency-injection layer or runtime configuration search.
+
 2026-11-27 deprecation amendment: native predictor signatures and
 `TypedModule[Signature]` are the canonical contract interfaces. Composite
 signature attributes, Annotated contracts and successful source inference are

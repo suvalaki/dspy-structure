@@ -1,8 +1,9 @@
 """Explicit nominal DSPy component registration, independent of search engines."""
 
 import copy
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from inspect import signature as inspect_signature
 from types import MappingProxyType
 from typing import Any, TypeVar, overload
@@ -36,6 +37,32 @@ def _freeze(value: Any) -> Any:
     if isinstance(value, (set, frozenset)):
         return frozenset(_freeze(item) for item in value)
     return copy.deepcopy(value)
+
+
+def _validate_factory_call(
+    factory: Callable[..., Any],
+    args: tuple[Any, ...] = (),
+    kwargs: Mapping[str, Any] | None = None,
+) -> None:
+    callables_to_check: list[tuple[Callable[..., Any], tuple[Any, ...]]] = [(factory, ())]
+    if isinstance(factory, type) and issubclass(factory, dspy.Module):
+        # DSPy's metaclass exposes (*args, **kwargs), hiding required constructor
+        # parameters. Inspect both native allocation and initialization directly.
+        callables_to_check += [(factory.__new__, (factory,)), (factory.__init__, (factory,))]
+    for callable_to_check, bound_receiver in callables_to_check:
+        try:
+            factory_signature = inspect_signature(callable_to_check)
+        except (TypeError, ValueError):
+            continue
+        try:
+            factory_signature.bind(*bound_receiver, *args, **(kwargs or {}))
+        except TypeError as error:
+            if args or kwargs:
+                raise TypeError(
+                    "configured constructor cannot bind init_args/init_kwargs; "
+                    "check required parameters, duplicate arguments and argument names"
+                ) from None
+            raise TypeError("factory must accept zero arguments") from error
 
 
 @dataclass(frozen=True)
@@ -203,20 +230,7 @@ class ComponentRegistry:
             raise ValueError(f"Duplicate component ID: {id!r}")
         if not callable(factory):
             raise TypeError("factory must be callable")
-        callables_to_check: list[tuple[Callable[..., Any], tuple[Any, ...]]] = [(factory, ())]
-        if isinstance(factory, type) and issubclass(factory, dspy.Module):
-            # DSPy's metaclass exposes (*args, **kwargs) for module classes, so
-            # the class call signature alone cannot prove zero-argument creation.
-            callables_to_check += [(factory.__new__, (factory,)), (factory.__init__, (factory,))]
-        for callable_to_check, bound_receiver in callables_to_check:
-            try:
-                factory_signature = inspect_signature(callable_to_check)
-            except (TypeError, ValueError):
-                continue
-            try:
-                factory_signature.bind(*bound_receiver)
-            except TypeError as error:
-                raise TypeError("factory must accept zero arguments") from error
+        _validate_factory_call(factory)
         spec = ComponentSpec(id, signature, factory, description, _freeze(metadata or {}))
         self._components[id] = spec
         return spec
@@ -353,6 +367,8 @@ def register(
     description: str = "",
     metadata: Mapping[str, Any] | None = None,
     registry: ComponentRegistry | None = None,
+    init_args: Sequence[Any] = (),
+    init_kwargs: Mapping[str, Any] | None = None,
 ) -> ModuleClassT: ...
 
 
@@ -364,6 +380,8 @@ def register(
     description: str = "",
     metadata: Mapping[str, Any] | None = None,
     registry: ComponentRegistry | None = None,
+    init_args: Sequence[Any] = (),
+    init_kwargs: Mapping[str, Any] | None = None,
 ) -> Callable[[ModuleClassT], ModuleClassT]: ...
 
 
@@ -374,13 +392,17 @@ def register(
     description: str = "",
     metadata: Mapping[str, Any] | None = None,
     registry: ComponentRegistry | None = None,
+    init_args: Sequence[Any] = (),
+    init_kwargs: Mapping[str, Any] | None = None,
 ) -> ModuleClassT | Callable[[ModuleClassT], ModuleClassT]:
     """Register a concrete TypedModule class, preserving the original class.
 
     Use bare ``@register`` or configure ``@register(id="stable_id")``. The exact
     nominal contract comes from the concrete generic class declaration. The class
-    is stored as a zero-argument factory; decoration never instantiates a module,
-    calls forward, or wraps native execution. Subclasses are not auto-registered.
+    is stored directly for unconfigured construction, or through functools.partial
+    when constructor arguments are supplied. Decoration never instantiates a
+    module, calls forward, or wraps native execution. Subclasses are not
+    auto-registered.
 
     Args:
         module_class: Concrete TypedModule subclass for bare decoration. Leave
@@ -393,6 +415,13 @@ def register(
             empty mapping through normal registry registration.
         registry: Explicit isolated ComponentRegistry, or None to use the
             process-local singleton returned by ``get_default_registry``.
+        init_args: Constructor positional arguments, empty by default. Must be a
+            non-string sequence. The outer sequence is snapshotted as a tuple;
+            contained dependencies retain their original identities.
+        init_kwargs: Constructor keyword arguments, None by default. Must be a
+            mapping with string keys. The outer mapping is copied; contained
+            dependencies are retained by reference. No dependencies are copied or
+            constructed, and configuration is not included in study identity.
 
     Returns:
         The same class object for bare decoration, or a decorator returning that
@@ -400,12 +429,23 @@ def register(
 
     Raises:
         TypeError: The target is not a class with a concrete valid TypedModule
-            contract, its constructor requires arguments, or registry is invalid.
+            contract, constructor arguments cannot bind, argument containers are
+            invalid, or registry is invalid. Known constructor signatures are
+            checked without instantiation; application constructor errors still
+            propagate when the component is selected.
         ValueError: The implementation ID is invalid or already registered. IDs
             are never silently replaced, including when decorated code reloads.
     """
     if registry is not None and not isinstance(registry, ComponentRegistry):
         raise TypeError("registry must be a ComponentRegistry")
+    if not isinstance(init_args, Sequence) or isinstance(init_args, (str, bytes, bytearray)):
+        raise TypeError("init_args must be a non-string sequence")
+    if init_kwargs is not None and not isinstance(init_kwargs, Mapping):
+        raise TypeError("init_kwargs must be a mapping with string keys")
+    constructor_args = tuple(init_args)
+    constructor_kwargs = dict(init_kwargs) if init_kwargs is not None else {}
+    if any(not isinstance(key, str) for key in constructor_kwargs):
+        raise TypeError("init_kwargs must be a mapping with string keys")
 
     def decorate(candidate: ModuleClassT) -> ModuleClassT:
         if not isinstance(candidate, type):
@@ -415,7 +455,11 @@ def register(
             raise TypeError("register requires a concrete TypedModule subclass")
         component_id = id if id is not None else f"{candidate.__module__}.{candidate.__qualname__}"
         target = get_default_registry() if registry is None else registry
-        target.register(signature, candidate, id=component_id, description=description, metadata=metadata)
+        factory: Callable[[], dspy.Module] = candidate
+        if constructor_args or constructor_kwargs:
+            _validate_factory_call(candidate, constructor_args, constructor_kwargs)
+            factory = partial(candidate, *constructor_args, **constructor_kwargs)
+        target.register(signature, factory, id=component_id, description=description, metadata=metadata)
         return candidate
 
     return decorate if module_class is None else decorate(module_class)

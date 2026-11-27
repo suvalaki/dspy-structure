@@ -6,6 +6,7 @@ import copy
 import inspect
 import json
 from dataclasses import dataclass, field, replace
+from functools import partial
 from typing import Any, Protocol
 
 import optuna
@@ -260,6 +261,13 @@ class OptunaHistoryMiddleware:
         return context.with_extension("optuna_history", {"trials": records, "scope": "whole configurations"})
 
 
+def _factory_target(factory: Any) -> Any:
+    """Read a configured factory's implementation without inspecting bindings."""
+    while isinstance(factory, partial):
+        factory = factory.func
+    return factory
+
+
 class ProgramDescriptionMiddleware:
     """Opt in to registered descriptions and factory docstring disclosure.
 
@@ -267,11 +275,13 @@ class ProgramDescriptionMiddleware:
     candidates, without instantiating inactive factories. Missing descriptions
     and docstrings are empty strings. This middleware is not enabled by
     default: enrichment is application data sent to a live decision provider.
+    Configured partial factories disclose the implementation's docstring;
+    bound constructor arguments are not added to context.
     """
 
     def __call__(self, context: DecisionContext, environment: ContextEnvironment) -> DecisionContext:
         descriptions = {
-            spec.id: {"description": spec.description, "docstring": inspect.getdoc(spec.factory) or ""}
+            spec.id: {"description": spec.description, "docstring": inspect.getdoc(_factory_target(spec.factory)) or ""}
             for spec in environment.decision.candidates
         }
         return context.with_extension("program_descriptions", descriptions)
@@ -296,6 +306,8 @@ class SourceCodeMiddleware:
     flags. Uninspectable factories are marked unavailable instead of inventing
     their source. A factory may delegate to code not present in this snippet.
     Review this disclosure before using it with a live model provider.
+    Configured partial factories disclose their implementation's source without
+    adding bound constructor arguments. Source itself may contain sensitive data.
     """
 
     def __init__(self, max_chars: int = 4000):
@@ -307,7 +319,7 @@ class SourceCodeMiddleware:
         sources = {}
         for spec in environment.decision.candidates:
             try:
-                source = inspect.getsource(spec.factory)
+                source = inspect.getsource(_factory_target(spec.factory))
                 sources[spec.id] = {"source": source[: self.max_chars], "truncated": len(source) > self.max_chars}
             except (OSError, TypeError):
                 sources[spec.id] = {"source": None, "unavailable": True}

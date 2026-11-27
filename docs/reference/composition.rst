@@ -13,6 +13,11 @@ nominal identity, conditional children, errors and the runnable typed example.
 
 .. autofunction:: dspy_structure.register
 
+``init_args``/``init_kwargs`` bind required constructor arguments into a lazy
+standard partial factory. The decorated class itself is unchanged, and only
+selected alternatives are constructed. Configuration is fixed per registration;
+explicit factories/prototypes remain supported. See :doc:`../guides/composition`.
+
 .. autofunction:: dspy_structure.get_default_registry
 
 .. autofunction:: dspy_structure.fixed

@@ -1,5 +1,52 @@
 # Implementation evidence and acceptance report
 
+## 2026-11-27: constructor configuration on register
+
+Added explicit `@register(init_args=(), init_kwargs=None, ...)` binding using
+standard functools.partial. Configured factories retain the existing no-argument
+registry/resolver interface, instantiate only selected candidates and return
+ordinary native TypedModule objects. The decorator returns the original class;
+manual construction, native callbacks and defaults remain unchanged. Unconfigured
+registration still stores the class itself and rejects missing required arguments.
+Shared validation checks inspectable native initializer/allocator signatures
+without calling constructors or forward. Invalid containers, nonstring keyword
+keys, missing/duplicate/unknown arguments fail before registration; diagnostics do
+not include bound configuration values. No new dependency or resolver engine was
+introduced, and the low-level factory/prototype APIs remain supported.
+
+Argument containers are captured shallowly, retaining value references exactly as
+ordinary partial factories do. Values must remain stable for optimization/replay;
+per-instance mutable dependencies still use explicit factories. Distinct configured
+variants need distinct IDs. There is no parent-argument inference, runtime wiring,
+dependency-injection container, configuration search or automatic configuration
+hashing. Existing study_identity/code/factory compatibility obligations apply.
+Opt-in semantic description/source middleware unwraps partial targets to preserve
+implementation metadata without formatting/executing bound arguments. Source can
+still naturally contain literal application configuration, as documented.
+
+Added **42 regression/integration cases**: 30 binding/registration cases, 9 native
+integration cases and 3 middleware cases. They exercise required positional and
+keyword-only constructors, inherited/new allocation paths, empty/default/native
+callbacks, unchanged class identity, lazy/inactive construction, outer snapshots
+and reference semantics, multiple registrations of one class, default/isolated
+registries, three configured nested levels, flat versus hierarchical branches,
+Random/TPE evaluation, exact replay, frozen portfolios and native copy/save/load.
+Full suites pass **642 tests on Python 3.12.14 and 3.13.18**, with LegacyAPIWarning
+as an error on both and ResourceWarning as an error on 3.13.
+
+Coverage gates pass on both interpreters at **1721/1752 statements = 98.2306%**
+and **732/760 branches = 96.3158%**, with every module above its floor and no
+threshold/exclusion changes. Strict fresh HTML, **249 executable documentation
+checks** on each interpreter, all five canonical CLI examples on each interpreter,
+Ruff lint/format, scoped ty and applicable pre-commit hooks pass. API drift checks
+now cover **21 exports / 96 parameters**. Updated README, executable composition
+guide, API/parameter reference and example explain constructor binding and limits.
+The decorator CLI now binds a required normalization setting and still completes
+4 trials / 12 metric calls with score 100. Refreshed noneditable installation plus
+isolated configured-decorator execution also passes; evidence remains in evidence/.
+No live or paid model calls were made. These changes are local; no new commit,
+push or remote CI execution is claimed for this follow-up.
+
 ## 2026-11-27: final goal acceptance
 
 All milestones M0–M6 and mandatory gates G01–G14 are satisfied for the current
@@ -439,7 +486,7 @@ Copied exact Ruff selection, ignores, formatting, Python 3.10 Ruff target and ap
 | G08 scoring | PASS | `test_scoring.py`, integrated custom scorer cases: exact native Evaluate percentage parity, optional trace forwarding, finite scalar/JSON observations, common reservation contract. |
 | G09 budgets | PASS | `test_budget.py`, `test_optimizer.py`: all modes, atomic concurrency, exceptions, reserve/release, swallowed breaches, unfunded semantic request bypass, no-valid-trial errors and bounded zero-call attempts. |
 | G10 reconstruction/deployment | PASS | `test_persistence.py`, `test_resume.py`: actual current winner state, strict FixedTrial replay, native trusted save/load, search-free fresh-process inference and subsequent BootstrapFewShot. |
-| G11 docs/examples | PASS | README, Sphinx reference/guides and migration map; strict HTML, 246 executable documentation checks, 21 exports/94 parameters and all five canonical CLI examples on both interpreters. |
+| G11 docs/examples | PASS | README, Sphinx reference/guides and migration map; strict HTML, 249 executable documentation checks, 21 exports/96 parameters and all five canonical CLI examples on both interpreters. |
 | G12 benchmark | PASS | [raw JSON](evidence/benchmark.json), [CSV](evidence/benchmark.csv): 11 exhaustive architectures, Random/TPE/group TPE and four uniform semantic mock ablations, two seeds, equal budgets and per-trial measurements. |
 | G13 final review | PASS | Independent source/spec review, fixes below; no deferred subsystem, custom execution engine, duplicate search lifecycle or production fake provider evidence. |
 | G14 engineering quality | PASS | [pytest/JUnit](evidence/pytest.xml), [terminal result](evidence/pytest.txt), [coverage JSON](evidence/coverage.json), [separate threshold report](evidence/coverage-gate.json), [3.13 report](evidence/coverage-gate-python313.json), [Ruff](evidence/ruff-check.txt), [format](evidence/ruff-format.txt), [ty](evidence/ty-check.txt), [pre-commit](evidence/pre-commit.txt). |

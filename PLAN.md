@@ -1,5 +1,13 @@
 # Implementation plan — DSPy Structural Optimizer
 
+2026-11-27 configured-decorator follow-up: bind explicit init_args/init_kwargs
+through standard partial factories, reusing constructor validation and existing
+registration/resolution. Test lazy construction, argument validation, unchanged
+classes, shallow container capture, nested configured replacement and replay.
+Keep semantic class descriptions/source useful without exposing bound values.
+Update executable guides, the decorator example, parameter reference and evidence;
+run both supported interpreter suites, strict docs and unchanged quality gates.
+
 2026-11-27 deprecation follow-up: isolate legacy composite metadata/source
 inference behind lazy compatibility adapters, emit actionable warnings, introduce
 canonical ContractError with deprecated importing alias, and migrate examples,

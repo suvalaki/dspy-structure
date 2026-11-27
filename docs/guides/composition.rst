@@ -20,8 +20,8 @@ Register typed classes with a decorator
 ---------------------------------------
 
 Use ``@register`` on a concrete ``TypedModule[Signature]`` implementation.
-The decorator reads its exact generic contract and stores the **same class** as
-a zero-argument factory. It does not construct an instance, call forward, wrap
+The decorator reads its exact generic contract and, without constructor bindings,
+stores the **same class** as a zero-argument factory. It does not construct an instance, call forward, wrap
 execution, or enroll undecorated subclasses.
 
 Without an explicit target registry, registration goes to the process-local
@@ -120,14 +120,32 @@ registry is used alone and is never merged with the package registry:
    ... )(x=3).y
    13
 
-Decorated classes must have a concrete generic contract and be callable without
-required constructor arguments. Optional arguments such as native
-``callbacks=None`` are allowed. Required configuration uses the existing
-explicit factory API, without requiring a registry-building routine:
+Bind constructor arguments on the decorator
+-------------------------------------------
+
+Decorated classes must have a concrete generic contract. Bind required constructor
+arguments with ``init_args`` and ``init_kwargs``. The decorator registers a lazy
+standard ``functools.partial`` factory and returns the original native class.
+It validates inspectable bindings, including native DSPy initializers/allocators,
+without constructing the module or executing ``forward``.
+
+Different configurations of the same class can be separate alternatives. Use
+distinct explicit IDs and useful descriptions; the configuration itself is fixed
+rather than optimized:
 
 .. doctest::
 
-   >>> class Configured(TypedModule[DecoratorContract]):
+   >>> @register(
+   ...     registry=local,
+   ...     id="docs.configured.seven",
+   ...     init_kwargs={"delta": 7},
+   ... )
+   ... @register(
+   ...     registry=local,
+   ...     id="docs.configured",
+   ...     init_kwargs={"delta": 3},
+   ... )
+   ... class Configured(TypedModule[DecoratorContract]):
    ...     def __init__(self, delta):
    ...         super().__init__()
    ...         self.delta = delta
@@ -135,21 +153,75 @@ explicit factory API, without requiring a registry-building routine:
    ...     def forward(self, x):
    ...         return dspy.Prediction(y=x + self.delta)
 
-   >>> _ = local.register(
-   ...     DecoratorContract,
-   ...     lambda: Configured(3),
-   ...     id="docs.configured",
-   ... )
-
    >>> isolated.reconstruct(
    ...     dspy.Predict(DecoratorContract),
    ...     params={"root": "docs.configured"},
    ... )(x=3).y
    6
 
-Use ``get_default_registry().register(...)`` for the same factory in the default
-registry. Existing ``register_module`` still accepts copied native prototypes
-with their optimized state.
+   >>> isolated.reconstruct(
+   ...     dspy.Predict(DecoratorContract),
+   ...     params={"root": "docs.configured.seven"},
+   ... )(x=3).y
+   10
+
+Ordinary construction still uses the class's actual constructor. Registration
+does not install defaults or wrap ``__init__``:
+
+.. doctest::
+
+   >>> Configured(5)(x=2).y
+   7
+
+Use positional arguments for positional-only parameters, and keyword arguments
+for named/keyword-only parameters. Constructor parameter names such as ``id`` or
+``registry`` belong inside ``init_kwargs`` and do not conflict with decorator
+options:
+
+.. doctest::
+
+   >>> @register(
+   ...     registry=local,
+   ...     id="docs.scaled",
+   ...     init_args=(3,),
+   ...     init_kwargs={"scale": 2},
+   ... )
+   ... class Scaled(TypedModule[DecoratorContract]):
+   ...     def __init__(self, delta, /, *, scale):
+   ...         super().__init__()
+   ...         self.delta = delta
+   ...         self.scale = scale
+   ...
+   ...     def forward(self, x):
+   ...         return dspy.Prediction(y=x * self.scale + self.delta)
+
+   >>> isolated.reconstruct(
+   ...     dspy.Predict(DecoratorContract),
+   ...     params={"root": "docs.scaled"},
+   ... )(x=3).y
+   9
+
+Omitting ``registry`` targets the package registry just as with ordinary
+``@register``. Unconfigured decorators still require a constructor with no
+required arguments; native optional ``callbacks=None`` continues to work.
+Missing, unknown or duplicate arguments fail before a registry entry is added
+when the constructor is inspectable. Exceptions raised inside a valid constructor
+still propagate when that implementation is selected.
+
+The outer argument containers are captured shallowly: positional arguments become
+a tuple and keyword arguments a copied dictionary. Their values retain normal
+Python reference semantics. Models, service clients and nested mutable values
+are not deep-copied by decoration; keep their configuration stable throughout
+optimization and replay. Native module copying still requires supported state.
+Use an explicit factory when each instance needs a fresh mutable dependency.
+``register_module`` remains available for copied, preconfigured native prototypes.
+
+This is fixed construction configuration, not dependency injection. Replacements
+do not inherit arguments from the old child or its parent. Import matching
+registrations before replay; changes to bound values require compatible code and
+``study_identity`` just as changes to an explicit factory do. Configuration is not
+automatically hashed or added to semantic decision context. Source disclosure is
+still opt-in and may naturally include literals written in decorator source.
 
 Imports, snapshots and explicit resets
 --------------------------------------

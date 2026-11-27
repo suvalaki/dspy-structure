@@ -91,8 +91,30 @@ between independent sessions. Existing snapshots and compiled programs survive
 clearing; existing optimizers retain their bound portfolios too. Create a new
 optimizer to use newly registered alternatives. For isolated portfolios, pass an explicit `ComponentRegistry` to the
 optimizer; it is used alone. The decorator can also target that registry with
-`@register(registry=my_registry)`. Classes needing constructor arguments can
-use the existing explicit factory-registration API.
+`@register(registry=my_registry)`. Classes needing constructor arguments can bind
+them directly on the decorator:
+
+```python
+@register(
+    id="configured_add",
+    init_kwargs={"delta": 3},
+)
+class ConfiguredAdd(TypedModule[Add]):
+    def __init__(self, *, delta):
+        super().__init__()
+        self.delta = delta
+
+    def forward(self, x):
+        return dspy.Prediction(y=x + self.delta)
+```
+
+Use `init_args=(...)` for positional arguments. Binding creates a lazy standard
+partial factory; it does not change ordinary calls such as `ConfiguredAdd(delta=5)`.
+Each registration has fixed configuration, and variants use different IDs.
+Argument containers are captured shallowly; keep their referenced values stable
+through optimization/replay. Explicit factories remain available when each new
+instance needs freshly created dependencies. The [composition guide](docs/guides/composition.rst)
+covers both forms and their validation rules.
 
 For an ordinary program, use ``self.add = dspy.Predict(Add)`` inside your native
 module and pass that module to ``compile``. Automatic discovery is enabled by

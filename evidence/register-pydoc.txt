@@ -1,0 +1,43 @@
+Help on function register in dspy_structure:
+
+dspy_structure.register = register(module_class: Optional[~ModuleClassT] = None, *, id: str | None = None, description: str = '', metadata: collections.abc.Mapping[str, typing.Any] | None = None, registry: dspy_structure.registry.ComponentRegistry | None = None, init_args: collections.abc.Sequence[typing.Any] = (), init_kwargs: collections.abc.Mapping[str, typing.Any] | None = None) -> Union[~ModuleClassT, collections.abc.Callable[[~ModuleClassT], ~ModuleClassT]]
+    Register a concrete TypedModule class, preserving the original class.
+
+    Use bare ``@register`` or configure ``@register(id="stable_id")``. The exact
+    nominal contract comes from the concrete generic class declaration. The class
+    is stored directly for unconfigured construction, or through functools.partial
+    when constructor arguments are supplied. Decoration never instantiates a
+    module, calls forward, or wraps native execution. Subclasses are not
+    auto-registered.
+
+    Args:
+        module_class: Concrete TypedModule subclass for bare decoration. Leave
+            None, the default, when requesting a configured decorator.
+        id: Optional registry-wide implementation ID. None derives
+            ``module_class.__module__ + "." + module_class.__qualname__``.
+            An explicit nonempty ID is recommended for stability across renames.
+        description: Optional implementation description; defaults to empty.
+        metadata: Optional copied/frozen application information; defaults to an
+            empty mapping through normal registry registration.
+        registry: Explicit isolated ComponentRegistry, or None to use the
+            process-local singleton returned by ``get_default_registry``.
+        init_args: Constructor positional arguments, empty by default. Must be a
+            non-string sequence. The outer sequence is snapshotted as a tuple;
+            contained dependencies retain their original identities.
+        init_kwargs: Constructor keyword arguments, None by default. Must be a
+            mapping with string keys. The outer mapping is copied; contained
+            dependencies are retained by reference. No dependencies are copied or
+            constructed, and configuration is not included in study identity.
+
+    Returns:
+        The same class object for bare decoration, or a decorator returning that
+        same class object when called with configuration only.
+
+    Raises:
+        TypeError: The target is not a class with a concrete valid TypedModule
+            contract, constructor arguments cannot bind, argument containers are
+            invalid, or registry is invalid. Known constructor signatures are
+            checked without instantiation; application constructor errors still
+            propagate when the component is selected.
+        ValueError: The implementation ID is invalid or already registered. IDs
+            are never silently replaced, including when decorated code reloads.

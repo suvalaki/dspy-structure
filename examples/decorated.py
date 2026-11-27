@@ -11,6 +11,7 @@ this is not a search-performance benchmark.
 import argparse
 import json
 
+import dspy
 import optuna
 
 from dspy_structure import StructuralOptimizer, get_default_registry, register
@@ -22,9 +23,26 @@ from examples.typed_nested import Lowercase as BaseLowercase
 from examples.typed_nested import Pipeline, PreserveCase, dataset, metric
 
 
-@register(id="decorated-lower", description="Strip and lowercase text.")
+@register(
+    id="decorated-lower",
+    description="Strip and lowercase text.",
+    init_kwargs={"strip_whitespace": True},
+)
 class Lowercase(BaseLowercase):
-    """Inherit the exact generic normalization contract and native behavior."""
+    """Bind required constructor configuration while retaining the native class."""
+
+    def __init__(self, *, strip_whitespace: bool):
+        """Configure normalization without creating any registered alternative.
+
+        Args:
+            strip_whitespace: Strip surrounding whitespace before lowercasing.
+        """
+        super().__init__()
+        self.strip_whitespace = strip_whitespace
+
+    def forward(self, text: str) -> dspy.Prediction:
+        normalized = text.strip() if self.strip_whitespace else text
+        return dspy.Prediction(normalized=normalized.lower())
 
 
 @register(id="decorated-preserve", description="Strip text and preserve case.")

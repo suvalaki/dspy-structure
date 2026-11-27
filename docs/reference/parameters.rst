@@ -120,16 +120,29 @@ Registry and explicit placeholders
 ----------------------------------
 
 ``@register`` and ``@register(id='stable', description='', metadata=None,
-registry=None)`` enroll a concrete ``TypedModule[Signature]`` class. The optional
+registry=None, init_args=(), init_kwargs=None)`` enroll a concrete ``TypedModule[Signature]`` class. The optional
 ``module_class`` argument is the class supplied by bare decoration; when None,
 the function returns a configured decorator. Both forms return the same class
 object and never instantiate it. ``id=None`` derives ``module + '.' + qualname``;
 explicit nonempty stable IDs are recommended across imports, renames and replay.
 ``description`` and copied/frozen ``metadata`` follow normal registry semantics.
 ``registry=None`` targets the process-local package registry; an explicit registry
-is used alone. A concrete valid generic contract and zero-required-argument
-constructor are required. Invalid classes/contracts/registries/constructors raise
+is used alone. ``init_args`` accepts a non-string sequence of positional arguments;
+``init_kwargs`` accepts a mapping with string keys, or None. Outer containers are
+captured shallowly; values remain references. The configured callable must have
+no remaining required arguments. Binding is checked without calling the class,
+including inspectable native ``__new__`` and ``__init__`` signatures. Configured
+registrations use standard partial factories; unconfigured ones retain the class
+as their factory. Neither form changes manual class construction. Invalid
+classes/contracts/registries/argument containers/constructor bindings raise
 ``TypeError``; duplicate or invalid IDs raise ``ValueError``, including on reload.
+
+Constructor settings are fixed per registration. Stack configured decorators with
+distinct IDs for multiple alternatives of one class. No dependency injection,
+parent-argument transfer, configuration search or automatic configuration hashing
+occurs. Keep values stable for a study and replay; use explicit factories for
+per-instance dependency creation. See :doc:`../guides/composition` for executable
+configured, positional-only and multiple-variant examples.
 
 ``get_default_registry()`` always returns the same process-local mutable
 ``ComponentRegistry``. Only explicit registration and executed decorators add

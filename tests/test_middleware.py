@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import FrozenInstanceError, replace
+from functools import partial
 
 import dspy
 import optuna
@@ -110,6 +111,78 @@ def test_descriptions_and_sources_are_explicit_and_bounded(monkeypatch):
     monkeypatch.setattr("dspy_structure.middleware.inspect.getsource", unavailable)
     record = SourceCodeMiddleware()(context, env).extensions["factory_source"]["candidates"]["a"]
     assert record == {"source": None, "unavailable": True}
+
+
+def _factory_environment(factory):
+    registry = ComponentRegistry()
+    registry.register(Contract, factory, id="configured", description="Registered configuration")
+    snapshot = registry.snapshot()
+    _, env, _, _ = environment()
+    spec = replace(env.decision, candidates=snapshot.components)
+    return make_context(spec, env.trial, "maximize validation"), replace(env, registry=snapshot, decision=spec)
+
+
+@pytest.mark.parametrize("nested", [False, True])
+def test_configured_partial_uses_implementation_docs_and_source_without_bindings(nested):
+    calls = []
+    secret = "private-constructor-configuration-4739"
+
+    class OpaqueConfiguration:
+        def __repr__(self):
+            raise AssertionError("Bound configuration must not be formatted")
+
+    class Configured(dspy.Module):
+        """Original implementation documentation for semantic enrichment."""
+
+        def __init__(self, token, *, label, hidden):
+            super().__init__()
+            calls.append(token)
+            self.token = token
+            self.label = label
+            self.hidden = hidden
+
+    factory = partial(Configured, secret, label="configured", hidden=OpaqueConfiguration())
+    if nested:
+        # A partial with instance attributes retains a genuine nested partial
+        # rather than CPython folding its arguments into a single object.
+        factory.retain_wrapper = True
+        factory = partial(factory)
+        assert isinstance(factory.func, partial)
+    context, env = _factory_environment(factory)
+    assert context.extensions == {}
+    assert secret not in context.to_json()
+    described = ProgramDescriptionMiddleware()(context, env)
+    assert described.extensions["program_descriptions"]["configured"] == {
+        "description": "Registered configuration",
+        "docstring": "Original implementation documentation for semantic enrichment.",
+    }
+    sourced = SourceCodeMiddleware()(described, env)
+    record = sourced.extensions["factory_source"]["candidates"]["configured"]
+    assert "class Configured(dspy.Module):" in record["source"]
+    assert "def __init__(self, token, *, label, hidden):" in record["source"]
+    assert record["truncated"] is False
+    bounded = SourceCodeMiddleware(12)(context, env).extensions["factory_source"]["candidates"]["configured"]
+    assert bounded == {"source": record["source"][:12], "truncated": True}
+    assert secret not in sourced.to_json()
+    assert calls == []
+
+
+def test_arbitrary_callable_factory_keeps_its_own_metadata_and_is_not_executed():
+    class CallableFactory:
+        """Callable object's original documentation."""
+
+        func = candidate
+
+        def __call__(self):
+            raise AssertionError("Enrichment must not execute a factory")
+
+    context, env = _factory_environment(CallableFactory())
+    described = ProgramDescriptionMiddleware()(context, env)
+    assert described.extensions["program_descriptions"]["configured"]["docstring"] == (
+        "Callable object's original documentation."
+    )
+    sourced = SourceCodeMiddleware()(described, env)
+    assert sourced.extensions["factory_source"]["candidates"]["configured"] == {"source": None, "unavailable": True}
 
 
 @pytest.mark.parametrize("value", [0, -1, True, 2.5])

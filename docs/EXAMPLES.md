@@ -16,7 +16,9 @@ For the default decorator workflow, run
 definitions populate the package registry on normal application import; the
 optimizer needs no registry argument. The example uses a fixed unregistered
 pipeline with conditional typed/native child portfolios, no model calls, and
-one clearly labeled enqueued reference architecture. Run it in a fresh process;
+one clearly labeled enqueued reference architecture. Its lowercasing class has a
+required constructor argument bound with ``@register(init_kwargs=...)``; only a
+selected instance is constructed. Run it in a fresh process;
 reloading decorated definitions with duplicate IDs fails strictly.
 
 For the optional isolated explicit-registry workflow, run

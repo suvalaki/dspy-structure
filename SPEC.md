@@ -2,6 +2,20 @@
 
 Version: 1.0 | Status: implementation baseline | Working package: `dspy_structure`
 
+**2026-11-27 user amendment — configured decorators:** allow explicit
+`@register(init_args=(), init_kwargs=None, ...)` constructor binding for concrete
+TypedModule classes. Use ordinary functools.partial factories, retain the same
+class and lazy selected-only construction, and validate inspectable initializer
+and allocator signatures without calling them. Bare decorators retain their
+zero-required-argument rule. Snapshot positional/keyword containers shallowly;
+contained values remain application-owned references, not copied or injected
+dependencies. Configuration stays fixed per registered ID; variants need distinct
+IDs. No automatic transfer of replaced-module arguments, parent-context wiring,
+parameter tuning or configuration hashing is introduced. Explicit factories and
+copied prototypes remain the advanced controls. Optional semantic descriptions
+and source inspection should identify the bound implementation without executing
+factories or serializing bound configuration values.
+
 **2026-11-27 user amendment — formal legacy deprecation:** make native predictor
 contracts and TypedModule composite contracts canonical. Deprecate conventional
 composite signature attributes, parent/return Annotated contract declarations,

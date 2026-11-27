@@ -49,9 +49,9 @@ Test passed.
 Document: guides/composition
 ----------------------------
 1 items passed all tests:
-  72 tests in default
-72 tests in 1 items.
-72 passed and 0 failed.
+  75 tests in default
+75 tests in 1 items.
+75 passed and 0 failed.
 Test passed.
 1 items passed all tests:
    1 tests in default (cleanup code)
@@ -74,7 +74,7 @@ Test passed.
 
 Document: guides/persistence
 ----------------------------
-2026/11/27 06:30:03 WARNING dspy.primitives.base_module: Loading untrusted .pkl files can run arbitrary code, which may be dangerous. To avoid this, prefer saving using json format using module.save("module.json").
+2026/11/27 13:44:35 WARNING dspy.primitives.base_module: Loading untrusted .pkl files can run arbitrary code, which may be dangerous. To avoid this, prefer saving using json format using module.save("module.json").
 1 items passed all tests:
   29 tests in default
 29 tests in 1 items.
@@ -165,7 +165,7 @@ Test passed.
 
 Doctest summary
 ===============
-  246 tests
+  249 tests
     0 failures in tests
     0 failures in setup code
     0 failures in cleanup code

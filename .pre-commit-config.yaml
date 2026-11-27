@@ -7,10 +7,10 @@ repos:
       - id: ruff
         name: ruff (lint)
         types_or: [python, pyi]
-        files: ^(src/dspy_structure|tests|examples|benchmarks|scripts|docs)/.*\.py$
+        files: ^(src/dspy_structure|tests|examples|benchmarks|scripts|docs|cookbook)/.*\.py$
         args: [--fix-only]
       - id: ruff-format
-        files: ^(src/dspy_structure|tests|examples|benchmarks|scripts|docs)/.*\.py$
+        files: ^(src/dspy_structure|tests|examples|benchmarks|scripts|docs|cookbook)/.*\.py$
   - repo: local
     hooks:
       - id: ty

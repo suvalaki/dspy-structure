@@ -1,0 +1,5 @@
+Policy,Direct %,Selected %,Delta points,Root,Task calls/example,Decision invocations,Decision LM starts,Decision prompt tokens,Decision completion tokens,Estimated selector USD
+random,75.0,75.0,0.0,direct,1.0,0,0,0,0,0.0
+tpe,75.0,75.0,0.0,direct,1.0,0,0,0,0,0.0
+decision,75.0,75.0,0.0,direct,1.0,9,9,23337,473,0.0100916
+decision-no-history,75.0,75.0,0.0,direct,1.0,10,10,21524,519,0.00944

@@ -2,6 +2,21 @@
 
 Version 1.0 · Current architecture · Implemented
 
+Cookbook recipes are independently buildable dependent libraries under cookbook/,
+with a shared application package and a common uv workspace lock. The OpenRouter
+recipe uses an independent native DSPy decision LM and the existing DecisionSampler
+as Optuna's actual sampler. Middleware projects task semantics and bounded
+selection-only evidence/history; context recording is observational. The task
+LM serves a content-pinned Hugging Face GGUF locally through Ollama. None of this
+changes the core optimizer, creates a new search runtime or trains model weights.
+
+The real-data cookbook is an application layer under examples/cookbook. Dataset
+conversion/metrics, isolated registered portfolios and the opt-in experiment
+runner are separate conventional Python modules. Optional Hugging Face/LiteLLM
+dependencies do not enlarge the core package requirements. The runner delegates
+execution/evaluation to DSPy and selection to the existing optimizer with native
+Optuna samplers; it adds reporting, not an execution or optimization engine.
+
 Occurrence-specific constructor settings use `configure(native_module, ...)`.
 It returns the same native object and records local metadata. Automatic discovery
 and the existing resolver bind these settings over registered defaults before
@@ -223,6 +238,6 @@ Match the actual pinned DSPy upstream style, Ruff settings and relevant pre-comm
 
 ## 10. Verified integration and remaining limits
 
-Executable compatibility tests establish pinned DSPy/Optuna behavior for module copying and reference sharing, dynamic Choice probability extraction in both supported routes, metric-call accounting under native evaluation, and reconstruction/save/load with subsequent native optimizer compatibility. Both decision routes use mocked provider HTTP boundaries in offline tests. Live semantic quality and provider availability have not been measured; no positive research result is required or claimed. See IMPLEMENTATION_STATUS.md and evidence/ for actual results and supported boundaries.
+Executable compatibility tests establish pinned DSPy/Optuna behavior for module copying and reference sharing, dynamic Choice probability extraction in both supported routes, metric-call accounting under native evaluation, and reconstruction/save/load with subsequent native optimizer compatibility. Both decision routes use mocked provider HTTP boundaries in offline tests. The subsequent user-authorized OpenRouter cookbook adds real bounded generative decision sampling around a fixed local Hugging Face model; its measured runs show no held-out improvement on the small recorded sample. No general semantic-search superiority is claimed. See docs/cookbook/decision.rst, IMPLEMENTATION_STATUS.md and evidence/ for actual results and supported boundaries.
 
 Implemented engineering defaults: standalone package designed for upstream compatibility; native TPE if unspecified; history window 20 plus best; 20/50/100 full-evaluation auto presets; sequential architecture trials; explicit failure on invalid probability evidence; finite recursion limits; one scalar maximized objective. See SPEC.md for exact normative behavior. Application factories, external resources, task correctness and compatible replay conditions remain application responsibilities.

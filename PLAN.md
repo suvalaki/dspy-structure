@@ -1,5 +1,27 @@
 # Implementation plan — DSPy Structural Optimizer
 
+2026-11-27 OpenRouter/dependent-library follow-up: preserve exact historical
+recipe sources/reports, package shared utilities and all recipes as buildable
+workspace libraries, verify installed execution outside the checkout, then add
+a fixed Hugging Face GGUF/local-task recipe with an independent OpenRouter
+decision LM. Validate real native rich-Choice provider evidence, content-pin
+task weights, supply bounded task/strategy/selection/history middleware and
+retain actual contexts/probabilities/draws and separate selector costs. Run
+matched Random/TPE/full-context/no-history studies with fixed budgets/held-out
+policy, record all outcomes and failures, update docs/governing evidence, then
+rerun both interpreter suites, coverage, strict docs and existing quality gates.
+
+2026-11-27 cookbook follow-up: validate the installed local Ollama/DSPy provider
+route and explicit generation bounds. Pin five public Hugging Face datasets,
+keep gold out of inputs, implement isolated direct/decomposed/reviewed portfolios
+with nested alternatives, and verify them with offline native DSPy tests. Use
+the existing optimizer and native Random/TPE for bounded real local experiments;
+separate selection from final assessments, retain failures/costs/provenance and
+verify scorer-free architecture replay. Generate comparison tables from completed
+reports, document every recipe/setup/API/result and limits, then run both supported
+interpreters and all existing quality gates. Keep recipe implementation, dataset
+conversion and runner responsibilities separate; no core engine changes.
+
 2026-11-27 setup-scope follow-up: add constructor_defaults and registry_scope
 using standard context managers/context variables; test nesting, precedence,
 exception restoration, independent contexts/tasks and compilation after scopes

@@ -1,0 +1,160 @@
+{
+  "wheel_count": 8,
+  "wheels": [
+    {
+      "wheel": "dspy_structure-0.1.0-py3-none-any.whl",
+      "dependencies": [
+        "dspy==3.5.0",
+        "optuna==5.1.0",
+        "numpy==2.5.5",
+        "pytest==9.2.0; extra == \"dev\"",
+        "pytest-cov==7.1.0; extra == \"dev\"",
+        "coverage==7.17.5; extra == \"dev\"",
+        "ruff==0.15.0; extra == \"dev\"",
+        "pre-commit==4.7.0; extra == \"dev\"",
+        "ty==0.0.89; extra == \"dev\"",
+        "virtualenv==21.15.13; extra == \"dev\"",
+        "dspy-structure-cookbook-sst2==0.1.0; extra == \"dev\"",
+        "dspy-structure-cookbook-ag_news==0.1.0; extra == \"dev\"",
+        "dspy-structure-cookbook-boolq==0.1.0; extra == \"dev\"",
+        "dspy-structure-cookbook-gsm8k==0.1.0; extra == \"dev\"",
+        "dspy-structure-cookbook-squad==0.1.0; extra == \"dev\"",
+        "dspy-structure-cookbook-decision==0.1.0; extra == \"dev\"",
+        "furo==2025.12.19; extra == \"docs\"",
+        "myst-parser==5.2.0; extra == \"docs\"",
+        "sphinx==9.1.1; extra == \"docs\"",
+        "dspy-structure-cookbook-decision==0.1.0; extra == \"docs\"",
+        "dspy-structure-cookbook-sst2==0.1.0; extra == \"docs\"",
+        "dspy-structure-cookbook-ag_news==0.1.0; extra == \"docs\"",
+        "dspy-structure-cookbook-boolq==0.1.0; extra == \"docs\"",
+        "dspy-structure-cookbook-gsm8k==0.1.0; extra == \"docs\"",
+        "dspy-structure-cookbook-squad==0.1.0; extra == \"docs\"",
+        "dspy-structure-cookbook-decision==0.1.0; extra == \"cookbook\"",
+        "dspy-structure-cookbook-sst2==0.1.0; extra == \"cookbook\"",
+        "dspy-structure-cookbook-ag_news==0.1.0; extra == \"cookbook\"",
+        "dspy-structure-cookbook-boolq==0.1.0; extra == \"cookbook\"",
+        "dspy-structure-cookbook-gsm8k==0.1.0; extra == \"cookbook\"",
+        "dspy-structure-cookbook-squad==0.1.0; extra == \"cookbook\""
+      ]
+    },
+    {
+      "wheel": "dspy_structure_cookbook-0.1.0-py3-none-any.whl",
+      "dependencies": [
+        "dspy-structure==0.1.0",
+        "datasets==5.2.0; extra == \"local\"",
+        "litellm==1.111.0; extra == \"local\""
+      ]
+    },
+    {
+      "wheel": "dspy_structure_cookbook_ag_news-0.1.0-py3-none-any.whl",
+      "dependencies": [
+        "dspy-structure==0.1.0",
+        "dspy-structure-cookbook[local]==0.1.0"
+      ]
+    },
+    {
+      "wheel": "dspy_structure_cookbook_boolq-0.1.0-py3-none-any.whl",
+      "dependencies": [
+        "dspy-structure==0.1.0",
+        "dspy-structure-cookbook[local]==0.1.0"
+      ]
+    },
+    {
+      "wheel": "dspy_structure_cookbook_decision-0.1.0-py3-none-any.whl",
+      "dependencies": [
+        "dspy-structure==0.1.0",
+        "dspy-structure-cookbook[local]==0.1.0",
+        "dspy-structure-cookbook-boolq==0.1.0",
+        "python-dotenv==1.2.4"
+      ],
+      "wheel_sha256": "d6915b6206ea39b214aaa509f7297f2afb05bf87632467d29c81d7a0d87411bd",
+      "provider_sha256": "f4a7358eed10c86df0f9078bdaedd4e0a342e3f19d4863a533ab51253de05c83",
+      "run_sha256": "3c4b518c0ef66d05e10932e1fcc8178783dc6a06fdc923be51df892df37de49d"
+    },
+    {
+      "wheel": "dspy_structure_cookbook_gsm8k-0.1.0-py3-none-any.whl",
+      "dependencies": [
+        "dspy-structure==0.1.0",
+        "dspy-structure-cookbook[local]==0.1.0"
+      ]
+    },
+    {
+      "wheel": "dspy_structure_cookbook_squad-0.1.0-py3-none-any.whl",
+      "dependencies": [
+        "dspy-structure==0.1.0",
+        "dspy-structure-cookbook[local]==0.1.0"
+      ]
+    },
+    {
+      "wheel": "dspy_structure_cookbook_sst2-0.1.0-py3-none-any.whl",
+      "dependencies": [
+        "dspy-structure==0.1.0",
+        "dspy-structure-cookbook[local]==0.1.0"
+      ]
+    }
+  ],
+  "outside_cwd_checks": [
+    {
+      "task": "sst2",
+      "wheel_imported_outside_cwd": true,
+      "reference_predictors": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "task": "ag_news",
+      "wheel_imported_outside_cwd": true,
+      "reference_predictors": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "task": "boolq",
+      "wheel_imported_outside_cwd": true,
+      "reference_predictors": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "task": "gsm8k",
+      "wheel_imported_outside_cwd": true,
+      "reference_predictors": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "task": "squad",
+      "wheel_imported_outside_cwd": true,
+      "reference_predictors": [
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "decision_validation": {
+    "validated_at_utc": "2026-11-27T10:26:05.754083+00:00",
+    "fresh_target": ".cookbook-cache/decision-wheel-final-w9s4kn_w",
+    "outside_repository_cwd": true,
+    "default_module_offline": true,
+    "default_console_offline": true,
+    "installed_metadata_import": true,
+    "credential_file_reads": 0,
+    "network_attempts": 0,
+    "audit_guard_enforced": true,
+    "provider_source_matches": true,
+    "run_source_matches": true,
+    "provider_sha256": "f4a7358eed10c86df0f9078bdaedd4e0a342e3f19d4863a533ab51253de05c83",
+    "run_sha256": "3c4b518c0ef66d05e10932e1fcc8178783dc6a06fdc923be51df892df37de49d",
+    "entry_point": "dspy_structure_cookbook_decision.run:cli",
+    "version": "0.1.0"
+  }
+}

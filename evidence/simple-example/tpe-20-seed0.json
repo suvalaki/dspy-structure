@@ -1,0 +1,15 @@
+{
+  "sampler": "tpe",
+  "evidence": "native sampler/provider",
+  "best_score": 100.0,
+  "params": {
+    "shared::strategy": "staged",
+    "root.a:first::staged.a:adjuster": "zero",
+    "root.a:second::staged.a:adjuster": "plus_one"
+  },
+  "metric_calls": 100,
+  "mock_decision_http_calls": 0,
+  "input": 10,
+  "output": 41,
+  "shared_strategy_separate_instances": true
+}

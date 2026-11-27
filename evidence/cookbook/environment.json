@@ -1,0 +1,91 @@
+{
+  "recorded_at_utc": "2026-11-27T08:31:52.638694+00:00",
+  "repository_head_before_cookbook": "84a64e408051fbe4f387366b717e854a4b6f2854",
+  "cookbook_changes_uncommitted": true,
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "versions": {
+    "dspy": "3.5.0",
+    "optuna": "5.1.0",
+    "numpy": "2.5.5",
+    "datasets": "5.2.0",
+    "litellm": "1.111.0",
+    "sphinx": "9.1.1",
+    "ruff": "0.15.0",
+    "ty": "0.0.89"
+  },
+  "ollama_version": {
+    "version": "0.40.18"
+  },
+  "model": {
+    "name": "qwen2.5:3b",
+    "model": "qwen2.5:3b",
+    "modified_at": "2026-11-27T07:01:07.960940475Z",
+    "size": 1929912432,
+    "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen2",
+      "families": [
+        "qwen2"
+      ],
+      "parameter_size": "3.1B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 32768,
+      "embedding_length": 2048,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "tools"
+    ]
+  },
+  "gpu": "NVIDIA GeForce RTX 2070 SUPER, 8192 MiB, 621.24",
+  "container": {
+    "name": "dspy-cookbook-ollama",
+    "image_id": "sha256:1cabd20e1762a7a8444bf4a7110b346d923cd77ab6c97c984434140638c913ec",
+    "repo_digests": [
+      "ollama/ollama@sha256:1cabd20e1762a7a8444bf4a7110b346d923cd77ab6c97c984434140638c913ec"
+    ],
+    "port_bindings": {
+      "11434/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "11435"
+        }
+      ]
+    },
+    "device_requests": [
+      {
+        "Driver": "",
+        "Count": -1,
+        "DeviceIDs": null,
+        "Capabilities": [
+          [
+            "gpu"
+          ]
+        ],
+        "Options": {}
+      }
+    ],
+    "runtime_settings": [
+      "OLLAMA_CONTEXT_LENGTH=4096",
+      "OLLAMA_NUM_PARALLEL=1",
+      "OLLAMA_MAX_LOADED_MODELS=1"
+    ]
+  },
+  "source_sha256_lf_normalized": {
+    "examples/cookbook/__init__.py": "fe5f7867d7b2de6ac26230064a207d9d771b440ba5e7fa5c61b445af6a52b260",
+    "examples/cookbook/ag_news.py": "86dacaa05af7491e63cc6f7f417bc9c8e3f7d1085a2cd7fba0b8120d05e2ad3a",
+    "examples/cookbook/boolq.py": "f2080325411d821b1f2882f8636f3c157336bfaf8ae38c94e7418b0ddc58c28a",
+    "examples/cookbook/common.py": "3ef19cf49af94613b4bbd2fe683e820f39d423dd2c0220d85c5fb411622792a9",
+    "examples/cookbook/data.py": "5c90a57fcd8be1c744467d54ccca485d84fc087aeee701b48a3c0f4571d3239e",
+    "examples/cookbook/gsm8k.py": "e4970a31bef58ce19e757556ae9db643794b24cbf240bedb141b99ef4ea37308",
+    "examples/cookbook/run.py": "d605c68ca89f9ec0511c8e4515dd5fb5cdebf2bea27eaa00a8162a3b7ba7fc55",
+    "examples/cookbook/squad.py": "3790cdc3e43a87d3c2716bfe89efe7b3944573b20d6d60138350ffb8f851f8a4",
+    "examples/cookbook/sst2.py": "27f276999f74f4749961776f59eedcb757ac375750fd2b1ce28638b9c66d60c9",
+    "examples/cookbook/summarize.py": "d9bee1484c1a6a394c731bac5ab3cbe5b38e7a28377290bea314b18f81ba4b7b"
+  },
+  "dependency_lock_sha256_lf_normalized": "be8a2d026ee76439bb560436f34f1cde11f1230f494b75f2b7a6500621f89890"
+}

@@ -1,0 +1,186 @@
+{
+  "purpose": "Exact pre-workspace sources used for the retained 2026-11-27 local cookbook measurements",
+  "captured_at_utc": "2026-11-27T09:43:42.021640+00:00",
+  "sources": [
+    {
+      "original_path": "examples/cookbook/__init__.py",
+      "snapshot_path": "examples/cookbook/__init__.py",
+      "bytes": 74,
+      "sha256": "fe5f7867d7b2de6ac26230064a207d9d771b440ba5e7fa5c61b445af6a52b260"
+    },
+    {
+      "original_path": "examples/cookbook/ag_news.py",
+      "snapshot_path": "examples/cookbook/ag_news.py",
+      "bytes": 7301,
+      "sha256": "86dacaa05af7491e63cc6f7f417bc9c8e3f7d1085a2cd7fba0b8120d05e2ad3a"
+    },
+    {
+      "original_path": "examples/cookbook/boolq.py",
+      "snapshot_path": "examples/cookbook/boolq.py",
+      "bytes": 7254,
+      "sha256": "f2080325411d821b1f2882f8636f3c157336bfaf8ae38c94e7418b0ddc58c28a"
+    },
+    {
+      "original_path": "examples/cookbook/common.py",
+      "snapshot_path": "examples/cookbook/common.py",
+      "bytes": 1102,
+      "sha256": "3ef19cf49af94613b4bbd2fe683e820f39d423dd2c0220d85c5fb411622792a9"
+    },
+    {
+      "original_path": "examples/cookbook/data.py",
+      "snapshot_path": "examples/cookbook/data.py",
+      "bytes": 11933,
+      "sha256": "5c90a57fcd8be1c744467d54ccca485d84fc087aeee701b48a3c0f4571d3239e"
+    },
+    {
+      "original_path": "examples/cookbook/gsm8k.py",
+      "snapshot_path": "examples/cookbook/gsm8k.py",
+      "bytes": 8444,
+      "sha256": "e4970a31bef58ce19e757556ae9db643794b24cbf240bedb141b99ef4ea37308"
+    },
+    {
+      "original_path": "examples/cookbook/run.py",
+      "snapshot_path": "examples/cookbook/run.py",
+      "bytes": 14544,
+      "sha256": "d605c68ca89f9ec0511c8e4515dd5fb5cdebf2bea27eaa00a8162a3b7ba7fc55"
+    },
+    {
+      "original_path": "examples/cookbook/squad.py",
+      "snapshot_path": "examples/cookbook/squad.py",
+      "bytes": 8904,
+      "sha256": "3790cdc3e43a87d3c2716bfe89efe7b3944573b20d6d60138350ffb8f851f8a4"
+    },
+    {
+      "original_path": "examples/cookbook/sst2.py",
+      "snapshot_path": "examples/cookbook/sst2.py",
+      "bytes": 7089,
+      "sha256": "27f276999f74f4749961776f59eedcb757ac375750fd2b1ce28638b9c66d60c9"
+    },
+    {
+      "original_path": "examples/cookbook/summarize.py",
+      "snapshot_path": "examples/cookbook/summarize.py",
+      "bytes": 3934,
+      "sha256": "d9bee1484c1a6a394c731bac5ab3cbe5b38e7a28377290bea314b18f81ba4b7b"
+    }
+  ],
+  "historical_reports": [
+    {
+      "path": "evidence/cookbook/ag_news/random-seed7.json",
+      "sha256": "d01f49b8f46ac78d378fb72422e21509ed4e92683ef68a3c193e1bacaa805f5d"
+    },
+    {
+      "path": "evidence/cookbook/ag_news/tpe-seed7.json",
+      "sha256": "3c3cdaa3cde7651381eee9829c53932fa66e70f0e3e6a2733b0a26983839f2db"
+    },
+    {
+      "path": "evidence/cookbook/boolq/random-seed7.json",
+      "sha256": "d7b54b6f15e9ca67f8a308cc458bebccf497ade8ce93172fd2cf68546e79dda3"
+    },
+    {
+      "path": "evidence/cookbook/boolq/tpe-seed7.json",
+      "sha256": "7a1a02fcf0c4e861bf96bb19bc424325320fef68fbd75506c73c16b5c3cdfb7f"
+    },
+    {
+      "path": "evidence/cookbook/gsm8k/random-seed7.json",
+      "sha256": "0fcf662f617be1a728e301f68d79519bdda7c46271f4d62595079b56975b97e6"
+    },
+    {
+      "path": "evidence/cookbook/gsm8k/tpe-seed7.json",
+      "sha256": "c5c9004f8b7c32a05c4ac876bbf6148222d4686fbeaac8bbb4f6f0993e461458"
+    },
+    {
+      "path": "evidence/cookbook/squad/random-seed7.json",
+      "sha256": "9dd0011ab3bb6680bb9b9f13da640a8afc3cf5e3aac7ac312a97181c18966587"
+    },
+    {
+      "path": "evidence/cookbook/squad/tpe-seed7.json",
+      "sha256": "9ab270704328cbc89dc92eb1e43c4ca765948879ba1466674fa7797d929910a5"
+    },
+    {
+      "path": "evidence/cookbook/sst2/random-seed7.json",
+      "sha256": "c609e426742752ab96c28366835d5b4f9ad3a3f48f0b796adb54a1c0c61054b3"
+    },
+    {
+      "path": "evidence/cookbook/sst2/tpe-seed7.json",
+      "sha256": "c3125f135caea42206b8100853806d0468ad86189f36471617a144f7b9f9a6c2"
+    }
+  ],
+  "core_source_hashes": [
+    {
+      "path": "src/dspy_structure/__init__.py",
+      "sha256": "020f33e0768e1b58792cb595abb8c338ebee1aef907fd503485a19c8ab5fe931"
+    },
+    {
+      "path": "src/dspy_structure/annotations.py",
+      "sha256": "e5aba485b67bb4974efb8f9416dd2315cb7c2d20614d2074603cee7946abb54f"
+    },
+    {
+      "path": "src/dspy_structure/budget.py",
+      "sha256": "abe2129bbe29fb893db57e7d30bd0fc870a71a4b5336eaefc004e258e0b7a3ec"
+    },
+    {
+      "path": "src/dspy_structure/choice.py",
+      "sha256": "d31624e2155597f58b94cf2c6d3faf5034345cf9ad0984cc1bf7bc2e4cd16c51"
+    },
+    {
+      "path": "src/dspy_structure/configuration.py",
+      "sha256": "0be0a06f1787f3cab65f4d0a139b223d060f4ec3b2f1e16a9618277eed621a65"
+    },
+    {
+      "path": "src/dspy_structure/decisions.py",
+      "sha256": "4530901f8b54612aa621c282b288717d84c4a4abf3372810775f2092d9380217"
+    },
+    {
+      "path": "src/dspy_structure/discovery.py",
+      "sha256": "3ec224da6ad81f9dc9dec22cebb73e4c54de365b9f72391bbfe4a302ecb8818f"
+    },
+    {
+      "path": "src/dspy_structure/errors.py",
+      "sha256": "3b04c5daa7658fe8b43b3ac87735cfb5d308b64740248515d5ba90e6e6d5bae8"
+    },
+    {
+      "path": "src/dspy_structure/legacy_contracts.py",
+      "sha256": "f9634152de2baee8f3fd1edd1d19edf4e98a1f9d64fec8bc0cde882e72058d47"
+    },
+    {
+      "path": "src/dspy_structure/middleware.py",
+      "sha256": "d324e258ea8914edff10ccd0dc19dd8b168e682440ce67502abb305070c60edf"
+    },
+    {
+      "path": "src/dspy_structure/module_state.py",
+      "sha256": "8f4e5159a9601a6f6cb6c2ca3ff448f11021b05b1f9d570df110c468437e231d"
+    },
+    {
+      "path": "src/dspy_structure/optimizer.py",
+      "sha256": "64f92231c0757187731b7a324ff0e56b57247e0ce619a6f75f9dfdd41cad48f2"
+    },
+    {
+      "path": "src/dspy_structure/policy.py",
+      "sha256": "867fd294104994e5c1eb831cb3fc63d420e52cf07cd288970b538fef939dea76"
+    },
+    {
+      "path": "src/dspy_structure/registry.py",
+      "sha256": "77414e08dfcf372a5300ece34192f38b99fc030186380c7ada85b279d9dc021d"
+    },
+    {
+      "path": "src/dspy_structure/resolver.py",
+      "sha256": "f0f9f7e4368c448aeb9c21ddc021843623130deb1d139523bc053b39ec83ec53"
+    },
+    {
+      "path": "src/dspy_structure/sampler.py",
+      "sha256": "730db79fcf3bf6854de39d34d394131fa5c1e8a72adbd70498afd28ac79276c2"
+    },
+    {
+      "path": "src/dspy_structure/scoring.py",
+      "sha256": "83ef8835bfb641c7f90b3d9a1218220aeae6f06eec6c88500d439b394faa3302"
+    },
+    {
+      "path": "src/dspy_structure/static_inference.py",
+      "sha256": "b99fcecad85371130e77f97ca433b6368b64bed21fe2cc8196341ece7f2344d4"
+    },
+    {
+      "path": "src/dspy_structure/typed_module.py",
+      "sha256": "c91c0cd2072decf7273b935478e5473d884e3684a78a507f9dd5c71b832405c3"
+    }
+  ]
+}

@@ -1,0 +1,1366 @@
+{
+  "status": "complete",
+  "recipe": "squad",
+  "title": "SQuAD passage-grounded question answering",
+  "metric": "token F1",
+  "dataset": {
+    "task": "squad",
+    "dataset": "rajpurkar/squad",
+    "revision": "7b6d24c440a36b6815f21b70d25016731768db1f",
+    "configuration": "plain_text",
+    "license": "cc-by-sa-4.0",
+    "dataset_card": "https://huggingface.co/datasets/rajpurkar/squad/blob/7b6d24c440a36b6815f21b70d25016731768db1f/README.md",
+    "seed": 7,
+    "deduplication": "normalized inputs across partitions; squad additionally uses disjoint normalized contexts",
+    "selection": {
+      "source_split": "validation",
+      "row_indices": [
+        8292,
+        6350,
+        6639,
+        5984,
+        4431,
+        9803,
+        9481,
+        1595
+      ],
+      "example_ids": [
+        "squad:validation:8292",
+        "squad:validation:6350",
+        "squad:validation:6639",
+        "squad:validation:5984",
+        "squad:validation:4431",
+        "squad:validation:9803",
+        "squad:validation:9481",
+        "squad:validation:1595"
+      ],
+      "rows": [
+        {
+          "row_index": 8292,
+          "example_id": "squad:validation:8292",
+          "input_sha256": "800c3e36f8f1eb5c2e92d4ff6c889793c28586d4a4d190356af8557e2b0b690b",
+          "content_sha256": "5a1bdf0f0c8b7886ca6adbeb1749ae1f9b5167aff65e92033678e4004f0cd65a"
+        },
+        {
+          "row_index": 6350,
+          "example_id": "squad:validation:6350",
+          "input_sha256": "1d6c7362717308b8a72f327cb1b9a61057274d22dbf25320f66b9fa4f09fa9a7",
+          "content_sha256": "94f80245d95432198c60801420aa28ab8bae4eb699ab85255afb8b5350dcd648"
+        },
+        {
+          "row_index": 6639,
+          "example_id": "squad:validation:6639",
+          "input_sha256": "a3d2e85ec91b0b89dd9e683e9525741731b29459c52a75b9b8f8c27a6a526e58",
+          "content_sha256": "61bc58b1549b7732c00781ecb3703d504824a0ccaaba8f09817092fe0518379b"
+        },
+        {
+          "row_index": 5984,
+          "example_id": "squad:validation:5984",
+          "input_sha256": "90fcdb419da9ccd663407b13660bf30d46a0a4da0c81a6ad3d44032f36e7d4e4",
+          "content_sha256": "af41eede47f4ed7569ecf9b00f2e9bb2819021b99ac6363befb2f8f2bf9060d1"
+        },
+        {
+          "row_index": 4431,
+          "example_id": "squad:validation:4431",
+          "input_sha256": "832b6e00d7749c9f147ac636c27f8e653a70a6404a4314ab556a5571fc3759e0",
+          "content_sha256": "8d4262b7e635843c9c8e7534cf6185af2d0fafbf2bc3d2767a79da3b219fcad1"
+        },
+        {
+          "row_index": 9803,
+          "example_id": "squad:validation:9803",
+          "input_sha256": "d6239958078dc84ba92d9cc4a874649592b27518e33c42fa6f1753bbdafb220c",
+          "content_sha256": "760e09e4660de9d4eedaa00f0eed56fb1fa85b3b0ff43c5a7125f928dbb8bc24"
+        },
+        {
+          "row_index": 9481,
+          "example_id": "squad:validation:9481",
+          "input_sha256": "76e3876e0eb4387a659a54f23549572617ed25c41df8a20780f7b044c60190e9",
+          "content_sha256": "5d4f01eef8e20cd4e27a07f047328456b18032dc16e6fc7504b4f59751510696"
+        },
+        {
+          "row_index": 1595,
+          "example_id": "squad:validation:1595",
+          "input_sha256": "8b05e7cf0041a486b6783d446e8fee9fbd82f7946efa58587e296246f449023b",
+          "content_sha256": "35879b26f430e0c4d9749d85cdd66216c67b0bd6060a99a23aa73b1da33d1a77"
+        }
+      ],
+      "sha256": "8f87ef3a1e1bb79b7d8523d98331248940ebe02649bcad875ea220cb28e070d5"
+    },
+    "test": {
+      "source_split": "validation",
+      "row_indices": [
+        10112,
+        1079,
+        4503,
+        8814,
+        5891,
+        2404,
+        3298,
+        334,
+        6726,
+        9406,
+        2591,
+        2051,
+        1097,
+        9814,
+        1252,
+        7571
+      ],
+      "example_ids": [
+        "squad:validation:10112",
+        "squad:validation:1079",
+        "squad:validation:4503",
+        "squad:validation:8814",
+        "squad:validation:5891",
+        "squad:validation:2404",
+        "squad:validation:3298",
+        "squad:validation:334",
+        "squad:validation:6726",
+        "squad:validation:9406",
+        "squad:validation:2591",
+        "squad:validation:2051",
+        "squad:validation:1097",
+        "squad:validation:9814",
+        "squad:validation:1252",
+        "squad:validation:7571"
+      ],
+      "rows": [
+        {
+          "row_index": 10112,
+          "example_id": "squad:validation:10112",
+          "input_sha256": "04332a88ca2c896984bf350cd047f0dd9fdf792d5c216d71c321948cfaeb282f",
+          "content_sha256": "0aa870bf3a49c0b5fd5affa6dcaa960d454018f41d82249576f6e36a9f9c109c"
+        },
+        {
+          "row_index": 1079,
+          "example_id": "squad:validation:1079",
+          "input_sha256": "d74257260a5562a670364f2d57e5f9fe20fed2c7393fec478c4989fdd0b20ccd",
+          "content_sha256": "e06ab517c1cc7b585f94728c53a777280529afb5366b8a94951077e2a5449801"
+        },
+        {
+          "row_index": 4503,
+          "example_id": "squad:validation:4503",
+          "input_sha256": "39c42abe143e50a6dceb2debefb1513d0edee93936cd548f5ffb0dacb34a6aa0",
+          "content_sha256": "ea55f5533cc2d88666f291da3fd0250841f017e97ace7cea29a1749ba55bd811"
+        },
+        {
+          "row_index": 8814,
+          "example_id": "squad:validation:8814",
+          "input_sha256": "10bfdc8a9d8b29823032dcb0cb13a02f1a54a959a66e95aa9ab6578be67ee90d",
+          "content_sha256": "4074d741ded4ee594b35c0b688fab9a8386d1e6bad02cc148e853c3cabbdfba8"
+        },
+        {
+          "row_index": 5891,
+          "example_id": "squad:validation:5891",
+          "input_sha256": "d2753fd8e429af97cf8e400b6381f98db4af0987a6f2637d3b1e3474eda6495c",
+          "content_sha256": "0f3c4ee596ceeab8804a34f7339b78ef2d2c220040f0a4dd7566284d9415dcbd"
+        },
+        {
+          "row_index": 2404,
+          "example_id": "squad:validation:2404",
+          "input_sha256": "b290b1bf12cabe29d6d25a52e6525a4225f440c41a6daea3338cca5b20aaf451",
+          "content_sha256": "ad43831e1edf3a63f736d0503509b8483b7ff777c6f948c90ed50d270f7bce9c"
+        },
+        {
+          "row_index": 3298,
+          "example_id": "squad:validation:3298",
+          "input_sha256": "8f94b6275389461d735181eee448287f60765b6a5b1f94e38ef14ab80fe4f5c2",
+          "content_sha256": "26c3b250d6ed758c0552eb2a976c4d744bf618bffd879508bd2428686dd38e7f"
+        },
+        {
+          "row_index": 334,
+          "example_id": "squad:validation:334",
+          "input_sha256": "550d7a8128c0cec2d189fd09a1cfd8975aa31142e589ecc85d7d5d28d4472678",
+          "content_sha256": "54341f7e7ecb9cd7d30ef50d42db4140fbf15e88671a32ecf4a68f919afa5a48"
+        },
+        {
+          "row_index": 6726,
+          "example_id": "squad:validation:6726",
+          "input_sha256": "72211106b52a640e7febe332968dd5989ca39c5687707d8a8658efefcbb562cb",
+          "content_sha256": "e3ce51963a7b700263b9df18286bbc3c5e8ae5cae93a89dacb107b06ce5b62ff"
+        },
+        {
+          "row_index": 9406,
+          "example_id": "squad:validation:9406",
+          "input_sha256": "cbf4e70b0cb2d885d8ede8109819f2b30ed9ccd0f05c0216cc6359fbc76cca77",
+          "content_sha256": "c87297d34ecbde6a4a9abf5c143dfe34bae24a67621ed3ecc27297ac5030e8fb"
+        },
+        {
+          "row_index": 2591,
+          "example_id": "squad:validation:2591",
+          "input_sha256": "1f059534522c58df1de30e0b25902b499f67d5a9f52f90954a165cb3c1599a5a",
+          "content_sha256": "d3caf93fce3159fd31bddb789a1de4abd2bcc164144887b437aa607363505504"
+        },
+        {
+          "row_index": 2051,
+          "example_id": "squad:validation:2051",
+          "input_sha256": "3bd59b3938dec276239eba64cbf154ac785ad65ea647890a5a5d00e5dadae55d",
+          "content_sha256": "1eac22d0b8a10a7837b7030b3044e4472a4d78c40be0af0b7d87b005d9affa65"
+        },
+        {
+          "row_index": 1097,
+          "example_id": "squad:validation:1097",
+          "input_sha256": "ec1e1a87b34fefb5d2707cec9f29ad70b3838f4ae9089bbf0ba8842a5a343527",
+          "content_sha256": "d2b43370d8f6aa84b563ede62434caf7f9c431f03f9f606334736938ab0349dc"
+        },
+        {
+          "row_index": 9814,
+          "example_id": "squad:validation:9814",
+          "input_sha256": "a2cf8837701cbd7a5a68a77aff4b9a8e302566bf23d19fcf1b12bbd66edeb549",
+          "content_sha256": "119e900cc1d85f7e18204e2738557686b057414116678c8d7d345fb4b958aba5"
+        },
+        {
+          "row_index": 1252,
+          "example_id": "squad:validation:1252",
+          "input_sha256": "a300f6ad75c259732a83f84309a8459e3ead6d74abafb2dbb57d73328d8bb183",
+          "content_sha256": "e37cfc098c58c69b99a85ed2e80e428853726928f0439b8c21eebc63a22e9b6a"
+        },
+        {
+          "row_index": 7571,
+          "example_id": "squad:validation:7571",
+          "input_sha256": "40e943fed50ac429ed9b18309e1efa20b55246c4ea3d998302aec504e06d9463",
+          "content_sha256": "6780a9a2d3e4527d98e24c5cd44d32812f7ee7f1b4041b769cfb967e66bcc33d"
+        }
+      ],
+      "sha256": "71f1ac32f6d0a997ccfe488866be41dc9c93d896f6c981cce3c11fe3040cc16b"
+    }
+  },
+  "environment": {
+    "origin": "http://127.0.0.1:11435",
+    "server_version": "0.40.18",
+    "model": {
+      "name": "qwen2.5:3b",
+      "model": "qwen2.5:3b",
+      "modified_at": "2026-11-27T07:01:07.960940475Z",
+      "size": 1929912432,
+      "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "3.1B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 32768,
+        "embedding_length": 2048,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    },
+    "python": "3.12.14",
+    "dspy": "3.5.0",
+    "optuna": "5.1.0",
+    "generation": {
+      "temperature": 0,
+      "seed": 7,
+      "max_tokens": 256,
+      "num_retries": 0,
+      "engine": "litellm",
+      "provider": "ollama_chat",
+      "num_ctx": 4096,
+      "adapter": "JSONAdapter"
+    }
+  },
+  "conditions": {
+    "seed": 7,
+    "trials": 8,
+    "selection_size": 8,
+    "heldout_size": 16,
+    "sampler": "tpe",
+    "tpe_startup_trials": 2,
+    "call_penalty": 0,
+    "objective": "quality_percent - call_penalty * mean_logical_lm_calls",
+    "enqueued_references": [
+      "direct",
+      "decomposed",
+      "reviewed"
+    ],
+    "heldout_policy": "No held-out evaluation until selection is complete; no test-driven reselection",
+    "cache_policy": "Native DSPy request cache shared within this model-digest namespace",
+    "usage_note": "Logical calls include cache hits. Empty history usage means cached or unreported; failed calls may have no token usage. HTTP retries are disabled; HTTP requests are not separately instrumented."
+  },
+  "topology": {
+    "direct": "Direct -> fixed native Predict (1 call). Copy a concise answer span from the passage.",
+    "decomposed": "SupportThenExtract -> support -> extract (2 calls). Select evidence before extracting a span; independently choose direct or reasoned prompting.",
+    "reviewed": "DraftVerifyRefine -> draft -> verify -> refine (3 calls). Verify support against the passage before producing the final span; each child has two strategies."
+  },
+  "reference_params": {
+    "direct": {
+      "root": "direct"
+    },
+    "decomposed": {
+      "root": "decomposed",
+      "root::decomposed.a:support": "support-direct",
+      "root::decomposed.a:extract": "extract-direct"
+    },
+    "reviewed": {
+      "root": "reviewed",
+      "root::reviewed.a:draft": "draft-direct",
+      "root::reviewed.a:verify": "verify-direct",
+      "root::reviewed.a:refine": "refine-direct"
+    }
+  },
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "params": {
+        "root": "direct"
+      },
+      "objective": 100.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 8,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 8,
+        "cache_or_unreported_usage_calls": 0,
+        "prompt_tokens_reported": 2840,
+        "completion_tokens_reported": 115,
+        "quality_percent": 100.0,
+        "elapsed_seconds": 4.197801099999992,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 1.0,
+        "prediction_failures": 0,
+        "exact_match_percent": 100.0,
+        "rows": [
+          {
+            "example_id": "squad:validation:8292",
+            "prediction": "1281",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6350",
+            "prediction": "sorcery or even poison",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6639",
+            "prediction": "an antigen",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:5984",
+            "prediction": "Edgar Scherick",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:4431",
+            "prediction": "90,790 tonnes",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9803",
+            "prediction": "terrorist groups",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9481",
+            "prediction": "Wisdom, Compassion, Justice and Integrity",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:1595",
+            "prediction": "3:00 a.m.",
+            "score": 1.0,
+            "exact_match": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "params": {
+        "root": "decomposed",
+        "root::decomposed.a:support": "support-direct",
+        "root::decomposed.a:extract": "extract-direct"
+      },
+      "objective": 75.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 16,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 16,
+        "cache_or_unreported_usage_calls": 0,
+        "prompt_tokens_reported": 6171,
+        "completion_tokens_reported": 511,
+        "quality_percent": 75.0,
+        "elapsed_seconds": 10.736942999999997,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 2.0,
+        "prediction_failures": 0,
+        "exact_match_percent": 75.0,
+        "rows": [
+          {
+            "example_id": "squad:validation:8292",
+            "prediction": "1281",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6350",
+            "prediction": "drug",
+            "score": 0.0,
+            "exact_match": 0.0
+          },
+          {
+            "example_id": "squad:validation:6639",
+            "prediction": "an antigen from a pathogen",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:5984",
+            "prediction": "Edgar Scherick",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:4431",
+            "prediction": "90,790 tonnes",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9803",
+            "prediction": "terrorist groups",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9481",
+            "prediction": "There shall be a Scottish Parliament",
+            "score": 0.0,
+            "exact_match": 0.0
+          },
+          {
+            "example_id": "squad:validation:1595",
+            "prediction": "3:00 a.m.",
+            "score": 1.0,
+            "exact_match": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 2,
+      "state": "COMPLETE",
+      "params": {
+        "root": "reviewed",
+        "root::reviewed.a:draft": "draft-direct",
+        "root::reviewed.a:verify": "verify-direct",
+        "root::reviewed.a:refine": "refine-direct"
+      },
+      "objective": 75.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 24,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 24,
+        "cache_or_unreported_usage_calls": 0,
+        "prompt_tokens_reported": 9314,
+        "completion_tokens_reported": 546,
+        "quality_percent": 75.0,
+        "elapsed_seconds": 13.61995300000001,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 3.0,
+        "prediction_failures": 0,
+        "exact_match_percent": 75.0,
+        "rows": [
+          {
+            "example_id": "squad:validation:8292",
+            "prediction": "1281",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6350",
+            "prediction": "sorcery or even poison",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6639",
+            "prediction": "antigen from a pathogen",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:5984",
+            "prediction": "Edgar Scherick",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:4431",
+            "prediction": "90,790 tonnes",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9803",
+            "prediction": "many jihadi terrorists have cited HT as their key influence",
+            "score": 0.0,
+            "exact_match": 0.0
+          },
+          {
+            "example_id": "squad:validation:9481",
+            "prediction": "There shall be a Scottish Parliament",
+            "score": 0.0,
+            "exact_match": 0.0
+          },
+          {
+            "example_id": "squad:validation:1595",
+            "prediction": "3:00 a.m.",
+            "score": 1.0,
+            "exact_match": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 3,
+      "state": "COMPLETE",
+      "params": {
+        "root": "direct"
+      },
+      "objective": 100.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 8,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 8,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 100.0,
+        "elapsed_seconds": 1.2570551000000023,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 1.0,
+        "prediction_failures": 0,
+        "exact_match_percent": 100.0,
+        "rows": [
+          {
+            "example_id": "squad:validation:8292",
+            "prediction": "1281",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6350",
+            "prediction": "sorcery or even poison",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6639",
+            "prediction": "an antigen",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:5984",
+            "prediction": "Edgar Scherick",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:4431",
+            "prediction": "90,790 tonnes",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9803",
+            "prediction": "terrorist groups",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9481",
+            "prediction": "Wisdom, Compassion, Justice and Integrity",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:1595",
+            "prediction": "3:00 a.m.",
+            "score": 1.0,
+            "exact_match": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 4,
+      "state": "COMPLETE",
+      "params": {
+        "root": "direct"
+      },
+      "objective": 100.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 8,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 8,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 100.0,
+        "elapsed_seconds": 1.258940100000018,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 1.0,
+        "prediction_failures": 0,
+        "exact_match_percent": 100.0,
+        "rows": [
+          {
+            "example_id": "squad:validation:8292",
+            "prediction": "1281",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6350",
+            "prediction": "sorcery or even poison",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6639",
+            "prediction": "an antigen",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:5984",
+            "prediction": "Edgar Scherick",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:4431",
+            "prediction": "90,790 tonnes",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9803",
+            "prediction": "terrorist groups",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9481",
+            "prediction": "Wisdom, Compassion, Justice and Integrity",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:1595",
+            "prediction": "3:00 a.m.",
+            "score": 1.0,
+            "exact_match": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 5,
+      "state": "COMPLETE",
+      "params": {
+        "root": "direct"
+      },
+      "objective": 100.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 8,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 8,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 100.0,
+        "elapsed_seconds": 1.2555157000000463,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 1.0,
+        "prediction_failures": 0,
+        "exact_match_percent": 100.0,
+        "rows": [
+          {
+            "example_id": "squad:validation:8292",
+            "prediction": "1281",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6350",
+            "prediction": "sorcery or even poison",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6639",
+            "prediction": "an antigen",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:5984",
+            "prediction": "Edgar Scherick",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:4431",
+            "prediction": "90,790 tonnes",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9803",
+            "prediction": "terrorist groups",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9481",
+            "prediction": "Wisdom, Compassion, Justice and Integrity",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:1595",
+            "prediction": "3:00 a.m.",
+            "score": 1.0,
+            "exact_match": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 6,
+      "state": "COMPLETE",
+      "params": {
+        "root": "reviewed",
+        "root::reviewed.a:draft": "draft-reasoned",
+        "root::reviewed.a:verify": "verify-reasoned",
+        "root::reviewed.a:refine": "refine-reasoned"
+      },
+      "objective": 100.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 24,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 24,
+        "cache_or_unreported_usage_calls": 0,
+        "prompt_tokens_reported": 10176,
+        "completion_tokens_reported": 1275,
+        "quality_percent": 100.0,
+        "elapsed_seconds": 20.6337221,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 3.0,
+        "prediction_failures": 0,
+        "exact_match_percent": 100.0,
+        "rows": [
+          {
+            "example_id": "squad:validation:8292",
+            "prediction": "1281",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6350",
+            "prediction": "sorcery or even poison",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6639",
+            "prediction": "an antigen from a pathogen",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:5984",
+            "prediction": "Edgar Scherick",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:4431",
+            "prediction": "90,790 tonnes",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9803",
+            "prediction": "terrorist groups",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9481",
+            "prediction": "Wisdom, Compassion, Justice and Integrity",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:1595",
+            "prediction": "3:00 a.m.",
+            "score": 1.0,
+            "exact_match": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 7,
+      "state": "COMPLETE",
+      "params": {
+        "root": "decomposed",
+        "root::decomposed.a:support": "support-reasoned",
+        "root::decomposed.a:extract": "extract-reasoned"
+      },
+      "objective": 87.5,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 16,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 16,
+        "cache_or_unreported_usage_calls": 0,
+        "prompt_tokens_reported": 6667,
+        "completion_tokens_reported": 827,
+        "quality_percent": 87.5,
+        "elapsed_seconds": 13.420056299999942,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 2.0,
+        "prediction_failures": 0,
+        "exact_match_percent": 87.5,
+        "rows": [
+          {
+            "example_id": "squad:validation:8292",
+            "prediction": "1281",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6350",
+            "prediction": "sorcery or even poison",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:6639",
+            "prediction": "an antigen",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:5984",
+            "prediction": "Edgar Scherick",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:4431",
+            "prediction": "90,790 tonnes",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9803",
+            "prediction": "terrorist groups",
+            "score": 1.0,
+            "exact_match": 1.0
+          },
+          {
+            "example_id": "squad:validation:9481",
+            "prediction": "There shall be a Scottish Parliament",
+            "score": 0.0,
+            "exact_match": 0.0
+          },
+          {
+            "example_id": "squad:validation:1595",
+            "prediction": "3:00 a.m.",
+            "score": 1.0,
+            "exact_match": 1.0
+          }
+        ]
+      }
+    }
+  ],
+  "selection_seconds": 66.43544220000001,
+  "selection_metric_calls": 64,
+  "metric_call_limit": 64,
+  "best_params": {
+    "root": "direct"
+  },
+  "best_selection_objective": 100.0,
+  "heldout_references": {
+    "direct": {
+      "logical_lm_calls": 16,
+      "failed_logical_lm_calls": 0,
+      "successful_calls_with_usage": 16,
+      "cache_or_unreported_usage_calls": 0,
+      "prompt_tokens_reported": 5732,
+      "completion_tokens_reported": 195,
+      "quality_percent": 100.0,
+      "elapsed_seconds": 7.335726200000067,
+      "metric_calls": 16,
+      "mean_logical_lm_calls": 1.0,
+      "prediction_failures": 0,
+      "exact_match_percent": 100.0,
+      "rows": [
+        {
+          "example_id": "squad:validation:10112",
+          "prediction": "General Conference",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:1079",
+          "prediction": "Saracens",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:4503",
+          "prediction": "100\u2013150",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:8814",
+          "prediction": "cytosol",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:5891",
+          "prediction": "1966",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:2404",
+          "prediction": "the Father",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:3298",
+          "prediction": "shipping",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:334",
+          "prediction": "Thomas Davis",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:6726",
+          "prediction": "Oedipus",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:9406",
+          "prediction": "establishing \"natural borders\"",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:2591",
+          "prediction": "Eisleben",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:2051",
+          "prediction": "Organizational interventions",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:1097",
+          "prediction": "Bohemond",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:9814",
+          "prediction": "Latin",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:1252",
+          "prediction": "no",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:7571",
+          "prediction": "growth and investment",
+          "score": 1.0,
+          "exact_match": 1.0
+        }
+      ]
+    },
+    "decomposed": {
+      "logical_lm_calls": 32,
+      "failed_logical_lm_calls": 0,
+      "successful_calls_with_usage": 32,
+      "cache_or_unreported_usage_calls": 0,
+      "prompt_tokens_reported": 12427,
+      "completion_tokens_reported": 968,
+      "quality_percent": 81.35,
+      "elapsed_seconds": 20.1367919999999,
+      "metric_calls": 16,
+      "mean_logical_lm_calls": 2.0,
+      "prediction_failures": 0,
+      "exact_match_percent": 75.0,
+      "rows": [
+        {
+          "example_id": "squad:validation:10112",
+          "prediction": "The General Conference",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:1079",
+          "prediction": "the Saracens",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:4503",
+          "prediction": "100\u2013150",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:8814",
+          "prediction": "cytosol",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:5891",
+          "prediction": "1966",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:2404",
+          "prediction": "with the Father and draws the believer to the Father",
+          "score": 0.4444444444444445,
+          "exact_match": 0.0
+        },
+        {
+          "example_id": "squad:validation:3298",
+          "prediction": "railways",
+          "score": 0.0,
+          "exact_match": 0.0
+        },
+        {
+          "example_id": "squad:validation:334",
+          "prediction": "Thomas Davis",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:6726",
+          "prediction": "Oedipus",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:9406",
+          "prediction": "Establishing \"natural borders\" on the Rhine",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:2591",
+          "prediction": "Eisleben",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:2051",
+          "prediction": "changing the work environment",
+          "score": 0.0,
+          "exact_match": 0.0
+        },
+        {
+          "example_id": "squad:validation:1097",
+          "prediction": "Bohemond",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:9814",
+          "prediction": "Latin",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:1252",
+          "prediction": "never graduated from the university",
+          "score": 0.5714285714285715,
+          "exact_match": 0.0
+        },
+        {
+          "example_id": "squad:validation:7571",
+          "prediction": "growth and investment",
+          "score": 1.0,
+          "exact_match": 1.0
+        }
+      ]
+    },
+    "reviewed": {
+      "logical_lm_calls": 48,
+      "failed_logical_lm_calls": 0,
+      "successful_calls_with_usage": 48,
+      "cache_or_unreported_usage_calls": 0,
+      "prompt_tokens_reported": 18919,
+      "completion_tokens_reported": 1088,
+      "quality_percent": 85.94,
+      "elapsed_seconds": 27.132104300000037,
+      "metric_calls": 16,
+      "mean_logical_lm_calls": 3.0,
+      "prediction_failures": 0,
+      "exact_match_percent": 81.25,
+      "rows": [
+        {
+          "example_id": "squad:validation:10112",
+          "prediction": "The General Conference",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:1079",
+          "prediction": "Saracens",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:4503",
+          "prediction": "100\u2013150",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:8814",
+          "prediction": "cytosol",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:5891",
+          "prediction": "1966",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:2404",
+          "prediction": "with the Father",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:3298",
+          "prediction": "especially in railways",
+          "score": 0.0,
+          "exact_match": 0.0
+        },
+        {
+          "example_id": "squad:validation:334",
+          "prediction": "Thomas Davis",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:6726",
+          "prediction": "Oedipus",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:9406",
+          "prediction": "Establishing 'natural borders' on the Rhine",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:2591",
+          "prediction": "Eisleben",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:2051",
+          "prediction": "changing the work environment",
+          "score": 0.0,
+          "exact_match": 0.0
+        },
+        {
+          "example_id": "squad:validation:1097",
+          "prediction": "Bohemond",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:9814",
+          "prediction": "Latin",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:1252",
+          "prediction": "no",
+          "score": 1.0,
+          "exact_match": 1.0
+        },
+        {
+          "example_id": "squad:validation:7571",
+          "prediction": "rates of growth and investment",
+          "score": 0.7499999999999999,
+          "exact_match": 0.0
+        }
+      ]
+    }
+  },
+  "heldout_selected": {
+    "logical_lm_calls": 16,
+    "failed_logical_lm_calls": 0,
+    "successful_calls_with_usage": 0,
+    "cache_or_unreported_usage_calls": 16,
+    "prompt_tokens_reported": 0,
+    "completion_tokens_reported": 0,
+    "quality_percent": 100.0,
+    "elapsed_seconds": 2.521412199999986,
+    "metric_calls": 16,
+    "mean_logical_lm_calls": 1.0,
+    "prediction_failures": 0,
+    "exact_match_percent": 100.0,
+    "rows": [
+      {
+        "example_id": "squad:validation:10112",
+        "prediction": "General Conference",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:1079",
+        "prediction": "Saracens",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:4503",
+        "prediction": "100\u2013150",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:8814",
+        "prediction": "cytosol",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:5891",
+        "prediction": "1966",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:2404",
+        "prediction": "the Father",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:3298",
+        "prediction": "shipping",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:334",
+        "prediction": "Thomas Davis",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:6726",
+        "prediction": "Oedipus",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:9406",
+        "prediction": "establishing \"natural borders\"",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:2591",
+        "prediction": "Eisleben",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:2051",
+        "prediction": "Organizational interventions",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:1097",
+        "prediction": "Bohemond",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:9814",
+        "prediction": "Latin",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:1252",
+        "prediction": "no",
+        "score": 1.0,
+        "exact_match": 1.0
+      },
+      {
+        "example_id": "squad:validation:7571",
+        "prediction": "growth and investment",
+        "score": 1.0,
+        "exact_match": 1.0
+      }
+    ]
+  },
+  "replay_materialized_without_calls": true,
+  "replay_topology_matches": true,
+  "replay_verified": true,
+  "heldout_metric_calls": 64,
+  "heldout_delta_vs_direct": 0.0
+}

@@ -1,0 +1,1220 @@
+{
+  "status": "complete",
+  "recipe": "sst2",
+  "title": "SST-2 movie-review sentiment",
+  "metric": "accuracy",
+  "dataset": {
+    "task": "sst2",
+    "dataset": "stanfordnlp/sst2",
+    "revision": "8d51e7e4887a4caaa95b3fbebbf53c0490b58bbb",
+    "configuration": null,
+    "license": "unknown",
+    "dataset_card": "https://huggingface.co/datasets/stanfordnlp/sst2/blob/8d51e7e4887a4caaa95b3fbebbf53c0490b58bbb/README.md",
+    "seed": 7,
+    "deduplication": "normalized inputs across partitions; squad additionally uses disjoint normalized contexts",
+    "selection": {
+      "source_split": "validation",
+      "row_indices": [
+        190,
+        89,
+        356,
+        443,
+        353,
+        272,
+        864,
+        639
+      ],
+      "example_ids": [
+        "sst2:validation:190",
+        "sst2:validation:89",
+        "sst2:validation:356",
+        "sst2:validation:443",
+        "sst2:validation:353",
+        "sst2:validation:272",
+        "sst2:validation:864",
+        "sst2:validation:639"
+      ],
+      "rows": [
+        {
+          "row_index": 190,
+          "example_id": "sst2:validation:190",
+          "input_sha256": "30781e04aa3f02493bc60e8a7eceb3826206468d5d8b5745919623994a8c0415",
+          "content_sha256": "50c8509c16cac5018ce5a85299a64c766dbc66bd6e79515047a1b442e388a836"
+        },
+        {
+          "row_index": 89,
+          "example_id": "sst2:validation:89",
+          "input_sha256": "5aeca20c8aae66f11947da5affde5f1cc14cd23b46da95acfc9a69e4ac4cf634",
+          "content_sha256": "3ea10da7aa9a4dcba12e6aff0b5d481b7d932631d57c802ebef11ea197640262"
+        },
+        {
+          "row_index": 356,
+          "example_id": "sst2:validation:356",
+          "input_sha256": "57b7a0ec014cd6e03623984ab863db19054db653dea72952b5d351b537bcd940",
+          "content_sha256": "1518995e9481521e9402c091133abd14b782bcbd281b540e416db82532685f63"
+        },
+        {
+          "row_index": 443,
+          "example_id": "sst2:validation:443",
+          "input_sha256": "899aff32704e9191a3018d69a279d9b67ee74d43542e76d3f58409b7e57cd12f",
+          "content_sha256": "4e1eb921fe59f4253d1abb0417030271efe6c854eaa5bac37015b2015791f9c3"
+        },
+        {
+          "row_index": 353,
+          "example_id": "sst2:validation:353",
+          "input_sha256": "c822fb644924aebdb1c0d4619ff49ceeea5695746476d0fa24fd84d0dcf8334e",
+          "content_sha256": "3b742c32957b0a09bc852696494cb339da131e1b3a31eba089129d39a82465db"
+        },
+        {
+          "row_index": 272,
+          "example_id": "sst2:validation:272",
+          "input_sha256": "75030f974c558756bfe58b87f87e9c9bea0a9edefe9db4eaca3feaac84916ee9",
+          "content_sha256": "6f8a08466ffa15c9ab49fd9c225930986b0bcd48e78dc943651efca5388a801f"
+        },
+        {
+          "row_index": 864,
+          "example_id": "sst2:validation:864",
+          "input_sha256": "bc7007629c75a5d0c7586a39cf816785c5bbd24b58497c2461ef804d560b40e1",
+          "content_sha256": "9aeea6a288bc7720d9d7acb1084583f4b40fd8a3a049fe41544835e47b2ca1ee"
+        },
+        {
+          "row_index": 639,
+          "example_id": "sst2:validation:639",
+          "input_sha256": "702b88ff8073da2cc79ffd13c06efe82474ae0f0bc7dd177e66f651bb59f3b6e",
+          "content_sha256": "3b6888b87b41a6de9ef284cf015e30d123dacdf25e075967b714b04af1bac05d"
+        }
+      ],
+      "sha256": "93946aa0a815b5a856be4df61c9114694d49603152c12fda2f2577d2176f1719"
+    },
+    "test": {
+      "source_split": "validation",
+      "row_indices": [
+        297,
+        558,
+        737,
+        230,
+        482,
+        646,
+        675,
+        634,
+        752,
+        403,
+        865,
+        28,
+        571,
+        545,
+        269,
+        736
+      ],
+      "example_ids": [
+        "sst2:validation:297",
+        "sst2:validation:558",
+        "sst2:validation:737",
+        "sst2:validation:230",
+        "sst2:validation:482",
+        "sst2:validation:646",
+        "sst2:validation:675",
+        "sst2:validation:634",
+        "sst2:validation:752",
+        "sst2:validation:403",
+        "sst2:validation:865",
+        "sst2:validation:28",
+        "sst2:validation:571",
+        "sst2:validation:545",
+        "sst2:validation:269",
+        "sst2:validation:736"
+      ],
+      "rows": [
+        {
+          "row_index": 297,
+          "example_id": "sst2:validation:297",
+          "input_sha256": "6108028e9401076f93dfacabf1ded1fe90581adb45a6a4da902a10739430ab85",
+          "content_sha256": "adb3229116a5eb4f5bf26abe3b2a51b93e873f8294af8ce34d98d8fdcc7e7dc8"
+        },
+        {
+          "row_index": 558,
+          "example_id": "sst2:validation:558",
+          "input_sha256": "558be1ff81517b49f8064e20f5385f8738dc52a7f35214480f5432e83b9d9d14",
+          "content_sha256": "abf6c6ce5fd098ecf032bff05eba88e3cd3e93c4b38a505c1571c4e4f332a2fc"
+        },
+        {
+          "row_index": 737,
+          "example_id": "sst2:validation:737",
+          "input_sha256": "d9d3f2f7a520527dc40c2a09e66725463996993b6c94adfa039e15bd2dfa334c",
+          "content_sha256": "102040c0d8aa8e946d72a4777631476aacef021c152cfc2374b06e507a376179"
+        },
+        {
+          "row_index": 230,
+          "example_id": "sst2:validation:230",
+          "input_sha256": "2b3c1664e62e15c0a9427fbdcb52993f38f0b3fa19776783db5042bfcaddad00",
+          "content_sha256": "174d5ab47e4238ace8c96f80caa8f4dd4f3c5144186f8ac8cc059957fa3164be"
+        },
+        {
+          "row_index": 482,
+          "example_id": "sst2:validation:482",
+          "input_sha256": "c882c881daf8bc004beb1d702f4ad4e2a18aa817ce26fe4e09c5c57ea29bf7d0",
+          "content_sha256": "ecae44b2a93cf2e84f5ba735b0a919b6fbb9a2190f0129a2d8935133c8736ef9"
+        },
+        {
+          "row_index": 646,
+          "example_id": "sst2:validation:646",
+          "input_sha256": "742f5cecc22df54c45e5c864d05a8a1d798f5eac5d9130d410c89c2f64a78a8c",
+          "content_sha256": "c2c0d44e01a388cf5f38f9a9e591f05c6339f405e1cfb9ff39b5ae3d70f462d0"
+        },
+        {
+          "row_index": 675,
+          "example_id": "sst2:validation:675",
+          "input_sha256": "d8dc3d52210ef942fe7ed8d93938ce413708b839f0d896423a5f159c75abe62e",
+          "content_sha256": "88686d78216d77994d48a08e9c155b5beeac2ea128d222b8ec21840f0314d3e6"
+        },
+        {
+          "row_index": 634,
+          "example_id": "sst2:validation:634",
+          "input_sha256": "9d982be37db8b2e4f13b5118d3abffc1b34daf2a1daf3e604cf8e28f95e57688",
+          "content_sha256": "92d39a38c2e8448bbe2ded86f9047aef16f40a512eb00cfafcd545145d73e2c6"
+        },
+        {
+          "row_index": 752,
+          "example_id": "sst2:validation:752",
+          "input_sha256": "f4cf62ed761ba890b88daaecd1d1fea11d5a2c8a8a714e07fae3afce0e4b13da",
+          "content_sha256": "c1072dbd1de479bb7f92912306842f3376f4742b0882b450ac41cfb71452c114"
+        },
+        {
+          "row_index": 403,
+          "example_id": "sst2:validation:403",
+          "input_sha256": "735f967b432729d23d1528aa7d53fe62f0c5d66ffd39f7485b52e80012bbe567",
+          "content_sha256": "a0bda3cfc809d16722fab002411adac23ec30518a3cb6617c24674568900d723"
+        },
+        {
+          "row_index": 865,
+          "example_id": "sst2:validation:865",
+          "input_sha256": "e31f69b295a939d9cb922c6aef5c76e830f71821d9063ff08b6348044751ae26",
+          "content_sha256": "2cad8642484779f2f1e81f34ed4ab87734d5b6942d11cdbf0a858e6c4ac33351"
+        },
+        {
+          "row_index": 28,
+          "example_id": "sst2:validation:28",
+          "input_sha256": "720f842ebcd6c148a6fb2c35e45fd06d0fac1eb51ffb512083e0d65f139fbb2c",
+          "content_sha256": "4316868083031431345fdd619fec8430f02cd9f0ae6046c566db6bd47d41ce61"
+        },
+        {
+          "row_index": 571,
+          "example_id": "sst2:validation:571",
+          "input_sha256": "0f8ad1a4e0b90d0275850b301dd6d5777ece8b7b0d45704450735ce6dca3d141",
+          "content_sha256": "ca2371d6efb4177a34d4825b5cdbafe1e53d25afffd18ee87a47a0326c56acd5"
+        },
+        {
+          "row_index": 545,
+          "example_id": "sst2:validation:545",
+          "input_sha256": "884ab28248435ddae32c2816325eeaeb99c0d1da84c35f8204db8f603b130ef2",
+          "content_sha256": "c49834a327020679c729f2b4ed65268d1cc0beb6016c5c70a2f7028b7a88fbe4"
+        },
+        {
+          "row_index": 269,
+          "example_id": "sst2:validation:269",
+          "input_sha256": "c094244d1e0044ab5315c9710eff8376b2598574ca2559f25f54787d621cbbb4",
+          "content_sha256": "fa94bcd20cac81db6b57a2f0675f27144debf292a924597d1140a03cfebcaefa"
+        },
+        {
+          "row_index": 736,
+          "example_id": "sst2:validation:736",
+          "input_sha256": "2deab904767dbac7b005429991e43a4b19497f6a617c31247aa838da2c561529",
+          "content_sha256": "647f1ae8fabfe7eeeafbc089fe29e67be1438e9dc8f8eb7038c5b31585fc3871"
+        }
+      ],
+      "sha256": "f8d0aeaa68bed21e2c27f6c512015043c0838402b2735b18a7b42104d570263a"
+    }
+  },
+  "environment": {
+    "origin": "http://127.0.0.1:11435",
+    "server_version": "0.40.18",
+    "model": {
+      "name": "qwen2.5:3b",
+      "model": "qwen2.5:3b",
+      "modified_at": "2026-11-27T07:01:07.960940475Z",
+      "size": 1929912432,
+      "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "3.1B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 32768,
+        "embedding_length": 2048,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    },
+    "python": "3.12.14",
+    "dspy": "3.5.0",
+    "optuna": "5.1.0",
+    "generation": {
+      "temperature": 0,
+      "seed": 7,
+      "max_tokens": 256,
+      "num_retries": 0,
+      "engine": "litellm",
+      "provider": "ollama_chat",
+      "num_ctx": 4096,
+      "adapter": "JSONAdapter"
+    }
+  },
+  "conditions": {
+    "seed": 7,
+    "trials": 8,
+    "selection_size": 8,
+    "heldout_size": 16,
+    "sampler": "random",
+    "tpe_startup_trials": 2,
+    "call_penalty": 0,
+    "objective": "quality_percent - call_penalty * mean_logical_lm_calls",
+    "enqueued_references": [
+      "direct",
+      "decomposed",
+      "reviewed"
+    ],
+    "heldout_policy": "No held-out evaluation until selection is complete; no test-driven reselection",
+    "cache_policy": "Native DSPy request cache shared within this model-digest namespace",
+    "usage_note": "Logical calls include cache hits. Empty history usage means cached or unreported; failed calls may have no token usage. HTTP retries are disabled; HTTP requests are not separately instrumented."
+  },
+  "topology": {
+    "direct": "Direct -> sentiment predictor (one LM call).",
+    "decomposed": "AnalyzeThenDecide\n  analysis: SentimentEvidence choice\n  decide: review + notes -> sentiment (two LM calls).",
+    "reviewed": "TwoPerspectives\n  polarity: SentimentEvidence choice\n  contrast: independent SentimentEvidence choice\n  judge: review + both notes -> sentiment (three LM calls)."
+  },
+  "reference_params": {
+    "direct": {
+      "root": "direct"
+    },
+    "decomposed": {
+      "root": "decomposed",
+      "root::decomposed.a:analysis": "polarity-cues"
+    },
+    "reviewed": {
+      "root": "reviewed",
+      "root::reviewed.a:polarity": "polarity-cues",
+      "root::reviewed.a:contrast": "negation-contrast"
+    }
+  },
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "params": {
+        "root": "direct"
+      },
+      "objective": 100.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 8,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 8,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 100.0,
+        "elapsed_seconds": 7.879707699999926,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 1.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "sst2:validation:190",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:89",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:356",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:443",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:353",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:272",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:864",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:639",
+            "prediction": "negative",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "params": {
+        "root": "decomposed",
+        "root::decomposed.a:analysis": "polarity-cues"
+      },
+      "objective": 100.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 16,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 16,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 100.0,
+        "elapsed_seconds": 2.5216242000000193,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 2.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "sst2:validation:190",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:89",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:356",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:443",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:353",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:272",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:864",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:639",
+            "prediction": "negative",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 2,
+      "state": "COMPLETE",
+      "params": {
+        "root": "reviewed",
+        "root::reviewed.a:polarity": "polarity-cues",
+        "root::reviewed.a:contrast": "negation-contrast"
+      },
+      "objective": 100.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 24,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 24,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 100.0,
+        "elapsed_seconds": 3.7765554000000066,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 3.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "sst2:validation:190",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:89",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:356",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:443",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:353",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:272",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:864",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:639",
+            "prediction": "negative",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 3,
+      "state": "COMPLETE",
+      "params": {
+        "root": "decomposed",
+        "root::decomposed.a:analysis": "negation-contrast"
+      },
+      "objective": 100.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 16,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 16,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 100.0,
+        "elapsed_seconds": 2.38745449999999,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 2.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "sst2:validation:190",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:89",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:356",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:443",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:353",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:272",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:864",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:639",
+            "prediction": "negative",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 4,
+      "state": "COMPLETE",
+      "params": {
+        "root": "direct"
+      },
+      "objective": 100.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 8,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 8,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 100.0,
+        "elapsed_seconds": 1.2572187000000667,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 1.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "sst2:validation:190",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:89",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:356",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:443",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:353",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:272",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:864",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:639",
+            "prediction": "negative",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 5,
+      "state": "COMPLETE",
+      "params": {
+        "root": "reviewed",
+        "root::reviewed.a:polarity": "polarity-cues",
+        "root::reviewed.a:contrast": "negation-contrast"
+      },
+      "objective": 100.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 24,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 24,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 100.0,
+        "elapsed_seconds": 3.7841194999999743,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 3.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "sst2:validation:190",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:89",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:356",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:443",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:353",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:272",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:864",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:639",
+            "prediction": "negative",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 6,
+      "state": "COMPLETE",
+      "params": {
+        "root": "direct"
+      },
+      "objective": 100.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 8,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 8,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 100.0,
+        "elapsed_seconds": 1.1931384000000662,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 1.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "sst2:validation:190",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:89",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:356",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:443",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:353",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:272",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:864",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:639",
+            "prediction": "negative",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 7,
+      "state": "COMPLETE",
+      "params": {
+        "root": "direct"
+      },
+      "objective": 100.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 8,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 8,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 100.0,
+        "elapsed_seconds": 1.1540156999999454,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 1.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "sst2:validation:190",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:89",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:356",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:443",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:353",
+            "prediction": "positive",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:272",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:864",
+            "prediction": "negative",
+            "score": 1.0
+          },
+          {
+            "example_id": "sst2:validation:639",
+            "prediction": "negative",
+            "score": 1.0
+          }
+        ]
+      }
+    }
+  ],
+  "selection_seconds": 23.997479099999964,
+  "selection_metric_calls": 64,
+  "metric_call_limit": 64,
+  "best_params": {
+    "root": "direct"
+  },
+  "best_selection_objective": 100.0,
+  "heldout_references": {
+    "direct": {
+      "logical_lm_calls": 16,
+      "failed_logical_lm_calls": 0,
+      "successful_calls_with_usage": 0,
+      "cache_or_unreported_usage_calls": 16,
+      "prompt_tokens_reported": 0,
+      "completion_tokens_reported": 0,
+      "quality_percent": 75.0,
+      "elapsed_seconds": 2.4922429999999167,
+      "metric_calls": 16,
+      "mean_logical_lm_calls": 1.0,
+      "prediction_failures": 0,
+      "rows": [
+        {
+          "example_id": "sst2:validation:297",
+          "prediction": "positive",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:558",
+          "prediction": "positive",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:737",
+          "prediction": "positive",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:230",
+          "prediction": "negative",
+          "score": 0.0
+        },
+        {
+          "example_id": "sst2:validation:482",
+          "prediction": "positive",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:646",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:675",
+          "prediction": "negative",
+          "score": 0.0
+        },
+        {
+          "example_id": "sst2:validation:634",
+          "prediction": "negative",
+          "score": 0.0
+        },
+        {
+          "example_id": "sst2:validation:752",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:403",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:865",
+          "prediction": "negative",
+          "score": 0.0
+        },
+        {
+          "example_id": "sst2:validation:28",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:571",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:545",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:269",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:736",
+          "prediction": "negative",
+          "score": 1.0
+        }
+      ]
+    },
+    "decomposed": {
+      "logical_lm_calls": 32,
+      "failed_logical_lm_calls": 0,
+      "successful_calls_with_usage": 0,
+      "cache_or_unreported_usage_calls": 32,
+      "prompt_tokens_reported": 0,
+      "completion_tokens_reported": 0,
+      "quality_percent": 68.75,
+      "elapsed_seconds": 4.84743560000004,
+      "metric_calls": 16,
+      "mean_logical_lm_calls": 2.0,
+      "prediction_failures": 0,
+      "rows": [
+        {
+          "example_id": "sst2:validation:297",
+          "prediction": "negative",
+          "score": 0.0
+        },
+        {
+          "example_id": "sst2:validation:558",
+          "prediction": "positive",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:737",
+          "prediction": "positive",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:230",
+          "prediction": "negative",
+          "score": 0.0
+        },
+        {
+          "example_id": "sst2:validation:482",
+          "prediction": "positive",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:646",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:675",
+          "prediction": "negative",
+          "score": 0.0
+        },
+        {
+          "example_id": "sst2:validation:634",
+          "prediction": "negative",
+          "score": 0.0
+        },
+        {
+          "example_id": "sst2:validation:752",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:403",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:865",
+          "prediction": "negative",
+          "score": 0.0
+        },
+        {
+          "example_id": "sst2:validation:28",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:571",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:545",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:269",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:736",
+          "prediction": "negative",
+          "score": 1.0
+        }
+      ]
+    },
+    "reviewed": {
+      "logical_lm_calls": 48,
+      "failed_logical_lm_calls": 0,
+      "successful_calls_with_usage": 0,
+      "cache_or_unreported_usage_calls": 48,
+      "prompt_tokens_reported": 0,
+      "completion_tokens_reported": 0,
+      "quality_percent": 68.75,
+      "elapsed_seconds": 7.426355400000034,
+      "metric_calls": 16,
+      "mean_logical_lm_calls": 3.0,
+      "prediction_failures": 0,
+      "rows": [
+        {
+          "example_id": "sst2:validation:297",
+          "prediction": "negative",
+          "score": 0.0
+        },
+        {
+          "example_id": "sst2:validation:558",
+          "prediction": "positive",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:737",
+          "prediction": "positive",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:230",
+          "prediction": "negative",
+          "score": 0.0
+        },
+        {
+          "example_id": "sst2:validation:482",
+          "prediction": "positive",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:646",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:675",
+          "prediction": "negative",
+          "score": 0.0
+        },
+        {
+          "example_id": "sst2:validation:634",
+          "prediction": "negative",
+          "score": 0.0
+        },
+        {
+          "example_id": "sst2:validation:752",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:403",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:865",
+          "prediction": "negative",
+          "score": 0.0
+        },
+        {
+          "example_id": "sst2:validation:28",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:571",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:545",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:269",
+          "prediction": "negative",
+          "score": 1.0
+        },
+        {
+          "example_id": "sst2:validation:736",
+          "prediction": "negative",
+          "score": 1.0
+        }
+      ]
+    }
+  },
+  "heldout_selected": {
+    "logical_lm_calls": 16,
+    "failed_logical_lm_calls": 0,
+    "successful_calls_with_usage": 0,
+    "cache_or_unreported_usage_calls": 16,
+    "prompt_tokens_reported": 0,
+    "completion_tokens_reported": 0,
+    "quality_percent": 75.0,
+    "elapsed_seconds": 2.5238273999998455,
+    "metric_calls": 16,
+    "mean_logical_lm_calls": 1.0,
+    "prediction_failures": 0,
+    "rows": [
+      {
+        "example_id": "sst2:validation:297",
+        "prediction": "positive",
+        "score": 1.0
+      },
+      {
+        "example_id": "sst2:validation:558",
+        "prediction": "positive",
+        "score": 1.0
+      },
+      {
+        "example_id": "sst2:validation:737",
+        "prediction": "positive",
+        "score": 1.0
+      },
+      {
+        "example_id": "sst2:validation:230",
+        "prediction": "negative",
+        "score": 0.0
+      },
+      {
+        "example_id": "sst2:validation:482",
+        "prediction": "positive",
+        "score": 1.0
+      },
+      {
+        "example_id": "sst2:validation:646",
+        "prediction": "negative",
+        "score": 1.0
+      },
+      {
+        "example_id": "sst2:validation:675",
+        "prediction": "negative",
+        "score": 0.0
+      },
+      {
+        "example_id": "sst2:validation:634",
+        "prediction": "negative",
+        "score": 0.0
+      },
+      {
+        "example_id": "sst2:validation:752",
+        "prediction": "negative",
+        "score": 1.0
+      },
+      {
+        "example_id": "sst2:validation:403",
+        "prediction": "negative",
+        "score": 1.0
+      },
+      {
+        "example_id": "sst2:validation:865",
+        "prediction": "negative",
+        "score": 0.0
+      },
+      {
+        "example_id": "sst2:validation:28",
+        "prediction": "negative",
+        "score": 1.0
+      },
+      {
+        "example_id": "sst2:validation:571",
+        "prediction": "negative",
+        "score": 1.0
+      },
+      {
+        "example_id": "sst2:validation:545",
+        "prediction": "negative",
+        "score": 1.0
+      },
+      {
+        "example_id": "sst2:validation:269",
+        "prediction": "negative",
+        "score": 1.0
+      },
+      {
+        "example_id": "sst2:validation:736",
+        "prediction": "negative",
+        "score": 1.0
+      }
+    ]
+  },
+  "replay_materialized_without_calls": true,
+  "replay_topology_matches": true,
+  "replay_verified": true,
+  "heldout_metric_calls": 64,
+  "heldout_delta_vs_direct": 0.0
+}

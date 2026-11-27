@@ -19,6 +19,7 @@ restrictions and explicit selection sharing.
    :caption: Learn and apply
 
    quickstart
+   cookbook/index
    guides/api_layers
    guides/document_review
    guides/composition

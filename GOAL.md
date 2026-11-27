@@ -1,5 +1,42 @@
 # Codex goal — deliver a working DSPy structural optimizer
 
+## User follow-up — OpenRouter decision sampling and recipe libraries
+
+The user supplies an OpenRouter key through OPENAI_API_KEY in an ignored .env
+and authorizes a live cookbook demonstration. Their clarification chooses DSPy
+structure selection around a fixed Hugging Face model, rather than model training
+or inference-hyperparameter search. Keep the original core acceptance gates.
+
+| ID | Follow-up acceptance | Evidence |
+|---|---|---|
+| R01 | Existing five recipes and new decision recipe have their own pyproject and real core/shared-library dependencies | Buildable wheels, locked workspace, installed imports/CLIs outside repository CWD |
+| R02 | Fixed Hugging Face task model and separate real OpenRouter selector | Exact GGUF content verification, independent native DSPy LMs, real rich-Choice provider spike, no credential disclosure |
+| R03 | Sufficient bounded middleware context without held-out leakage | Task/metric/objective, eligible strategy semantics, active structure/selections, public selection demos and compact completed history; offline regressions and captured contexts |
+| R04 | Existing DecisionSampler actually samples native Optuna structural choices | Study sampler instance, per-trial normalized probabilities and selected IDs, nested branch parameters, native budget and selector-free assessment/replay checks |
+| R05 | Measured demonstration and context ablation | Matched Random/TPE/decision/no-history reports with real quality, failures, task calls, selector calls/tokens and explicitly labeled price estimates |
+| R06 | Documentation, preservation and quality | Historical source/report hashes retained; new runnable guide; both Python suites, unchanged coverage floors, strict docs, lint/type/pre-commit evidence |
+
+## Current user goal — real-data cookbook (2026-11-27)
+
+Create at least five runnable recipes using known Hugging Face or DSPy datasets,
+multiple hierarchical implementations per task, and local Docker Ollama. Measure
+baseline versus selected programs and explain improvements, regressions, costs
+and limits. The user authorizes local model downloads and inference for this goal.
+The existing optimizer API and original mandatory quality gates remain in force.
+
+| ID | Cookbook acceptance | Required evidence |
+|---|---|---|
+| C01 | Five public, reproducible datasets | Pinned dataset revisions, seeded row identities/content hashes, explicit splits, deterministic metrics and gold excluded from model inputs |
+| C02 | Real alternative hierarchies | Direct plus two hierarchical root implementations per task, registered interchangeable children, ordinary DSPy/TypedModule discovery and offline dataflow tests |
+| C03 | Runnable native optimization | Shared opt-in local Ollama runner using native DSPy LM/Evaluate and native Optuna Random/TPE; bounded trials, tokens and metric accounting |
+| C04 | Completed measured comparisons | All five tasks assessed after selection on held-out rows, raw per-trial/per-row results, failures retained, baseline/selected quality and logical calls, scorer-free topology replay |
+| C05 | Useful cookbook documentation | Setup, each recipe's contracts/tree/parameters, optimizer setup/run, result interpretation and cache/small-sample/generalization limits |
+| C06 | Engineering evidence | Both supported Python suites, unchanged coverage gates, strict HTML/executable docs, Ruff, scoped typing, applicable pre-commit hooks and implementation/decision log |
+
+Positive quality gains and general search-policy superiority are not acceptance
+requirements. Do not tune against held-out results, implement deferred optimizer
+features, or present interrupted experiments as final evidence.
+
 ## Mission
 
 Implement, test, document and validate the v1 package defined in `SPEC.md`, following `PLAN.md`. Deliver an installable, lightweight DSPy-specific Python extension that selects registered implementations of nominal signatures inside native DSPy modules using Optuna, with an optional DSPy decision-model sampler whose probabilities adapt through context. The final compiled object is a normal DSPy module. Finish the implementation, not just a design or scaffold.

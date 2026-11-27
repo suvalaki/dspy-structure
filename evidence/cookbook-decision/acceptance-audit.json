@@ -1,0 +1,83 @@
+{
+  "status": "passed",
+  "checked_at_utc": "2026-11-27T10:31:16.373640+00:00",
+  "policies": [
+    {
+      "policy": "random",
+      "trials": 8,
+      "selection_metric_calls": 64,
+      "heldout_metric_calls": 64,
+      "logical_task_lm_calls": 224,
+      "selector_calls": 0,
+      "captured_contexts": 0,
+      "max_context_chars": 0,
+      "replay_verified": true
+    },
+    {
+      "policy": "tpe",
+      "trials": 8,
+      "selection_metric_calls": 64,
+      "heldout_metric_calls": 64,
+      "logical_task_lm_calls": 224,
+      "selector_calls": 0,
+      "captured_contexts": 0,
+      "max_context_chars": 0,
+      "replay_verified": true
+    },
+    {
+      "policy": "decision",
+      "trials": 8,
+      "selection_metric_calls": 64,
+      "heldout_metric_calls": 64,
+      "logical_task_lm_calls": 240,
+      "selector_calls": 10,
+      "captured_contexts": 10,
+      "max_context_chars": 8748,
+      "replay_verified": true
+    },
+    {
+      "policy": "decision-no-history",
+      "trials": 8,
+      "selection_metric_calls": 64,
+      "heldout_metric_calls": 64,
+      "logical_task_lm_calls": 232,
+      "selector_calls": 9,
+      "captured_contexts": 9,
+      "max_context_chars": 7260,
+      "replay_verified": true
+    }
+  ],
+  "totals": {
+    "trials": 32,
+    "selection_metric_calls": 256,
+    "heldout_metric_calls": 256,
+    "logical_task_lm_calls": 920,
+    "selector_calls": 19,
+    "estimated_selector_usd": 0.0196604
+  },
+  "earlier_comparison_estimated_selector_usd": 0.0195316,
+  "compatibility_spike_estimated_usd": 0.000266,
+  "combined_estimated_selector_usd": 0.03945800000000001,
+  "protocols_match": true,
+  "heldout_excluded_from_selector_context": true,
+  "selection_demo_labels_verified": true,
+  "native_probability_draws_match_params": true,
+  "selector_free_assessment_and_replay": true,
+  "source_fingerprints_match": true,
+  "earlier_completed_reports_preserved": true,
+  "credential_absent_from_repository_artifacts": true,
+  "env_file_ignored": true,
+  "artifact_files_checked": 289,
+  "native_dotenv_isolation_spike": {
+    "status": "passed",
+    "capability_origin": "http://127.0.0.1:11435",
+    "seconds": 5.10069250000015,
+    "response_format_supported": true,
+    "standard_settings": [
+      "OLLAMA_API_BASE",
+      "LITELLM_MODE=PRODUCTION"
+    ],
+    "environment_restored": true,
+    "key_environment_unchanged": true
+  }
+}

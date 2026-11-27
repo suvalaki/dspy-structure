@@ -1,6 +1,6 @@
 {
-  "statement_percent": 98.33159541188738,
-  "branch_percent": 96.48910411622276,
+  "statement_percent": 98.3837330552659,
+  "branch_percent": 96.61016949152543,
   "module_statement_percent": {
     "src\\dspy_structure\\__init__.py": 100.0,
     "src\\dspy_structure\\annotations.py": 100.0,
@@ -16,7 +16,7 @@
     "src\\dspy_structure\\optimizer.py": 99.18367346938776,
     "src\\dspy_structure\\policy.py": 100.0,
     "src\\dspy_structure\\registry.py": 100.0,
-    "src\\dspy_structure\\resolver.py": 97.61194029850746,
+    "src\\dspy_structure\\resolver.py": 97.91044776119404,
     "src\\dspy_structure\\sampler.py": 100.0,
     "src\\dspy_structure\\scoring.py": 96.61016949152543,
     "src\\dspy_structure\\static_inference.py": 99.2063492063492,

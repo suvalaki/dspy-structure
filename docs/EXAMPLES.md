@@ -1,5 +1,21 @@
 # Examples and synthetic benchmark
 
+The [dataset-backed cookbook](cookbook/index.rst) adds five opt-in local-Ollama
+recipes with real measured results and disjoint selection/held-out samples. Run
+`uv run --locked --project cookbook/sst2 python -m dspy_structure_cookbook_sst2 --list` to inspect one standalone recipe project
+without dataset or model calls. Each task has its own `pyproject.toml` and
+installed `dspy_structure_cookbook_<task>` package; shared execution lives in
+`dspy_structure_cookbook`. All projects depend on `dspy-structure` as a library.
+The uv workspace shares one lockfile and environment. The old
+`examples.cookbook.*` modules remain compatibility wrappers. See its methodology
+before running live examples.
+
+The additional [decision-model recipe](cookbook/decision.rst) is its own project
+under `cookbook/decision`. Its default `dspy-cookbook-decision` CLI describes the
+experiment offline; `--run` explicitly enables local task inference and real
+OpenRouter selector calls. It is separate from the five historical measured
+local-model recipes.
+
 For different constructor settings at automatically discovered occurrences, run
 `uv run python -m examples.occurrence_config --budget 4`. Two ordinary native
 predictors share one signature and the same two implementation IDs. Their local

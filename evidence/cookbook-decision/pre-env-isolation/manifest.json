@@ -1,0 +1,19 @@
+{
+  "captured_at_utc": "2026-11-27T10:21:32.565777+00:00",
+  "purpose": "Completed comparison before explicit LiteLLM dotenv isolation; preserved without discarding measured outcomes",
+  "sha256_lf_normalized": {
+    "acceptance-audit.json": "ac3409cd6a1748a8635d6253b22cbfc55eee7184c4ff8ead89c985c86a99662e",
+    "comparison.csv": "a3ad947466e10060e1396c4af3fdc8820c9f033135da8212d80e81db6cf82e76",
+    "environment.json": "e0534edc46e494227b794f4a4defe96eb7bb90c96122ca201037350530607e6d",
+    "run.log": "99871bf5bfad16d9314c988c7d7fbaa2e723e8f716451475d6fa26513225aaf1",
+    "source/context.py": "c27c1ed54fe1100280ef95256cf4012f6dc39ba00c22dda0ccf306f4972bc1e4",
+    "source/provider.py": "941e4636dd3e680ef6649158b9f534ad0a89cca9012d629fd34d6bb6e848660b",
+    "source/run.py": "b669b86e9883e1e5b6b58b20db75bde435aae1fb08dda75845c1b5cf6d51c28d",
+    "source/__init__.py": "a1da0b524579e2327c5ec18becbd47662a2101310d310e4391cbf0a811c96946",
+    "source/__main__.py": "7856ab5bb61f45319a2c77b42878ff97c6cb89d156a8ead38e97c22e05df8eb6",
+    "decision/boolq/decision-seed7.json": "c5b0228df82769ee9c176cbf238c6e6bcc9d325c0c0ef41d7befa08dd2085f71",
+    "decision-no-history/boolq/decision-no-history-seed7.json": "28edd26f9ab480508ce3f12802f806200051a18ab7162098612d67495d099634",
+    "random/boolq/random-seed7.json": "cbd55ebe27192fb1252f510f2bd90fbde0dbf3a0e8c9a837b639c16563e38392",
+    "tpe/boolq/tpe-seed7.json": "0064a15a0c59c695606b5bbce664d7d8a51ce203ee454a40a2b2469de0b22e9e"
+  }
+}

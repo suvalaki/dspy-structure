@@ -1,0 +1,11 @@
+Task,Sampler,Seed,Selection N,Held-out N,Direct %,Selected %,Delta points,Selected root,Calls/example,Failures
+sst2,random,7,8,16,75.00,75.00,+0.00,direct,1.00,0
+sst2,tpe,7,8,16,75.00,75.00,+0.00,direct,1.00,0
+ag_news,random,7,8,16,68.75,68.75,+0.00,direct,1.00,0
+ag_news,tpe,7,8,16,68.75,68.75,+0.00,direct,1.00,0
+boolq,random,7,8,16,62.50,62.50,+0.00,direct,1.00,0
+boolq,tpe,7,8,16,62.50,62.50,+0.00,direct,1.00,0
+gsm8k,random,7,8,16,18.75,18.75,+0.00,decomposed,2.00,3
+gsm8k,tpe,7,8,16,18.75,18.75,+0.00,reviewed,3.00,0
+squad,random,7,8,16,100.00,100.00,+0.00,direct,1.00,0
+squad,tpe,7,8,16,100.00,100.00,+0.00,direct,1.00,0

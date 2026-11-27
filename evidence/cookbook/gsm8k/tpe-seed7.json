@@ -1,0 +1,1241 @@
+{
+  "status": "complete",
+  "recipe": "gsm8k",
+  "title": "GSM8K arithmetic word problems",
+  "metric": "numeric exact match",
+  "dataset": {
+    "task": "gsm8k",
+    "dataset": "openai/gsm8k",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "configuration": "main",
+    "license": "mit",
+    "dataset_card": "https://huggingface.co/datasets/openai/gsm8k/blob/740312add88f781978c0658806c59bc2815b9866/README.md",
+    "seed": 7,
+    "deduplication": "normalized inputs across partitions; squad additionally uses disjoint normalized contexts",
+    "selection": {
+      "source_split": "train",
+      "row_indices": [
+        700,
+        5753,
+        3146,
+        4793,
+        2386,
+        607,
+        5574,
+        6101
+      ],
+      "example_ids": [
+        "gsm8k:train:700",
+        "gsm8k:train:5753",
+        "gsm8k:train:3146",
+        "gsm8k:train:4793",
+        "gsm8k:train:2386",
+        "gsm8k:train:607",
+        "gsm8k:train:5574",
+        "gsm8k:train:6101"
+      ],
+      "rows": [
+        {
+          "row_index": 700,
+          "example_id": "gsm8k:train:700",
+          "input_sha256": "c2dee377f74a8b73cc6fed58b9c2474e4e4dd794cf4c64c5cc4ec9da2095cd06",
+          "content_sha256": "66251eb309728928d0f194c4efc6ec83c4b9df22403953256ebb3524ebfcc748"
+        },
+        {
+          "row_index": 5753,
+          "example_id": "gsm8k:train:5753",
+          "input_sha256": "b8f5385990765aadf21dc52a441290a9a4ffd9cad2b3e44aa668f76fbca98c00",
+          "content_sha256": "ffa24bfa1f27261c33b938089580724a22fd34387aef9c3da35f41f1d0da987f"
+        },
+        {
+          "row_index": 3146,
+          "example_id": "gsm8k:train:3146",
+          "input_sha256": "aacf70acdc1e6c788334061f3da2d20f5eb08d9ff6395df3d90361305b4ce24f",
+          "content_sha256": "4fda03d535b71eca1a1885e6baecd719f752bb685cdbb1852f5fdac7ad986bad"
+        },
+        {
+          "row_index": 4793,
+          "example_id": "gsm8k:train:4793",
+          "input_sha256": "01b50b83aeede832a34977db82789f08b52cec9f31d14220b2b78bc0b4eee13a",
+          "content_sha256": "7beb4c1aaf456871ac06565f6fb00ebcac7981be388ab5064bf3d64757f26ba1"
+        },
+        {
+          "row_index": 2386,
+          "example_id": "gsm8k:train:2386",
+          "input_sha256": "ae3691052dc0068880e6f98543e0f68edae003a419a12897aa35f7ad434fbc6d",
+          "content_sha256": "7cf317e3a953293aea747f002f862e7ed6d9c1535f025432709a19f3bd0669b0"
+        },
+        {
+          "row_index": 607,
+          "example_id": "gsm8k:train:607",
+          "input_sha256": "3aecee7a411f86a6ee35d99ba8e56f7599ed3dac7db48511c10caa120ce8a029",
+          "content_sha256": "b9f20950f305eda89a6ec86539efca7599ac4e6a6e2974b78af512d0ae01d89b"
+        },
+        {
+          "row_index": 5574,
+          "example_id": "gsm8k:train:5574",
+          "input_sha256": "1325108e828156387f46ffd0c8f5937191007efb0b0baeb2a77b8f8f62c5f3b7",
+          "content_sha256": "17daf09885e204f91557205812ce1f400d7221a940daade6b96094128163dfb5"
+        },
+        {
+          "row_index": 6101,
+          "example_id": "gsm8k:train:6101",
+          "input_sha256": "bf12bcbd47baa65b0dc6ab5563b7567edc6fc01f0597617bab345199315d3303",
+          "content_sha256": "1148116af524e357ead0abd4916dca89342872ff1dd4c47f3df2df5447323ca7"
+        }
+      ],
+      "sha256": "f151d37eb5847f511c1cdd2330e3d2fbf47f7c4fdc01a0cb11a1b5d88642cd4b"
+    },
+    "test": {
+      "source_split": "test",
+      "row_indices": [
+        364,
+        1212,
+        367,
+        937,
+        1075,
+        430,
+        613,
+        45,
+        236,
+        1166,
+        610,
+        791,
+        1078,
+        1119,
+        1229,
+        462
+      ],
+      "example_ids": [
+        "gsm8k:test:364",
+        "gsm8k:test:1212",
+        "gsm8k:test:367",
+        "gsm8k:test:937",
+        "gsm8k:test:1075",
+        "gsm8k:test:430",
+        "gsm8k:test:613",
+        "gsm8k:test:45",
+        "gsm8k:test:236",
+        "gsm8k:test:1166",
+        "gsm8k:test:610",
+        "gsm8k:test:791",
+        "gsm8k:test:1078",
+        "gsm8k:test:1119",
+        "gsm8k:test:1229",
+        "gsm8k:test:462"
+      ],
+      "rows": [
+        {
+          "row_index": 364,
+          "example_id": "gsm8k:test:364",
+          "input_sha256": "623e209b0b85cbea8e5d32d6e092c8060a3de6f59a712362b106f84b64b9d5fe",
+          "content_sha256": "d8696472b5ecd5a552383fc4ccb58f7d6d79feff3589477d81f4d203cfb1db03"
+        },
+        {
+          "row_index": 1212,
+          "example_id": "gsm8k:test:1212",
+          "input_sha256": "b8a63f0ac6471a2375c1fda032d66a67848836c6129a70707962d1b59429dbec",
+          "content_sha256": "74db17c3e4a316e43ec059c02dafb47c75ff565b432d35b008a7ba2d5afa1637"
+        },
+        {
+          "row_index": 367,
+          "example_id": "gsm8k:test:367",
+          "input_sha256": "1201d8dfe0a37db60976cc26f60b1c217f42a813332d9729f494e4eeab06bdd9",
+          "content_sha256": "301e5aa9b3251c470f0422d5289c9503f06c9843c195aff2bc57c515f54c3238"
+        },
+        {
+          "row_index": 937,
+          "example_id": "gsm8k:test:937",
+          "input_sha256": "94632f0e69fb2b51e88341a65aaa2fb597716152d586f8ae5743aa721c5bebd8",
+          "content_sha256": "0cd7d9ebb924213715841ee0aa3eea5cb09e3103073bed55cc9ce5264f397eb4"
+        },
+        {
+          "row_index": 1075,
+          "example_id": "gsm8k:test:1075",
+          "input_sha256": "f000d08cb38869506f43f162abbf3514811936929b0ade6436bd87bc5b5780f9",
+          "content_sha256": "5b5303c1b449a9d9f226aff65a358be036c57957532035d1fc13eff972bc39da"
+        },
+        {
+          "row_index": 430,
+          "example_id": "gsm8k:test:430",
+          "input_sha256": "f0a0751821c4800f0da17424be1cfe51a5ddca745baf363bbecaef3884b319dd",
+          "content_sha256": "31532cb12795a7be66ec25166401fc1e8e9b6c8377eb951b0b71ff088d746f14"
+        },
+        {
+          "row_index": 613,
+          "example_id": "gsm8k:test:613",
+          "input_sha256": "bf41573c1efa1ce097d6bf347d6e8232e376eff54c192d72f25352ba2c3bd429",
+          "content_sha256": "e07dd5d80560dae7b7e3212c91afff10b429f0d7d9f96001c51ccf8923beea4b"
+        },
+        {
+          "row_index": 45,
+          "example_id": "gsm8k:test:45",
+          "input_sha256": "e01abe401669d58681d262ef28c3b11b456b018600b25a2b5a4182240260ccd9",
+          "content_sha256": "ab1ad6d7a5217c7f52a56a41743675c2430a14d763b8d0859eb45e96511b7055"
+        },
+        {
+          "row_index": 236,
+          "example_id": "gsm8k:test:236",
+          "input_sha256": "e3bd1e2a6de1c2066204f716fec60b251fec95508ceb68bca4ccf71193437ca3",
+          "content_sha256": "39db9ba1d4426ca74abc1649f63f98ca37d7957da04dcf2757d6966f494e69bb"
+        },
+        {
+          "row_index": 1166,
+          "example_id": "gsm8k:test:1166",
+          "input_sha256": "b882fa21ae69005880f78afde1cf28c8531ecede207845132804510410a8a714",
+          "content_sha256": "38590181f9979ae750579312e39b2e08c7980e507e68b569933eae1035f58475"
+        },
+        {
+          "row_index": 610,
+          "example_id": "gsm8k:test:610",
+          "input_sha256": "c69bd761f4fb27a024f956d937a69228cd1cb08fcb71bb78301326d3ea60fbca",
+          "content_sha256": "0041b66ef3b531aefbebc4ea08978266af644fbd45d161d32487a0d4fb93a28a"
+        },
+        {
+          "row_index": 791,
+          "example_id": "gsm8k:test:791",
+          "input_sha256": "600ae792eb5f6e66079d4ea8438a80c9c50e07cada049af6732507868f18a2a0",
+          "content_sha256": "1787cad61f70f51471596c0414b3f4e828d6b7d7e0c8d51c69c0b523a4aaef1b"
+        },
+        {
+          "row_index": 1078,
+          "example_id": "gsm8k:test:1078",
+          "input_sha256": "717d902fd4be5d122be2869627d6332b046dc2efd4a94df80a19d23f590c2fea",
+          "content_sha256": "7daba7c9640f90291ae31168246a3670829a9a6b23153a3283c101e1cc827601"
+        },
+        {
+          "row_index": 1119,
+          "example_id": "gsm8k:test:1119",
+          "input_sha256": "64b57145a8324548d1d02d4293078d4e9a54424d825aeae1aa2480658f53511f",
+          "content_sha256": "42507b83a0488913d6643a36e4aeebb8664dea5c3f16e13e129e4cde070cba85"
+        },
+        {
+          "row_index": 1229,
+          "example_id": "gsm8k:test:1229",
+          "input_sha256": "525a872aec38b81e9e46ffad599659518a5f0e08f01013cce0353b8d4634933b",
+          "content_sha256": "44603cec4895fbe0cd8ad476bb1d7c9a4464c49530d3a9d23396febd129e786b"
+        },
+        {
+          "row_index": 462,
+          "example_id": "gsm8k:test:462",
+          "input_sha256": "c871fa28f70b19dc6bab9e475471fc1919133f620cda804c632c6d894e812758",
+          "content_sha256": "6dee719c310df64236059e6756eb0b1fa31a435970f89c20767d807d82558807"
+        }
+      ],
+      "sha256": "0293f68b925f54745bb1ef92715b1012e8ed969ca9543e15d43db98b81c1527a"
+    }
+  },
+  "environment": {
+    "origin": "http://127.0.0.1:11435",
+    "server_version": "0.40.18",
+    "model": {
+      "name": "qwen2.5:3b",
+      "model": "qwen2.5:3b",
+      "modified_at": "2026-11-27T07:01:07.960940475Z",
+      "size": 1929912432,
+      "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "3.1B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 32768,
+        "embedding_length": 2048,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    },
+    "python": "3.12.14",
+    "dspy": "3.5.0",
+    "optuna": "5.1.0",
+    "generation": {
+      "temperature": 0,
+      "seed": 7,
+      "max_tokens": 256,
+      "num_retries": 0,
+      "engine": "litellm",
+      "provider": "ollama_chat",
+      "num_ctx": 4096,
+      "adapter": "JSONAdapter"
+    }
+  },
+  "conditions": {
+    "seed": 7,
+    "trials": 8,
+    "selection_size": 8,
+    "heldout_size": 16,
+    "sampler": "tpe",
+    "tpe_startup_trials": 2,
+    "call_penalty": 0,
+    "objective": "quality_percent - call_penalty * mean_logical_lm_calls",
+    "enqueued_references": [
+      "direct",
+      "decomposed",
+      "reviewed"
+    ],
+    "heldout_policy": "No held-out evaluation until selection is complete; no test-driven reselection",
+    "cache_policy": "Native DSPy request cache shared within this model-digest namespace",
+    "usage_note": "Logical calls include cache hits. Empty history usage means cached or unreported; failed calls may have no token usage. HTTP retries are disabled; HTTP requests are not separately instrumented."
+  },
+  "topology": {
+    "direct": "Direct -> fixed native Predict (1 call). Answer the original word problem.",
+    "decomposed": "PlanThenSolve -> plan -> solve (2 calls). Choose direct or reasoned prompting for each stage.",
+    "reviewed": "DraftCriticCorrect -> draft -> critic -> correct (3 calls). Each stage independently chooses direct or reasoned native prompting. No generated code is executed."
+  },
+  "reference_params": {
+    "direct": {
+      "root": "direct"
+    },
+    "decomposed": {
+      "root": "decomposed",
+      "root::decomposed.a:plan": "plan-brief",
+      "root::decomposed.a:solve": "solve-direct"
+    },
+    "reviewed": {
+      "root": "reviewed",
+      "root::reviewed.a:draft": "draft-direct",
+      "root::reviewed.a:critic": "critic-direct",
+      "root::reviewed.a:correct": "correct-direct"
+    }
+  },
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "params": {
+        "root": "direct"
+      },
+      "objective": 0.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 8,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 8,
+        "cache_or_unreported_usage_calls": 0,
+        "prompt_tokens_reported": 1856,
+        "completion_tokens_reported": 95,
+        "quality_percent": 0.0,
+        "elapsed_seconds": 3.541754200000014,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 1.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "gsm8k:train:700",
+            "prediction": "750",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:5753",
+            "prediction": "12",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:3146",
+            "prediction": "100",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:4793",
+            "prediction": "36",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:2386",
+            "prediction": "16",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:607",
+            "prediction": "25000000",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:5574",
+            "prediction": "51",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:6101",
+            "prediction": "4",
+            "score": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "params": {
+        "root": "decomposed",
+        "root::decomposed.a:plan": "plan-brief",
+        "root::decomposed.a:solve": "solve-direct"
+      },
+      "objective": 37.5,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 16,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 16,
+        "cache_or_unreported_usage_calls": 0,
+        "prompt_tokens_reported": 4179,
+        "completion_tokens_reported": 529,
+        "quality_percent": 37.5,
+        "elapsed_seconds": 10.21743719999995,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 2.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "gsm8k:train:700",
+            "prediction": "300",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:5753",
+            "prediction": "12",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:3146",
+            "prediction": "22",
+            "score": 1.0
+          },
+          {
+            "example_id": "gsm8k:train:4793",
+            "prediction": "40",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:2386",
+            "prediction": "16",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:607",
+            "prediction": "375000",
+            "score": 1.0
+          },
+          {
+            "example_id": "gsm8k:train:5574",
+            "prediction": "225",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:6101",
+            "prediction": "6",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 2,
+      "state": "COMPLETE",
+      "params": {
+        "root": "reviewed",
+        "root::reviewed.a:draft": "draft-direct",
+        "root::reviewed.a:critic": "critic-direct",
+        "root::reviewed.a:correct": "correct-direct"
+      },
+      "objective": 0.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 24,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 24,
+        "cache_or_unreported_usage_calls": 0,
+        "prompt_tokens_reported": 7984,
+        "completion_tokens_reported": 1300,
+        "quality_percent": 0.0,
+        "elapsed_seconds": 20.02819569999997,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 3.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "gsm8k:train:700",
+            "prediction": "900",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:5753",
+            "prediction": "20",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:3146",
+            "prediction": "11",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:4793",
+            "prediction": "64",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:2386",
+            "prediction": "15",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:607",
+            "prediction": "250000",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:5574",
+            "prediction": "57",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:6101",
+            "prediction": "9",
+            "score": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 3,
+      "state": "COMPLETE",
+      "params": {
+        "root": "decomposed",
+        "root::decomposed.a:plan": "plan-brief",
+        "root::decomposed.a:solve": "solve-direct"
+      },
+      "objective": 37.5,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 16,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 16,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 37.5,
+        "elapsed_seconds": 2.378314199999977,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 2.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "gsm8k:train:700",
+            "prediction": "300",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:5753",
+            "prediction": "12",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:3146",
+            "prediction": "22",
+            "score": 1.0
+          },
+          {
+            "example_id": "gsm8k:train:4793",
+            "prediction": "40",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:2386",
+            "prediction": "16",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:607",
+            "prediction": "375000",
+            "score": 1.0
+          },
+          {
+            "example_id": "gsm8k:train:5574",
+            "prediction": "225",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:6101",
+            "prediction": "6",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 4,
+      "state": "COMPLETE",
+      "params": {
+        "root": "decomposed",
+        "root::decomposed.a:plan": "plan-reasoned",
+        "root::decomposed.a:solve": "solve-direct"
+      },
+      "objective": 0.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 16,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 16,
+        "cache_or_unreported_usage_calls": 0,
+        "prompt_tokens_reported": 4296,
+        "completion_tokens_reported": 690,
+        "quality_percent": 0.0,
+        "elapsed_seconds": 11.624619199999984,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 2.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "gsm8k:train:700",
+            "prediction": "30",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:5753",
+            "prediction": "15",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:3146",
+            "prediction": "16",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:4793",
+            "prediction": "28",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:2386",
+            "prediction": "21",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:607",
+            "prediction": "250000",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:5574",
+            "prediction": "75",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:6101",
+            "prediction": "0",
+            "score": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 5,
+      "state": "COMPLETE",
+      "params": {
+        "root": "decomposed",
+        "root::decomposed.a:plan": "plan-brief",
+        "root::decomposed.a:solve": "solve-reasoned"
+      },
+      "objective": 37.5,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 16,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 8,
+        "cache_or_unreported_usage_calls": 8,
+        "prompt_tokens_reported": 2619,
+        "completion_tokens_reported": 459,
+        "quality_percent": 37.5,
+        "elapsed_seconds": 8.228662099999951,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 2.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "gsm8k:train:700",
+            "prediction": "300",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:5753",
+            "prediction": "15",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:3146",
+            "prediction": "22",
+            "score": 1.0
+          },
+          {
+            "example_id": "gsm8k:train:4793",
+            "prediction": "40",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:2386",
+            "prediction": "16",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:607",
+            "prediction": "375000",
+            "score": 1.0
+          },
+          {
+            "example_id": "gsm8k:train:5574",
+            "prediction": "150",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:6101",
+            "prediction": "6",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 6,
+      "state": "COMPLETE",
+      "params": {
+        "root": "reviewed",
+        "root::reviewed.a:draft": "draft-reasoned",
+        "root::reviewed.a:critic": "critic-reasoned",
+        "root::reviewed.a:correct": "correct-reasoned"
+      },
+      "objective": 50.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 24,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 24,
+        "cache_or_unreported_usage_calls": 0,
+        "prompt_tokens_reported": 7174,
+        "completion_tokens_reported": 1777,
+        "quality_percent": 50.0,
+        "elapsed_seconds": 23.842215399999986,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 3.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "gsm8k:train:700",
+            "prediction": "150",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:5753",
+            "prediction": "10",
+            "score": 1.0
+          },
+          {
+            "example_id": "gsm8k:train:3146",
+            "prediction": "22",
+            "score": 1.0
+          },
+          {
+            "example_id": "gsm8k:train:4793",
+            "prediction": "32",
+            "score": 1.0
+          },
+          {
+            "example_id": "gsm8k:train:2386",
+            "prediction": "23",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:607",
+            "prediction": "500000",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:5574",
+            "prediction": "42",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:6101",
+            "prediction": "6",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 7,
+      "state": "COMPLETE",
+      "params": {
+        "root": "reviewed",
+        "root::reviewed.a:draft": "draft-reasoned",
+        "root::reviewed.a:critic": "critic-reasoned",
+        "root::reviewed.a:correct": "correct-reasoned"
+      },
+      "objective": 50.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 24,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 24,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 50.0,
+        "elapsed_seconds": 3.7703725000000077,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 3.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "gsm8k:train:700",
+            "prediction": "150",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:5753",
+            "prediction": "10",
+            "score": 1.0
+          },
+          {
+            "example_id": "gsm8k:train:3146",
+            "prediction": "22",
+            "score": 1.0
+          },
+          {
+            "example_id": "gsm8k:train:4793",
+            "prediction": "32",
+            "score": 1.0
+          },
+          {
+            "example_id": "gsm8k:train:2386",
+            "prediction": "23",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:607",
+            "prediction": "500000",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:5574",
+            "prediction": "42",
+            "score": 0.0
+          },
+          {
+            "example_id": "gsm8k:train:6101",
+            "prediction": "6",
+            "score": 1.0
+          }
+        ]
+      }
+    }
+  ],
+  "selection_seconds": 83.68761610000001,
+  "selection_metric_calls": 64,
+  "metric_call_limit": 64,
+  "best_params": {
+    "root": "reviewed",
+    "root::reviewed.a:draft": "draft-reasoned",
+    "root::reviewed.a:critic": "critic-reasoned",
+    "root::reviewed.a:correct": "correct-reasoned"
+  },
+  "best_selection_objective": 50.0,
+  "heldout_references": {
+    "direct": {
+      "logical_lm_calls": 16,
+      "failed_logical_lm_calls": 1,
+      "successful_calls_with_usage": 15,
+      "cache_or_unreported_usage_calls": 0,
+      "prompt_tokens_reported": 3647,
+      "completion_tokens_reported": 176,
+      "quality_percent": 18.75,
+      "elapsed_seconds": 7.934431200000063,
+      "metric_calls": 15,
+      "mean_logical_lm_calls": 1.0,
+      "prediction_failures": 1,
+      "rows": [
+        {
+          "example_id": "gsm8k:test:364",
+          "prediction": "48",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:1212",
+          "prediction": "150",
+          "score": 1.0
+        },
+        {
+          "example_id": "gsm8k:test:367",
+          "prediction": "27",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:937",
+          "prediction": "249",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:1075",
+          "prediction": null,
+          "score": 0.0,
+          "error": "No parsed answer; native evaluation assigned failure_score=0"
+        },
+        {
+          "example_id": "gsm8k:test:430",
+          "prediction": "124",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:613",
+          "prediction": "90000",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:45",
+          "prediction": "94",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:236",
+          "prediction": "31",
+          "score": 1.0
+        },
+        {
+          "example_id": "gsm8k:test:1166",
+          "prediction": "2250",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:610",
+          "prediction": "1186",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:791",
+          "prediction": "189",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:1078",
+          "prediction": "12",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:1119",
+          "prediction": "18",
+          "score": 1.0
+        },
+        {
+          "example_id": "gsm8k:test:1229",
+          "prediction": "12",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:462",
+          "prediction": "46",
+          "score": 0.0
+        }
+      ]
+    },
+    "decomposed": {
+      "logical_lm_calls": 32,
+      "failed_logical_lm_calls": 4,
+      "successful_calls_with_usage": 28,
+      "cache_or_unreported_usage_calls": 0,
+      "prompt_tokens_reported": 7495,
+      "completion_tokens_reported": 1047,
+      "quality_percent": 18.75,
+      "elapsed_seconds": 25.47472640000001,
+      "metric_calls": 12,
+      "mean_logical_lm_calls": 2.0,
+      "prediction_failures": 4,
+      "rows": [
+        {
+          "example_id": "gsm8k:test:364",
+          "prediction": "54",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:1212",
+          "prediction": null,
+          "score": 0.0,
+          "error": "No parsed answer; native evaluation assigned failure_score=0"
+        },
+        {
+          "example_id": "gsm8k:test:367",
+          "prediction": "11",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:937",
+          "prediction": null,
+          "score": 0.0,
+          "error": "No parsed answer; native evaluation assigned failure_score=0"
+        },
+        {
+          "example_id": "gsm8k:test:1075",
+          "prediction": "80",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:430",
+          "prediction": "98.0",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:613",
+          "prediction": "93000",
+          "score": 1.0
+        },
+        {
+          "example_id": "gsm8k:test:45",
+          "prediction": null,
+          "score": 0.0,
+          "error": "No parsed answer; native evaluation assigned failure_score=0"
+        },
+        {
+          "example_id": "gsm8k:test:236",
+          "prediction": "30",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:1166",
+          "prediction": "10500",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:610",
+          "prediction": null,
+          "score": 0.0,
+          "error": "No parsed answer; native evaluation assigned failure_score=0"
+        },
+        {
+          "example_id": "gsm8k:test:791",
+          "prediction": "90",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:1078",
+          "prediction": "8",
+          "score": 1.0
+        },
+        {
+          "example_id": "gsm8k:test:1119",
+          "prediction": "20",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:1229",
+          "prediction": "8",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:462",
+          "prediction": "71",
+          "score": 1.0
+        }
+      ]
+    },
+    "reviewed": {
+      "logical_lm_calls": 48,
+      "failed_logical_lm_calls": 0,
+      "successful_calls_with_usage": 48,
+      "cache_or_unreported_usage_calls": 0,
+      "prompt_tokens_reported": 17161,
+      "completion_tokens_reported": 3343,
+      "quality_percent": 25.0,
+      "elapsed_seconds": 48.32531030000007,
+      "metric_calls": 16,
+      "mean_logical_lm_calls": 3.0,
+      "prediction_failures": 0,
+      "rows": [
+        {
+          "example_id": "gsm8k:test:364",
+          "prediction": "16",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:1212",
+          "prediction": "165",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:367",
+          "prediction": "18",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:937",
+          "prediction": "195",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:1075",
+          "prediction": "15.0",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:430",
+          "prediction": "128.00",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:613",
+          "prediction": "93000",
+          "score": 1.0
+        },
+        {
+          "example_id": "gsm8k:test:45",
+          "prediction": "88",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:236",
+          "prediction": "125",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:1166",
+          "prediction": "10000",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:610",
+          "prediction": "65760",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:791",
+          "prediction": "100",
+          "score": 1.0
+        },
+        {
+          "example_id": "gsm8k:test:1078",
+          "prediction": "20",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:1119",
+          "prediction": "24",
+          "score": 0.0
+        },
+        {
+          "example_id": "gsm8k:test:1229",
+          "prediction": "36",
+          "score": 1.0
+        },
+        {
+          "example_id": "gsm8k:test:462",
+          "prediction": "71",
+          "score": 1.0
+        }
+      ]
+    }
+  },
+  "heldout_selected": {
+    "logical_lm_calls": 48,
+    "failed_logical_lm_calls": 0,
+    "successful_calls_with_usage": 48,
+    "cache_or_unreported_usage_calls": 0,
+    "prompt_tokens_reported": 14893,
+    "completion_tokens_reported": 3340,
+    "quality_percent": 18.75,
+    "elapsed_seconds": 46.72403710000003,
+    "metric_calls": 16,
+    "mean_logical_lm_calls": 3.0,
+    "prediction_failures": 0,
+    "rows": [
+      {
+        "example_id": "gsm8k:test:364",
+        "prediction": "44",
+        "score": 0.0
+      },
+      {
+        "example_id": "gsm8k:test:1212",
+        "prediction": "270",
+        "score": 0.0
+      },
+      {
+        "example_id": "gsm8k:test:367",
+        "prediction": "1",
+        "score": 0.0
+      },
+      {
+        "example_id": "gsm8k:test:937",
+        "prediction": "147",
+        "score": 0.0
+      },
+      {
+        "example_id": "gsm8k:test:1075",
+        "prediction": "8",
+        "score": 0.0
+      },
+      {
+        "example_id": "gsm8k:test:430",
+        "prediction": "128",
+        "score": 0.0
+      },
+      {
+        "example_id": "gsm8k:test:613",
+        "prediction": "9900",
+        "score": 0.0
+      },
+      {
+        "example_id": "gsm8k:test:45",
+        "prediction": "96",
+        "score": 0.0
+      },
+      {
+        "example_id": "gsm8k:test:236",
+        "prediction": "50",
+        "score": 0.0
+      },
+      {
+        "example_id": "gsm8k:test:1166",
+        "prediction": "2430",
+        "score": 0.0
+      },
+      {
+        "example_id": "gsm8k:test:610",
+        "prediction": "6280",
+        "score": 0.0
+      },
+      {
+        "example_id": "gsm8k:test:791",
+        "prediction": "150",
+        "score": 0.0
+      },
+      {
+        "example_id": "gsm8k:test:1078",
+        "prediction": "8",
+        "score": 1.0
+      },
+      {
+        "example_id": "gsm8k:test:1119",
+        "prediction": "20",
+        "score": 0.0
+      },
+      {
+        "example_id": "gsm8k:test:1229",
+        "prediction": "36",
+        "score": 1.0
+      },
+      {
+        "example_id": "gsm8k:test:462",
+        "prediction": "71",
+        "score": 1.0
+      }
+    ]
+  },
+  "replay_materialized_without_calls": true,
+  "replay_topology_matches": true,
+  "replay_verified": true,
+  "heldout_metric_calls": 59,
+  "heldout_delta_vs_direct": 0.0
+}

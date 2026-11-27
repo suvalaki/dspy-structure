@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=77.0.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dspy-structure-cookbook-squad"
+version = "0.1.0"
+description = "Standalone squad recipe using DSPy Structure as a library"
+requires-python = ">=3.12,<3.14"
+dependencies = ["dspy-structure==0.1.0", "dspy-structure-cookbook[local]==0.1.0"]
+
+[project.scripts]
+dspy-cookbook-squad = "dspy_structure_cookbook_squad.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

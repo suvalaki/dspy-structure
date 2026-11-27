@@ -1,0 +1,93 @@
+"""Small explicit configuration helpers for the native DSPy OpenRouter route."""
+
+import json
+import os
+import re
+import urllib.request
+from contextlib import contextmanager
+from pathlib import Path
+
+import dspy
+from dotenv import dotenv_values
+
+OPENROUTER_BASE = "https://openrouter.ai/api/v1"
+DECISION_MODEL = "openai/gpt-4.1-mini"
+HF_REPOSITORY = "Qwen/Qwen2.5-3B-Instruct-GGUF"
+HF_REVISION = "7dabda4d13d513e3e842b20f0d435c732f172cbe"
+HF_MODEL_SHA256 = "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d"
+TASK_MODEL = "hf.co/Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M"
+
+
+@contextmanager
+def ollama_capability_origin(origin: str):
+    """Align native LiteLLM model-info probes with the explicit task endpoint.
+
+    DSPy 3.5's LiteLLM capability lookup does not forward LM.api_base. For an
+    unknown Hugging Face tag, LiteLLM instead reads its standard OLLAMA_API_BASE
+    setting. Scope that noncredential setting to this sequential CLI run and
+    restore it on exit. No key is copied into process settings.
+    """
+    previous = os.environ.get("OLLAMA_API_BASE")
+    os.environ["OLLAMA_API_BASE"] = origin
+    try:
+        yield
+    finally:
+        if previous is None:
+            os.environ.pop("OLLAMA_API_BASE", None)
+        else:
+            os.environ["OLLAMA_API_BASE"] = previous
+
+
+def verify_task_model(origin: str) -> str:
+    """Require the exact GGUF blob from the pinned Hugging Face revision.
+
+    Ollama's tag/manifest digest alone does not establish the underlying model
+    file. The expected SHA256 is Hugging Face's LFS content identifier for
+    qwen2.5-3b-instruct-q4_k_m.gguf at HF_REVISION (2,104,932,768 bytes).
+    """
+    request = urllib.request.Request(
+        origin.rstrip("/") + "/api/show",
+        data=json.dumps({"model": TASK_MODEL}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        modelfile = json.load(response).get("modelfile", "")
+    match = re.search(r"(?m)^FROM .*sha256[:-]([a-f0-9]{64})\s*$", modelfile)
+    if match is None or match.group(1) != HF_MODEL_SHA256:
+        raise ValueError("Installed task model does not match the pinned Hugging Face GGUF SHA256")
+    return match.group(1)
+
+
+def load_key(env_file: Path) -> str:
+    """Read the explicitly selected dotenv file, falling back to process settings.
+
+    This neither changes os.environ nor exposes a key in CLI arguments, reports
+    or exceptions. No parent-directory search or import-time loading occurs.
+    """
+    values = dotenv_values(env_file, interpolate=False) if env_file.is_file() else {}
+    key = values.get("OPENAI_API_KEY") or os.environ.get("OPENAI_API_KEY")
+    if not isinstance(key, str) or not key.strip():
+        raise ValueError("Set OPENAI_API_KEY to an OpenRouter key in --env-file or the process environment")
+    return key.strip()
+
+
+def decision_lm(key: str, *, model: str = DECISION_MODEL, callbacks=()) -> dspy.LM:
+    """Use native LM15's OpenAI-compatible route at the fixed OpenRouter origin.
+
+    The leading openai/ selects DSPy's transport; the remaining model slug is
+    sent to OpenRouter. The task model receives only a local Ollama placeholder
+    credential, never this key. Selector responses are not cached for this study.
+    """
+    return dspy.LM(
+        f"openai/{model}",
+        model_type="chat",
+        engine="lm15",
+        api_base=OPENROUTER_BASE,
+        api_key=key,
+        temperature=0,
+        max_tokens=384,
+        num_retries=0,
+        timeout=90,
+        cache=False,
+        callbacks=list(callbacks),
+    )

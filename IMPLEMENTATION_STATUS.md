@@ -1,5 +1,199 @@
 # Implementation evidence and acceptance report
 
+## 2026-11-27: dependent recipe libraries and live OpenRouter decisions
+
+Added independently buildable shared support plus six cookbook projects under
+`cookbook/`, each with its own pyproject, installed module and console entry
+point. Recipes depend on the core/shared libraries through a single locked uv
+workspace; root core runtime dependencies and all core source files are unchanged.
+The first five portfolios/data/runner were moved into real packages, with legacy
+`examples.cookbook.*` command wrappers. Exact old sources, dependency files,
+environment and ten original report hashes are preserved under
+`evidence/cookbook/source-snapshot`. Git attributes preserve content-addressed
+historical bytes across Windows/Linux line endings; normal code rules remain.
+
+All eight wheels (core/shared/six recipes) built and target-installed. Every
+original task's installed module, console and all three reference graphs work
+outside the checkout. The current decision wheel was rebuilt after the final
+configuration fix; its installed provider/runner source hashes match the current
+files. Its actual module/console also run outside the checkout under guards
+forbidding dotenv reads and network. See `package-smoke.json` and
+`wheel-smoke.json` under `evidence/cookbook`.
+
+The user clarified structural selection around fixed Hugging Face model weights.
+The new BoolQ project serves official
+`Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M` through local Docker Ollama. Its underlying
+GGUF SHA256 is verified against pinned HF revision
+`7dabda4d13d513e3e842b20f0d435c732f172cbe`; metadata records both blob and Ollama
+manifest digests. An independent native DSPy LM15 OpenAI-compatible client uses
+the supplied OpenRouter key for `openai/gpt-4.1-mini`. A real rich-Choice provider
+spike established parsed probability evidence before structural optimization.
+Its illustrative input figures are explicitly not quality evidence.
+
+The existing DecisionSampler is supplied unchanged to a native Optuna study via
+the shared runner's optional sampler argument. Native Optuna still owns trial
+lifecycle and suggestions. Middleware supplies task/objective/label semantics,
+bounded public selection demonstrations, exact eligible strategy mechanics,
+current native structure/selections, descriptions/bounded source and compact
+completed-trial history. A no-history ablation retains the other enrichment.
+No held-out examples/scores enter selector context, no factories are probed and
+no hidden metrics/providers run in enrichment. The task LM never receives gold.
+Reports retain actual normalized distributions, sampled IDs and final contexts.
+
+Two pinned-upstream configuration issues were resolved without changing the
+core library or model client. DSPy's LiteLLM capability lookup omits LM.api_base,
+so unknown HF tags initially probed inactive port 11434. A read-only stack sample
+identified that path; the incomplete control attempt was stopped and archived
+under ignored `.cookbook-cache/capability-origin-spike`, before held-out or
+semantic sampling. The application now scopes the standard OLLAMA_API_BASE to
+its explicit origin. Actual native-import checking then exposed LiteLLM DEV's
+automatic dotenv discovery. Scoping standard LITELLM_MODE=PRODUCTION keeps key
+loading explicit. Both settings restore on success/errors; neither copies the
+key to environment. Fresh-process tests use synthetic dotenv data plus a DEV
+sensitivity control, and a real capability spike proves unchanged credentials
+and restored environment. No installed upstream code was modified.
+
+The first completed four-policy comparison is retained with exact measured
+sources/hashes under `evidence/cookbook-decision/pre-env-isolation`. The final
+guarded verification reused the same fixed portfolio/model/rows/budget/objective;
+it is not independent statistical replication or held-out tuning. Both completed
+comparisons selected direct programs at **75% held-out accuracy** with no gain
+over direct. Final evidence comprises **32 trials, 256 selection metric calls,
+256 separate held-out metric calls and 920 logical task calls**, including cache
+hits. Full-context sampling made **10 selector invocations**, no-history **9**;
+all four replays passed and selector counts stayed unchanged during assessment
+and reconstruction. Final selector estimate: **US$0.0196604** from reported tokens
+and catalog rates. Both completed comparisons plus compatibility spike total
+approximately **US$0.039458**, excluding unreported usage/fees, not an invoice.
+
+Actual nested traces demonstrate weighted selection of a lower-probability
+alternative and how zero probability prevents exploration. After a 62.5%
+reviewed-program selection score, full-context root probability for reviewed
+fell from 20% to 5%; no training or numerical policy update was introduced.
+These traces do not establish causal attribution or a general history advantage.
+The new guide documents all outcomes, setup corrections, cache dependence,
+generative calibration/stochasticity, small-sample limits and separate costs.
+
+Added **115 decision-context/runtime cases**, plus eight package/shared-runner
+regressions beyond the previous 911-test cookbook suite. Full **1,034-test suites
+pass on Python 3.12.14 and 3.13.18**, with legacy warnings as errors on both and
+ResourceWarning as an error on 3.13. Core coverage remains
+**1887/1918 statements = 98.3837%; 798/826 branches = 96.6102%**, with unchanged
+coverage rules/floors. All 24 public exports/102 parameters, both 275-check
+doctest builds, Ruff (123 files), scoped ty and original canonical CLI checks
+pass. Strict HTML succeeds on both interpreters, including the new live-results
+page and downloads; all eight applicable pre-commit hooks and Git whitespace
+checks pass. No test/coverage/lint exclusion or threshold was loosened.
+
+The final audit validates all row scores, matching protocols/budgets, captured
+selection-only context, completed history, actual probability/draw/parameter
+correspondence, source hashes and selector-free assessment/replay. Artifact
+inspection confirms the supplied key is absent from repository artifacts and
+the .env remains ignored. No commit, push, public deployment or remote CI run
+is claimed for this follow-up.
+
+| Follow-up gate | Result | Authoritative evidence |
+|---|---|---|
+| R01 dependent libraries | PASS | Seven project manifests plus core; `evidence/cookbook/package-smoke.json` and `wheel-smoke.json`: wheel builds/install, outside-CWD modules/consoles/reference materialization and current installed source hashes |
+| R02 fixed task/separate selector | PASS | Pinned HF blob/manifest in new environment record, actual native OpenRouter provider spike, guarded capability spike and credential/artifact checks |
+| R03 middleware context | PASS | TaskContext/CompactHistory implementations, 115 focused regressions, actual captured contexts and selection-only audit against real sampled rows |
+| R04 actual sampler | PASS | Native study injection, per-trial real probability distributions and draws matched to active params; unchanged selector counts during held-out/replay |
+| R05 measurements/ablation | PASS | Four final complete matched reports, CSV and acceptance-audit.json; earlier completed comparison/source retained, no quality advantage asserted |
+| R06 quality/preservation/docs | PASS | Both 1,034-test suites/coverage gates, both 275-check doctest and strict HTML builds, API/canonical CLI/Ruff/ty/pre-commit checks and original-byte historical evidence |
+
+## 2026-11-27: real-data structural optimization cookbook
+
+User-authorized cookbook work adds five real Hugging Face tasks: SST-2, AG News,
+BoolQ, GSM8K and SQuAD. Each has direct/decomposed/reviewed roots and registered
+lower-level alternatives, using native predictors, TypedModule contracts and
+isolated registries. No core optimizer code changed. Optional pinned datasets
+and LiteLLM dependencies support the explicitly invoked local runner; imports,
+materialization, documentation tests and the normal test suite remain offline.
+
+Data loading pins repository revisions, records exact seeded split/row identities
+and content hashes, excludes gold from model inputs, deduplicates inputs across
+partitions and additionally separates SQuAD contexts. Selection uses eight rows,
+eight native Optuna trials (including three reference configurations) and a
+64-metric-call cap. Sixteen held-out rows assess each fixed reference and the
+selected program only after selection. Test scores never choose another winner.
+Failed predictions retain zero scores; replay checks fresh materialization
+without model calls and matching native module topology.
+
+The local GPU container is separately named dspy-cookbook-ollama and bound to
+127.0.0.1:11435, preserving the existing service. It uses the existing Ollama
+model volume, RTX 2070 SUPER (8 GB), pinned image digest, Ollama 0.40.18 and
+downloaded qwen2.5:3b. Environment/model/source fingerprints are retained in
+`evidence/cookbook/environment.json`. No cloud or paid provider was invoked.
+
+An initial native LM15/OpenAI-compatible run exceeded the intended generation
+bound and later stopped with service exit 255 (not flagged as OOM). Its reports
+were archived under ignored `.cookbook-cache/interrupted-lm15` and excluded from
+the final comparison. The corrected standard DSPy LiteLLM `ollama_chat` route
+was verified with a real 32-token bound check (`token-bound-spike.json`). Final
+protocol: temperature 0, seed 7, 256 output tokens, 4096 context, no HTTP retries,
+120-second timeout and native JSONAdapter. These conditions were frozen before
+the final experiments; no held-out prompt/portfolio tuning was performed.
+
+All **ten final runs are complete**, covering both TPE and Random for all five
+tasks: **80 trials, 640 selection metric calls, 628 held-out metric calls and
+2,416 logical LM calls** (including cache hits). Twelve held-out predictions
+failed before a metric could run and retained zero scores. All ten selected
+architectures passed fresh, model-free reconstruction and native-topology checks.
+Raw trial/row reports, generated comparison/strategy CSVs, logs and the completed
+protocol/budget/score/source audit are under `evidence/cookbook`.
+
+Neither policy improved held-out quality over the direct baseline in this
+one-seed, 8-selection/16-held-out demonstration. Fixed references did sometimes
+help: BoolQ evidence-first accuracy rose from 62.5% to 75%, while GSM8K's fixed
+reviewed reference rose from 18.75% to 25%. These are diagnostic assessments,
+not retrospectively selected winners. GSM8K search raised development quality
+from 0% to 50% (TPE) or 37.5% (Random), but both selected programs scored 18.75%
+held-out while requiring three or two calls instead of one. Other tasks selected
+the direct program. Direct was enqueued first, so tie retention is not a learned
+cost preference. See `docs/cookbook/results.rst` for the complete interpretation,
+fixed-reference comparisons, token-repeat/truncation failures, cache effects,
+correlated strategies and small-sample/pretraining limits. No positive research
+claim, cold-run speed advantage or held-out retuning is asserted.
+
+Added **144 offline regression cases**: pinned data conversion/metrics, split
+isolation, native DummyLM dataflow for all architectures, independent child
+choices, native Random/TPE runner integration, budget/phase accounting, failure
+checkpoints, local model guard, cache/call reporting and summary completeness.
+Full suites pass **911 tests on Python 3.12.14 and 3.13.18**; legacy warnings are
+errors on both, and ResourceWarning is an error on 3.13. Coverage passes at
+**1887/1918 statements = 98.3837% and 798/826 branches = 96.6102%**, with unchanged
+rules/exclusions; every substantive source module remains above its 85% floor.
+Ruff lint/format, scoped ty and all 24 public exports/102 documented parameters
+pass. Strict Sphinx HTML and **275 executable documentation checks pass on both
+interpreters**. All applicable pre-commit hooks and Git whitespace checks pass.
+All six original canonical CLIs also pass without legacy API use. CI already
+runs the expanded offline suites and strict docs; it never invokes live cookbook
+inference. Current cookbook work has not been committed/pushed or run in remote CI.
+
+The final file-integrity check found a null-filled status file and copied
+pre-commit transcript. Restored the status from the verified temporary-index
+snapshot and transcript from completed hook output, then checked text integrity
+and refreshed the acceptance record. No source or measurement report was affected.
+
+### Cookbook acceptance audit
+
+| Gate | Result | Inspected authoritative evidence |
+|---|---|---|
+| C01 data | PASS | Five pinned repositories in `examples/cookbook/data.py`; each report's split/row identities and hashes; 79 conversion/metric/isolation regressions |
+| C02 hierarchies | PASS | Five recipe modules, three root alternatives each, registered child portfolios, 34 native DummyLM classification/reasoning regressions and executable reference maps |
+| C03 native local optimization | PASS | `examples/cookbook/run.py`, downloaded local model digest/container/GPU metadata, real token-bound spike, actual native Random/TPE trial logs and budget integration tests |
+| C04 measurements | PASS | Ten complete reports, `comparison.csv`, `strategies.csv` and `acceptance-audit.json`; audited all per-row scores, failures, matching protocols, data separation, budgets and replay flags |
+| C05 cookbook | PASS | Setup/API overview, five task guides, methodology and measured-results page; strict HTML includes downloadable raw reports and tables |
+| C06 quality/evidence | PASS | Both 911-test suites, unchanged coverage gates, both 275-check doctest builds, strict HTML, public API checks, canonical examples, Ruff, ty, pre-commit and final whitespace/integrity audit |
+
+Reproduction commands are in `docs/cookbook/index.rst`; they use a fresh output
+directory and explicitly opt into local inference. Tables regenerate with
+`python -m examples.cookbook.summarize`. Optional call-penalty scoring is tested
+and documented but no nonzero-penalty live experiment is claimed. The cookbook
+uses native modules and existing structural APIs throughout; deferred optimizer
+features, mutation, prompt training and custom execution/search engines remain
+outside scope.
+
 ## 2026-11-27: scoped setup helpers alongside configure
 
 Added `constructor_defaults` and `registry_scope` using standard context managers
@@ -563,7 +757,7 @@ Copied exact Ruff selection, ignores, formatting, Python 3.10 Ruff target and ap
 | G08 scoring | PASS | `test_scoring.py`, integrated custom scorer cases: exact native Evaluate percentage parity, optional trace forwarding, finite scalar/JSON observations, common reservation contract. |
 | G09 budgets | PASS | `test_budget.py`, `test_optimizer.py`: all modes, atomic concurrency, exceptions, reserve/release, swallowed breaches, unfunded semantic request bypass, no-valid-trial errors and bounded zero-call attempts. |
 | G10 reconstruction/deployment | PASS | `test_persistence.py`, `test_resume.py`: actual current winner state, strict FixedTrial replay, native trusted save/load, search-free fresh-process inference and subsequent BootstrapFewShot. |
-| G11 docs/examples | PASS | README, Sphinx reference/guides and migration map; strict HTML, 268 executable documentation checks, 24 exports/102 parameters and all six canonical CLI examples on both interpreters. |
+| G11 docs/examples | PASS | README, Sphinx reference/guides, migration map and five-task real-data cookbook; strict HTML, 275 executable documentation checks, 24 exports/102 parameters and all six original canonical CLI examples on both interpreters. |
 | G12 benchmark | PASS | [raw JSON](evidence/benchmark.json), [CSV](evidence/benchmark.csv): 11 exhaustive architectures, Random/TPE/group TPE and four uniform semantic mock ablations, two seeds, equal budgets and per-trial measurements. |
 | G13 final review | PASS | Independent source/spec review, fixes below; no deferred subsystem, custom execution engine, duplicate search lifecycle or production fake provider evidence. |
 | G14 engineering quality | PASS | [pytest/JUnit](evidence/pytest.xml), [terminal result](evidence/pytest.txt), [coverage JSON](evidence/coverage.json), [separate threshold report](evidence/coverage-gate.json), [3.13 report](evidence/coverage-gate-python313.json), [Ruff](evidence/ruff-check.txt), [format](evidence/ruff-format.txt), [ty](evidence/ty-check.txt), [pre-commit](evidence/pre-commit.txt). |
@@ -603,7 +797,7 @@ The benchmark actually executed 14 runs × 20 trials = **280 search evaluations*
 - Current-run budgets on resume, first winner on ties, native trial caps, historical reconstruction and caller-provided revision responsibilities follow SPEC. Actual evaluated current winner state is retained; no program-wide compiled flag is added.
 - Tests isolate native DSPy settings and fresh memory-only caches, close LMs and explicitly remove/dispose native SQLite sessions/engines. Python 3.13 exposed resource warnings; cleanup fixes were verified with `-W error::ResourceWarning` without warning filters.
 
-## Environment notes, limits and unexecuted work
+## Original v1 environment notes, limits and unexecuted work (historical)
 
 Windows `python` initially resolved to an unavailable Store shim and uv was absent. Created `.venv` with the bundled runtime. Sandbox cache permissions, setuptools' brace-containing redirected paths, Git shared-memory startup and Python version-link creation required approved command execution. Clean locked installation succeeded; a second interpreter was installed only inside `.python` with no registry/bin changes.
 

@@ -1,0 +1,60 @@
+{
+  "isolated_validation_environment": ".cookbook-cache/package-validation-venv",
+  "results": [
+    {
+      "task": "sst2",
+      "outside_repository_cwd": true,
+      "uv_project_module_list": true,
+      "console_list": true,
+      "materialized_predictor_counts": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "task": "ag_news",
+      "outside_repository_cwd": true,
+      "uv_project_module_list": true,
+      "console_list": true,
+      "materialized_predictor_counts": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "task": "boolq",
+      "outside_repository_cwd": true,
+      "uv_project_module_list": true,
+      "console_list": true,
+      "materialized_predictor_counts": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "task": "gsm8k",
+      "outside_repository_cwd": true,
+      "uv_project_module_list": true,
+      "console_list": true,
+      "materialized_predictor_counts": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "task": "squad",
+      "outside_repository_cwd": true,
+      "uv_project_module_list": true,
+      "console_list": true,
+      "materialized_predictor_counts": [
+        1,
+        2,
+        3
+      ]
+    }
+  ]
+}

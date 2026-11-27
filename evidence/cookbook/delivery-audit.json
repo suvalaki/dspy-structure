@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "cookbook_html_pages": [
+    "docs\\_build\\html\\cookbook\\index.html",
+    "docs\\_build\\html\\cookbook\\sst2.html",
+    "docs\\_build\\html\\cookbook\\ag_news.html",
+    "docs\\_build\\html\\cookbook\\boolq.html",
+    "docs\\_build\\html\\cookbook\\gsm8k.html",
+    "docs\\_build\\html\\cookbook\\squad.html",
+    "docs\\_build\\html\\cookbook\\methodology.html",
+    "docs\\_build\\html\\cookbook\\results.html"
+  ],
+  "local_anchor_targets_verified": true,
+  "all_ten_downloaded_reports_match": true,
+  "source_fingerprints_match": true,
+  "text_files_checked_without_nuls": 207,
+  "pre_commit_hooks_passed": 8,
+  "real_git_index_unchanged": true
+}

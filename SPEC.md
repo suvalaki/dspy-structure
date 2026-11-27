@@ -2,6 +2,31 @@
 
 Version: 1.0 | Status: implementation baseline | Working package: `dspy_structure`
 
+**2026-11-27 user amendment — dependent recipe libraries and live decisions:**
+each cookbook recipe has its own buildable pyproject and depends on the core and
+shared application library through a locked uv workspace. Add an OpenRouter
+decision LM as the existing DecisionSampler for native Optuna structural search
+around fixed Hugging Face task-model weights. Reuse the shared scorer, budgets,
+native modules, trial lifecycle and replay. Enrich bounded context with task and
+objective semantics, eligible strategies, active structure, completed empirical
+history and explicitly disclosed public selection demonstrations. Task-LM inputs
+still exclude gold; no held-out content may enter selector context. Keep keys
+outside arguments/reports/source and only load an explicitly chosen dotenv file
+for opt-in live decision runs. Record actual native probabilities, draws, phase
+counts and separate task/decision usage. Compare matching native sampler controls
+and a no-history ablation without promising positive quality gains. Preserve
+historical measured source snapshots and reports during project migration.
+
+**2026-11-27 user amendment — real-data cookbook:** add at least five application
+recipes with pinned public Hugging Face/DSPy datasets, direct and multiple
+hierarchical strategies, explicitly registered nested alternatives, and bounded
+local Docker Ollama experiments. Keep data conversion, portfolios and reporting
+outside the core package. Reuse native DSPy prediction/evaluation and native
+Optuna search. Gold is never an input; final held-out assessment cannot influence
+selection. Retain real quality/call/failure/provenance/replay evidence and document
+negative results and reproducibility limits. Local downloads/inference are
+explicitly authorized; deferred core subsystems remain deferred.
+
 **2026-11-27 user amendment — setup with blocks:** add context-variable-backed
 `constructor_defaults(init_args=None, init_kwargs=None)` and
 `registry_scope(registry=None)` context managers. Constructor defaults apply only

@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "capability_origin": "http://127.0.0.1:11435",
+  "seconds": 5.10069250000015,
+  "response_format_supported": true,
+  "standard_settings": [
+    "OLLAMA_API_BASE",
+    "LITELLM_MODE=PRODUCTION"
+  ],
+  "environment_restored": true,
+  "key_environment_unchanged": true
+}

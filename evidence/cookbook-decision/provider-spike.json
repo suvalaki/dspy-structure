@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "route": "OpenRouter via native DSPy LM15 OpenAI-compatible transport",
+  "decision_model": "openai/gpt-4.1-mini",
+  "probabilities": {
+    "direct": 0.75,
+    "decomposed": 0.25
+  },
+  "usage": {
+    "prompt_tokens": 477,
+    "completion_tokens": 47,
+    "total_tokens": 524,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_creation_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0
+    }
+  },
+  "context_kind": "Synthetic illustrative two-candidate context; supplied validation percentages are transport-test inputs, not measured cookbook scores."
+}

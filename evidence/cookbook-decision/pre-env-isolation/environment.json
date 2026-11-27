@@ -1,0 +1,99 @@
+{
+  "recorded_at_utc": "2026-11-27T10:11:07.805858+00:00",
+  "task": {
+    "origin": "http://127.0.0.1:11435",
+    "server_version": "0.40.18",
+    "model": {
+      "name": "hf.co/Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M",
+      "model": "hf.co/Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M",
+      "modified_at": "2026-11-27T10:00:48.299297893Z",
+      "size": 2104942352,
+      "digest": "ac7a4ce73f841b0580ede1504e9fdee730dc4edc0b68e75f50611d7b36d6427b",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "3.4B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 32768,
+        "embedding_length": 2048,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "completion",
+        "tools",
+        "insert"
+      ]
+    },
+    "huggingface_model_sha256": "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d",
+    "python": "3.12.14",
+    "dspy": "3.5.0",
+    "optuna": "5.1.0",
+    "huggingface_repository": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+    "huggingface_revision": "7dabda4d13d513e3e842b20f0d435c732f172cbe",
+    "generation": {
+      "temperature": 0,
+      "seed": 7,
+      "max_tokens": 256,
+      "num_ctx": 4096,
+      "engine": "litellm",
+      "provider": "ollama_chat",
+      "num_retries": 0,
+      "adapter": "JSONAdapter",
+      "capability_api_base": "http://127.0.0.1:11435"
+    }
+  },
+  "decision_model_catalog": {
+    "id": "openai/gpt-4.1-mini",
+    "pricing": {
+      "prompt": "0.0000004",
+      "completion": "0.0000016",
+      "web_search": "0.01",
+      "input_cache_read": "0.0000001"
+    },
+    "context_length": 1047576,
+    "supported_parameters": [
+      "max_completion_tokens",
+      "max_tokens",
+      "response_format",
+      "seed",
+      "structured_outputs",
+      "temperature",
+      "tool_choice",
+      "tools",
+      "top_p"
+    ]
+  },
+  "decision_generation": {
+    "engine": "lm15",
+    "api_base": "https://openrouter.ai/api/v1",
+    "temperature": 0,
+    "max_tokens": 384,
+    "num_retries": 0,
+    "timeout_seconds": 90,
+    "cache": false,
+    "adapter": "native JSONAdapter and rich Choice"
+  },
+  "versions": {
+    "dspy": "3.5.0",
+    "optuna": "5.1.0",
+    "litellm": "1.111.0",
+    "datasets": "5.2.0",
+    "python-dotenv": "1.2.4"
+  },
+  "source_sha256_lf": {
+    "__init__.py": "a1da0b524579e2327c5ec18becbd47662a2101310d310e4391cbf0a811c96946",
+    "__main__.py": "7856ab5bb61f45319a2c77b42878ff97c6cb89d156a8ead38e97c22e05df8eb6",
+    "context.py": "c27c1ed54fe1100280ef95256cf4012f6dc39ba00c22dda0ccf306f4972bc1e4",
+    "provider.py": "941e4636dd3e680ef6649158b9f534ad0a89cca9012d629fd34d6bb6e848660b",
+    "run.py": "b669b86e9883e1e5b6b58b20db75bde435aae1fb08dda75845c1b5cf6d51c28d"
+  },
+  "dependency_source_sha256_lf": {
+    "dspy_structure_cookbook.run": "89491b314d99db5710a78c47e38f586f96cca3a418adbfbc87a0620ac526168c",
+    "dspy_structure_cookbook.data": "5c90a57fcd8be1c744467d54ccca485d84fc087aeee701b48a3c0f4571d3239e",
+    "dspy_structure_cookbook_boolq.recipe": "86dab64a4a5d0184ce41123fa9151b5f88f8ada171fa0ea36d82e4cdd1a76695"
+  }
+}

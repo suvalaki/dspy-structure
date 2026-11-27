@@ -1,0 +1,1218 @@
+{
+  "status": "complete",
+  "recipe": "ag_news",
+  "title": "AG News four-way topic classification",
+  "metric": "accuracy",
+  "dataset": {
+    "task": "ag_news",
+    "dataset": "fancyzhx/ag_news",
+    "revision": "eb185aade064a813bc0b7f42de02595523103ca4",
+    "configuration": null,
+    "license": "unknown",
+    "dataset_card": "https://huggingface.co/datasets/fancyzhx/ag_news/blob/eb185aade064a813bc0b7f42de02595523103ca4/README.md",
+    "seed": 7,
+    "deduplication": "normalized inputs across partitions; squad additionally uses disjoint normalized contexts",
+    "selection": {
+      "source_split": "train",
+      "row_indices": [
+        101833,
+        44596,
+        118403,
+        119126,
+        111161,
+        38169,
+        35620,
+        57524
+      ],
+      "example_ids": [
+        "ag_news:train:101833",
+        "ag_news:train:44596",
+        "ag_news:train:118403",
+        "ag_news:train:119126",
+        "ag_news:train:111161",
+        "ag_news:train:38169",
+        "ag_news:train:35620",
+        "ag_news:train:57524"
+      ],
+      "rows": [
+        {
+          "row_index": 101833,
+          "example_id": "ag_news:train:101833",
+          "input_sha256": "63df6bd80abc1404d165d6e881643061ed728cd5a791c7b2b66bec34ba75cde5",
+          "content_sha256": "ed2ab68d3afccb5b50a44a18156564732ae7cbefa5ada29d19c4ce2ee9446925"
+        },
+        {
+          "row_index": 44596,
+          "example_id": "ag_news:train:44596",
+          "input_sha256": "8150fdd2e170e30c15950872f23925e3205075de1dcd847700f17fa6ed192767",
+          "content_sha256": "8de708dfffb037a4a6fa9929b9bb3b8ca2a5ecf9c9a3edfd9831fdc9164e3a35"
+        },
+        {
+          "row_index": 118403,
+          "example_id": "ag_news:train:118403",
+          "input_sha256": "ce1f30ad0ccb1e21c5a818d3f817ee3804b4a683bd2709931ddf98c4fe64b955",
+          "content_sha256": "eb8f0b474ec561ce58cda54f3ce3a24159409447ca452ad71fc429773a8441cd"
+        },
+        {
+          "row_index": 119126,
+          "example_id": "ag_news:train:119126",
+          "input_sha256": "39bcd4c9f882c62c1b46e16dbd47c6c8aba396a95d8b7b0b505254b655d4adda",
+          "content_sha256": "ecfb1d9114a272d101b989f5be5f7bdb324330cbb8cb4f7d9c0aa6ed454ee5ae"
+        },
+        {
+          "row_index": 111161,
+          "example_id": "ag_news:train:111161",
+          "input_sha256": "6fea7d380d21d0b17fce425109ac52700e8fde041d4d6ad61df256b04b51f5aa",
+          "content_sha256": "defff7efe8493bcdbeba8254cb16a83079abe2ae51a9c25a4a47f46690ccc365"
+        },
+        {
+          "row_index": 38169,
+          "example_id": "ag_news:train:38169",
+          "input_sha256": "745f7c4e1e173ad201250048e7db57fdce6a327c80036f9ec5f0686f6cc367b2",
+          "content_sha256": "44f67d0141a62460caf61d9527a1f30a184b0d601edf7201320f9ab43121c002"
+        },
+        {
+          "row_index": 35620,
+          "example_id": "ag_news:train:35620",
+          "input_sha256": "e8310229993d78ef5a828bf429518e6802f2952a518f83be6ddee455296562d8",
+          "content_sha256": "a7da80710e2f341952d5c0c8f70e33ed487d2bdf1e07b3e5964b6f7cc47bfa36"
+        },
+        {
+          "row_index": 57524,
+          "example_id": "ag_news:train:57524",
+          "input_sha256": "e3164c5db779ee5572acaa7cfd04f39bcb6407b59254efbe52e06c3ebaf51bfb",
+          "content_sha256": "38220dd7405a1c509c5e1c4eda8703fae1c65831e47c68eee648f090cba43d5f"
+        }
+      ],
+      "sha256": "69a7623ee5e788266b2321b241ae305414496247d7fd0bac8171bfdad6c84a04"
+    },
+    "test": {
+      "source_split": "test",
+      "row_indices": [
+        5470,
+        3658,
+        3395,
+        1970,
+        7111,
+        1463,
+        1391,
+        106,
+        3832,
+        4707,
+        4116,
+        1874,
+        6654,
+        6268,
+        3051,
+        5924
+      ],
+      "example_ids": [
+        "ag_news:test:5470",
+        "ag_news:test:3658",
+        "ag_news:test:3395",
+        "ag_news:test:1970",
+        "ag_news:test:7111",
+        "ag_news:test:1463",
+        "ag_news:test:1391",
+        "ag_news:test:106",
+        "ag_news:test:3832",
+        "ag_news:test:4707",
+        "ag_news:test:4116",
+        "ag_news:test:1874",
+        "ag_news:test:6654",
+        "ag_news:test:6268",
+        "ag_news:test:3051",
+        "ag_news:test:5924"
+      ],
+      "rows": [
+        {
+          "row_index": 5470,
+          "example_id": "ag_news:test:5470",
+          "input_sha256": "8eacc8349d296e4745e36e6d3ee05b73c853fb9a24df5c170d8134340076f978",
+          "content_sha256": "cdf7f3c828519e24a6c7b6f85921b261c72a7d7f05b5e6fa8ce41ded69bbeabb"
+        },
+        {
+          "row_index": 3658,
+          "example_id": "ag_news:test:3658",
+          "input_sha256": "eae89e16d0f1026deec1edd058127715238c608fd0c768eebbbec40ee37e290b",
+          "content_sha256": "4e09a9f720cd675372f672bdd2bb93b1026f331f4783eeaa669e5a821a11fcc6"
+        },
+        {
+          "row_index": 3395,
+          "example_id": "ag_news:test:3395",
+          "input_sha256": "dbb2df75fb1fae9370bc8a689fe4a8f4275fdeb70d372c3775b7ea624541ee98",
+          "content_sha256": "d9c13e9626dae3648d5cfcec52367b7c65b6aed0b253d351ee916412d7b0b8d2"
+        },
+        {
+          "row_index": 1970,
+          "example_id": "ag_news:test:1970",
+          "input_sha256": "0faa0e32eb3648bd0f690a97cce1e04e4f2d61e759db5f4a2922e0bc0a7aae05",
+          "content_sha256": "f6aa7e4352a5c741d61bb2221c8fbbfe7fbc79f7212cc9ee5bd850d527d73bb4"
+        },
+        {
+          "row_index": 7111,
+          "example_id": "ag_news:test:7111",
+          "input_sha256": "617d7987608499510a715e6bcdd7ed8c750b5df3436a997b75326a53c893beb5",
+          "content_sha256": "47663ecf0b75d51cd5ff9a23a28d018d25094d7506504fdfb1e1f7765ea65747"
+        },
+        {
+          "row_index": 1463,
+          "example_id": "ag_news:test:1463",
+          "input_sha256": "1dab89c18f3143c9e05d7f35de85c33219bb7ad87b47ce42ff3ad52c886ab4ff",
+          "content_sha256": "4d60fdd79b0c27e5c71aeeb5c33bdf21f46ed052edf24832267a5ec2b40d1084"
+        },
+        {
+          "row_index": 1391,
+          "example_id": "ag_news:test:1391",
+          "input_sha256": "ead439d40b5cd63e4adf8d827bd0fb5790bd8a39eacd03b830493e1804ffca86",
+          "content_sha256": "6535fec02711c4cd1b1b963b15a670cf6a5160a25ae132c89f48e3378a40e131"
+        },
+        {
+          "row_index": 106,
+          "example_id": "ag_news:test:106",
+          "input_sha256": "0060d33abe2f30dfe80d0ce8d06b8c654d53e14988cae0bc7eedfdd415c98c94",
+          "content_sha256": "5995bfb4d91c93451175ce76622b0cb54863909d71ba87f8e8bbfc23a946124f"
+        },
+        {
+          "row_index": 3832,
+          "example_id": "ag_news:test:3832",
+          "input_sha256": "33e7e146cf80820fc3fc07a31173b6ed610e4015b96006781a97a2996ace558c",
+          "content_sha256": "554b25cc025fa7d2bf09aefa68f08b2c89ab782ebc8cdb826cfc5d266b8e4605"
+        },
+        {
+          "row_index": 4707,
+          "example_id": "ag_news:test:4707",
+          "input_sha256": "6cbcdb3d9eb8a396253e0d94c0e1f12fa4f4f55082fa44fb9ee6b74a87f5c33c",
+          "content_sha256": "ff0181ed604cdc49194f0a4d11bd1413cf89204be5226c8345a6b27e70f35e8f"
+        },
+        {
+          "row_index": 4116,
+          "example_id": "ag_news:test:4116",
+          "input_sha256": "9bf396ffb279203c07f4131f52caa900a77a28e6594c00d58b9e20baa9479d54",
+          "content_sha256": "c5d12059c284a907a9df6f118fafe312feb721b35566ac735c0a24ab5c1bf5cd"
+        },
+        {
+          "row_index": 1874,
+          "example_id": "ag_news:test:1874",
+          "input_sha256": "9a8d96c36f9b978d0e9f4019dd3d56b1654b811d08ba1d47c7175ba3550e4a9f",
+          "content_sha256": "341695d5c6c4a9ac28c93557589bacfb769bb9971cb299f88be258d3d5e33dac"
+        },
+        {
+          "row_index": 6654,
+          "example_id": "ag_news:test:6654",
+          "input_sha256": "55398c362430404fe7e10fa5b75dd8bc28cff277f08ecb87f8e998eb33277e0c",
+          "content_sha256": "17f06ce4302d08a03a7899b4533c1e55230f7ee0e3c6c1b89bde1ef482551f41"
+        },
+        {
+          "row_index": 6268,
+          "example_id": "ag_news:test:6268",
+          "input_sha256": "5f4aca53fb796741a0bb6e9f6880c36a64d1ec5f4dff64904731d85906a69ab0",
+          "content_sha256": "b77405aa9e36004ecf099380119b0b836a186c838f1bc9d0d57c569a2358d5d0"
+        },
+        {
+          "row_index": 3051,
+          "example_id": "ag_news:test:3051",
+          "input_sha256": "366140a4fdae7fbc69c6ba91976f98c27d56fd35f18d635bdab6e3bb1f42136c",
+          "content_sha256": "c68110c4da6a906a1ae8838f6fc134f966c1bb859b4a52b9f12755afb9bd6f44"
+        },
+        {
+          "row_index": 5924,
+          "example_id": "ag_news:test:5924",
+          "input_sha256": "2b47fdffdf5c173bb40e896484fb43351b6ef7925e26ea197c2df02b5916ec7e",
+          "content_sha256": "6e734a9764f45f2b476c7feaa7041aec3b69f3a362050d76d066133bd0204608"
+        }
+      ],
+      "sha256": "ed336d25f4457dee52e95384873e6b2b06ecb82278cd71414192d4d25d4c4e07"
+    }
+  },
+  "environment": {
+    "origin": "http://127.0.0.1:11435",
+    "server_version": "0.40.18",
+    "model": {
+      "name": "qwen2.5:3b",
+      "model": "qwen2.5:3b",
+      "modified_at": "2026-11-27T07:01:07.960940475Z",
+      "size": 1929912432,
+      "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "3.1B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 32768,
+        "embedding_length": 2048,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    },
+    "python": "3.12.14",
+    "dspy": "3.5.0",
+    "optuna": "5.1.0",
+    "generation": {
+      "temperature": 0,
+      "seed": 7,
+      "max_tokens": 256,
+      "num_retries": 0,
+      "engine": "litellm",
+      "provider": "ollama_chat",
+      "num_ctx": 4096,
+      "adapter": "JSONAdapter"
+    }
+  },
+  "conditions": {
+    "seed": 7,
+    "trials": 8,
+    "selection_size": 8,
+    "heldout_size": 16,
+    "sampler": "random",
+    "tpe_startup_trials": 2,
+    "call_penalty": 0,
+    "objective": "quality_percent - call_penalty * mean_logical_lm_calls",
+    "enqueued_references": [
+      "direct",
+      "decomposed",
+      "reviewed"
+    ],
+    "heldout_policy": "No held-out evaluation until selection is complete; no test-driven reselection",
+    "cache_policy": "Native DSPy request cache shared within this model-digest namespace",
+    "usage_note": "Logical calls include cache hits. Empty history usage means cached or unreported; failed calls may have no token usage. HTTP retries are disabled; HTTP requests are not separately instrumented."
+  },
+  "topology": {
+    "direct": "Direct -> four-way topic predictor (one LM call).",
+    "decomposed": "CoarseThenFine\n  topic: TopicEvidence choice\n  decide: article + notes -> category (two LM calls).",
+    "reviewed": "DraftThenVerify\n  topic: TopicEvidence choice\n  draft: article + notes -> draft category\n  verify: article + notes + draft -> category (three LM calls)."
+  },
+  "reference_params": {
+    "direct": {
+      "root": "direct"
+    },
+    "decomposed": {
+      "root": "decomposed",
+      "root::decomposed.a:topic": "event-focus"
+    },
+    "reviewed": {
+      "root": "reviewed",
+      "root::reviewed.a:topic": "entity-focus"
+    }
+  },
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "params": {
+        "root": "direct"
+      },
+      "objective": 75.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 8,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 8,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 75.0,
+        "elapsed_seconds": 1.2680730000001859,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 1.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "ag_news:train:101833",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:44596",
+            "prediction": "science_technology",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:118403",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:119126",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:111161",
+            "prediction": "world",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:38169",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:35620",
+            "prediction": "technology",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:57524",
+            "prediction": "world",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "params": {
+        "root": "decomposed",
+        "root::decomposed.a:topic": "event-focus"
+      },
+      "objective": 37.5,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 16,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 16,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 37.5,
+        "elapsed_seconds": 2.480279299999893,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 2.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "ag_news:train:101833",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:44596",
+            "prediction": "science_technology",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:118403",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:119126",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:111161",
+            "prediction": "world",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:38169",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:35620",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:57524",
+            "prediction": "world",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 2,
+      "state": "COMPLETE",
+      "params": {
+        "root": "reviewed",
+        "root::reviewed.a:topic": "entity-focus"
+      },
+      "objective": 75.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 24,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 24,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 75.0,
+        "elapsed_seconds": 3.6833857000001444,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 3.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "ag_news:train:101833",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:44596",
+            "prediction": "science_technology",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:118403",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:119126",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:111161",
+            "prediction": "world",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:38169",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:35620",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:57524",
+            "prediction": "world",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 3,
+      "state": "COMPLETE",
+      "params": {
+        "root": "decomposed",
+        "root::decomposed.a:topic": "entity-focus"
+      },
+      "objective": 37.5,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 16,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 16,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 37.5,
+        "elapsed_seconds": 2.513255400000162,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 2.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "ag_news:train:101833",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:44596",
+            "prediction": "science_technology",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:118403",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:119126",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:111161",
+            "prediction": "world",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:38169",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:35620",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:57524",
+            "prediction": "world",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 4,
+      "state": "COMPLETE",
+      "params": {
+        "root": "direct"
+      },
+      "objective": 75.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 8,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 8,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 75.0,
+        "elapsed_seconds": 1.2585719000001063,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 1.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "ag_news:train:101833",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:44596",
+            "prediction": "science_technology",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:118403",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:119126",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:111161",
+            "prediction": "world",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:38169",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:35620",
+            "prediction": "technology",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:57524",
+            "prediction": "world",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 5,
+      "state": "COMPLETE",
+      "params": {
+        "root": "reviewed",
+        "root::reviewed.a:topic": "event-focus"
+      },
+      "objective": 75.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 24,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 24,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 75.0,
+        "elapsed_seconds": 3.634977999999819,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 3.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "ag_news:train:101833",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:44596",
+            "prediction": "science_technology",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:118403",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:119126",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:111161",
+            "prediction": "world",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:38169",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:35620",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:57524",
+            "prediction": "world",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 6,
+      "state": "COMPLETE",
+      "params": {
+        "root": "reviewed",
+        "root::reviewed.a:topic": "entity-focus"
+      },
+      "objective": 75.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 24,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 24,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 75.0,
+        "elapsed_seconds": 3.733923799999957,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 3.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "ag_news:train:101833",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:44596",
+            "prediction": "science_technology",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:118403",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:119126",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:111161",
+            "prediction": "world",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:38169",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:35620",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:57524",
+            "prediction": "world",
+            "score": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "number": 7,
+      "state": "COMPLETE",
+      "params": {
+        "root": "direct"
+      },
+      "objective": 75.0,
+      "metric_calls": 8,
+      "observations": {
+        "logical_lm_calls": 8,
+        "failed_logical_lm_calls": 0,
+        "successful_calls_with_usage": 0,
+        "cache_or_unreported_usage_calls": 8,
+        "prompt_tokens_reported": 0,
+        "completion_tokens_reported": 0,
+        "quality_percent": 75.0,
+        "elapsed_seconds": 1.1530633999998372,
+        "metric_calls": 8,
+        "mean_logical_lm_calls": 1.0,
+        "prediction_failures": 0,
+        "rows": [
+          {
+            "example_id": "ag_news:train:101833",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:44596",
+            "prediction": "science_technology",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:118403",
+            "prediction": "business",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:119126",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:111161",
+            "prediction": "world",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:38169",
+            "prediction": "sports",
+            "score": 1.0
+          },
+          {
+            "example_id": "ag_news:train:35620",
+            "prediction": "technology",
+            "score": 0.0
+          },
+          {
+            "example_id": "ag_news:train:57524",
+            "prediction": "world",
+            "score": 1.0
+          }
+        ]
+      }
+    }
+  ],
+  "selection_seconds": 19.761988099999826,
+  "selection_metric_calls": 64,
+  "metric_call_limit": 64,
+  "best_params": {
+    "root": "direct"
+  },
+  "best_selection_objective": 75.0,
+  "heldout_references": {
+    "direct": {
+      "logical_lm_calls": 16,
+      "failed_logical_lm_calls": 0,
+      "successful_calls_with_usage": 0,
+      "cache_or_unreported_usage_calls": 16,
+      "prompt_tokens_reported": 0,
+      "completion_tokens_reported": 0,
+      "quality_percent": 68.75,
+      "elapsed_seconds": 2.3205648999999084,
+      "metric_calls": 16,
+      "mean_logical_lm_calls": 1.0,
+      "prediction_failures": 0,
+      "rows": [
+        {
+          "example_id": "ag_news:test:5470",
+          "prediction": "world",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:3658",
+          "prediction": "business",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:3395",
+          "prediction": "science_technology",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:1970",
+          "prediction": "sports",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:7111",
+          "prediction": "science_technology",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:1463",
+          "prediction": "world",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:1391",
+          "prediction": "business",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:106",
+          "prediction": "business",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:3832",
+          "prediction": "world",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:4707",
+          "prediction": "sports",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:4116",
+          "prediction": "business",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:1874",
+          "prediction": "technology",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:6654",
+          "prediction": "sports",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:6268",
+          "prediction": "science_technology",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:3051",
+          "prediction": "business",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:5924",
+          "prediction": "business",
+          "score": 0.0
+        }
+      ]
+    },
+    "decomposed": {
+      "logical_lm_calls": 32,
+      "failed_logical_lm_calls": 0,
+      "successful_calls_with_usage": 0,
+      "cache_or_unreported_usage_calls": 32,
+      "prompt_tokens_reported": 0,
+      "completion_tokens_reported": 0,
+      "quality_percent": 62.5,
+      "elapsed_seconds": 5.0522289999998975,
+      "metric_calls": 16,
+      "mean_logical_lm_calls": 2.0,
+      "prediction_failures": 0,
+      "rows": [
+        {
+          "example_id": "ag_news:test:5470",
+          "prediction": "world",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:3658",
+          "prediction": "business",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:3395",
+          "prediction": "science_technology",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:1970",
+          "prediction": "sports",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:7111",
+          "prediction": "business",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:1463",
+          "prediction": "world",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:1391",
+          "prediction": "business",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:106",
+          "prediction": "business",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:3832",
+          "prediction": "world",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:4707",
+          "prediction": "business",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:4116",
+          "prediction": "business",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:1874",
+          "prediction": "science_technology",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:6654",
+          "prediction": "world",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:6268",
+          "prediction": "science_technology",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:3051",
+          "prediction": "business",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:5924",
+          "prediction": "science_technology",
+          "score": 1.0
+        }
+      ]
+    },
+    "reviewed": {
+      "logical_lm_calls": 48,
+      "failed_logical_lm_calls": 0,
+      "successful_calls_with_usage": 0,
+      "cache_or_unreported_usage_calls": 48,
+      "prompt_tokens_reported": 0,
+      "completion_tokens_reported": 0,
+      "quality_percent": 56.25,
+      "elapsed_seconds": 7.540078700000095,
+      "metric_calls": 16,
+      "mean_logical_lm_calls": 3.0,
+      "prediction_failures": 0,
+      "rows": [
+        {
+          "example_id": "ag_news:test:5470",
+          "prediction": "world",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:3658",
+          "prediction": "business",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:3395",
+          "prediction": "science_technology",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:1970",
+          "prediction": "sports",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:7111",
+          "prediction": "world",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:1463",
+          "prediction": "world",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:1391",
+          "prediction": "business",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:106",
+          "prediction": "business",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:3832",
+          "prediction": "world",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:4707",
+          "prediction": "business",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:4116",
+          "prediction": "business",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:1874",
+          "prediction": "business",
+          "score": 0.0
+        },
+        {
+          "example_id": "ag_news:test:6654",
+          "prediction": "sports",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:6268",
+          "prediction": "science_technology",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:3051",
+          "prediction": "business",
+          "score": 1.0
+        },
+        {
+          "example_id": "ag_news:test:5924",
+          "prediction": "business",
+          "score": 0.0
+        }
+      ]
+    }
+  },
+  "heldout_selected": {
+    "logical_lm_calls": 16,
+    "failed_logical_lm_calls": 0,
+    "successful_calls_with_usage": 0,
+    "cache_or_unreported_usage_calls": 16,
+    "prompt_tokens_reported": 0,
+    "completion_tokens_reported": 0,
+    "quality_percent": 68.75,
+    "elapsed_seconds": 2.5232674000001225,
+    "metric_calls": 16,
+    "mean_logical_lm_calls": 1.0,
+    "prediction_failures": 0,
+    "rows": [
+      {
+        "example_id": "ag_news:test:5470",
+        "prediction": "world",
+        "score": 0.0
+      },
+      {
+        "example_id": "ag_news:test:3658",
+        "prediction": "business",
+        "score": 1.0
+      },
+      {
+        "example_id": "ag_news:test:3395",
+        "prediction": "science_technology",
+        "score": 1.0
+      },
+      {
+        "example_id": "ag_news:test:1970",
+        "prediction": "sports",
+        "score": 1.0
+      },
+      {
+        "example_id": "ag_news:test:7111",
+        "prediction": "science_technology",
+        "score": 1.0
+      },
+      {
+        "example_id": "ag_news:test:1463",
+        "prediction": "world",
+        "score": 1.0
+      },
+      {
+        "example_id": "ag_news:test:1391",
+        "prediction": "business",
+        "score": 0.0
+      },
+      {
+        "example_id": "ag_news:test:106",
+        "prediction": "business",
+        "score": 0.0
+      },
+      {
+        "example_id": "ag_news:test:3832",
+        "prediction": "world",
+        "score": 1.0
+      },
+      {
+        "example_id": "ag_news:test:4707",
+        "prediction": "sports",
+        "score": 1.0
+      },
+      {
+        "example_id": "ag_news:test:4116",
+        "prediction": "business",
+        "score": 1.0
+      },
+      {
+        "example_id": "ag_news:test:1874",
+        "prediction": "technology",
+        "score": 0.0
+      },
+      {
+        "example_id": "ag_news:test:6654",
+        "prediction": "sports",
+        "score": 1.0
+      },
+      {
+        "example_id": "ag_news:test:6268",
+        "prediction": "science_technology",
+        "score": 1.0
+      },
+      {
+        "example_id": "ag_news:test:3051",
+        "prediction": "business",
+        "score": 1.0
+      },
+      {
+        "example_id": "ag_news:test:5924",
+        "prediction": "business",
+        "score": 0.0
+      }
+    ]
+  },
+  "replay_materialized_without_calls": true,
+  "replay_topology_matches": true,
+  "replay_verified": true,
+  "heldout_metric_calls": 64,
+  "heldout_delta_vs_direct": 0.0
+}

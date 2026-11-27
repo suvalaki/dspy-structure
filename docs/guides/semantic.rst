@@ -1,6 +1,11 @@
 Semantic decisions and context
 ==============================
 
+For an installable real-data application with a fixed local Hugging Face model,
+an independent OpenRouter selector, bounded task/history middleware and measured
+native sampler controls, see :doc:`../cookbook/decision`. Its live requests are
+explicitly opted in; this guide's executable examples remain offline.
+
 ``DecisionSampler`` connects native DSPy probability evidence to native Optuna
 categorical parameters. The registry and the metric stay the same when you
 switch between semantic sampling, Random, and TPE. Ordinary typed DSPy modules

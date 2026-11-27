@@ -1,0 +1,19 @@
+{
+  "python": "3.12.14",
+  "implementation": "CPython",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "installed_distributions": {
+    "dspy-structure": "0.1.0",
+    "dspy": "3.5.0",
+    "optuna": "5.1.0",
+    "numpy": "2.5.5",
+    "datasets": "5.2.0",
+    "litellm": "1.111.0",
+    "sphinx": "9.1.1",
+    "uv": "0.13.10"
+  },
+  "environment_files": {
+    "pyproject.toml": "af6ec6f18e3a632a57cef5652ea0df7f540c4f23fb2ccf384a92f6fc059b7634",
+    "uv.lock": "be8a2d026ee76439bb560436f34f1cde11f1230f494b75f2b7a6500621f89890"
+  }
+}

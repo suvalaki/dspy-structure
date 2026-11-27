@@ -11,6 +11,32 @@ identity only. It does not change prompts, demos, weights, code or portfolios.
 
 ## Install and run
 
+For five public-dataset recipes with real local Ollama measurements, see the
+[optimization cookbook](docs/cookbook/index.rst). It covers SST-2, AG News, BoolQ,
+GSM8K and SQuAD, including flat and hierarchical portfolios, native Random/TPE,
+held-out evaluation and quality-versus-model-call costs. Install the optional
+dependencies with `uv sync --locked --extra cookbook`; imports and normal tests
+do not download data or invoke models. Each task is now an installable project
+under `cookbook/<task>/` with its own `pyproject.toml`, depending on this library
+and shared cookbook support. For example:
+
+```sh
+uv run --locked --project cookbook/sst2 python -m dspy_structure_cookbook_sst2 --list
+```
+
+Use an absolute `--project` path to run from another working directory. The uv
+workspace deliberately shares its lockfile and environment. Historical measured
+sources and environment fingerprints are preserved in
+[evidence/cookbook/source-snapshot](evidence/cookbook/source-snapshot/manifest.json);
+raw measured reports are unchanged. Legacy `examples.cookbook.*` commands remain
+compatibility wrappers.
+
+An additional [`cookbook/decision`](cookbook/decision/pyproject.toml) project
+uses the real `DecisionSampler` with an opt-in OpenRouter selector and a fixed
+local task model. Its default CLI describes the experiment offline; real
+inference requires `--run`. See the [decision-model recipe](docs/cookbook/decision.rst).
+This new project is separate from the five historical local-model comparisons.
+
 From this repository:
 
 ```sh
@@ -19,7 +45,7 @@ uv run python -m examples.conditional --sampler tpe --budget 8
 uv run python -m examples.conditional --sampler semantic-mock --budget 8
 ```
 
-The examples are offline by default. A minimal application also needs no LM:
+The introductory commands above are offline. A minimal application also needs no LM:
 
 ```python
 import dspy
@@ -345,9 +371,11 @@ trials. It is a cooperative Python interface, not a security sandbox. The defaul
 serialized context bound is 65,536 characters; oversized context fails clearly.
 Conditioning changes context, not model weights. No semantic superiority is claimed.
 
-Live provider examples require both configured native provider credentials and
+The original provider/benchmark examples require configured credentials and
 `--allow-live`; see [examples and benchmark instructions](docs/EXAMPLES.md).
-Live requests and live semantic benchmarks were not run for acceptance.
+Their original core acceptance used mocked provider boundaries. The separate
+[decision cookbook](docs/cookbook/decision.rst) uses explicit `--run`, a local
+Hugging Face task model and the supplied OpenRouter key for its live evidence.
 
 ## Evaluation and budgets
 

@@ -1,0 +1,14 @@
+{
+  "engine": "litellm",
+  "provider": "ollama_chat",
+  "max_tokens": 32,
+  "usage": {
+    "prompt_tokens": 51,
+    "completion_tokens": 32,
+    "total_tokens": 83,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": null
+  },
+  "seconds": 25.21409079999998,
+  "bounded": true
+}

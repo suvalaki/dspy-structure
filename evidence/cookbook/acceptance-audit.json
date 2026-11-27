@@ -1,0 +1,128 @@
+{
+  "status": "passed",
+  "report_count": 10,
+  "all_protocols_match": true,
+  "selection_heldout_inputs_disjoint": true,
+  "per_row_scores_and_failure_accounting_verified": true,
+  "native_trials_and_budgets_verified": true,
+  "source_fingerprints_match": true,
+  "reports": [
+    {
+      "task": "ag_news",
+      "sampler": "random",
+      "trials": 8,
+      "unique_architectures": 5,
+      "selection_metric_calls": 64,
+      "heldout_metric_calls": 64,
+      "logical_lm_calls": 240,
+      "prediction_failures": 0,
+      "replay_verified": true
+    },
+    {
+      "task": "ag_news",
+      "sampler": "tpe",
+      "trials": 8,
+      "unique_architectures": 5,
+      "selection_metric_calls": 64,
+      "heldout_metric_calls": 64,
+      "logical_lm_calls": 224,
+      "prediction_failures": 0,
+      "replay_verified": true
+    },
+    {
+      "task": "boolq",
+      "sampler": "random",
+      "trials": 8,
+      "unique_architectures": 4,
+      "selection_metric_calls": 64,
+      "heldout_metric_calls": 64,
+      "logical_lm_calls": 224,
+      "prediction_failures": 0,
+      "replay_verified": true
+    },
+    {
+      "task": "boolq",
+      "sampler": "tpe",
+      "trials": 8,
+      "unique_architectures": 5,
+      "selection_metric_calls": 64,
+      "heldout_metric_calls": 64,
+      "logical_lm_calls": 224,
+      "prediction_failures": 0,
+      "replay_verified": true
+    },
+    {
+      "task": "gsm8k",
+      "sampler": "random",
+      "trials": 8,
+      "unique_architectures": 7,
+      "selection_metric_calls": 64,
+      "heldout_metric_calls": 57,
+      "logical_lm_calls": 280,
+      "prediction_failures": 7,
+      "replay_verified": true
+    },
+    {
+      "task": "gsm8k",
+      "sampler": "tpe",
+      "trials": 8,
+      "unique_architectures": 6,
+      "selection_metric_calls": 64,
+      "heldout_metric_calls": 59,
+      "logical_lm_calls": 288,
+      "prediction_failures": 5,
+      "replay_verified": true
+    },
+    {
+      "task": "squad",
+      "sampler": "random",
+      "trials": 8,
+      "unique_architectures": 7,
+      "selection_metric_calls": 64,
+      "heldout_metric_calls": 64,
+      "logical_lm_calls": 264,
+      "prediction_failures": 0,
+      "replay_verified": true
+    },
+    {
+      "task": "squad",
+      "sampler": "tpe",
+      "trials": 8,
+      "unique_architectures": 5,
+      "selection_metric_calls": 64,
+      "heldout_metric_calls": 64,
+      "logical_lm_calls": 224,
+      "prediction_failures": 0,
+      "replay_verified": true
+    },
+    {
+      "task": "sst2",
+      "sampler": "random",
+      "trials": 8,
+      "unique_architectures": 4,
+      "selection_metric_calls": 64,
+      "heldout_metric_calls": 64,
+      "logical_lm_calls": 224,
+      "prediction_failures": 0,
+      "replay_verified": true
+    },
+    {
+      "task": "sst2",
+      "sampler": "tpe",
+      "trials": 8,
+      "unique_architectures": 5,
+      "selection_metric_calls": 64,
+      "heldout_metric_calls": 64,
+      "logical_lm_calls": 224,
+      "prediction_failures": 0,
+      "replay_verified": true
+    }
+  ],
+  "totals": {
+    "trials": 80,
+    "selection_metric_calls": 640,
+    "heldout_metric_calls": 628,
+    "logical_lm_calls": 2416,
+    "prediction_failures": 12
+  }
+}

@@ -13,3 +13,5 @@ dist/
 .venv-313/
 .python/
 docs/_build/
+.cookbook-cache/
+.env

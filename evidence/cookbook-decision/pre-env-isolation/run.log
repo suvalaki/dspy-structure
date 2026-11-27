@@ -1,0 +1,57 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[I 2026-11-27 21:11:09,443] A new study created in memory with name: no-name-38f79466-eeb7-43cc-886a-9dc32da51876
+[I 2026-11-27 21:11:15,049] Trial 0 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:16,695] Trial 1 finished with value: 75.0 and parameters: {'root': 'decomposed', 'root::decomposed.a:evidence': 'supporting-quotes'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:21,374] Trial 2 finished with value: 75.0 and parameters: {'root': 'reviewed', 'root::reviewed.a:support': 'supporting-quotes', 'root::reviewed.a:counter': 'counter-evidence'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:23,179] Trial 3 finished with value: 75.0 and parameters: {'root': 'decomposed', 'root::decomposed.a:evidence': 'counter-evidence'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:23,326] Trial 4 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:23,709] Trial 5 finished with value: 75.0 and parameters: {'root': 'reviewed', 'root::reviewed.a:support': 'supporting-quotes', 'root::reviewed.a:counter': 'counter-evidence'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:23,829] Trial 6 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:23,955] Trial 7 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+boolq/random: held-out reference direct
+boolq/random: held-out reference decomposed
+boolq/random: held-out reference reviewed
+boolq/random: held-out selected architecture
+boolq/random: complete; held-out delta=+0.00 points
+[I 2026-11-27 21:11:45,764] A new study created in memory with name: no-name-a62386d7-9e48-4783-bbda-95a87ae1e176
+[I 2026-11-27 21:11:45,881] Trial 0 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:46,112] Trial 1 finished with value: 75.0 and parameters: {'root': 'decomposed', 'root::decomposed.a:evidence': 'supporting-quotes'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:46,487] Trial 2 finished with value: 75.0 and parameters: {'root': 'reviewed', 'root::reviewed.a:support': 'supporting-quotes', 'root::reviewed.a:counter': 'counter-evidence'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:46,607] Trial 3 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:46,741] Trial 4 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:46,881] Trial 5 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:48,814] Trial 6 finished with value: 75.0 and parameters: {'root': 'reviewed', 'root::reviewed.a:support': 'counter-evidence', 'root::reviewed.a:counter': 'supporting-quotes'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:49,042] Trial 7 finished with value: 75.0 and parameters: {'root': 'decomposed', 'root::decomposed.a:evidence': 'counter-evidence'}. Best is trial 0 with value: 75.0.
+boolq/tpe: held-out reference direct
+boolq/tpe: held-out reference decomposed
+boolq/tpe: held-out reference reviewed
+boolq/tpe: held-out selected architecture
+boolq/tpe: complete; held-out delta=+0.00 points
+[I 2026-11-27 21:11:52,529] A new study created in memory with name: no-name-d43c3a6f-0d04-4315-858f-cbc82c126868
+[I 2026-11-27 21:11:52,659] Trial 0 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:52,900] Trial 1 finished with value: 75.0 and parameters: {'root': 'decomposed', 'root::decomposed.a:evidence': 'supporting-quotes'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:53,289] Trial 2 finished with value: 75.0 and parameters: {'root': 'reviewed', 'root::reviewed.a:support': 'supporting-quotes', 'root::reviewed.a:counter': 'counter-evidence'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:11:57,165] Trial 3 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:12:04,124] Trial 4 finished with value: 62.5 and parameters: {'root': 'reviewed', 'root::reviewed.a:support': 'supporting-quotes', 'root::reviewed.a:counter': 'supporting-quotes'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:12:05,829] Trial 5 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:12:11,892] Trial 6 finished with value: 75.0 and parameters: {'root': 'reviewed', 'root::reviewed.a:support': 'supporting-quotes', 'root::reviewed.a:counter': 'counter-evidence'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:12:13,777] Trial 7 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+boolq/decision: held-out reference direct
+boolq/decision: held-out reference decomposed
+boolq/decision: held-out reference reviewed
+boolq/decision: held-out selected architecture
+boolq/decision: complete; held-out delta=+0.00 points
+[I 2026-11-27 21:12:17,613] A new study created in memory with name: no-name-1ecafd1b-f089-445f-8fa8-3fb6a2afecbe
+[I 2026-11-27 21:12:17,757] Trial 0 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:12:18,048] Trial 1 finished with value: 75.0 and parameters: {'root': 'decomposed', 'root::decomposed.a:evidence': 'supporting-quotes'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:12:18,465] Trial 2 finished with value: 75.0 and parameters: {'root': 'reviewed', 'root::reviewed.a:support': 'supporting-quotes', 'root::reviewed.a:counter': 'counter-evidence'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:12:20,309] Trial 3 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:12:24,716] Trial 4 finished with value: 62.5 and parameters: {'root': 'reviewed', 'root::reviewed.a:support': 'supporting-quotes', 'root::reviewed.a:counter': 'supporting-quotes'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:12:26,212] Trial 5 finished with value: 75.0 and parameters: {'root': 'direct'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:12:30,596] Trial 6 finished with value: 62.5 and parameters: {'root': 'reviewed', 'root::reviewed.a:support': 'supporting-quotes', 'root::reviewed.a:counter': 'supporting-quotes'}. Best is trial 0 with value: 75.0.
+[I 2026-11-27 21:12:33,535] Trial 7 finished with value: 75.0 and parameters: {'root': 'decomposed', 'root::decomposed.a:evidence': 'supporting-quotes'}. Best is trial 0 with value: 75.0.
+boolq/decision-no-history: held-out reference direct
+boolq/decision-no-history: held-out reference decomposed
+boolq/decision-no-history: held-out reference reviewed
+boolq/decision-no-history: held-out selected architecture
+boolq/decision-no-history: complete; held-out delta=+0.00 points

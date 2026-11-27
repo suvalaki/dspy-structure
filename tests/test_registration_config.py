@@ -165,7 +165,6 @@ def test_invalid_keyword_containers_and_keys_fail_before_class_application(kwarg
     [
         ((1,), {"required": 2, "mode": "small"}),
         ((1,), {"unknown-secret-key": "private-value", "mode": "small"}),
-        ((1,), {}),
         ((1, 2), {"mode": "small"}),
         ((), {"required": 1, "mode": "small"}),
     ],
@@ -199,8 +198,12 @@ def test_missing_configuration_retains_original_zero_argument_error():
         def __init__(self, dependency):
             raise AssertionError("Invalid constructor must not run")
 
+    registry = ComponentRegistry()
+    register(Implementation, registry=registry, id="incomplete", init_args=[], init_kwargs={})
     with pytest.raises(TypeError, match="factory must accept zero arguments"):
-        register(Implementation, init_args=[], init_kwargs={})
+        registry.get("incomplete")._configured()
+    with pytest.raises(TypeError, match="factory must accept zero arguments"):
+        registry.get("incomplete").instantiate()
     with pytest.raises(TypeError, match="factory must accept zero arguments"):
         ComponentRegistry().register(Contract, Implementation, id="direct")
 

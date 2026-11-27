@@ -220,11 +220,15 @@ def test_zero_argument_constructor_enforcement_does_not_instantiate_class():
         def __init__(self, required):
             raise AssertionError("Constructor must not be invoked during registration")
 
+    register(NeedsArgument)
+    spec = get_default_registry().find(Contract)[0]
     with pytest.raises(TypeError, match="zero arguments"):
-        register(NeedsArgument)
+        spec._configured()
+    with pytest.raises(TypeError, match="zero arguments"):
+        spec.instantiate()
     with pytest.raises(TypeError, match="zero arguments"):
         ComponentRegistry().register(Contract, NeedsArgument, id="direct")
-    assert get_default_registry().components == ()
+    assert get_default_registry().components == (spec,)
 
 
 def test_required_new_argument_is_also_rejected_without_invocation():
@@ -232,8 +236,9 @@ def test_required_new_argument_is_also_rejected_without_invocation():
         def __new__(cls, required):
             raise AssertionError("New must not execute during registration")
 
+    register(NeedsNewArgument)
     with pytest.raises(TypeError, match="zero arguments"):
-        register(NeedsNewArgument)
+        get_default_registry().find(Contract)[0]._configured()
 
 
 def test_inherited_required_initializer_is_rejected_without_invocation():
@@ -244,8 +249,9 @@ def test_inherited_required_initializer_is_rejected_without_invocation():
     class Implementation(RequiredBase):
         pass
 
+    register(Implementation)
     with pytest.raises(TypeError, match="zero arguments"):
-        register(Implementation)
+        get_default_registry().find(Contract)[0].instantiate()
 
 
 def test_configured_decorator_uses_default_registry_at_application_time(monkeypatch):

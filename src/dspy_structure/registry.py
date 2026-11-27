@@ -1,8 +1,10 @@
 """Explicit nominal DSPy component registration, independent of search engines."""
 
 import copy
-from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Callable, Generator, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field, replace
 from functools import partial
 from inspect import signature as inspect_signature
 from types import MappingProxyType
@@ -10,6 +12,7 @@ from typing import Any, TypeVar, overload
 
 import dspy
 
+from dspy_structure.configuration import _snapshot_config
 from dspy_structure.errors import warn_legacy
 from dspy_structure.module_state import state_items as _module_state_items
 from dspy_structure.module_state import strict_copy as _strict_copy
@@ -43,7 +46,14 @@ def _validate_factory_call(
     factory: Callable[..., Any],
     args: tuple[Any, ...] = (),
     kwargs: Mapping[str, Any] | None = None,
+    *,
+    allow_partial: bool = False,
 ) -> None:
+    constructor = _module_constructor(factory)
+    if constructor is not None:
+        factory, defaults, keywords = constructor
+        args = defaults + args
+        kwargs = {**keywords, **(kwargs or {})}
     callables_to_check: list[tuple[Callable[..., Any], tuple[Any, ...]]] = [(factory, ())]
     if isinstance(factory, type) and issubclass(factory, dspy.Module):
         # DSPy's metaclass exposes (*args, **kwargs), hiding required constructor
@@ -55,7 +65,8 @@ def _validate_factory_call(
         except (TypeError, ValueError):
             continue
         try:
-            factory_signature.bind(*bound_receiver, *args, **(kwargs or {}))
+            bind = factory_signature.bind_partial if allow_partial else factory_signature.bind
+            bind(*bound_receiver, *args, **(kwargs or {}))
         except TypeError as error:
             if args or kwargs:
                 raise TypeError(
@@ -63,6 +74,20 @@ def _validate_factory_call(
                     "check required parameters, duplicate arguments and argument names"
                 ) from None
             raise TypeError("factory must accept zero arguments") from error
+
+
+def _module_constructor(
+    factory: Callable[..., Any],
+) -> tuple[type[dspy.Module], tuple[Any, ...], dict[str, Any]] | None:
+    args: tuple[Any, ...] = ()
+    kwargs: dict[str, Any] = {}
+    while type(factory) is partial:
+        args = factory.args + args
+        kwargs = {**factory.keywords, **kwargs}
+        factory = factory.func
+    if isinstance(factory, type) and issubclass(factory, dspy.Module):
+        return factory, args, kwargs
+    return None
 
 
 @dataclass(frozen=True)
@@ -77,8 +102,9 @@ class ComponentSpec:
     Args:
         id: Nonempty registry-wide unique implementation ID.
         signature: Exact nominal DSPy signature class implemented externally.
-        factory: Zero-argument callable returning a fresh, equivalently
-            initialized native module for every invocation.
+        factory: Construction callable returning a fresh, equivalently
+            initialized native module. Decorated module classes may require
+            occurrence settings before their constructor binding is complete.
         description: Optional application description, empty by default. It is
             sent to a decision model only when description middleware is enabled.
         metadata: Optional application metadata, empty by default. Registry
@@ -99,6 +125,32 @@ class ComponentSpec:
     description: str = ""
     metadata: Mapping[str, Any] = field(default_factory=dict)
 
+    def _configured(
+        self,
+        *,
+        init_args: Sequence[Any] | None = None,
+        init_kwargs: Mapping[str, Any] | None = None,
+    ) -> "ComponentSpec":
+        """Bind one occurrence's settings without constructing the implementation."""
+        args, kwargs = _snapshot_config(init_args, init_kwargs)
+        constructor = _module_constructor(self.factory)
+        if constructor is None:
+            if args or kwargs:
+                raise TypeError(
+                    "constructor overrides require a module class or functools.partial of a module class; "
+                    "opaque factories and prototypes do not support overrides"
+                )
+            _validate_factory_call(self.factory)
+            return self
+        module_class, defaults, keywords = constructor
+        effective_args = defaults if args is None else args
+        effective_kwargs = {**keywords, **kwargs}
+        _validate_factory_call(module_class, effective_args, effective_kwargs)
+        if args is None and not kwargs:
+            return self
+        factory = partial(module_class, *effective_args, **effective_kwargs)
+        return replace(self, factory=factory)
+
     def instantiate(self) -> dspy.Module:
         """Construct this implementation without evaluating or optimizing it.
 
@@ -107,10 +159,12 @@ class ComponentSpec:
             freshness, equivalent initial state and behavior are caller contracts.
 
         Raises:
-            TypeError: The factory does not return a ``dspy.Module``, or its
-                generic contract is invalid or differs from registration.
+            TypeError: Known constructor arguments remain incomplete or invalid,
+                the factory does not return a ``dspy.Module``, or its generic
+                contract is invalid or differs from registration.
                 Exceptions raised by application factory code propagate unchanged.
         """
+        _validate_factory_call(self.factory)
         module = self.factory()
         if not isinstance(module, dspy.Module):
             raise TypeError(f"Factory {self.id!r} did not return a DSPy Module")
@@ -223,6 +277,18 @@ class ComponentRegistry:
                 inspectable call signature cannot be invoked without arguments.
             ValueError: ``id`` is empty, is not a string, or is already registered.
         """
+        return self._register(signature, factory, id=id, description=description, metadata=metadata)
+
+    def _register(
+        self,
+        signature: type[dspy.Signature],
+        factory: Callable[[], dspy.Module],
+        *,
+        id: str,
+        description: str = "",
+        metadata: Mapping[str, Any] | None = None,
+        allow_partial: bool = False,
+    ) -> ComponentSpec:
         validate_signature(signature)
         if not isinstance(id, str) or not id:
             raise ValueError("component id must be a nonempty string")
@@ -230,7 +296,7 @@ class ComponentRegistry:
             raise ValueError(f"Duplicate component ID: {id!r}")
         if not callable(factory):
             raise TypeError("factory must be callable")
-        _validate_factory_call(factory)
+        _validate_factory_call(factory, allow_partial=allow_partial)
         spec = ComponentSpec(id, signature, factory, description, _freeze(metadata or {}))
         self._components[id] = spec
         return spec
@@ -324,6 +390,7 @@ class ComponentRegistry:
 
 
 _default_registry = ComponentRegistry()
+_scoped_registry: ContextVar[ComponentRegistry | None] = ContextVar("dspy_structure_registry", default=None)
 ModuleClassT = TypeVar("ModuleClassT", bound=type[TypedModule[Any]])
 
 
@@ -345,7 +412,7 @@ def __getattr__(name: str) -> Any:
 
 
 def get_default_registry() -> ComponentRegistry:
-    """Return the package's process-local default component registry.
+    """Return the active scoped registry or the process-local package default.
 
     The registry begins empty and is populated only by explicit registration or
     the ``register`` decorator. Importing a module that defines decorated classes
@@ -353,10 +420,48 @@ def get_default_registry() -> ComponentRegistry:
     subclass registration. Duplicate IDs, including during reload, remain errors.
 
     Returns:
-        The same mutable registry object on every call. Applications may use
-        ``clear`` between independent runs or supply isolated registries instead.
+        The registry selected by the current registry_scope, or the process-local
+        singleton outside a scope. Scopes do not clear either registry on exit.
+        Applications may use ``clear`` between independent runs or supply an
+        explicit isolated registry.
     """
-    return _default_registry
+    scoped = _scoped_registry.get()
+    return _default_registry if scoped is None else scoped
+
+
+@contextmanager
+def registry_scope(registry: ComponentRegistry | None = None) -> Generator[ComponentRegistry, None, None]:
+    """Select a context-local default registry for registration and optimizers.
+
+    Omitted-registry decorators consult this scope when applied to a class.
+    Explicit registry arguments take precedence. StructuralOptimizer captures
+    its default registry at construction and may compile after the scope exits.
+    Nested scopes restore their previous target, including on exceptions.
+
+    The scope only selects a registry; it does not clear entries, roll back
+    registration or reset frozen portfolios. ContextVar propagation follows
+    standard Python behavior: newly created async tasks inherit the current
+    target, and may independently enter their own scopes.
+
+    Args:
+        registry: Existing ComponentRegistry to use, or None to create a fresh
+            isolated registry each time the context manager is entered.
+
+    Returns:
+        A context manager yielding the selected mutable ComponentRegistry.
+        Registrations remain available on that object after scope exit.
+
+    Raises:
+        TypeError: A supplied registry is not a ComponentRegistry.
+    """
+    if registry is not None and not isinstance(registry, ComponentRegistry):
+        raise TypeError("registry must be a ComponentRegistry or None")
+    target = ComponentRegistry() if registry is None else registry
+    token = _scoped_registry.set(target)
+    try:
+        yield target
+    finally:
+        _scoped_registry.reset(token)
 
 
 @overload
@@ -399,10 +504,11 @@ def register(
 
     Use bare ``@register`` or configure ``@register(id="stable_id")``. The exact
     nominal contract comes from the concrete generic class declaration. The class
-    is stored directly for unconfigured construction, or through functools.partial
-    when constructor arguments are supplied. Decoration never instantiates a
-    module, calls forward, or wraps native execution. Subclasses are not
-    auto-registered.
+    is stored directly when its zero-argument constructor is complete, or through
+    functools.partial when arguments are supplied or still required. Missing
+    required arguments may be supplied with configure() on an occurrence. Unknown
+    or duplicate arguments fail at decoration. Decoration never instantiates a
+    module, calls forward, or wraps native execution. Subclasses are not auto-registered.
 
     Args:
         module_class: Concrete TypedModule subclass for bare decoration. Leave
@@ -413,8 +519,9 @@ def register(
         description: Optional implementation description; defaults to empty.
         metadata: Optional copied/frozen application information; defaults to an
             empty mapping through normal registry registration.
-        registry: Explicit isolated ComponentRegistry, or None to use the
-            process-local singleton returned by ``get_default_registry``.
+        registry: Explicit isolated ComponentRegistry, or None to use the active
+            scoped registry or package default returned by get_default_registry
+            when the decorator is applied to a class.
         init_args: Constructor positional arguments, empty by default. Must be a
             non-string sequence. The outer sequence is snapshotted as a tuple;
             contained dependencies retain their original identities.
@@ -429,7 +536,7 @@ def register(
 
     Raises:
         TypeError: The target is not a class with a concrete valid TypedModule
-            contract, constructor arguments cannot bind, argument containers are
+            contract, supplied constructor arguments cannot bind, argument containers are
             invalid, or registry is invalid. Known constructor signatures are
             checked without instantiation; application constructor errors still
             propagate when the component is selected.
@@ -456,10 +563,17 @@ def register(
         component_id = id if id is not None else f"{candidate.__module__}.{candidate.__qualname__}"
         target = get_default_registry() if registry is None else registry
         factory: Callable[[], dspy.Module] = candidate
+        _validate_factory_call(candidate, constructor_args, constructor_kwargs, allow_partial=True)
         if constructor_args or constructor_kwargs:
-            _validate_factory_call(candidate, constructor_args, constructor_kwargs)
             factory = partial(candidate, *constructor_args, **constructor_kwargs)
-        target.register(signature, factory, id=component_id, description=description, metadata=metadata)
+        else:
+            try:
+                _validate_factory_call(candidate)
+            except TypeError:
+                factory = partial(candidate)
+        target._register(
+            signature, factory, id=component_id, description=description, metadata=metadata, allow_partial=True
+        )
         return candidate
 
     return decorate if module_class is None else decorate(module_class)

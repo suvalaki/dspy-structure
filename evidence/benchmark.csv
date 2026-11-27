@@ -1,281 +1,281 @@
 policy,seed,trial,state,params,score,best_score,metric_calls,decision_calls,unique_architectures,elapsed_seconds
-random,0,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,0,1,0.004144
-random,0,1,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,10,0,2,0.008144
-random,0,2,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,15,0,2,0.010144
-random,0,3,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",33.33,50.0,20,0,3,0.013232
-random,0,4,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,25,0,3,0.016176
-random,0,5,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,30,0,4,0.018176
-random,0,6,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,35,0,4,0.021175
-random,0,7,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",33.33,50.0,40,0,4,0.023686
-random,0,8,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,45,0,4,0.026696
-random,0,9,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,50,0,4,0.028697
-random,0,10,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,55,0,5,0.031424
-random,0,11,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,60,0,5,0.033941
-random,0,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,50.0,65,0,6,0.037454
-random,0,13,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,70,0,6,0.039451
-random,0,14,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,75,0,6,0.042454
-random,0,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,80,0,6,0.044958
-random,0,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",33.33,50.0,85,0,6,0.048066
-random,0,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,90,0,7,0.051178
-random,0,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,95,0,8,0.053181
-random,0,19,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,100,0,8,0.056698
-random,1,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,0,1,0.003007
-random,1,1,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,10,0,2,0.005522
-random,1,2,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,15,0,3,0.009526
-random,1,3,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,20,0,3,0.011525
-random,1,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,25,0,4,0.015034
-random,1,5,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,30,0,4,0.017043
-random,1,6,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,35,0,4,0.020042
-random,1,7,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,40,0,4,0.022043
-random,1,8,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,45,0,4,0.024044
-random,1,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,50,0,4,0.026551
-random,1,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,55,0,4,0.029557
-random,1,11,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,60,0,4,0.031395
-random,1,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,100.0,65,0,5,0.034402
-random,1,13,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,70,0,5,0.037916
-random,1,14,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,75,0,5,0.039917
-random,1,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,80,0,5,0.041914
-random,1,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,85,0,6,0.045918
-random,1,17,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,90,0,6,0.048359
-random,1,18,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,95,0,6,0.051358
-random,1,19,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,100,0,6,0.05336
-tpe,0,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,0,1,0.003512
-tpe,0,1,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,10,0,2,0.006288
-tpe,0,2,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,15,0,2,0.009295
-tpe,0,3,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",33.33,50.0,20,0,3,0.011801
-tpe,0,4,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,25,0,3,0.013808
-tpe,0,5,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,30,0,4,0.016315
-tpe,0,6,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,35,0,4,0.018321
-tpe,0,7,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",33.33,50.0,40,0,4,0.02205
-tpe,0,8,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,45,0,4,0.024562
-tpe,0,9,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,50,0,4,0.026563
-tpe,0,10,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,55,0,4,0.030563
-tpe,0,11,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,60,0,5,0.035077
-tpe,0,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,65,0,6,0.039826
-tpe,0,13,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,70,0,6,0.043333
-tpe,0,14,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,100.0,75,0,7,0.04734
-tpe,0,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,80,0,7,0.05034
-tpe,0,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,85,0,7,0.054603
-tpe,0,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,90,0,7,0.059604
-tpe,0,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,95,0,7,0.065116
-tpe,0,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,100,0,7,0.069699
-tpe,1,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,0,1,0.002512
-tpe,1,1,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,10,0,2,0.004512
-tpe,1,2,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,15,0,3,0.007512
-tpe,1,3,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,20,0,3,0.010015
-tpe,1,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,25,0,4,0.013066
-tpe,1,5,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,30,0,4,0.016066
-tpe,1,6,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,35,0,4,0.018066
-tpe,1,7,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,40,0,4,0.019066
-tpe,1,8,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,45,0,4,0.023088
-tpe,1,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,50,0,4,0.025874
-tpe,1,10,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",50.0,100.0,55,0,5,0.029871
-tpe,1,11,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,100.0,60,0,6,0.034382
-tpe,1,12,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,65,0,6,0.037382
-tpe,1,13,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,70,0,7,0.04155
-tpe,1,14,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,75,0,7,0.044562
-tpe,1,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,80,0,7,0.04913
-tpe,1,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",50.0,100.0,85,0,7,0.053416
-tpe,1,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,90,0,8,0.05907
-tpe,1,18,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,95,0,8,0.061395
-tpe,1,19,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,100,0,8,0.064402
-tpe_multivariate_group,0,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,0,1,0.003233
-tpe_multivariate_group,0,1,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,10,0,2,0.006234
-tpe_multivariate_group,0,2,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,15,0,2,0.008232
-tpe_multivariate_group,0,3,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",33.33,50.0,20,0,3,0.011234
-tpe_multivariate_group,0,4,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,25,0,3,0.014747
-tpe_multivariate_group,0,5,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,30,0,4,0.017511
-tpe_multivariate_group,0,6,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,35,0,4,0.020517
-tpe_multivariate_group,0,7,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",33.33,50.0,40,0,4,0.024031
-tpe_multivariate_group,0,8,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,45,0,4,0.026031
-tpe_multivariate_group,0,9,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,50,0,4,0.028031
-tpe_multivariate_group,0,10,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,55,0,4,0.03203
-tpe_multivariate_group,0,11,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,60,0,4,0.036273
-tpe_multivariate_group,0,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,65,0,5,0.040273
-tpe_multivariate_group,0,13,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,70,0,5,0.043782
-tpe_multivariate_group,0,14,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,75,0,5,0.048511
-tpe_multivariate_group,0,15,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,80,0,5,0.052521
-tpe_multivariate_group,0,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,100.0,85,0,6,0.058033
-tpe_multivariate_group,0,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,90,0,6,0.062546
-tpe_multivariate_group,0,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,95,0,7,0.104235
-tpe_multivariate_group,0,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,100,0,8,0.108748
-tpe_multivariate_group,1,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,0,1,0.001999
-tpe_multivariate_group,1,1,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,10,0,2,0.005513
-tpe_multivariate_group,1,2,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,15,0,3,0.007513
-tpe_multivariate_group,1,3,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,20,0,3,0.010513
-tpe_multivariate_group,1,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,25,0,4,0.012514
-tpe_multivariate_group,1,5,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,30,0,4,0.016028
-tpe_multivariate_group,1,6,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,35,0,4,0.018029
-tpe_multivariate_group,1,7,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,40,0,4,0.021029
-tpe_multivariate_group,1,8,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,45,0,4,0.02303
-tpe_multivariate_group,1,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,50,0,4,0.024537
-tpe_multivariate_group,1,10,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,55,0,4,0.029546
-tpe_multivariate_group,1,11,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,60,0,4,0.0334
-tpe_multivariate_group,1,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,100.0,65,0,5,0.036912
-tpe_multivariate_group,1,13,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,70,0,5,0.041972
-tpe_multivariate_group,1,14,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,75,0,6,0.046242
-tpe_multivariate_group,1,15,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",50.0,100.0,80,0,7,0.050247
-tpe_multivariate_group,1,16,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,85,0,7,0.054248
-tpe_multivariate_group,1,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,90,0,8,0.05876
-tpe_multivariate_group,1,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,95,0,8,0.062272
-tpe_multivariate_group,1,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,100,0,9,0.066777
-semantic_mock_prior,0,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,1.898347
-semantic_mock_prior,0,1,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,10,2,2,1.906713
-semantic_mock_prior,0,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,3,2,1.913738
-semantic_mock_prior,0,3,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,20,4,2,1.920738
-semantic_mock_prior,0,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,7,3,1.938426
-semantic_mock_prior,0,5,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,30,10,4,1.954961
-semantic_mock_prior,0,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,35,13,5,1.972269
-semantic_mock_prior,0,7,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,40,14,5,1.980168
-semantic_mock_prior,0,8,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,45,17,5,1.996126
-semantic_mock_prior,0,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,50,18,5,2.003879
-semantic_mock_prior,0,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,55,19,5,2.010395
-semantic_mock_prior,0,11,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,60,20,5,2.023153
-semantic_mock_prior,0,12,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,65,21,5,2.03139
-semantic_mock_prior,0,13,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,70,22,5,2.038909
-semantic_mock_prior,0,14,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,75,25,6,2.056159
-semantic_mock_prior,0,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,80,26,6,2.064121
-semantic_mock_prior,0,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,50.0,85,29,7,2.079934
-semantic_mock_prior,0,17,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,90,30,7,2.087926
-semantic_mock_prior,0,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,95,33,8,2.106093
-semantic_mock_prior,0,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,100,36,8,2.122834
-semantic_mock_prior,1,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,0.00652
-semantic_mock_prior,1,1,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,10,4,2,0.020754
-semantic_mock_prior,1,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,5,3,0.027019
-semantic_mock_prior,1,3,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,20,6,3,0.034545
-semantic_mock_prior,1,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,9,4,0.047343
-semantic_mock_prior,1,5,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,30,10,4,0.053341
-semantic_mock_prior,1,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,35,13,5,0.06863
-semantic_mock_prior,1,7,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,40,16,6,0.082914
-semantic_mock_prior,1,8,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,45,17,6,0.089419
-semantic_mock_prior,1,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,50,18,6,0.095926
-semantic_mock_prior,1,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,55,19,6,0.100934
-semantic_mock_prior,1,11,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,60,20,6,0.108188
-semantic_mock_prior,1,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,65,23,6,0.123579
-semantic_mock_prior,1,13,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,100.0,70,26,7,0.140318
-semantic_mock_prior,1,14,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,75,27,7,0.14883
-semantic_mock_prior,1,15,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,80,28,7,0.155545
-semantic_mock_prior,1,16,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,85,29,7,0.164564
-semantic_mock_prior,1,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,90,32,7,0.181315
-semantic_mock_prior,1,18,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,95,33,7,0.189086
-semantic_mock_prior,1,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,100,36,8,0.206456
-semantic_mock_history,0,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,0.005773
-semantic_mock_history,0,1,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,10,2,2,0.01129
-semantic_mock_history,0,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,3,2,0.016061
-semantic_mock_history,0,3,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,20,4,2,0.022584
-semantic_mock_history,0,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,7,3,0.035389
-semantic_mock_history,0,5,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,30,10,4,0.049149
-semantic_mock_history,0,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,35,13,5,0.0649
-semantic_mock_history,0,7,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,40,14,5,0.070413
-semantic_mock_history,0,8,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,45,17,5,0.088188
-semantic_mock_history,0,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,50,18,5,0.096454
-semantic_mock_history,0,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,55,19,5,0.103966
-semantic_mock_history,0,11,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,60,20,5,0.112985
-semantic_mock_history,0,12,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,65,21,5,0.119986
-semantic_mock_history,0,13,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,70,22,5,0.128015
-semantic_mock_history,0,14,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,75,25,6,0.147555
-semantic_mock_history,0,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,80,26,6,0.154073
-semantic_mock_history,0,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,50.0,85,29,7,0.172618
-semantic_mock_history,0,17,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,90,30,7,0.181241
-semantic_mock_history,0,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,95,33,8,0.205281
-semantic_mock_history,0,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,100,36,8,0.227386
-semantic_mock_history,1,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,0.007516
-semantic_mock_history,1,1,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,10,4,2,0.020657
-semantic_mock_history,1,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,5,3,0.026679
-semantic_mock_history,1,3,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,20,6,3,0.034198
-semantic_mock_history,1,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,9,4,0.046231
-semantic_mock_history,1,5,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,30,10,4,0.054738
-semantic_mock_history,1,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,35,13,5,0.071268
-semantic_mock_history,1,7,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,40,16,6,0.084782
-semantic_mock_history,1,8,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,45,17,6,0.091826
-semantic_mock_history,1,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,50,18,6,0.100344
-semantic_mock_history,1,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,55,19,6,0.107855
-semantic_mock_history,1,11,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,60,20,6,0.117365
-semantic_mock_history,1,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,65,23,6,0.134554
-semantic_mock_history,1,13,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,100.0,70,26,7,0.15241
-semantic_mock_history,1,14,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,75,27,7,0.161788
-semantic_mock_history,1,15,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,80,28,7,0.171298
-semantic_mock_history,1,16,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,85,29,7,0.180807
-semantic_mock_history,1,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,90,32,7,0.199338
-semantic_mock_history,1,18,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,95,33,7,0.208739
-semantic_mock_history,1,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,100,36,8,0.225783
-semantic_mock_descriptions,0,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,0.005008
-semantic_mock_descriptions,0,1,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,10,2,2,0.010523
-semantic_mock_descriptions,0,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,3,2,0.015713
-semantic_mock_descriptions,0,3,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,20,4,2,0.022068
-semantic_mock_descriptions,0,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,7,3,0.038584
-semantic_mock_descriptions,0,5,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,30,10,4,0.053624
-semantic_mock_descriptions,0,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,35,13,5,0.071139
-semantic_mock_descriptions,0,7,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,40,14,5,0.076656
-semantic_mock_descriptions,0,8,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,45,17,5,0.092692
-semantic_mock_descriptions,0,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,50,18,5,0.100209
-semantic_mock_descriptions,0,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,55,19,5,0.108725
-semantic_mock_descriptions,0,11,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,60,20,5,0.115231
-semantic_mock_descriptions,0,12,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,65,21,5,0.12324
-semantic_mock_descriptions,0,13,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,70,22,5,0.130752
-semantic_mock_descriptions,0,14,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,75,25,6,0.148774
-semantic_mock_descriptions,0,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,80,26,6,0.15779
-semantic_mock_descriptions,0,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,50.0,85,29,7,0.172307
-semantic_mock_descriptions,0,17,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,90,30,7,0.17945
-semantic_mock_descriptions,0,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,95,33,8,0.19649
-semantic_mock_descriptions,0,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,100,36,8,0.220541
-semantic_mock_descriptions,1,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,0.006512
-semantic_mock_descriptions,1,1,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,10,4,2,0.016027
-semantic_mock_descriptions,1,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,5,3,0.021025
-semantic_mock_descriptions,1,3,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,20,6,3,0.027538
-semantic_mock_descriptions,1,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,9,4,0.03805
-semantic_mock_descriptions,1,5,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,30,10,4,0.044051
-semantic_mock_descriptions,1,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,35,13,5,0.060601
-semantic_mock_descriptions,1,7,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,40,16,6,0.07774
-semantic_mock_descriptions,1,8,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,45,17,6,0.083801
-semantic_mock_descriptions,1,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,50,18,6,0.092318
-semantic_mock_descriptions,1,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,55,19,6,0.098318
-semantic_mock_descriptions,1,11,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,60,20,6,0.166132
-semantic_mock_descriptions,1,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,65,23,6,0.180828
-semantic_mock_descriptions,1,13,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,100.0,70,26,7,0.202879
-semantic_mock_descriptions,1,14,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,75,27,7,0.212401
-semantic_mock_descriptions,1,15,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,80,28,7,0.221918
-semantic_mock_descriptions,1,16,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,85,29,7,0.229028
-semantic_mock_descriptions,1,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,90,32,7,0.245143
-semantic_mock_descriptions,1,18,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,95,33,7,0.252143
-semantic_mock_descriptions,1,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,100,36,8,0.278728
-semantic_mock_source,0,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,0.015039
-semantic_mock_source,0,1,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,10,2,2,0.03007
-semantic_mock_source,0,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,3,2,0.044625
-semantic_mock_source,0,3,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,20,4,2,0.057657
-semantic_mock_source,0,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,7,3,0.081926
-semantic_mock_source,0,5,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,30,10,4,0.107044
-semantic_mock_source,0,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,35,13,5,0.133592
-semantic_mock_source,0,7,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,40,14,5,0.145168
-semantic_mock_source,0,8,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,45,17,5,0.165205
-semantic_mock_source,0,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,50,18,5,0.178946
-semantic_mock_source,0,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,55,19,5,0.189968
-semantic_mock_source,0,11,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,60,20,5,0.20249
-semantic_mock_source,0,12,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,65,21,5,0.215525
-semantic_mock_source,0,13,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,70,22,5,0.228042
-semantic_mock_source,0,14,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,75,25,6,0.249587
-semantic_mock_source,0,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,80,26,6,0.261174
-semantic_mock_source,0,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,50.0,85,29,7,0.286756
-semantic_mock_source,0,17,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,90,30,7,0.301792
-semantic_mock_source,0,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,95,33,8,0.33397
-semantic_mock_source,0,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,100,36,8,0.368031
-semantic_mock_source,1,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,0.010559
-semantic_mock_source,1,1,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,10,4,2,0.025209
-semantic_mock_source,1,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,5,3,0.038848
-semantic_mock_source,1,3,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,20,6,3,0.049372
-semantic_mock_source,1,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,9,4,0.069408
-semantic_mock_source,1,5,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,30,10,4,0.08293
-semantic_mock_source,1,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,35,13,5,0.107995
-semantic_mock_source,1,7,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,40,16,6,0.129044
-semantic_mock_source,1,8,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,45,17,6,0.144075
-semantic_mock_source,1,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,50,18,6,0.15759
-semantic_mock_source,1,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,55,19,6,0.168098
-semantic_mock_source,1,11,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,60,20,6,0.181611
-semantic_mock_source,1,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,65,23,6,0.204788
-semantic_mock_source,1,13,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,100.0,70,26,7,0.227321
-semantic_mock_source,1,14,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,75,27,7,0.237834
-semantic_mock_source,1,15,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,80,28,7,0.250348
-semantic_mock_source,1,16,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,85,29,7,0.262861
-semantic_mock_source,1,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,90,32,7,0.346099
-semantic_mock_source,1,18,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,95,33,7,0.357612
-semantic_mock_source,1,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,100,36,8,0.385228
+random,0,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,0,1,0.004319
+random,0,1,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,10,0,2,0.008384
+random,0,2,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,15,0,2,0.01238
+random,0,3,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",33.33,50.0,20,0,3,0.018393
+random,0,4,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,25,0,3,0.021392
+random,0,5,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,30,0,4,0.026428
+random,0,6,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,35,0,4,0.02943
+random,0,7,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",33.33,50.0,40,0,4,0.034429
+random,0,8,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,45,0,4,0.038586
+random,0,9,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,50,0,4,0.041591
+random,0,10,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,55,0,5,0.047099
+random,0,11,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,60,0,5,0.050101
+random,0,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,50.0,65,0,6,0.0551
+random,0,13,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,70,0,6,0.058616
+random,0,14,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,75,0,6,0.062618
+random,0,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,80,0,6,0.065618
+random,0,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",33.33,50.0,85,0,6,0.070728
+random,0,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,90,0,7,0.07683
+random,0,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,95,0,8,0.081831
+random,0,19,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,100,0,8,0.084832
+random,1,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,0,1,0.003001
+random,1,1,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,10,0,2,0.008002
+random,1,2,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,15,0,3,0.011514
+random,1,3,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,20,0,3,0.015513
+random,1,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,25,0,4,0.021025
+random,1,5,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,30,0,4,0.026025
+random,1,6,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,35,0,4,0.029031
+random,1,7,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,40,0,4,0.033552
+random,1,8,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,45,0,4,0.03755
+random,1,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,50,0,4,0.041061
+random,1,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,55,0,4,0.04506
+random,1,11,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,60,0,4,0.049061
+random,1,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,100.0,65,0,5,0.053571
+random,1,13,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,70,0,5,0.058572
+random,1,14,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,75,0,5,0.06309
+random,1,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,80,0,5,0.067712
+random,1,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,85,0,6,0.073172
+random,1,17,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,90,0,6,0.076172
+random,1,18,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,95,0,6,0.080175
+random,1,19,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,100,0,6,0.084683
+tpe,0,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,0,1,0.002999
+tpe,0,1,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,10,0,2,0.00882
+tpe,0,2,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,15,0,2,0.01182
+tpe,0,3,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",33.33,50.0,20,0,3,0.017334
+tpe,0,4,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,25,0,3,0.020332
+tpe,0,5,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,30,0,4,0.023841
+tpe,0,6,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,35,0,4,0.027848
+tpe,0,7,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",33.33,50.0,40,0,4,0.033364
+tpe,0,8,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,45,0,4,0.03738
+tpe,0,9,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,50,0,4,0.041552
+tpe,0,10,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,55,0,4,0.046063
+tpe,0,11,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,60,0,5,0.052065
+tpe,0,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,65,0,6,0.059097
+tpe,0,13,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,70,0,6,0.063094
+tpe,0,14,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,100.0,75,0,7,0.07012
+tpe,0,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,80,0,7,0.075116
+tpe,0,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,85,0,7,0.081251
+tpe,0,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,90,0,7,0.086756
+tpe,0,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,95,0,7,0.093763
+tpe,0,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,100,0,7,0.099283
+tpe,1,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,0,1,0.003001
+tpe,1,1,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,10,0,2,0.007516
+tpe,1,2,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,15,0,3,0.011512
+tpe,1,3,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,20,0,3,0.016027
+tpe,1,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,25,0,4,0.021026
+tpe,1,5,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,30,0,4,0.025533
+tpe,1,6,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,35,0,4,0.02854
+tpe,1,7,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,40,0,4,0.03254
+tpe,1,8,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,45,0,4,0.036046
+tpe,1,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,50,0,4,0.039054
+tpe,1,10,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",50.0,100.0,55,0,5,0.045052
+tpe,1,11,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,100.0,60,0,6,0.052379
+tpe,1,12,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,65,0,6,0.056379
+tpe,1,13,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,70,0,7,0.063435
+tpe,1,14,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,75,0,7,0.067943
+tpe,1,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,80,0,7,0.071944
+tpe,1,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",50.0,100.0,85,0,7,0.077452
+tpe,1,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,90,0,8,0.083453
+tpe,1,18,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,95,0,8,0.124616
+tpe,1,19,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,100,0,8,0.128655
+tpe_multivariate_group,0,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,0,1,0.004104
+tpe_multivariate_group,0,1,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,10,0,2,0.008433
+tpe_multivariate_group,0,2,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,15,0,2,0.013437
+tpe_multivariate_group,0,3,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",33.33,50.0,20,0,3,0.017953
+tpe_multivariate_group,0,4,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,25,0,3,0.021949
+tpe_multivariate_group,0,5,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,30,0,4,0.02595
+tpe_multivariate_group,0,6,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,35,0,4,0.029463
+tpe_multivariate_group,0,7,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",33.33,50.0,40,0,4,0.03497
+tpe_multivariate_group,0,8,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,45,0,4,0.039483
+tpe_multivariate_group,0,9,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,50,0,4,0.043484
+tpe_multivariate_group,0,10,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,55,0,4,0.047486
+tpe_multivariate_group,0,11,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,60,0,4,0.052992
+tpe_multivariate_group,0,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,65,0,5,0.058992
+tpe_multivariate_group,0,13,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,70,0,5,0.064661
+tpe_multivariate_group,0,14,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,75,0,5,0.071176
+tpe_multivariate_group,0,15,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,80,0,5,0.077174
+tpe_multivariate_group,0,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,100.0,85,0,6,0.081687
+tpe_multivariate_group,0,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,90,0,6,0.088689
+tpe_multivariate_group,0,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,95,0,7,0.094714
+tpe_multivariate_group,0,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,100,0,8,0.100714
+tpe_multivariate_group,1,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,0,1,0.002999
+tpe_multivariate_group,1,1,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,10,0,2,0.006503
+tpe_multivariate_group,1,2,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,15,0,3,0.011509
+tpe_multivariate_group,1,3,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,20,0,3,0.014508
+tpe_multivariate_group,1,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,25,0,4,0.020018
+tpe_multivariate_group,1,5,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,30,0,4,0.025204
+tpe_multivariate_group,1,6,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,35,0,4,0.028715
+tpe_multivariate_group,1,7,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,40,0,4,0.032716
+tpe_multivariate_group,1,8,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,45,0,4,0.036716
+tpe_multivariate_group,1,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,50,0,4,0.040885
+tpe_multivariate_group,1,10,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,55,0,4,0.045882
+tpe_multivariate_group,1,11,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,60,0,4,0.051878
+tpe_multivariate_group,1,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,100.0,65,0,5,0.056885
+tpe_multivariate_group,1,13,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,70,0,5,0.063396
+tpe_multivariate_group,1,14,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,75,0,6,0.068903
+tpe_multivariate_group,1,15,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",50.0,100.0,80,0,7,0.074909
+tpe_multivariate_group,1,16,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,85,0,7,0.079415
+tpe_multivariate_group,1,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,90,0,8,0.084934
+tpe_multivariate_group,1,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,95,0,8,0.091289
+tpe_multivariate_group,1,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,100,0,9,0.097292
+semantic_mock_prior,0,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,1.876485
+semantic_mock_prior,0,1,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,10,2,2,1.883572
+semantic_mock_prior,0,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,3,2,1.89075
+semantic_mock_prior,0,3,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,20,4,2,1.896752
+semantic_mock_prior,0,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,7,3,1.909523
+semantic_mock_prior,0,5,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,30,10,4,1.921515
+semantic_mock_prior,0,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,35,13,5,1.936813
+semantic_mock_prior,0,7,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,40,14,5,1.943115
+semantic_mock_prior,0,8,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,45,17,5,1.956155
+semantic_mock_prior,0,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,50,18,5,1.962811
+semantic_mock_prior,0,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,55,19,5,1.969058
+semantic_mock_prior,0,11,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,60,20,5,1.975708
+semantic_mock_prior,0,12,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,65,21,5,1.982803
+semantic_mock_prior,0,13,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,70,22,5,1.989331
+semantic_mock_prior,0,14,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,75,25,6,2.002328
+semantic_mock_prior,0,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,80,26,6,2.009407
+semantic_mock_prior,0,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,50.0,85,29,7,2.025468
+semantic_mock_prior,0,17,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,90,30,7,2.03203
+semantic_mock_prior,0,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,95,33,8,2.046323
+semantic_mock_prior,0,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,100,36,8,2.063413
+semantic_mock_prior,1,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,0.006504
+semantic_mock_prior,1,1,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,10,4,2,0.017371
+semantic_mock_prior,1,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,5,3,0.02352
+semantic_mock_prior,1,3,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,20,6,3,0.029638
+semantic_mock_prior,1,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,9,4,0.041377
+semantic_mock_prior,1,5,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,30,10,4,0.047472
+semantic_mock_prior,1,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,35,13,5,0.059066
+semantic_mock_prior,1,7,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,40,16,6,0.071534
+semantic_mock_prior,1,8,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,45,17,6,0.077811
+semantic_mock_prior,1,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,50,18,6,0.083634
+semantic_mock_prior,1,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,55,19,6,0.089141
+semantic_mock_prior,1,11,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,60,20,6,0.09528
+semantic_mock_prior,1,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,65,23,6,0.107076
+semantic_mock_prior,1,13,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,100.0,70,26,7,0.120806
+semantic_mock_prior,1,14,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,75,27,7,0.127325
+semantic_mock_prior,1,15,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,80,28,7,0.134882
+semantic_mock_prior,1,16,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,85,29,7,0.14296
+semantic_mock_prior,1,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,90,32,7,0.157563
+semantic_mock_prior,1,18,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,95,33,7,0.1643
+semantic_mock_prior,1,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,100,36,8,0.178798
+semantic_mock_history,0,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,0.006287
+semantic_mock_history,0,1,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,10,2,2,0.012544
+semantic_mock_history,0,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,3,2,0.019219
+semantic_mock_history,0,3,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,20,4,2,0.025898
+semantic_mock_history,0,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,7,3,0.037839
+semantic_mock_history,0,5,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,30,10,4,0.050879
+semantic_mock_history,0,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,35,13,5,0.063184
+semantic_mock_history,0,7,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,40,14,5,0.070521
+semantic_mock_history,0,8,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,45,17,5,0.084519
+semantic_mock_history,0,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,50,18,5,0.09297
+semantic_mock_history,0,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,55,19,5,0.101817
+semantic_mock_history,0,11,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,60,20,5,0.110886
+semantic_mock_history,0,12,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,65,21,5,0.119259
+semantic_mock_history,0,13,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,70,22,5,0.126599
+semantic_mock_history,0,14,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,75,25,6,0.142784
+semantic_mock_history,0,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,80,26,6,0.15178
+semantic_mock_history,0,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,50.0,85,29,7,0.16864
+semantic_mock_history,0,17,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,90,30,7,0.176148
+semantic_mock_history,0,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,95,33,8,0.192162
+semantic_mock_history,0,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,100,36,8,0.208298
+semantic_mock_history,1,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,0.006854
+semantic_mock_history,1,1,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,10,4,2,0.018877
+semantic_mock_history,1,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,5,3,0.025668
+semantic_mock_history,1,3,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,20,6,3,0.03166
+semantic_mock_history,1,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,9,4,0.042618
+semantic_mock_history,1,5,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,30,10,4,0.047785
+semantic_mock_history,1,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,35,13,5,0.062853
+semantic_mock_history,1,7,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,40,16,6,0.079561
+semantic_mock_history,1,8,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,45,17,6,0.087183
+semantic_mock_history,1,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,50,18,6,0.094959
+semantic_mock_history,1,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,55,19,6,0.102062
+semantic_mock_history,1,11,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,60,20,6,0.108953
+semantic_mock_history,1,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,65,23,6,0.12297
+semantic_mock_history,1,13,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,100.0,70,26,7,0.140377
+semantic_mock_history,1,14,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,75,27,7,0.147541
+semantic_mock_history,1,15,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,80,28,7,0.155109
+semantic_mock_history,1,16,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,85,29,7,0.163548
+semantic_mock_history,1,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,90,32,7,0.1821
+semantic_mock_history,1,18,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,95,33,7,0.191412
+semantic_mock_history,1,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,100,36,8,0.212438
+semantic_mock_descriptions,0,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,0.006522
+semantic_mock_descriptions,0,1,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,10,2,2,0.011523
+semantic_mock_descriptions,0,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,3,2,0.017093
+semantic_mock_descriptions,0,3,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,20,4,2,0.024078
+semantic_mock_descriptions,0,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,7,3,0.035763
+semantic_mock_descriptions,0,5,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,30,10,4,0.046624
+semantic_mock_descriptions,0,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,35,13,5,0.112344
+semantic_mock_descriptions,0,7,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,40,14,5,0.121884
+semantic_mock_descriptions,0,8,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,45,17,5,0.137857
+semantic_mock_descriptions,0,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,50,18,5,0.144388
+semantic_mock_descriptions,0,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,55,19,5,0.152935
+semantic_mock_descriptions,0,11,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,60,20,5,0.161428
+semantic_mock_descriptions,0,12,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,65,21,5,0.169586
+semantic_mock_descriptions,0,13,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,70,22,5,0.177798
+semantic_mock_descriptions,0,14,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,75,25,6,0.194952
+semantic_mock_descriptions,0,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,80,26,6,0.205103
+semantic_mock_descriptions,0,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,50.0,85,29,7,0.225364
+semantic_mock_descriptions,0,17,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,90,30,7,0.233322
+semantic_mock_descriptions,0,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,95,33,8,0.251538
+semantic_mock_descriptions,0,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,100,36,8,0.270458
+semantic_mock_descriptions,1,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,0.005459
+semantic_mock_descriptions,1,1,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,10,4,2,0.018457
+semantic_mock_descriptions,1,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,5,3,0.024456
+semantic_mock_descriptions,1,3,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,20,6,3,0.032363
+semantic_mock_descriptions,1,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,9,4,0.048106
+semantic_mock_descriptions,1,5,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,30,10,4,0.055346
+semantic_mock_descriptions,1,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,35,13,5,0.069596
+semantic_mock_descriptions,1,7,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,40,16,6,0.08388
+semantic_mock_descriptions,1,8,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,45,17,6,0.091748
+semantic_mock_descriptions,1,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,50,18,6,0.099855
+semantic_mock_descriptions,1,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,55,19,6,0.108985
+semantic_mock_descriptions,1,11,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,60,20,6,0.116623
+semantic_mock_descriptions,1,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,65,23,6,0.137462
+semantic_mock_descriptions,1,13,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,100.0,70,26,7,0.156994
+semantic_mock_descriptions,1,14,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,75,27,7,0.16552
+semantic_mock_descriptions,1,15,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,80,28,7,0.174683
+semantic_mock_descriptions,1,16,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,85,29,7,0.183783
+semantic_mock_descriptions,1,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,90,32,7,0.207055
+semantic_mock_descriptions,1,18,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,95,33,7,0.216564
+semantic_mock_descriptions,1,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,100,36,8,0.237848
+semantic_mock_source,0,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,0.015206
+semantic_mock_source,0,1,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,10,2,2,0.027119
+semantic_mock_source,0,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,3,2,0.03825
+semantic_mock_source,0,3,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,20,4,2,0.051579
+semantic_mock_source,0,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,7,3,0.072012
+semantic_mock_source,0,5,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,30,10,4,0.092943
+semantic_mock_source,0,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,35,13,5,0.111602
+semantic_mock_source,0,7,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,40,14,5,0.123697
+semantic_mock_source,0,8,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,45,17,5,0.144722
+semantic_mock_source,0,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,50,18,5,0.15898
+semantic_mock_source,0,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,55,19,5,0.171483
+semantic_mock_source,0,11,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,60,20,5,0.183909
+semantic_mock_source,0,12,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,65,21,5,0.195766
+semantic_mock_source,0,13,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,70,22,5,0.208384
+semantic_mock_source,0,14,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,75,25,6,0.230019
+semantic_mock_source,0,15,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,80,26,6,0.2417
+semantic_mock_source,0,16,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,50.0,85,29,7,0.265065
+semantic_mock_source,0,17,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,90,30,7,0.277649
+semantic_mock_source,0,18,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,95,33,8,0.300027
+semantic_mock_source,0,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,100,36,8,0.323355
+semantic_mock_source,1,0,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,5,1,1,0.010508
+semantic_mock_source,1,1,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",33.33,50.0,10,4,2,0.027926
+semantic_mock_source,1,2,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,15,5,3,0.039366
+semantic_mock_source,1,3,COMPLETE,"{""shared::strategy"": ""double""}",50.0,50.0,20,6,3,0.050556
+semantic_mock_source,1,4,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",50.0,50.0,25,9,4,0.068776
+semantic_mock_source,1,5,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,50.0,30,10,4,0.079975
+semantic_mock_source,1,6,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,35,13,5,0.099044
+semantic_mock_source,1,7,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,40,16,6,0.118327
+semantic_mock_source,1,8,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,45,17,6,0.130486
+semantic_mock_source,1,9,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,50,18,6,0.142235
+semantic_mock_source,1,10,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,55,19,6,0.153977
+semantic_mock_source,1,11,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,60,20,6,0.166178
+semantic_mock_source,1,12,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""zero"", ""root.a:second::staged.a:adjuster"": ""plus_one"", ""shared::strategy"": ""staged""}",100.0,100.0,65,23,6,0.186887
+semantic_mock_source,1,13,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""minus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",25.0,100.0,70,26,7,0.260806
+semantic_mock_source,1,14,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,75,27,7,0.275234
+semantic_mock_source,1,15,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,80,28,7,0.289824
+semantic_mock_source,1,16,COMPLETE,"{""shared::strategy"": ""identity""}",14.5,100.0,85,29,7,0.304399
+semantic_mock_source,1,17,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""zero"", ""shared::strategy"": ""staged""}",100.0,100.0,90,32,7,0.329751
+semantic_mock_source,1,18,COMPLETE,"{""shared::strategy"": ""double""}",50.0,100.0,95,33,7,0.34473
+semantic_mock_source,1,19,COMPLETE,"{""root.a:first::staged.a:adjuster"": ""plus_one"", ""root.a:second::staged.a:adjuster"": ""minus_one"", ""shared::strategy"": ""staged""}",50.0,100.0,100,36,8,0.371812

@@ -3,10 +3,11 @@
 from importlib import import_module
 
 from dspy_structure.choice import ModuleChoice
+from dspy_structure.configuration import configure, constructor_defaults
 from dspy_structure.errors import ContractError, LegacyAPIWarning
 from dspy_structure.errors import warn_legacy as _warn_legacy
 from dspy_structure.policy import fixed
-from dspy_structure.registry import ComponentRegistry, ComponentSpec, get_default_registry, register
+from dspy_structure.registry import ComponentRegistry, ComponentSpec, get_default_registry, register, registry_scope
 from dspy_structure.typed_module import TypedModule
 
 __all__ = [
@@ -17,6 +18,9 @@ __all__ = [
     "register",
     "get_default_registry",
     "fixed",
+    "configure",
+    "constructor_defaults",
+    "registry_scope",
     "resolve_program",
     "StructuralOptimizer",
     "DecisionSampler",

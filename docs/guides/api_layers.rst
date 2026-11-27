@@ -14,7 +14,7 @@ saves as an ordinary native DSPy module. Native Optuna owns sampling and history
      - Interfaces
      - Purpose
    * - Common program API
-     - ``TypedModule``, ``register``, ``StructuralOptimizer.compile``
+     - ``TypedModule``, ``register``, ``configure``, ``StructuralOptimizer.compile``
      - Declare compatibility, enroll alternatives and optimize a whole program.
    * - Explicit composition
      - ``ComponentRegistry``, ``ModuleChoice``, ``fixed``, ``resolve_program``
@@ -186,7 +186,8 @@ portfolio, winner restoration or replay. Create a new optimizer to use a new
 portfolio. A new optimizer resuming an existing study must still provide compatible
 registrations, source policies, dependencies and evaluation conditions.
 
-Compatibility schema 4 records fixed/atomic policies. Studies using an older
+Compatibility schema 5 records fixed/atomic policies and active occurrence
+constructor configuration digests. Studies using an older
 identity are rejected rather than silently reinterpreted. Native whole-program
 artifacts remain governed by DSPy's normal serialization compatibility.
 

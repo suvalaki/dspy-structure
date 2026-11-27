@@ -10,6 +10,7 @@ EXAMPLES = (
     ("examples.typed_nested", "--budget", "2"),
     ("examples.decorated", "--budget", "2"),
     ("examples.document_review", "--budget", "2"),
+    ("examples.occurrence_config", "--budget", "2"),
 )
 
 BOOTSTRAP = """

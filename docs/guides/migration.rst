@@ -182,7 +182,8 @@ after warning. Do not move application code onto those private methods. Native
 Optuna ``sample_independent`` and ``reseed_rng`` hooks, sampler configuration,
 middleware enrichment and scoring protocols remain supported extension APIs.
 
-Deprecation warnings do not change categorical choices or the existing schema-4
-study identity. Keep source contracts, policies, portfolios and evaluation
+Deprecation warnings alone do not change categorical choices. The subsequent
+occurrence-configuration API uses schema-5 study identity, including private
+configuration digests, and rejects older identities explicitly. Keep source contracts, policies, portfolios and evaluation
 conditions compatible when replaying. Native DSPy full-program saving remains
 the deployment format.

@@ -15,6 +15,7 @@ from typing import Annotated, Any, get_origin
 import dspy
 
 from dspy_structure.choice import ModuleChoice
+from dspy_structure.configuration import _CONFIG_ATTRIBUTE
 from dspy_structure.errors import ContractError
 from dspy_structure.module_state import StateInspectionError, instance_state
 from dspy_structure.policy import _fixed_policy
@@ -176,6 +177,8 @@ def _analyze_contracts(
         except TypeError as error:
             raise ContractError(module_path, str(error)) from error
         for name, signature in attribute_contracts(module).items():
+            if name == _CONFIG_ATTRIBUTE:
+                continue
             if name not in state:
                 raise TypeError(f"Annotated module attribute {name!r} must be initialized on the instance")
             child = state[name]
@@ -202,6 +205,8 @@ def _analyze_contracts(
                     collect(item, current_path + "[" + label + "]")
 
         for name, value in state.items():
+            if name == _CONFIG_ATTRIBUTE:
+                continue
             if type(name) is not str:
                 raise TypeError("Module state attribute names must be native strings")
             collect(value, module_path + "." + name)

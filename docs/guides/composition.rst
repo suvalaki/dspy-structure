@@ -202,11 +202,12 @@ options:
    9
 
 Omitting ``registry`` targets the package registry just as with ordinary
-``@register``. Unconfigured decorators still require a constructor with no
-required arguments; native optional ``callbacks=None`` continues to work.
-Missing, unknown or duplicate arguments fail before a registry entry is added
-when the constructor is inspectable. Exceptions raised inside a valid constructor
-still propagate when that implementation is selected.
+``@register``. Required arguments may remain unbound until an occurrence supplies
+them through ``configure`` below. Unknown or duplicate arguments fail at
+registration when the constructor is inspectable. Missing arguments fail before
+sampling an active occurrence; registered classes are never called to discover
+their constructor requirements. Native optional ``callbacks=None`` continues to
+work. Exceptions raised inside a valid constructor propagate when it is selected.
 
 The outer argument containers are captured shallowly: positional arguments become
 a tuple and keyword arguments a copied dictionary. Their values retain normal
@@ -223,8 +224,186 @@ registrations before replay; changes to bound values require compatible code and
 automatically hashed or added to semantic decision context. Source disclosure is
 still opt-in and may naturally include literals written in decorator source.
 
+Different settings at ordinary module occurrences
+-------------------------------------------------
+
+Use ``configure`` on an ordinary native module instance. The function returns
+that same object with local constructor metadata; it does not wrap execution or
+introduce a placeholder. This example uses the exact same signature and candidate
+IDs at both locations, with different constructor values:
+
+.. doctest::
+
+   >>> from dspy_structure import configure, resolve_program
+   >>> occurrence_registry = ComponentRegistry()
+
+   >>> @register(id="offset", registry=occurrence_registry)
+   ... class OccurrenceOffset(TypedModule[DecoratorContract]):
+   ...     def __init__(self, *, delta):
+   ...         super().__init__()
+   ...         self.delta = delta
+   ...
+   ...     def forward(self, x):
+   ...         return dspy.Prediction(y=x + self.delta)
+
+   >>> class PairResult(dspy.Signature):
+   ...     x: int = dspy.InputField()
+   ...     left: int = dspy.OutputField()
+   ...     right: int = dspy.OutputField()
+
+   >>> class OccurrencePair(TypedModule[PairResult]):
+   ...     def __init__(self):
+   ...         super().__init__()
+   ...         self.left = configure(
+   ...             dspy.Predict(DecoratorContract),
+   ...             init_kwargs={"delta": 3},
+   ...         )
+   ...         self.right = configure(
+   ...             dspy.Predict(DecoratorContract),
+   ...             init_kwargs={"delta": 7},
+   ...         )
+   ...
+   ...     def forward(self, x):
+   ...         return dspy.Prediction(
+   ...             left=self.left(x=x).y,
+   ...             right=self.right(x=x).y,
+   ...         )
+
+   >>> original = OccurrencePair()
+   >>> resolved = resolve_program(
+   ...     original,
+   ...     registry=occurrence_registry,
+   ...     params={"root.a:left": "offset", "root.a:right": "offset"},
+   ... )
+
+   >>> resolved(x=2).toDict()
+   {'left': 5, 'right': 9}
+
+   >>> resolved.left is resolved.right
+   False
+
+   >>> isinstance(original.left, dspy.Predict)
+   True
+
+``StructuralOptimizer.compile`` uses the same automatic discovery and binding.
+It can choose different implementation IDs at the two locations while retaining
+the local settings. All eligible configurable classes must accept the supplied
+arguments; a matching forward signature does not imply compatible constructors.
+Incompatible bindings fail explicitly before that occurrence's sampling or
+construction. A source module with an established contract but no registered
+alternatives retains its implementation as usual.
+
+Local keyword arguments override decorator-bound defaults by name. Omitted
+``init_args=None`` retains the registered positional arguments; supplying a
+sequence replaces them completely, and ``init_args=()`` clears them. Positional
+arguments are not silently converted into keyword arguments: normal Python
+duplicate/positional-only binding rules apply. Settings are local to this module,
+not inherited by its children. Each nested child can carry its own configuration,
+including children introduced by selected implementations.
+
+Configurations work with registered module classes and standard partials of
+module classes. An opaque zero-argument factory or copied prototype still works
+without local overrides. Applying local constructor overrides to one fails rather
+than running it to guess its implementation. Use class-based registrations when
+occurrence-specific construction is needed.
+
+``configure`` snapshots the outer containers shallowly. The metadata then belongs
+to the native program and follows normal copying/isolation and trusted saving.
+Repeated annotation of one instance replaces its prior annotation. Two references
+to the same module remain aliases of one configured instance; use distinct module
+instances for independent configurations. Explicit shared selection keys still
+tie implementation IDs while allowing distinct instances and local settings.
+``fixed`` continues to take precedence over replacement at a fixed occurrence.
+
+Selected native roots retain the occurrence metadata for subsequent optimization;
+it is excluded from structural child discovery and semantic context. Schema 5
+stores configuration digests for the active source frontier, without raw values.
+Builtin values/containers are fingerprinted; opaque resources, dynamically created
+branch settings and implementation code still require caller-managed stability
+and ``study_identity`` revisions. Digests compare builtin values; noncyclic shared
+references inside configuration payloads are compared by value. Keep that sharing
+and dependency behavior stable as part of the caller's revision. Older study
+identities reject explicitly.
+
+Run ``uv run python -m examples.occurrence_config`` for two required-argument
+implementations, two ordinary native predictors, independent limits, actual
+optimization and exact replay. It enqueues one reference architecture and needs
+no task or decision LM.
+
 Imports, snapshots and explicit resets
 --------------------------------------
+
+Scoped setup with ``with`` blocks
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``constructor_defaults`` supplies defaults to explicit ``configure(module)``
+calls inside the block. It does not intercept DSPy constructors, change existing
+modules or affect ``@register``. Nested scopes merge keywords and restore previous
+settings on exit, including exceptions. Explicit ``configure`` keywords win;
+supplied positional sequences replace scoped positional defaults.
+
+.. doctest::
+
+   >>> from dspy_structure import constructor_defaults, registry_scope
+
+   >>> with constructor_defaults(init_kwargs={"delta": 3}):
+   ...     scoped_left = configure(dspy.Predict(DecoratorContract))
+   ...     with constructor_defaults(init_kwargs={"delta": 7}):
+   ...         scoped_right = configure(dspy.Predict(DecoratorContract))
+
+   >>> resolve_program(
+   ...     scoped_left,
+   ...     registry=occurrence_registry,
+   ...     params={"root": "offset"},
+   ... )(x=2).y
+   5
+
+   >>> resolve_program(
+   ...     scoped_right,
+   ...     registry=occurrence_registry,
+   ...     params={"root": "offset"},
+   ... )(x=2).y
+   9
+
+Settings are captured on each configured object. Optimization and replay can
+happen after the block exits; inference needs no active scope.
+
+``registry_scope`` changes the context-local default target for ``@register``,
+``get_default_registry`` and optimizers created inside the block. Omit its argument
+to create a fresh isolated registry, or supply an existing ComponentRegistry.
+Explicit registry arguments always take precedence.
+
+.. doctest::
+
+   >>> package_default = get_default_registry()
+
+   >>> with registry_scope() as scoped_registry:
+   ...     @register(id="scoped.increment", init_kwargs={"delta": 1})
+   ...     class ScopedIncrement(Configured):
+   ...         pass
+   ...     scoped_optimizer = StructuralOptimizer(metric=metric, max_full_evals=1)
+   ...     target_was_scoped = get_default_registry() is scoped_registry
+
+   >>> target_was_scoped and scoped_optimizer.registry is scoped_registry
+   True
+
+   >>> get_default_registry() is package_default
+   True
+
+   >>> scoped_optimizer.reconstruct(
+   ...     dspy.Predict(DecoratorContract),
+   ...     params={"root": "scoped.increment"},
+   ... )(x=2).y
+   3
+
+Exiting restores the previous default target. It does not clear the registry or
+roll back entries, and it does not change an optimizer's already captured registry
+or frozen portfolio. A configured decorator chooses its default registry when it
+is applied to a class. Importing an already cached module does not rerun its
+decorators or populate a fresh registry scope. Context variables isolate concurrent tasks and independent
+contexts; they do not mutate the process-global registry. Ordinary Python task
+context inheritance applies. These setup scopes do not expose compiler-owned
+sampler session operations.
 
 An optimizer snapshots its registry when first binding its study. Imports and
 registrations completed before that snapshot are included, even after the

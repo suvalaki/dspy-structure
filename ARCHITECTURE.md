@@ -2,6 +2,21 @@
 
 Version 1.0 · Current architecture · Implemented
 
+Occurrence-specific constructor settings use `configure(native_module, ...)`.
+It returns the same native object and records local metadata. Automatic discovery
+and the existing resolver bind these settings over registered defaults before
+sampling that occurrence. Configuration payloads are not structural children or
+semantic context. Registry factories remain unchanged; configured candidate
+records are local to resolution. Schema 5 fingerprints active source settings
+for replay/resumption without persisting their raw values.
+
+Optional setup scopes use native context managers and context variables.
+`constructor_defaults` supplies nested defaults only to explicit configure calls,
+which capture their own metadata. `registry_scope` supplies the default registry
+target for registration and optimizer construction. Exiting restores the previous
+context, without clearing entries or changing captured optimizer portfolios.
+These scopes never intercept DSPy constructors or add inference-time routing.
+
 Constructor configuration is explicit registration metadata expressed through
 standard partial factories: `@register(init_args=(...), init_kwargs={...})` binds
 the class constructor without changing that class or constructing a candidate.

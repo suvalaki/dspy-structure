@@ -2,12 +2,49 @@
 
 Version: 1.0 | Status: implementation baseline | Working package: `dspy_structure`
 
+**2026-11-27 user amendment — setup with blocks:** add context-variable-backed
+`constructor_defaults(init_args=None, init_kwargs=None)` and
+`registry_scope(registry=None)` context managers. Constructor defaults apply only
+to explicit configure calls, whose settings are captured before scope exit. Local
+arguments override nested defaults; positional sequences replace, keywords merge.
+Registry scopes yield a fresh isolated registry by default or use a supplied one;
+decorators/get_default_registry and newly constructed optimizers use that target
+unless explicitly overridden. An optimizer captures its registry at construction.
+Scopes nest, isolate contexts/tasks, and restore previous defaults on exceptions.
+They do not intercept DSPy constructors, clear registrations, roll back entries,
+change frozen portfolios, or expose compiler-owned session operations.
+
+**2026-11-27 user amendment — occurrence-specific construction:** ordinary native
+modules may carry explicit constructor configuration through
+`configure(module, init_args=None, init_kwargs=None)`, returning the same module.
+Automatic discovery selects registered implementations normally and binds the
+local settings to that occurrence. Local keywords override registered defaults;
+omitted positional arguments retain defaults and an explicit sequence replaces
+them. Decorators validate partial constructor bindings, allowing required values
+to be supplied locally. Each active eligible candidate must bind fully before
+that occurrence is sampled or a constructor is executed. Unknown/incompatible
+settings fail explicitly; no silent candidate filtering or parent-argument
+inference occurs. Opaque zero-argument factories/prototypes remain supported
+without local overrides, but their implementation cannot be inferred by running
+them. Constructor-configurable targets are module classes and standard partials
+of those classes. Local configuration is not inherited by child occurrences.
+
+Preserve aliases and independent instances, explicit shared-ID semantics, fixed
+boundaries, native copying/saving and exact replay. Configuration payloads are
+ordinary copyable metadata, excluded from structural discovery/context walks.
+Carry the metadata onto selected native roots for subsequent optimization. Study
+identity schema 5 includes active occurrence configuration digests, without raw
+constructor values. Exact builtin values/containers are fingerprinted; opaque
+resource state remains governed by caller stability and study_identity. No
+automatic configuration search, runtime injection or new execution engine exists.
+
 **2026-11-27 user amendment — configured decorators:** allow explicit
 `@register(init_args=(), init_kwargs=None, ...)` constructor binding for concrete
 TypedModule classes. Use ordinary functools.partial factories, retain the same
 class and lazy selected-only construction, and validate inspectable initializer
 and allocator signatures without calling them. Bare decorators retain their
-zero-required-argument rule. Snapshot positional/keyword containers shallowly;
+zero-required-argument rule unless an occurrence supplies required settings, as
+specified by the subsequent occurrence amendment above. Snapshot positional/keyword containers shallowly;
 contained values remain application-owned references, not copied or injected
 dependencies. Configuration stays fixed per registered ID; variants need distinct
 IDs. No automatic transfer of replaced-module arguments, parent-context wiring,
@@ -54,8 +91,8 @@ without instantiating inactive alternatives.
 Bind the registry snapshot when an optimizer first binds its study; retain it
 for that optimizer's compilation and replay even after package registrations
 change. A new optimizer validates its current registrations against a resumed
-study. Internal winner restoration uses the frozen snapshot. Identity schema 4
-includes selection policies; older identities reject explicitly. Offer pure
+study. Internal winner restoration uses the frozen snapshot. Current identity schema 5
+includes selection policies and occurrence configuration digests; older identities reject explicitly. Offer pure
 resolve_program(student, params=..., registry=...) without a scorer or study.
 Allow validation-only compilation; scorer cost overrides must be honored. Keep
 semantic session plumbing private and document stable advanced metadata types.
@@ -125,8 +162,8 @@ recovery guidance. No runtime probing or schema inference is permitted.
 A selected registered candidate's root has the external contract asserted by
 registration and does not require source inference. Analyze its children normally.
 An inferred source wrapper may itself become an eligible choice, including at the
-root. Exact replay uses the same analysis. Current study identity schema 4 records
-established frontier contracts and fixed policies, and rejects
+root. Exact replay uses the same analysis. Current study identity schema 5 records
+established frontier contracts, fixed policies and occurrence configuration digests, and rejects
 older/incompatible identities. Explicit `auto_discover=False` remains the manual
 lower-level path without automatic contract inference.
 

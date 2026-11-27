@@ -125,7 +125,7 @@
       "unique_architectures": 8,
       "decision_calls": 0,
       "mock_http_requests": 0,
-      "elapsed_seconds": 0.0577837000018917
+      "elapsed_seconds": 0.08660320000490174
     },
     {
       "policy": "random",
@@ -138,7 +138,7 @@
       "unique_architectures": 6,
       "decision_calls": 0,
       "mock_http_requests": 0,
-      "elapsed_seconds": 0.05509589999564923
+      "elapsed_seconds": 0.08665869999094866
     },
     {
       "policy": "tpe",
@@ -151,7 +151,7 @@
       "unique_architectures": 7,
       "decision_calls": 0,
       "mock_http_requests": 0,
-      "elapsed_seconds": 0.07012469999608584
+      "elapsed_seconds": 0.10062219999963418
     },
     {
       "policy": "tpe",
@@ -164,7 +164,7 @@
       "unique_architectures": 8,
       "decision_calls": 0,
       "mock_http_requests": 0,
-      "elapsed_seconds": 0.06680129998130724
+      "elapsed_seconds": 0.1304099999833852
     },
     {
       "policy": "tpe_multivariate_group",
@@ -177,7 +177,7 @@
       "unique_architectures": 8,
       "decision_calls": 0,
       "mock_http_requests": 0,
-      "elapsed_seconds": 0.11069010000210255
+      "elapsed_seconds": 0.10191029999987222
     },
     {
       "policy": "tpe_multivariate_group",
@@ -190,7 +190,7 @@
       "unique_architectures": 9,
       "decision_calls": 0,
       "mock_http_requests": 0,
-      "elapsed_seconds": 0.06782399999792688
+      "elapsed_seconds": 0.0991486000129953
     },
     {
       "policy": "semantic_mock_prior",
@@ -203,7 +203,7 @@
       "unique_architectures": 8,
       "decision_calls": 36,
       "mock_http_requests": 36,
-      "elapsed_seconds": 2.1251998000079766
+      "elapsed_seconds": 2.0655218999891076
     },
     {
       "policy": "semantic_mock_prior",
@@ -216,7 +216,7 @@
       "unique_architectures": 8,
       "decision_calls": 36,
       "mock_http_requests": 36,
-      "elapsed_seconds": 0.20848470000782982
+      "elapsed_seconds": 0.18045769998570904
     },
     {
       "policy": "semantic_mock_history",
@@ -229,7 +229,7 @@
       "unique_architectures": 8,
       "decision_calls": 36,
       "mock_http_requests": 36,
-      "elapsed_seconds": 0.23003150001750328
+      "elapsed_seconds": 0.21058790001552552
     },
     {
       "policy": "semantic_mock_history",
@@ -242,7 +242,7 @@
       "unique_architectures": 8,
       "decision_calls": 36,
       "mock_http_requests": 36,
-      "elapsed_seconds": 0.22730570001294836
+      "elapsed_seconds": 0.21421130001544952
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -255,7 +255,7 @@
       "unique_architectures": 8,
       "decision_calls": 36,
       "mock_http_requests": 36,
-      "elapsed_seconds": 0.22285609997925349
+      "elapsed_seconds": 0.272084399999585
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -268,7 +268,7 @@
       "unique_architectures": 8,
       "decision_calls": 36,
       "mock_http_requests": 36,
-      "elapsed_seconds": 0.2810726999887265
+      "elapsed_seconds": 0.24024590000044554
     },
     {
       "policy": "semantic_mock_source",
@@ -281,7 +281,7 @@
       "unique_architectures": 8,
       "decision_calls": 36,
       "mock_http_requests": 36,
-      "elapsed_seconds": 0.3704812999931164
+      "elapsed_seconds": 0.3254734000074677
     },
     {
       "policy": "semantic_mock_source",
@@ -294,7 +294,7 @@
       "unique_architectures": 8,
       "decision_calls": 36,
       "mock_http_requests": 36,
-      "elapsed_seconds": 0.3868574000080116
+      "elapsed_seconds": 0.37454990000696853
     }
   ],
   "trials": [
@@ -311,7 +311,7 @@
       "metric_calls": 5,
       "decision_calls": 0,
       "unique_architectures": 1,
-      "elapsed_seconds": 0.004144
+      "elapsed_seconds": 0.004319
     },
     {
       "policy": "random",
@@ -328,7 +328,7 @@
       "metric_calls": 10,
       "decision_calls": 0,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.008144
+      "elapsed_seconds": 0.008384
     },
     {
       "policy": "random",
@@ -343,7 +343,7 @@
       "metric_calls": 15,
       "decision_calls": 0,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.010144
+      "elapsed_seconds": 0.01238
     },
     {
       "policy": "random",
@@ -360,7 +360,7 @@
       "metric_calls": 20,
       "decision_calls": 0,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.013232
+      "elapsed_seconds": 0.018393
     },
     {
       "policy": "random",
@@ -375,7 +375,7 @@
       "metric_calls": 25,
       "decision_calls": 0,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.016176
+      "elapsed_seconds": 0.021392
     },
     {
       "policy": "random",
@@ -390,7 +390,7 @@
       "metric_calls": 30,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.018176
+      "elapsed_seconds": 0.026428
     },
     {
       "policy": "random",
@@ -405,7 +405,7 @@
       "metric_calls": 35,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.021175
+      "elapsed_seconds": 0.02943
     },
     {
       "policy": "random",
@@ -422,7 +422,7 @@
       "metric_calls": 40,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.023686
+      "elapsed_seconds": 0.034429
     },
     {
       "policy": "random",
@@ -437,7 +437,7 @@
       "metric_calls": 45,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.026696
+      "elapsed_seconds": 0.038586
     },
     {
       "policy": "random",
@@ -452,7 +452,7 @@
       "metric_calls": 50,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.028697
+      "elapsed_seconds": 0.041591
     },
     {
       "policy": "random",
@@ -469,7 +469,7 @@
       "metric_calls": 55,
       "decision_calls": 0,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.031424
+      "elapsed_seconds": 0.047099
     },
     {
       "policy": "random",
@@ -484,7 +484,7 @@
       "metric_calls": 60,
       "decision_calls": 0,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.033941
+      "elapsed_seconds": 0.050101
     },
     {
       "policy": "random",
@@ -501,7 +501,7 @@
       "metric_calls": 65,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.037454
+      "elapsed_seconds": 0.0551
     },
     {
       "policy": "random",
@@ -516,7 +516,7 @@
       "metric_calls": 70,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.039451
+      "elapsed_seconds": 0.058616
     },
     {
       "policy": "random",
@@ -531,7 +531,7 @@
       "metric_calls": 75,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.042454
+      "elapsed_seconds": 0.062618
     },
     {
       "policy": "random",
@@ -546,7 +546,7 @@
       "metric_calls": 80,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.044958
+      "elapsed_seconds": 0.065618
     },
     {
       "policy": "random",
@@ -563,7 +563,7 @@
       "metric_calls": 85,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.048066
+      "elapsed_seconds": 0.070728
     },
     {
       "policy": "random",
@@ -580,7 +580,7 @@
       "metric_calls": 90,
       "decision_calls": 0,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.051178
+      "elapsed_seconds": 0.07683
     },
     {
       "policy": "random",
@@ -597,7 +597,7 @@
       "metric_calls": 95,
       "decision_calls": 0,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.053181
+      "elapsed_seconds": 0.081831
     },
     {
       "policy": "random",
@@ -612,7 +612,7 @@
       "metric_calls": 100,
       "decision_calls": 0,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.056698
+      "elapsed_seconds": 0.084832
     },
     {
       "policy": "random",
@@ -627,7 +627,7 @@
       "metric_calls": 5,
       "decision_calls": 0,
       "unique_architectures": 1,
-      "elapsed_seconds": 0.003007
+      "elapsed_seconds": 0.003001
     },
     {
       "policy": "random",
@@ -642,7 +642,7 @@
       "metric_calls": 10,
       "decision_calls": 0,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.005522
+      "elapsed_seconds": 0.008002
     },
     {
       "policy": "random",
@@ -659,7 +659,7 @@
       "metric_calls": 15,
       "decision_calls": 0,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.009526
+      "elapsed_seconds": 0.011514
     },
     {
       "policy": "random",
@@ -674,7 +674,7 @@
       "metric_calls": 20,
       "decision_calls": 0,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.011525
+      "elapsed_seconds": 0.015513
     },
     {
       "policy": "random",
@@ -691,7 +691,7 @@
       "metric_calls": 25,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.015034
+      "elapsed_seconds": 0.021025
     },
     {
       "policy": "random",
@@ -708,7 +708,7 @@
       "metric_calls": 30,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.017043
+      "elapsed_seconds": 0.026025
     },
     {
       "policy": "random",
@@ -723,7 +723,7 @@
       "metric_calls": 35,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.020042
+      "elapsed_seconds": 0.029031
     },
     {
       "policy": "random",
@@ -738,7 +738,7 @@
       "metric_calls": 40,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.022043
+      "elapsed_seconds": 0.033552
     },
     {
       "policy": "random",
@@ -753,7 +753,7 @@
       "metric_calls": 45,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.024044
+      "elapsed_seconds": 0.03755
     },
     {
       "policy": "random",
@@ -768,7 +768,7 @@
       "metric_calls": 50,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.026551
+      "elapsed_seconds": 0.041061
     },
     {
       "policy": "random",
@@ -783,7 +783,7 @@
       "metric_calls": 55,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.029557
+      "elapsed_seconds": 0.04506
     },
     {
       "policy": "random",
@@ -798,7 +798,7 @@
       "metric_calls": 60,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.031395
+      "elapsed_seconds": 0.049061
     },
     {
       "policy": "random",
@@ -815,7 +815,7 @@
       "metric_calls": 65,
       "decision_calls": 0,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.034402
+      "elapsed_seconds": 0.053571
     },
     {
       "policy": "random",
@@ -832,7 +832,7 @@
       "metric_calls": 70,
       "decision_calls": 0,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.037916
+      "elapsed_seconds": 0.058572
     },
     {
       "policy": "random",
@@ -847,7 +847,7 @@
       "metric_calls": 75,
       "decision_calls": 0,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.039917
+      "elapsed_seconds": 0.06309
     },
     {
       "policy": "random",
@@ -862,7 +862,7 @@
       "metric_calls": 80,
       "decision_calls": 0,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.041914
+      "elapsed_seconds": 0.067712
     },
     {
       "policy": "random",
@@ -879,7 +879,7 @@
       "metric_calls": 85,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.045918
+      "elapsed_seconds": 0.073172
     },
     {
       "policy": "random",
@@ -894,7 +894,7 @@
       "metric_calls": 90,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.048359
+      "elapsed_seconds": 0.076172
     },
     {
       "policy": "random",
@@ -909,7 +909,7 @@
       "metric_calls": 95,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.051358
+      "elapsed_seconds": 0.080175
     },
     {
       "policy": "random",
@@ -924,7 +924,7 @@
       "metric_calls": 100,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.05336
+      "elapsed_seconds": 0.084683
     },
     {
       "policy": "tpe",
@@ -939,7 +939,7 @@
       "metric_calls": 5,
       "decision_calls": 0,
       "unique_architectures": 1,
-      "elapsed_seconds": 0.003512
+      "elapsed_seconds": 0.002999
     },
     {
       "policy": "tpe",
@@ -956,7 +956,7 @@
       "metric_calls": 10,
       "decision_calls": 0,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.006288
+      "elapsed_seconds": 0.00882
     },
     {
       "policy": "tpe",
@@ -971,7 +971,7 @@
       "metric_calls": 15,
       "decision_calls": 0,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.009295
+      "elapsed_seconds": 0.01182
     },
     {
       "policy": "tpe",
@@ -988,7 +988,7 @@
       "metric_calls": 20,
       "decision_calls": 0,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.011801
+      "elapsed_seconds": 0.017334
     },
     {
       "policy": "tpe",
@@ -1003,7 +1003,7 @@
       "metric_calls": 25,
       "decision_calls": 0,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.013808
+      "elapsed_seconds": 0.020332
     },
     {
       "policy": "tpe",
@@ -1018,7 +1018,7 @@
       "metric_calls": 30,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.016315
+      "elapsed_seconds": 0.023841
     },
     {
       "policy": "tpe",
@@ -1033,7 +1033,7 @@
       "metric_calls": 35,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.018321
+      "elapsed_seconds": 0.027848
     },
     {
       "policy": "tpe",
@@ -1050,7 +1050,7 @@
       "metric_calls": 40,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.02205
+      "elapsed_seconds": 0.033364
     },
     {
       "policy": "tpe",
@@ -1065,7 +1065,7 @@
       "metric_calls": 45,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.024562
+      "elapsed_seconds": 0.03738
     },
     {
       "policy": "tpe",
@@ -1080,7 +1080,7 @@
       "metric_calls": 50,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.026563
+      "elapsed_seconds": 0.041552
     },
     {
       "policy": "tpe",
@@ -1095,7 +1095,7 @@
       "metric_calls": 55,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.030563
+      "elapsed_seconds": 0.046063
     },
     {
       "policy": "tpe",
@@ -1112,7 +1112,7 @@
       "metric_calls": 60,
       "decision_calls": 0,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.035077
+      "elapsed_seconds": 0.052065
     },
     {
       "policy": "tpe",
@@ -1129,7 +1129,7 @@
       "metric_calls": 65,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.039826
+      "elapsed_seconds": 0.059097
     },
     {
       "policy": "tpe",
@@ -1144,7 +1144,7 @@
       "metric_calls": 70,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.043333
+      "elapsed_seconds": 0.063094
     },
     {
       "policy": "tpe",
@@ -1161,7 +1161,7 @@
       "metric_calls": 75,
       "decision_calls": 0,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.04734
+      "elapsed_seconds": 0.07012
     },
     {
       "policy": "tpe",
@@ -1176,7 +1176,7 @@
       "metric_calls": 80,
       "decision_calls": 0,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.05034
+      "elapsed_seconds": 0.075116
     },
     {
       "policy": "tpe",
@@ -1193,7 +1193,7 @@
       "metric_calls": 85,
       "decision_calls": 0,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.054603
+      "elapsed_seconds": 0.081251
     },
     {
       "policy": "tpe",
@@ -1210,7 +1210,7 @@
       "metric_calls": 90,
       "decision_calls": 0,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.059604
+      "elapsed_seconds": 0.086756
     },
     {
       "policy": "tpe",
@@ -1227,7 +1227,7 @@
       "metric_calls": 95,
       "decision_calls": 0,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.065116
+      "elapsed_seconds": 0.093763
     },
     {
       "policy": "tpe",
@@ -1244,7 +1244,7 @@
       "metric_calls": 100,
       "decision_calls": 0,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.069699
+      "elapsed_seconds": 0.099283
     },
     {
       "policy": "tpe",
@@ -1259,7 +1259,7 @@
       "metric_calls": 5,
       "decision_calls": 0,
       "unique_architectures": 1,
-      "elapsed_seconds": 0.002512
+      "elapsed_seconds": 0.003001
     },
     {
       "policy": "tpe",
@@ -1274,7 +1274,7 @@
       "metric_calls": 10,
       "decision_calls": 0,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.004512
+      "elapsed_seconds": 0.007516
     },
     {
       "policy": "tpe",
@@ -1291,7 +1291,7 @@
       "metric_calls": 15,
       "decision_calls": 0,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.007512
+      "elapsed_seconds": 0.011512
     },
     {
       "policy": "tpe",
@@ -1306,7 +1306,7 @@
       "metric_calls": 20,
       "decision_calls": 0,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.010015
+      "elapsed_seconds": 0.016027
     },
     {
       "policy": "tpe",
@@ -1323,7 +1323,7 @@
       "metric_calls": 25,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.013066
+      "elapsed_seconds": 0.021026
     },
     {
       "policy": "tpe",
@@ -1340,7 +1340,7 @@
       "metric_calls": 30,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.016066
+      "elapsed_seconds": 0.025533
     },
     {
       "policy": "tpe",
@@ -1355,7 +1355,7 @@
       "metric_calls": 35,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.018066
+      "elapsed_seconds": 0.02854
     },
     {
       "policy": "tpe",
@@ -1370,7 +1370,7 @@
       "metric_calls": 40,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.019066
+      "elapsed_seconds": 0.03254
     },
     {
       "policy": "tpe",
@@ -1385,7 +1385,7 @@
       "metric_calls": 45,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.023088
+      "elapsed_seconds": 0.036046
     },
     {
       "policy": "tpe",
@@ -1400,7 +1400,7 @@
       "metric_calls": 50,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.025874
+      "elapsed_seconds": 0.039054
     },
     {
       "policy": "tpe",
@@ -1417,7 +1417,7 @@
       "metric_calls": 55,
       "decision_calls": 0,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.029871
+      "elapsed_seconds": 0.045052
     },
     {
       "policy": "tpe",
@@ -1434,7 +1434,7 @@
       "metric_calls": 60,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.034382
+      "elapsed_seconds": 0.052379
     },
     {
       "policy": "tpe",
@@ -1449,7 +1449,7 @@
       "metric_calls": 65,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.037382
+      "elapsed_seconds": 0.056379
     },
     {
       "policy": "tpe",
@@ -1466,7 +1466,7 @@
       "metric_calls": 70,
       "decision_calls": 0,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.04155
+      "elapsed_seconds": 0.063435
     },
     {
       "policy": "tpe",
@@ -1481,7 +1481,7 @@
       "metric_calls": 75,
       "decision_calls": 0,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.044562
+      "elapsed_seconds": 0.067943
     },
     {
       "policy": "tpe",
@@ -1496,7 +1496,7 @@
       "metric_calls": 80,
       "decision_calls": 0,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.04913
+      "elapsed_seconds": 0.071944
     },
     {
       "policy": "tpe",
@@ -1513,7 +1513,7 @@
       "metric_calls": 85,
       "decision_calls": 0,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.053416
+      "elapsed_seconds": 0.077452
     },
     {
       "policy": "tpe",
@@ -1530,7 +1530,7 @@
       "metric_calls": 90,
       "decision_calls": 0,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.05907
+      "elapsed_seconds": 0.083453
     },
     {
       "policy": "tpe",
@@ -1545,7 +1545,7 @@
       "metric_calls": 95,
       "decision_calls": 0,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.061395
+      "elapsed_seconds": 0.124616
     },
     {
       "policy": "tpe",
@@ -1560,7 +1560,7 @@
       "metric_calls": 100,
       "decision_calls": 0,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.064402
+      "elapsed_seconds": 0.128655
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1575,7 +1575,7 @@
       "metric_calls": 5,
       "decision_calls": 0,
       "unique_architectures": 1,
-      "elapsed_seconds": 0.003233
+      "elapsed_seconds": 0.004104
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1592,7 +1592,7 @@
       "metric_calls": 10,
       "decision_calls": 0,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.006234
+      "elapsed_seconds": 0.008433
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1607,7 +1607,7 @@
       "metric_calls": 15,
       "decision_calls": 0,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.008232
+      "elapsed_seconds": 0.013437
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1624,7 +1624,7 @@
       "metric_calls": 20,
       "decision_calls": 0,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.011234
+      "elapsed_seconds": 0.017953
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1639,7 +1639,7 @@
       "metric_calls": 25,
       "decision_calls": 0,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.014747
+      "elapsed_seconds": 0.021949
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1654,7 +1654,7 @@
       "metric_calls": 30,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.017511
+      "elapsed_seconds": 0.02595
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1669,7 +1669,7 @@
       "metric_calls": 35,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.020517
+      "elapsed_seconds": 0.029463
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1686,7 +1686,7 @@
       "metric_calls": 40,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.024031
+      "elapsed_seconds": 0.03497
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1701,7 +1701,7 @@
       "metric_calls": 45,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.026031
+      "elapsed_seconds": 0.039483
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1716,7 +1716,7 @@
       "metric_calls": 50,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.028031
+      "elapsed_seconds": 0.043484
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1731,7 +1731,7 @@
       "metric_calls": 55,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.03203
+      "elapsed_seconds": 0.047486
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1748,7 +1748,7 @@
       "metric_calls": 60,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.036273
+      "elapsed_seconds": 0.052992
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1765,7 +1765,7 @@
       "metric_calls": 65,
       "decision_calls": 0,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.040273
+      "elapsed_seconds": 0.058992
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1780,7 +1780,7 @@
       "metric_calls": 70,
       "decision_calls": 0,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.043782
+      "elapsed_seconds": 0.064661
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1797,7 +1797,7 @@
       "metric_calls": 75,
       "decision_calls": 0,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.048511
+      "elapsed_seconds": 0.071176
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1814,7 +1814,7 @@
       "metric_calls": 80,
       "decision_calls": 0,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.052521
+      "elapsed_seconds": 0.077174
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1831,7 +1831,7 @@
       "metric_calls": 85,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.058033
+      "elapsed_seconds": 0.081687
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1848,7 +1848,7 @@
       "metric_calls": 90,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.062546
+      "elapsed_seconds": 0.088689
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1865,7 +1865,7 @@
       "metric_calls": 95,
       "decision_calls": 0,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.104235
+      "elapsed_seconds": 0.094714
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1882,7 +1882,7 @@
       "metric_calls": 100,
       "decision_calls": 0,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.108748
+      "elapsed_seconds": 0.100714
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1897,7 +1897,7 @@
       "metric_calls": 5,
       "decision_calls": 0,
       "unique_architectures": 1,
-      "elapsed_seconds": 0.001999
+      "elapsed_seconds": 0.002999
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1912,7 +1912,7 @@
       "metric_calls": 10,
       "decision_calls": 0,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.005513
+      "elapsed_seconds": 0.006503
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1929,7 +1929,7 @@
       "metric_calls": 15,
       "decision_calls": 0,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.007513
+      "elapsed_seconds": 0.011509
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1944,7 +1944,7 @@
       "metric_calls": 20,
       "decision_calls": 0,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.010513
+      "elapsed_seconds": 0.014508
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1961,7 +1961,7 @@
       "metric_calls": 25,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.012514
+      "elapsed_seconds": 0.020018
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1978,7 +1978,7 @@
       "metric_calls": 30,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.016028
+      "elapsed_seconds": 0.025204
     },
     {
       "policy": "tpe_multivariate_group",
@@ -1993,7 +1993,7 @@
       "metric_calls": 35,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.018029
+      "elapsed_seconds": 0.028715
     },
     {
       "policy": "tpe_multivariate_group",
@@ -2008,7 +2008,7 @@
       "metric_calls": 40,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.021029
+      "elapsed_seconds": 0.032716
     },
     {
       "policy": "tpe_multivariate_group",
@@ -2023,7 +2023,7 @@
       "metric_calls": 45,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.02303
+      "elapsed_seconds": 0.036716
     },
     {
       "policy": "tpe_multivariate_group",
@@ -2038,7 +2038,7 @@
       "metric_calls": 50,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.024537
+      "elapsed_seconds": 0.040885
     },
     {
       "policy": "tpe_multivariate_group",
@@ -2055,7 +2055,7 @@
       "metric_calls": 55,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.029546
+      "elapsed_seconds": 0.045882
     },
     {
       "policy": "tpe_multivariate_group",
@@ -2072,7 +2072,7 @@
       "metric_calls": 60,
       "decision_calls": 0,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.0334
+      "elapsed_seconds": 0.051878
     },
     {
       "policy": "tpe_multivariate_group",
@@ -2089,7 +2089,7 @@
       "metric_calls": 65,
       "decision_calls": 0,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.036912
+      "elapsed_seconds": 0.056885
     },
     {
       "policy": "tpe_multivariate_group",
@@ -2106,7 +2106,7 @@
       "metric_calls": 70,
       "decision_calls": 0,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.041972
+      "elapsed_seconds": 0.063396
     },
     {
       "policy": "tpe_multivariate_group",
@@ -2123,7 +2123,7 @@
       "metric_calls": 75,
       "decision_calls": 0,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.046242
+      "elapsed_seconds": 0.068903
     },
     {
       "policy": "tpe_multivariate_group",
@@ -2140,7 +2140,7 @@
       "metric_calls": 80,
       "decision_calls": 0,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.050247
+      "elapsed_seconds": 0.074909
     },
     {
       "policy": "tpe_multivariate_group",
@@ -2155,7 +2155,7 @@
       "metric_calls": 85,
       "decision_calls": 0,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.054248
+      "elapsed_seconds": 0.079415
     },
     {
       "policy": "tpe_multivariate_group",
@@ -2172,7 +2172,7 @@
       "metric_calls": 90,
       "decision_calls": 0,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.05876
+      "elapsed_seconds": 0.084934
     },
     {
       "policy": "tpe_multivariate_group",
@@ -2189,7 +2189,7 @@
       "metric_calls": 95,
       "decision_calls": 0,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.062272
+      "elapsed_seconds": 0.091289
     },
     {
       "policy": "tpe_multivariate_group",
@@ -2206,7 +2206,7 @@
       "metric_calls": 100,
       "decision_calls": 0,
       "unique_architectures": 9,
-      "elapsed_seconds": 0.066777
+      "elapsed_seconds": 0.097292
     },
     {
       "policy": "semantic_mock_prior",
@@ -2221,7 +2221,7 @@
       "metric_calls": 5,
       "decision_calls": 1,
       "unique_architectures": 1,
-      "elapsed_seconds": 1.898347
+      "elapsed_seconds": 1.876485
     },
     {
       "policy": "semantic_mock_prior",
@@ -2236,7 +2236,7 @@
       "metric_calls": 10,
       "decision_calls": 2,
       "unique_architectures": 2,
-      "elapsed_seconds": 1.906713
+      "elapsed_seconds": 1.883572
     },
     {
       "policy": "semantic_mock_prior",
@@ -2251,7 +2251,7 @@
       "metric_calls": 15,
       "decision_calls": 3,
       "unique_architectures": 2,
-      "elapsed_seconds": 1.913738
+      "elapsed_seconds": 1.89075
     },
     {
       "policy": "semantic_mock_prior",
@@ -2266,7 +2266,7 @@
       "metric_calls": 20,
       "decision_calls": 4,
       "unique_architectures": 2,
-      "elapsed_seconds": 1.920738
+      "elapsed_seconds": 1.896752
     },
     {
       "policy": "semantic_mock_prior",
@@ -2283,7 +2283,7 @@
       "metric_calls": 25,
       "decision_calls": 7,
       "unique_architectures": 3,
-      "elapsed_seconds": 1.938426
+      "elapsed_seconds": 1.909523
     },
     {
       "policy": "semantic_mock_prior",
@@ -2300,7 +2300,7 @@
       "metric_calls": 30,
       "decision_calls": 10,
       "unique_architectures": 4,
-      "elapsed_seconds": 1.954961
+      "elapsed_seconds": 1.921515
     },
     {
       "policy": "semantic_mock_prior",
@@ -2317,7 +2317,7 @@
       "metric_calls": 35,
       "decision_calls": 13,
       "unique_architectures": 5,
-      "elapsed_seconds": 1.972269
+      "elapsed_seconds": 1.936813
     },
     {
       "policy": "semantic_mock_prior",
@@ -2332,7 +2332,7 @@
       "metric_calls": 40,
       "decision_calls": 14,
       "unique_architectures": 5,
-      "elapsed_seconds": 1.980168
+      "elapsed_seconds": 1.943115
     },
     {
       "policy": "semantic_mock_prior",
@@ -2349,7 +2349,7 @@
       "metric_calls": 45,
       "decision_calls": 17,
       "unique_architectures": 5,
-      "elapsed_seconds": 1.996126
+      "elapsed_seconds": 1.956155
     },
     {
       "policy": "semantic_mock_prior",
@@ -2364,7 +2364,7 @@
       "metric_calls": 50,
       "decision_calls": 18,
       "unique_architectures": 5,
-      "elapsed_seconds": 2.003879
+      "elapsed_seconds": 1.962811
     },
     {
       "policy": "semantic_mock_prior",
@@ -2379,7 +2379,7 @@
       "metric_calls": 55,
       "decision_calls": 19,
       "unique_architectures": 5,
-      "elapsed_seconds": 2.010395
+      "elapsed_seconds": 1.969058
     },
     {
       "policy": "semantic_mock_prior",
@@ -2394,7 +2394,7 @@
       "metric_calls": 60,
       "decision_calls": 20,
       "unique_architectures": 5,
-      "elapsed_seconds": 2.023153
+      "elapsed_seconds": 1.975708
     },
     {
       "policy": "semantic_mock_prior",
@@ -2409,7 +2409,7 @@
       "metric_calls": 65,
       "decision_calls": 21,
       "unique_architectures": 5,
-      "elapsed_seconds": 2.03139
+      "elapsed_seconds": 1.982803
     },
     {
       "policy": "semantic_mock_prior",
@@ -2424,7 +2424,7 @@
       "metric_calls": 70,
       "decision_calls": 22,
       "unique_architectures": 5,
-      "elapsed_seconds": 2.038909
+      "elapsed_seconds": 1.989331
     },
     {
       "policy": "semantic_mock_prior",
@@ -2441,7 +2441,7 @@
       "metric_calls": 75,
       "decision_calls": 25,
       "unique_architectures": 6,
-      "elapsed_seconds": 2.056159
+      "elapsed_seconds": 2.002328
     },
     {
       "policy": "semantic_mock_prior",
@@ -2456,7 +2456,7 @@
       "metric_calls": 80,
       "decision_calls": 26,
       "unique_architectures": 6,
-      "elapsed_seconds": 2.064121
+      "elapsed_seconds": 2.009407
     },
     {
       "policy": "semantic_mock_prior",
@@ -2473,7 +2473,7 @@
       "metric_calls": 85,
       "decision_calls": 29,
       "unique_architectures": 7,
-      "elapsed_seconds": 2.079934
+      "elapsed_seconds": 2.025468
     },
     {
       "policy": "semantic_mock_prior",
@@ -2488,7 +2488,7 @@
       "metric_calls": 90,
       "decision_calls": 30,
       "unique_architectures": 7,
-      "elapsed_seconds": 2.087926
+      "elapsed_seconds": 2.03203
     },
     {
       "policy": "semantic_mock_prior",
@@ -2505,7 +2505,7 @@
       "metric_calls": 95,
       "decision_calls": 33,
       "unique_architectures": 8,
-      "elapsed_seconds": 2.106093
+      "elapsed_seconds": 2.046323
     },
     {
       "policy": "semantic_mock_prior",
@@ -2522,7 +2522,7 @@
       "metric_calls": 100,
       "decision_calls": 36,
       "unique_architectures": 8,
-      "elapsed_seconds": 2.122834
+      "elapsed_seconds": 2.063413
     },
     {
       "policy": "semantic_mock_prior",
@@ -2537,7 +2537,7 @@
       "metric_calls": 5,
       "decision_calls": 1,
       "unique_architectures": 1,
-      "elapsed_seconds": 0.00652
+      "elapsed_seconds": 0.006504
     },
     {
       "policy": "semantic_mock_prior",
@@ -2554,7 +2554,7 @@
       "metric_calls": 10,
       "decision_calls": 4,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.020754
+      "elapsed_seconds": 0.017371
     },
     {
       "policy": "semantic_mock_prior",
@@ -2569,7 +2569,7 @@
       "metric_calls": 15,
       "decision_calls": 5,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.027019
+      "elapsed_seconds": 0.02352
     },
     {
       "policy": "semantic_mock_prior",
@@ -2584,7 +2584,7 @@
       "metric_calls": 20,
       "decision_calls": 6,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.034545
+      "elapsed_seconds": 0.029638
     },
     {
       "policy": "semantic_mock_prior",
@@ -2601,7 +2601,7 @@
       "metric_calls": 25,
       "decision_calls": 9,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.047343
+      "elapsed_seconds": 0.041377
     },
     {
       "policy": "semantic_mock_prior",
@@ -2616,7 +2616,7 @@
       "metric_calls": 30,
       "decision_calls": 10,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.053341
+      "elapsed_seconds": 0.047472
     },
     {
       "policy": "semantic_mock_prior",
@@ -2633,7 +2633,7 @@
       "metric_calls": 35,
       "decision_calls": 13,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.06863
+      "elapsed_seconds": 0.059066
     },
     {
       "policy": "semantic_mock_prior",
@@ -2650,7 +2650,7 @@
       "metric_calls": 40,
       "decision_calls": 16,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.082914
+      "elapsed_seconds": 0.071534
     },
     {
       "policy": "semantic_mock_prior",
@@ -2665,7 +2665,7 @@
       "metric_calls": 45,
       "decision_calls": 17,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.089419
+      "elapsed_seconds": 0.077811
     },
     {
       "policy": "semantic_mock_prior",
@@ -2680,7 +2680,7 @@
       "metric_calls": 50,
       "decision_calls": 18,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.095926
+      "elapsed_seconds": 0.083634
     },
     {
       "policy": "semantic_mock_prior",
@@ -2695,7 +2695,7 @@
       "metric_calls": 55,
       "decision_calls": 19,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.100934
+      "elapsed_seconds": 0.089141
     },
     {
       "policy": "semantic_mock_prior",
@@ -2710,7 +2710,7 @@
       "metric_calls": 60,
       "decision_calls": 20,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.108188
+      "elapsed_seconds": 0.09528
     },
     {
       "policy": "semantic_mock_prior",
@@ -2727,7 +2727,7 @@
       "metric_calls": 65,
       "decision_calls": 23,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.123579
+      "elapsed_seconds": 0.107076
     },
     {
       "policy": "semantic_mock_prior",
@@ -2744,7 +2744,7 @@
       "metric_calls": 70,
       "decision_calls": 26,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.140318
+      "elapsed_seconds": 0.120806
     },
     {
       "policy": "semantic_mock_prior",
@@ -2759,7 +2759,7 @@
       "metric_calls": 75,
       "decision_calls": 27,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.14883
+      "elapsed_seconds": 0.127325
     },
     {
       "policy": "semantic_mock_prior",
@@ -2774,7 +2774,7 @@
       "metric_calls": 80,
       "decision_calls": 28,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.155545
+      "elapsed_seconds": 0.134882
     },
     {
       "policy": "semantic_mock_prior",
@@ -2789,7 +2789,7 @@
       "metric_calls": 85,
       "decision_calls": 29,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.164564
+      "elapsed_seconds": 0.14296
     },
     {
       "policy": "semantic_mock_prior",
@@ -2806,7 +2806,7 @@
       "metric_calls": 90,
       "decision_calls": 32,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.181315
+      "elapsed_seconds": 0.157563
     },
     {
       "policy": "semantic_mock_prior",
@@ -2821,7 +2821,7 @@
       "metric_calls": 95,
       "decision_calls": 33,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.189086
+      "elapsed_seconds": 0.1643
     },
     {
       "policy": "semantic_mock_prior",
@@ -2838,7 +2838,7 @@
       "metric_calls": 100,
       "decision_calls": 36,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.206456
+      "elapsed_seconds": 0.178798
     },
     {
       "policy": "semantic_mock_history",
@@ -2853,7 +2853,7 @@
       "metric_calls": 5,
       "decision_calls": 1,
       "unique_architectures": 1,
-      "elapsed_seconds": 0.005773
+      "elapsed_seconds": 0.006287
     },
     {
       "policy": "semantic_mock_history",
@@ -2868,7 +2868,7 @@
       "metric_calls": 10,
       "decision_calls": 2,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.01129
+      "elapsed_seconds": 0.012544
     },
     {
       "policy": "semantic_mock_history",
@@ -2883,7 +2883,7 @@
       "metric_calls": 15,
       "decision_calls": 3,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.016061
+      "elapsed_seconds": 0.019219
     },
     {
       "policy": "semantic_mock_history",
@@ -2898,7 +2898,7 @@
       "metric_calls": 20,
       "decision_calls": 4,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.022584
+      "elapsed_seconds": 0.025898
     },
     {
       "policy": "semantic_mock_history",
@@ -2915,7 +2915,7 @@
       "metric_calls": 25,
       "decision_calls": 7,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.035389
+      "elapsed_seconds": 0.037839
     },
     {
       "policy": "semantic_mock_history",
@@ -2932,7 +2932,7 @@
       "metric_calls": 30,
       "decision_calls": 10,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.049149
+      "elapsed_seconds": 0.050879
     },
     {
       "policy": "semantic_mock_history",
@@ -2949,7 +2949,7 @@
       "metric_calls": 35,
       "decision_calls": 13,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.0649
+      "elapsed_seconds": 0.063184
     },
     {
       "policy": "semantic_mock_history",
@@ -2964,7 +2964,7 @@
       "metric_calls": 40,
       "decision_calls": 14,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.070413
+      "elapsed_seconds": 0.070521
     },
     {
       "policy": "semantic_mock_history",
@@ -2981,7 +2981,7 @@
       "metric_calls": 45,
       "decision_calls": 17,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.088188
+      "elapsed_seconds": 0.084519
     },
     {
       "policy": "semantic_mock_history",
@@ -2996,7 +2996,7 @@
       "metric_calls": 50,
       "decision_calls": 18,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.096454
+      "elapsed_seconds": 0.09297
     },
     {
       "policy": "semantic_mock_history",
@@ -3011,7 +3011,7 @@
       "metric_calls": 55,
       "decision_calls": 19,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.103966
+      "elapsed_seconds": 0.101817
     },
     {
       "policy": "semantic_mock_history",
@@ -3026,7 +3026,7 @@
       "metric_calls": 60,
       "decision_calls": 20,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.112985
+      "elapsed_seconds": 0.110886
     },
     {
       "policy": "semantic_mock_history",
@@ -3041,7 +3041,7 @@
       "metric_calls": 65,
       "decision_calls": 21,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.119986
+      "elapsed_seconds": 0.119259
     },
     {
       "policy": "semantic_mock_history",
@@ -3056,7 +3056,7 @@
       "metric_calls": 70,
       "decision_calls": 22,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.128015
+      "elapsed_seconds": 0.126599
     },
     {
       "policy": "semantic_mock_history",
@@ -3073,7 +3073,7 @@
       "metric_calls": 75,
       "decision_calls": 25,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.147555
+      "elapsed_seconds": 0.142784
     },
     {
       "policy": "semantic_mock_history",
@@ -3088,7 +3088,7 @@
       "metric_calls": 80,
       "decision_calls": 26,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.154073
+      "elapsed_seconds": 0.15178
     },
     {
       "policy": "semantic_mock_history",
@@ -3105,7 +3105,7 @@
       "metric_calls": 85,
       "decision_calls": 29,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.172618
+      "elapsed_seconds": 0.16864
     },
     {
       "policy": "semantic_mock_history",
@@ -3120,7 +3120,7 @@
       "metric_calls": 90,
       "decision_calls": 30,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.181241
+      "elapsed_seconds": 0.176148
     },
     {
       "policy": "semantic_mock_history",
@@ -3137,7 +3137,7 @@
       "metric_calls": 95,
       "decision_calls": 33,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.205281
+      "elapsed_seconds": 0.192162
     },
     {
       "policy": "semantic_mock_history",
@@ -3154,7 +3154,7 @@
       "metric_calls": 100,
       "decision_calls": 36,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.227386
+      "elapsed_seconds": 0.208298
     },
     {
       "policy": "semantic_mock_history",
@@ -3169,7 +3169,7 @@
       "metric_calls": 5,
       "decision_calls": 1,
       "unique_architectures": 1,
-      "elapsed_seconds": 0.007516
+      "elapsed_seconds": 0.006854
     },
     {
       "policy": "semantic_mock_history",
@@ -3186,7 +3186,7 @@
       "metric_calls": 10,
       "decision_calls": 4,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.020657
+      "elapsed_seconds": 0.018877
     },
     {
       "policy": "semantic_mock_history",
@@ -3201,7 +3201,7 @@
       "metric_calls": 15,
       "decision_calls": 5,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.026679
+      "elapsed_seconds": 0.025668
     },
     {
       "policy": "semantic_mock_history",
@@ -3216,7 +3216,7 @@
       "metric_calls": 20,
       "decision_calls": 6,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.034198
+      "elapsed_seconds": 0.03166
     },
     {
       "policy": "semantic_mock_history",
@@ -3233,7 +3233,7 @@
       "metric_calls": 25,
       "decision_calls": 9,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.046231
+      "elapsed_seconds": 0.042618
     },
     {
       "policy": "semantic_mock_history",
@@ -3248,7 +3248,7 @@
       "metric_calls": 30,
       "decision_calls": 10,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.054738
+      "elapsed_seconds": 0.047785
     },
     {
       "policy": "semantic_mock_history",
@@ -3265,7 +3265,7 @@
       "metric_calls": 35,
       "decision_calls": 13,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.071268
+      "elapsed_seconds": 0.062853
     },
     {
       "policy": "semantic_mock_history",
@@ -3282,7 +3282,7 @@
       "metric_calls": 40,
       "decision_calls": 16,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.084782
+      "elapsed_seconds": 0.079561
     },
     {
       "policy": "semantic_mock_history",
@@ -3297,7 +3297,7 @@
       "metric_calls": 45,
       "decision_calls": 17,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.091826
+      "elapsed_seconds": 0.087183
     },
     {
       "policy": "semantic_mock_history",
@@ -3312,7 +3312,7 @@
       "metric_calls": 50,
       "decision_calls": 18,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.100344
+      "elapsed_seconds": 0.094959
     },
     {
       "policy": "semantic_mock_history",
@@ -3327,7 +3327,7 @@
       "metric_calls": 55,
       "decision_calls": 19,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.107855
+      "elapsed_seconds": 0.102062
     },
     {
       "policy": "semantic_mock_history",
@@ -3342,7 +3342,7 @@
       "metric_calls": 60,
       "decision_calls": 20,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.117365
+      "elapsed_seconds": 0.108953
     },
     {
       "policy": "semantic_mock_history",
@@ -3359,7 +3359,7 @@
       "metric_calls": 65,
       "decision_calls": 23,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.134554
+      "elapsed_seconds": 0.12297
     },
     {
       "policy": "semantic_mock_history",
@@ -3376,7 +3376,7 @@
       "metric_calls": 70,
       "decision_calls": 26,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.15241
+      "elapsed_seconds": 0.140377
     },
     {
       "policy": "semantic_mock_history",
@@ -3391,7 +3391,7 @@
       "metric_calls": 75,
       "decision_calls": 27,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.161788
+      "elapsed_seconds": 0.147541
     },
     {
       "policy": "semantic_mock_history",
@@ -3406,7 +3406,7 @@
       "metric_calls": 80,
       "decision_calls": 28,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.171298
+      "elapsed_seconds": 0.155109
     },
     {
       "policy": "semantic_mock_history",
@@ -3421,7 +3421,7 @@
       "metric_calls": 85,
       "decision_calls": 29,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.180807
+      "elapsed_seconds": 0.163548
     },
     {
       "policy": "semantic_mock_history",
@@ -3438,7 +3438,7 @@
       "metric_calls": 90,
       "decision_calls": 32,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.199338
+      "elapsed_seconds": 0.1821
     },
     {
       "policy": "semantic_mock_history",
@@ -3453,7 +3453,7 @@
       "metric_calls": 95,
       "decision_calls": 33,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.208739
+      "elapsed_seconds": 0.191412
     },
     {
       "policy": "semantic_mock_history",
@@ -3470,7 +3470,7 @@
       "metric_calls": 100,
       "decision_calls": 36,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.225783
+      "elapsed_seconds": 0.212438
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3485,7 +3485,7 @@
       "metric_calls": 5,
       "decision_calls": 1,
       "unique_architectures": 1,
-      "elapsed_seconds": 0.005008
+      "elapsed_seconds": 0.006522
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3500,7 +3500,7 @@
       "metric_calls": 10,
       "decision_calls": 2,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.010523
+      "elapsed_seconds": 0.011523
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3515,7 +3515,7 @@
       "metric_calls": 15,
       "decision_calls": 3,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.015713
+      "elapsed_seconds": 0.017093
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3530,7 +3530,7 @@
       "metric_calls": 20,
       "decision_calls": 4,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.022068
+      "elapsed_seconds": 0.024078
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3547,7 +3547,7 @@
       "metric_calls": 25,
       "decision_calls": 7,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.038584
+      "elapsed_seconds": 0.035763
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3564,7 +3564,7 @@
       "metric_calls": 30,
       "decision_calls": 10,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.053624
+      "elapsed_seconds": 0.046624
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3581,7 +3581,7 @@
       "metric_calls": 35,
       "decision_calls": 13,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.071139
+      "elapsed_seconds": 0.112344
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3596,7 +3596,7 @@
       "metric_calls": 40,
       "decision_calls": 14,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.076656
+      "elapsed_seconds": 0.121884
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3613,7 +3613,7 @@
       "metric_calls": 45,
       "decision_calls": 17,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.092692
+      "elapsed_seconds": 0.137857
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3628,7 +3628,7 @@
       "metric_calls": 50,
       "decision_calls": 18,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.100209
+      "elapsed_seconds": 0.144388
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3643,7 +3643,7 @@
       "metric_calls": 55,
       "decision_calls": 19,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.108725
+      "elapsed_seconds": 0.152935
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3658,7 +3658,7 @@
       "metric_calls": 60,
       "decision_calls": 20,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.115231
+      "elapsed_seconds": 0.161428
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3673,7 +3673,7 @@
       "metric_calls": 65,
       "decision_calls": 21,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.12324
+      "elapsed_seconds": 0.169586
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3688,7 +3688,7 @@
       "metric_calls": 70,
       "decision_calls": 22,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.130752
+      "elapsed_seconds": 0.177798
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3705,7 +3705,7 @@
       "metric_calls": 75,
       "decision_calls": 25,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.148774
+      "elapsed_seconds": 0.194952
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3720,7 +3720,7 @@
       "metric_calls": 80,
       "decision_calls": 26,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.15779
+      "elapsed_seconds": 0.205103
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3737,7 +3737,7 @@
       "metric_calls": 85,
       "decision_calls": 29,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.172307
+      "elapsed_seconds": 0.225364
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3752,7 +3752,7 @@
       "metric_calls": 90,
       "decision_calls": 30,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.17945
+      "elapsed_seconds": 0.233322
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3769,7 +3769,7 @@
       "metric_calls": 95,
       "decision_calls": 33,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.19649
+      "elapsed_seconds": 0.251538
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3786,7 +3786,7 @@
       "metric_calls": 100,
       "decision_calls": 36,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.220541
+      "elapsed_seconds": 0.270458
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3801,7 +3801,7 @@
       "metric_calls": 5,
       "decision_calls": 1,
       "unique_architectures": 1,
-      "elapsed_seconds": 0.006512
+      "elapsed_seconds": 0.005459
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3818,7 +3818,7 @@
       "metric_calls": 10,
       "decision_calls": 4,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.016027
+      "elapsed_seconds": 0.018457
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3833,7 +3833,7 @@
       "metric_calls": 15,
       "decision_calls": 5,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.021025
+      "elapsed_seconds": 0.024456
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3848,7 +3848,7 @@
       "metric_calls": 20,
       "decision_calls": 6,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.027538
+      "elapsed_seconds": 0.032363
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3865,7 +3865,7 @@
       "metric_calls": 25,
       "decision_calls": 9,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.03805
+      "elapsed_seconds": 0.048106
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3880,7 +3880,7 @@
       "metric_calls": 30,
       "decision_calls": 10,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.044051
+      "elapsed_seconds": 0.055346
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3897,7 +3897,7 @@
       "metric_calls": 35,
       "decision_calls": 13,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.060601
+      "elapsed_seconds": 0.069596
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3914,7 +3914,7 @@
       "metric_calls": 40,
       "decision_calls": 16,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.07774
+      "elapsed_seconds": 0.08388
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3929,7 +3929,7 @@
       "metric_calls": 45,
       "decision_calls": 17,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.083801
+      "elapsed_seconds": 0.091748
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3944,7 +3944,7 @@
       "metric_calls": 50,
       "decision_calls": 18,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.092318
+      "elapsed_seconds": 0.099855
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3959,7 +3959,7 @@
       "metric_calls": 55,
       "decision_calls": 19,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.098318
+      "elapsed_seconds": 0.108985
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3974,7 +3974,7 @@
       "metric_calls": 60,
       "decision_calls": 20,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.166132
+      "elapsed_seconds": 0.116623
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -3991,7 +3991,7 @@
       "metric_calls": 65,
       "decision_calls": 23,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.180828
+      "elapsed_seconds": 0.137462
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -4008,7 +4008,7 @@
       "metric_calls": 70,
       "decision_calls": 26,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.202879
+      "elapsed_seconds": 0.156994
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -4023,7 +4023,7 @@
       "metric_calls": 75,
       "decision_calls": 27,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.212401
+      "elapsed_seconds": 0.16552
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -4038,7 +4038,7 @@
       "metric_calls": 80,
       "decision_calls": 28,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.221918
+      "elapsed_seconds": 0.174683
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -4053,7 +4053,7 @@
       "metric_calls": 85,
       "decision_calls": 29,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.229028
+      "elapsed_seconds": 0.183783
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -4070,7 +4070,7 @@
       "metric_calls": 90,
       "decision_calls": 32,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.245143
+      "elapsed_seconds": 0.207055
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -4085,7 +4085,7 @@
       "metric_calls": 95,
       "decision_calls": 33,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.252143
+      "elapsed_seconds": 0.216564
     },
     {
       "policy": "semantic_mock_descriptions",
@@ -4102,7 +4102,7 @@
       "metric_calls": 100,
       "decision_calls": 36,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.278728
+      "elapsed_seconds": 0.237848
     },
     {
       "policy": "semantic_mock_source",
@@ -4117,7 +4117,7 @@
       "metric_calls": 5,
       "decision_calls": 1,
       "unique_architectures": 1,
-      "elapsed_seconds": 0.015039
+      "elapsed_seconds": 0.015206
     },
     {
       "policy": "semantic_mock_source",
@@ -4132,7 +4132,7 @@
       "metric_calls": 10,
       "decision_calls": 2,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.03007
+      "elapsed_seconds": 0.027119
     },
     {
       "policy": "semantic_mock_source",
@@ -4147,7 +4147,7 @@
       "metric_calls": 15,
       "decision_calls": 3,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.044625
+      "elapsed_seconds": 0.03825
     },
     {
       "policy": "semantic_mock_source",
@@ -4162,7 +4162,7 @@
       "metric_calls": 20,
       "decision_calls": 4,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.057657
+      "elapsed_seconds": 0.051579
     },
     {
       "policy": "semantic_mock_source",
@@ -4179,7 +4179,7 @@
       "metric_calls": 25,
       "decision_calls": 7,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.081926
+      "elapsed_seconds": 0.072012
     },
     {
       "policy": "semantic_mock_source",
@@ -4196,7 +4196,7 @@
       "metric_calls": 30,
       "decision_calls": 10,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.107044
+      "elapsed_seconds": 0.092943
     },
     {
       "policy": "semantic_mock_source",
@@ -4213,7 +4213,7 @@
       "metric_calls": 35,
       "decision_calls": 13,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.133592
+      "elapsed_seconds": 0.111602
     },
     {
       "policy": "semantic_mock_source",
@@ -4228,7 +4228,7 @@
       "metric_calls": 40,
       "decision_calls": 14,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.145168
+      "elapsed_seconds": 0.123697
     },
     {
       "policy": "semantic_mock_source",
@@ -4245,7 +4245,7 @@
       "metric_calls": 45,
       "decision_calls": 17,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.165205
+      "elapsed_seconds": 0.144722
     },
     {
       "policy": "semantic_mock_source",
@@ -4260,7 +4260,7 @@
       "metric_calls": 50,
       "decision_calls": 18,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.178946
+      "elapsed_seconds": 0.15898
     },
     {
       "policy": "semantic_mock_source",
@@ -4275,7 +4275,7 @@
       "metric_calls": 55,
       "decision_calls": 19,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.189968
+      "elapsed_seconds": 0.171483
     },
     {
       "policy": "semantic_mock_source",
@@ -4290,7 +4290,7 @@
       "metric_calls": 60,
       "decision_calls": 20,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.20249
+      "elapsed_seconds": 0.183909
     },
     {
       "policy": "semantic_mock_source",
@@ -4305,7 +4305,7 @@
       "metric_calls": 65,
       "decision_calls": 21,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.215525
+      "elapsed_seconds": 0.195766
     },
     {
       "policy": "semantic_mock_source",
@@ -4320,7 +4320,7 @@
       "metric_calls": 70,
       "decision_calls": 22,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.228042
+      "elapsed_seconds": 0.208384
     },
     {
       "policy": "semantic_mock_source",
@@ -4337,7 +4337,7 @@
       "metric_calls": 75,
       "decision_calls": 25,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.249587
+      "elapsed_seconds": 0.230019
     },
     {
       "policy": "semantic_mock_source",
@@ -4352,7 +4352,7 @@
       "metric_calls": 80,
       "decision_calls": 26,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.261174
+      "elapsed_seconds": 0.2417
     },
     {
       "policy": "semantic_mock_source",
@@ -4369,7 +4369,7 @@
       "metric_calls": 85,
       "decision_calls": 29,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.286756
+      "elapsed_seconds": 0.265065
     },
     {
       "policy": "semantic_mock_source",
@@ -4384,7 +4384,7 @@
       "metric_calls": 90,
       "decision_calls": 30,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.301792
+      "elapsed_seconds": 0.277649
     },
     {
       "policy": "semantic_mock_source",
@@ -4401,7 +4401,7 @@
       "metric_calls": 95,
       "decision_calls": 33,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.33397
+      "elapsed_seconds": 0.300027
     },
     {
       "policy": "semantic_mock_source",
@@ -4418,7 +4418,7 @@
       "metric_calls": 100,
       "decision_calls": 36,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.368031
+      "elapsed_seconds": 0.323355
     },
     {
       "policy": "semantic_mock_source",
@@ -4433,7 +4433,7 @@
       "metric_calls": 5,
       "decision_calls": 1,
       "unique_architectures": 1,
-      "elapsed_seconds": 0.010559
+      "elapsed_seconds": 0.010508
     },
     {
       "policy": "semantic_mock_source",
@@ -4450,7 +4450,7 @@
       "metric_calls": 10,
       "decision_calls": 4,
       "unique_architectures": 2,
-      "elapsed_seconds": 0.025209
+      "elapsed_seconds": 0.027926
     },
     {
       "policy": "semantic_mock_source",
@@ -4465,7 +4465,7 @@
       "metric_calls": 15,
       "decision_calls": 5,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.038848
+      "elapsed_seconds": 0.039366
     },
     {
       "policy": "semantic_mock_source",
@@ -4480,7 +4480,7 @@
       "metric_calls": 20,
       "decision_calls": 6,
       "unique_architectures": 3,
-      "elapsed_seconds": 0.049372
+      "elapsed_seconds": 0.050556
     },
     {
       "policy": "semantic_mock_source",
@@ -4497,7 +4497,7 @@
       "metric_calls": 25,
       "decision_calls": 9,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.069408
+      "elapsed_seconds": 0.068776
     },
     {
       "policy": "semantic_mock_source",
@@ -4512,7 +4512,7 @@
       "metric_calls": 30,
       "decision_calls": 10,
       "unique_architectures": 4,
-      "elapsed_seconds": 0.08293
+      "elapsed_seconds": 0.079975
     },
     {
       "policy": "semantic_mock_source",
@@ -4529,7 +4529,7 @@
       "metric_calls": 35,
       "decision_calls": 13,
       "unique_architectures": 5,
-      "elapsed_seconds": 0.107995
+      "elapsed_seconds": 0.099044
     },
     {
       "policy": "semantic_mock_source",
@@ -4546,7 +4546,7 @@
       "metric_calls": 40,
       "decision_calls": 16,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.129044
+      "elapsed_seconds": 0.118327
     },
     {
       "policy": "semantic_mock_source",
@@ -4561,7 +4561,7 @@
       "metric_calls": 45,
       "decision_calls": 17,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.144075
+      "elapsed_seconds": 0.130486
     },
     {
       "policy": "semantic_mock_source",
@@ -4576,7 +4576,7 @@
       "metric_calls": 50,
       "decision_calls": 18,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.15759
+      "elapsed_seconds": 0.142235
     },
     {
       "policy": "semantic_mock_source",
@@ -4591,7 +4591,7 @@
       "metric_calls": 55,
       "decision_calls": 19,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.168098
+      "elapsed_seconds": 0.153977
     },
     {
       "policy": "semantic_mock_source",
@@ -4606,7 +4606,7 @@
       "metric_calls": 60,
       "decision_calls": 20,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.181611
+      "elapsed_seconds": 0.166178
     },
     {
       "policy": "semantic_mock_source",
@@ -4623,7 +4623,7 @@
       "metric_calls": 65,
       "decision_calls": 23,
       "unique_architectures": 6,
-      "elapsed_seconds": 0.204788
+      "elapsed_seconds": 0.186887
     },
     {
       "policy": "semantic_mock_source",
@@ -4640,7 +4640,7 @@
       "metric_calls": 70,
       "decision_calls": 26,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.227321
+      "elapsed_seconds": 0.260806
     },
     {
       "policy": "semantic_mock_source",
@@ -4655,7 +4655,7 @@
       "metric_calls": 75,
       "decision_calls": 27,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.237834
+      "elapsed_seconds": 0.275234
     },
     {
       "policy": "semantic_mock_source",
@@ -4670,7 +4670,7 @@
       "metric_calls": 80,
       "decision_calls": 28,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.250348
+      "elapsed_seconds": 0.289824
     },
     {
       "policy": "semantic_mock_source",
@@ -4685,7 +4685,7 @@
       "metric_calls": 85,
       "decision_calls": 29,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.262861
+      "elapsed_seconds": 0.304399
     },
     {
       "policy": "semantic_mock_source",
@@ -4702,7 +4702,7 @@
       "metric_calls": 90,
       "decision_calls": 32,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.346099
+      "elapsed_seconds": 0.329751
     },
     {
       "policy": "semantic_mock_source",
@@ -4717,7 +4717,7 @@
       "metric_calls": 95,
       "decision_calls": 33,
       "unique_architectures": 7,
-      "elapsed_seconds": 0.357612
+      "elapsed_seconds": 0.34473
     },
     {
       "policy": "semantic_mock_source",
@@ -4734,7 +4734,7 @@
       "metric_calls": 100,
       "decision_calls": 36,
       "unique_architectures": 8,
-      "elapsed_seconds": 0.385228
+      "elapsed_seconds": 0.371812
     }
   ]
 }

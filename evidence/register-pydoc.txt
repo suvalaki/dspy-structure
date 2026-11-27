@@ -5,10 +5,11 @@ dspy_structure.register = register(module_class: Optional[~ModuleClassT] = None,
 
     Use bare ``@register`` or configure ``@register(id="stable_id")``. The exact
     nominal contract comes from the concrete generic class declaration. The class
-    is stored directly for unconfigured construction, or through functools.partial
-    when constructor arguments are supplied. Decoration never instantiates a
-    module, calls forward, or wraps native execution. Subclasses are not
-    auto-registered.
+    is stored directly when its zero-argument constructor is complete, or through
+    functools.partial when arguments are supplied or still required. Missing
+    required arguments may be supplied with configure() on an occurrence. Unknown
+    or duplicate arguments fail at decoration. Decoration never instantiates a
+    module, calls forward, or wraps native execution. Subclasses are not auto-registered.
 
     Args:
         module_class: Concrete TypedModule subclass for bare decoration. Leave
@@ -19,8 +20,9 @@ dspy_structure.register = register(module_class: Optional[~ModuleClassT] = None,
         description: Optional implementation description; defaults to empty.
         metadata: Optional copied/frozen application information; defaults to an
             empty mapping through normal registry registration.
-        registry: Explicit isolated ComponentRegistry, or None to use the
-            process-local singleton returned by ``get_default_registry``.
+        registry: Explicit isolated ComponentRegistry, or None to use the active
+            scoped registry or package default returned by get_default_registry
+            when the decorator is applied to a class.
         init_args: Constructor positional arguments, empty by default. Must be a
             non-string sequence. The outer sequence is snapshotted as a tuple;
             contained dependencies retain their original identities.
@@ -35,7 +37,7 @@ dspy_structure.register = register(module_class: Optional[~ModuleClassT] = None,
 
     Raises:
         TypeError: The target is not a class with a concrete valid TypedModule
-            contract, constructor arguments cannot bind, argument containers are
+            contract, supplied constructor arguments cannot bind, argument containers are
             invalid, or registry is invalid. Known constructor signatures are
             checked without instantiation; application constructor errors still
             propagate when the component is selected.

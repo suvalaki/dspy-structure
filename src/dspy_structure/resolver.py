@@ -9,6 +9,7 @@ from urllib.parse import quote
 import dspy
 
 from dspy_structure.choice import ModuleChoice
+from dspy_structure.configuration import _CONFIG_ATTRIBUTE, _constructor_config, _copy_constructor_config
 from dspy_structure.decisions import DecisionSpec as _DecisionSpec
 from dspy_structure.discovery import ContractAnalysis, discover_contracts, get_contract
 from dspy_structure.errors import warn_legacy
@@ -87,7 +88,7 @@ def _hidden_choice_children(value, seen, automatic_ids, automatic_signatures) ->
         children = list(value.keys()) + list(value.values())
     elif isinstance(value, (list, tuple, set, frozenset)):
         children = list(value)
-    children.extend(item for _, item in state_items(value))
+    children.extend(item for name, item in state_items(value) if name != _CONFIG_ATTRIBUTE)
     return any(_hidden_choice(child, seen, automatic_ids, automatic_signatures) for child in children)
 
 
@@ -124,7 +125,9 @@ def _native_nodes(program: dspy.Module, *, stop=None):
                 continue
             if stop is not None and stop(value):
                 continue
-            queue.extend((path + "." + name, child) for name, child in instance_state(value).items())
+            queue.extend(
+                (path + "." + name, child) for name, child in instance_state(value).items() if name != _CONFIG_ATTRIBUTE
+            )
         elif isinstance(value, (list, tuple)):
             queue.extend((path + f"[{index}]", child) for index, child in enumerate(value))
         elif isinstance(value, dict):
@@ -222,7 +225,7 @@ def resolve(
             return False
         seen.add(id(value))
         if isinstance(value, dspy.Module):
-            children = instance_state(value).values()
+            children = (child for name, child in instance_state(value).items() if name != _CONFIG_ATTRIBUTE)
         elif isinstance(value, (list, tuple)):
             children = value
         elif isinstance(value, dict):
@@ -248,6 +251,8 @@ def resolve(
                     return value
                 replaced[id(value)] = value
                 for name, child in list(instance_state(value).items()):
+                    if name == _CONFIG_ATTRIBUTE:
+                        continue
                     changed = rewrite(child)
                     if changed is not child:
                         setattr(value, name, changed)
@@ -315,6 +320,15 @@ def resolve(
                 candidates = tuple(item for item in candidates if item.id in requested)
             if not candidates:
                 raise ValueError(f"No eligible components for {request.signature.__name__} at {path}")
+            constructor_config = _constructor_config(value)
+            args, kwargs = constructor_config if constructor_config is not None else (None, None)
+            configured = []
+            for spec in candidates:
+                try:
+                    configured.append(spec._configured(init_args=args, init_kwargs=kwargs))
+                except TypeError as error:
+                    raise TypeError(f"Invalid constructor configuration for {spec.id!r} at {path}: {error}") from error
+            candidates = tuple(configured)
             ids = tuple(item.id for item in candidates)
             name = path if request.shared_key is None else "shared::" + _encode(request.shared_key)
             if name in shared and shared[name] != (request.signature, ids):
@@ -342,7 +356,8 @@ def resolve(
                     raise ValueError(f"Trial selected ineligible component {selected!r}")
                 selections[name] = selected
             selected = selections[name]
-            concrete = snapshot.get(selected).instantiate()
+            concrete = next(spec for spec in candidates if spec.id == selected).instantiate()
+            _copy_constructor_config(value, concrete)
             resolved_choices[id(value)] = (concrete, path)
             install(value, concrete)
             branch = path + "::" + _encode(selected)
@@ -361,11 +376,17 @@ def resolve(
                     raise ValueError("Opaque fixed subtree contains an unresolved ModuleChoice")
                 return value
             for name, child in list(instance_state(value).items()):
+                if name == _CONFIG_ATTRIBUTE:
+                    continue
                 changed = visit(child, path + ".a:" + _encode(name), depth)
                 if changed is not instance_state(value)[name]:
                     setattr(value, name, changed)
         elif isinstance(value, list):
-            if any(_hidden_choice(item, set(), automatic_ids, automatic_signatures) for _, item in state_items(value)):
+            if any(
+                _hidden_choice(item, set(), automatic_ids, automatic_signatures)
+                for name, item in state_items(value)
+                if name != _CONFIG_ATTRIBUTE
+            ):
                 raise TypeError(f"Structural choice is hidden in unsupported container attributes at {path}")
             memo[id(value)] = value
             for index, child in enumerate(value):
@@ -373,7 +394,11 @@ def resolve(
                 if changed is not value[index]:
                     value[index] = changed
         elif isinstance(value, dict):
-            if any(_hidden_choice(item, set(), automatic_ids, automatic_signatures) for _, item in state_items(value)):
+            if any(
+                _hidden_choice(item, set(), automatic_ids, automatic_signatures)
+                for name, item in state_items(value)
+                if name != _CONFIG_ATTRIBUTE
+            ):
                 raise TypeError(f"Structural choice is hidden in unsupported container attributes at {path}")
             memo[id(value)] = value
             for key, child in list(value.items()):

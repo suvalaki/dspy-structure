@@ -1,13 +1,12 @@
 Resolved 76 packages in 1ms
    Building dspy-structure @ file:///C:/Users/david/Documents/Codex/2026-11-26/create-a-new-codex-project-git/dspy-structure
       Built dspy-structure @ file:///C:/Users/david/Documents/Codex/2026-11-26/create-a-new-codex-project-git/dspy-structure
-Prepared 1 package in 2.94s
-Uninstalled 1 package in 10ms
+Prepared 1 package in 2.85s
+Uninstalled 1 package in 8ms
 Installed 1 package in 14ms
  ~ dspy-structure==0.1.0 (from file:///C:/Users/david/Documents/Codex/2026-11-26/create-a-new-codex-project-git/dspy-structure)
-Installed package: C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\final-install\Lib\site-packages\dspy_structure\__init__.py
-dspy-structure 0.1.0
-dspy 3.5.0
-optuna 5.1.0
-numpy 2.5.5
-PASS: isolated installed configured decorator stays lazy, resolves and executes without legacy usage
+[I 2026-11-27 17:09:56,285] A new study created in memory with name: no-name-eb438279-fd9a-4649-a02b-d9179b1971ba
+2026/11/27 17:09:56 INFO dspy.evaluate.evaluate: Average Metric: 1 / 1 (100.0%)
+[I 2026-11-27 17:09:56,295] Trial 0 finished with value: 100.0 and parameters: {'root': 'scoped-add'}. Best is trial 0 with value: 100.0.
+Installed: C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\final-install\Lib\site-packages\dspy_structure\__init__.py
+PASS: scopes captured in installed package; native optimization/inference after exit; default registry restored

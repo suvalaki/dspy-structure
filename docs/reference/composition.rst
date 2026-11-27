@@ -22,6 +22,17 @@ explicit factories/prototypes remain supported. See :doc:`../guides/composition`
 
 .. autofunction:: dspy_structure.fixed
 
+.. autofunction:: dspy_structure.configure
+
+.. autofunction:: dspy_structure.constructor_defaults
+
+.. autofunction:: dspy_structure.registry_scope
+
+This attaches constructor settings to an existing native module and returns the
+same instance. Automatic discovery retains the ordinary signature contract and
+chooses from the same registry. See :doc:`../guides/composition` for two native
+predictors with independent constructor settings and no explicit placeholder.
+
 .. autofunction:: dspy_structure.resolve_program
 
 .. autoclass:: dspy_structure.ComponentRegistry

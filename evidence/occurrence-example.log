@@ -1,0 +1,61 @@
+2026/11/27 17:07:00 INFO dspy.evaluate.evaluate: Average Metric: 3.0 / 3 (100.0%)
+2026/11/27 17:07:00 INFO dspy.evaluate.evaluate: Average Metric: 0.0 / 3 (0.0%)
+2026/11/27 17:07:00 INFO dspy.evaluate.evaluate: Average Metric: 3.0 / 3 (100.0%)
+2026/11/27 17:07:00 INFO dspy.evaluate.evaluate: Average Metric: 0.0 / 3 (0.0%)
+{
+  "conditions": "ordinary native predictors; scoped defaults captured; one reference enqueued; no LM",
+  "best_score": 100.0,
+  "best_params": {
+    "root.a:summary": "occurrence-prefix",
+    "root.a:detail": "occurrence-prefix"
+  },
+  "limits": {
+    "summary": 2,
+    "detail": 4
+  },
+  "prediction": {
+    "summary_tokens": [
+      "a",
+      "b"
+    ],
+    "detail_tokens": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ]
+  },
+  "replay_matches": true,
+  "separate_instances": true,
+  "metric_calls": 12,
+  "trials": [
+    {
+      "params": {
+        "root.a:summary": "occurrence-prefix",
+        "root.a:detail": "occurrence-prefix"
+      },
+      "score": 100.0
+    },
+    {
+      "params": {
+        "root.a:summary": "occurrence-suffix",
+        "root.a:detail": "occurrence-suffix"
+      },
+      "score": 0.0
+    },
+    {
+      "params": {
+        "root.a:summary": "occurrence-prefix",
+        "root.a:detail": "occurrence-prefix"
+      },
+      "score": 100.0
+    },
+    {
+      "params": {
+        "root.a:summary": "occurrence-suffix",
+        "root.a:detail": "occurrence-suffix"
+      },
+      "score": 0.0
+    }
+  ]
+}

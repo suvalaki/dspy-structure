@@ -1,5 +1,7 @@
 """Native Optuna compilation of registered DSPy implementation choices."""
 
+import hashlib
+import json
 import math
 import threading
 from collections.abc import Callable, Mapping, Sequence
@@ -15,6 +17,7 @@ from optuna.trial import TrialState
 
 from dspy_structure.budget import BudgetExhaustedError, MetricBudget, _positive_integer
 from dspy_structure.choice import ModuleChoice
+from dspy_structure.configuration import _constructor_config
 from dspy_structure.discovery import ContractAnalysis, _analyze_contracts
 from dspy_structure.policy import _fixed_policy
 from dspy_structure.registry import ComponentRegistry, RegistrySnapshot, get_default_registry
@@ -25,6 +28,59 @@ from dspy_structure.scoring import EvaluationContext, ProgramScoring, ScoringRes
 
 class CompilationError(RuntimeError):
     """No complete, successfully evaluated architecture is available."""
+
+
+def _constructor_fingerprint(configuration: tuple[tuple[Any, ...] | None, dict[str, Any]]) -> str:
+    """Hash exact builtin configuration values without inspecting application objects.
+
+    Container ordering is canonical except for ordered sequences. Cycles refer
+    to an ancestor position rather than a process-specific object identity.
+    Opaque dependencies contribute only their nominal type; their state and
+    factory revisions remain the caller's study_identity/stability obligation.
+    No application repr, getter, serializer or service internals are consulted.
+    """
+
+    def encoded(value, ancestors=()):
+        value_type = type(value)
+        if value is None:
+            return ["none"]
+        if value_type is bool:
+            return ["bool", value]
+        if value_type is int:
+            return ["int", format(value, "x")]
+        if value_type is float:
+            return ["float", value.hex()]
+        if value_type is complex:
+            return ["complex", value.real.hex(), value.imag.hex()]
+        if value_type is str:
+            return ["str", value]
+        if value_type is bytes or value_type is bytearray:
+            return [value_type.__name__, value.hex()]
+        if (
+            value_type is list
+            or value_type is tuple
+            or value_type is dict
+            or value_type is set
+            or value_type is frozenset
+        ):
+            if id(value) in ancestors:
+                return ["cycle", ancestors.index(id(value))]
+            descendants = (*ancestors, id(value))
+            if value_type is dict:
+                items = [[encoded(key, descendants), encoded(item, descendants)] for key, item in value.items()]
+                items.sort(key=lambda item: json.dumps(item, ensure_ascii=True, separators=(",", ":")))
+            else:
+                items = [encoded(item, descendants) for item in value]
+                if value_type is set or value_type is frozenset:
+                    items.sort(key=lambda item: json.dumps(item, ensure_ascii=True, separators=(",", ":")))
+            return [value_type.__name__, items]
+        # Bypass custom metaclass attribute access as well as instance hooks.
+        module = type.__dict__["__module__"].__get__(value_type)
+        qualname = type.__dict__["__qualname__"].__get__(value_type)
+        return ["opaque", module if type(module) is str else "", qualname if type(qualname) is str else ""]
+
+    serialized = json.dumps(encoded(configuration), ensure_ascii=True, separators=(",", ":"))
+    return hashlib.sha256(serialized.encode("ascii")).hexdigest()
 
 
 class StructuralOptimizer(Teleprompter):
@@ -167,7 +223,7 @@ class StructuralOptimizer(Teleprompter):
             return [spec.id for spec in candidates]
 
         return {
-            "schema": 4,
+            "schema": 5,
             "auto_discover": self.auto_discover,
             "dependencies": {"dspy": dspy.__version__, "optuna": optuna.__version__, "numpy": np.__version__},
             "registry": [[spec.id, nominal(spec.signature)] for spec in snapshot.components],
@@ -186,6 +242,20 @@ class StructuralOptimizer(Teleprompter):
                 [path, f"{type(module).__module__}.{type(module).__qualname__}", descend]
                 for path, module in analysis.nodes
                 if (descend := _fixed_policy(module)) is not None
+            ],
+            "constructor_configurations": [
+                [path, _constructor_fingerprint(configuration)]
+                for path, module in analysis.nodes
+                if _fixed_policy(module) is None
+                and (
+                    isinstance(module, ModuleChoice)
+                    or (
+                        self.auto_discover
+                        and (signature := analysis.contracts.get(id(module))) is not None
+                        and snapshot.find(signature)
+                    )
+                )
+                and (configuration := _constructor_config(module)) is not None
             ],
             "revision": self.study_identity,
             "objective": self.objective_description,

@@ -116,6 +116,53 @@ through optimization/replay. Explicit factories remain available when each new
 instance needs freshly created dependencies. The [composition guide](docs/guides/composition.rst)
 covers both forms and their validation rules.
 
+For different constructor settings at different occurrences, mark ordinary
+native module instances with `configure`:
+
+```python
+from dspy_structure import configure
+
+self.short = configure(
+    dspy.Predict(ExtractionSignature),
+    init_kwargs={"limit": 20},
+)
+
+self.long = configure(
+    dspy.Predict(ExtractionSignature),
+    init_kwargs={"limit": 100},
+)
+```
+
+Place these assignments in your parent module's `__init__`. Automatic discovery
+uses the same registered alternatives at both locations, with separate instances
+and local settings. Local keywords override decorator defaults; `init_args=None`
+retains positional defaults and a supplied sequence replaces them. Required
+arguments may be left unbound on `@register` and supplied by each occurrence.
+Bindings must be compatible with every eligible class before that occurrence is
+sampled. Configurations work with registered module classes/standard partials;
+opaque factories and prototypes remain available without local overrides.
+`configure` returns the same native object and adds no execution wrapper.
+Run `uv run python -m examples.occurrence_config` for a complete offline program.
+
+Scoped setup helpers are also available:
+
+```python
+from dspy_structure import constructor_defaults, registry_scope
+
+with registry_scope(my_registry):
+    # @register and optimizers created here default to my_registry.
+    optimizer = StructuralOptimizer(metric=metric)
+
+with constructor_defaults(init_kwargs={"limit": 20}):
+    self.short = configure(dspy.Predict(ExtractionSignature))
+    self.backup = configure(dspy.Predict(ExtractionSignature))
+```
+
+Nested blocks restore previous defaults, including on exceptions. Constructor
+defaults apply to explicit `configure` calls; each object captures its settings
+for later compilation outside the block. Registry scopes do not clear entries
+on exit. Explicit local arguments take precedence in both APIs.
+
 For an ordinary program, use ``self.add = dspy.Predict(Add)`` inside your native
 module and pass that module to ``compile``. Automatic discovery is enabled by
 default when the exact signature class has registered alternatives. Declare

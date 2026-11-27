@@ -129,8 +129,8 @@ explicit nonempty stable IDs are recommended across imports, renames and replay.
 ``registry=None`` targets the process-local package registry; an explicit registry
 is used alone. ``init_args`` accepts a non-string sequence of positional arguments;
 ``init_kwargs`` accepts a mapping with string keys, or None. Outer containers are
-captured shallowly; values remain references. The configured callable must have
-no remaining required arguments. Binding is checked without calling the class,
+captured shallowly; values remain references. Constructor bindings may remain
+incomplete until an occurrence supplies the required values. Partial binding is checked without calling the class,
 including inspectable native ``__new__`` and ``__init__`` signatures. Configured
 registrations use standard partial factories; unconfigured ones retain the class
 as their factory. Neither form changes manual class construction. Invalid
@@ -139,18 +139,18 @@ classes/contracts/registries/argument containers/constructor bindings raise
 
 Constructor settings are fixed per registration. Stack configured decorators with
 distinct IDs for multiple alternatives of one class. No dependency injection,
-parent-argument transfer, configuration search or automatic configuration hashing
-occurs. Keep values stable for a study and replay; use explicit factories for
+parent-argument transfer or configuration search occurs. ``configure`` below can
+override defaults locally without creating new registration IDs. Keep values stable for a study and replay; use explicit factories for
 per-instance dependency creation. See :doc:`../guides/composition` for executable
 configured, positional-only and multiple-variant examples.
 
-``get_default_registry()`` always returns the same process-local mutable
-``ComponentRegistry``. Only explicit registration and executed decorators add
+``get_default_registry()`` returns the active ``registry_scope`` target, or the
+same process-local mutable ``ComponentRegistry`` outside scopes. Only explicit registration and executed decorators add
 classes; ordinary subclassing does not. ``clear()`` removes current entries for
 an explicit lifecycle reset, preserving existing snapshots and optimizer-bound
 portfolios. Create a new optimizer to use the changed registry; a new optimizer
-resuming an existing study validates compatibility. Schema 4 includes fixed and
-atomic policies, and rejects older identities explicitly. Import matching
+resuming an existing study validates compatibility. Schema 5 includes fixed/atomic
+policies and active occurrence configuration digests, and rejects older identities explicitly. Import matching
 application implementations before fresh-process replay.
 
 ``ComponentRegistry.register(signature, factory, *, id, description='', metadata=None)`` requires
@@ -159,6 +159,31 @@ nonempty ID. Registration does not call the factory. ``register_module`` takes a
 native module prototype in place of factory and preserves its copied state.
 ``description`` is optional semantic context; ``metadata`` is copied/frozen
 application data. Factories and external resources cannot be frozen automatically.
+
+``configure(module, *, init_args=None, init_kwargs=None)`` returns the same ordinary
+native module with local constructor settings. Keyword values override registered
+defaults; None positional arguments retain defaults, whereas a supplied sequence
+replaces them (including an empty sequence to clear them). Settings apply to this
+occurrence alone. All eligible constructors bind fully before that occurrence is
+sampled. Configurable implementations are module classes or standard partials of
+module classes; opaque factories/prototypes reject local overrides. Config payloads
+are excluded from structural discovery and semantic context but remain native
+copyable state. Builtin configuration changes participate in schema-5 compatibility
+digests; opaque resources and factory-created settings still require consistent
+caller revisions. See :doc:`../guides/composition` for executable examples.
+
+``constructor_defaults(*, init_args=None, init_kwargs=None)`` is a context manager
+supplying defaults only to explicit ``configure`` calls. Nested keywords merge;
+explicit configure values override scope defaults. None positional arguments
+inherit, while supplied sequences replace. Modules capture their metadata before
+scope exit, so later compilation/replay is independent of ambient settings.
+
+``registry_scope(registry=None)`` is a context manager yielding a fresh isolated
+registry by default, or a supplied ComponentRegistry. Omitted registry arguments
+on decorators/optimizers use that context-local target; explicit ones override it.
+An optimizer captures the registry on construction. Exiting restores prior defaults
+without clearing registrations or changing existing optimizers. Both context
+managers use context variables, nest safely, and restore defaults on exceptions.
 
 ``ModuleChoice(signature, *, candidates=None, shared_key=None)`` is the explicit
 lower-level interface. None selects from all registered implementations. A subset

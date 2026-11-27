@@ -60,15 +60,16 @@ writing output... [100%] reference/semantic
 
 generating indices... genindex done
 highlighting module code... [  8%] dspy_structure.budget
-highlighting module code... [ 17%] dspy_structure.choice
-highlighting module code... [ 25%] dspy_structure.decisions
-highlighting module code... [ 33%] dspy_structure.errors
-highlighting module code... [ 42%] dspy_structure.middleware
-highlighting module code... [ 50%] dspy_structure.optimizer
-highlighting module code... [ 58%] dspy_structure.policy
-highlighting module code... [ 67%] dspy_structure.registry
-highlighting module code... [ 75%] dspy_structure.resolver
-highlighting module code... [ 83%] dspy_structure.sampler
+highlighting module code... [ 15%] dspy_structure.choice
+highlighting module code... [ 23%] dspy_structure.configuration
+highlighting module code... [ 31%] dspy_structure.decisions
+highlighting module code... [ 38%] dspy_structure.errors
+highlighting module code... [ 46%] dspy_structure.middleware
+highlighting module code... [ 54%] dspy_structure.optimizer
+highlighting module code... [ 62%] dspy_structure.policy
+highlighting module code... [ 69%] dspy_structure.registry
+highlighting module code... [ 77%] dspy_structure.resolver
+highlighting module code... [ 85%] dspy_structure.sampler
 highlighting module code... [ 92%] dspy_structure.scoring
 highlighting module code... [100%] dspy_structure.typed_module
 

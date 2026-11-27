@@ -1,5 +1,82 @@
 # Implementation evidence and acceptance report
 
+## 2026-11-27: scoped setup helpers alongside configure
+
+Added `constructor_defaults` and `registry_scope` using standard context managers
+and ContextVar tokens. Constructor defaults apply only to explicit configure
+calls; nested keywords merge, positional arguments inherit unless supplied, and
+local values take precedence. Each module captures metadata for later use. Native
+constructors, existing modules, decorators and inference are not intercepted.
+Registry scopes yield a fresh isolated registry or a supplied ComponentRegistry;
+get_default_registry, omitted decorator targets and newly created optimizers use
+that context-local target. Explicit targets win. Exiting restores prior defaults
+including exceptions, without clearing entries or altering captured optimizers
+or their frozen portfolios. Cached imports still do not rerun decorators.
+
+Added **38 additional cases** beyond the 729-test occurrence baseline, covering
+nesting, invalid entry/exception restoration, local overrides, retained references,
+independent/copied contexts, async task inheritance/isolation, thread isolation,
+deferred decorator application, no implicit construction, compilation/replay
+outside scopes, native persistence and untouched DSPy settings. Full suites pass
+**767 tests on Python 3.12.14 and 3.13.18**, with legacy warnings as errors on both
+and ResourceWarning as an error on 3.13. Coverage gates pass at
+**1886/1918 statements = 98.3316%** and **797/826 branches = 96.4891%**, with no
+floor or exclusion changes.
+
+Strict HTML and **268 executable documentation checks** pass, plus all **six
+canonical CLI examples** on each interpreter. API checks cover **24 exports /
+102 parameters**. The ordinary-module occurrence example now demonstrates both
+scopes, captures limits 2/4, and compiles/replays after exit. A noneditable install
+and isolated real native optimization after scope exit also passes. Ruff,
+formatting, scoped ty, applicable pre-commit and whitespace checks pass. Updated
+README, parameter/API references, composition guide, example and machine-readable
+evidence document the scope semantics. Changes remain local; no new commit, push,
+remote CI run or paid/live model request is claimed for this follow-up.
+
+## 2026-11-27: per-occurrence constructors with automatic discovery
+
+Added public `configure(module, init_args=None, init_kwargs=None)`, returning the
+same ordinary native DSPy instance. Two instances with one nominal signature and
+the same registered IDs can now supply different constructor settings without
+ModuleChoice. Local keywords override decorator defaults; omitted positional
+arguments retain defaults and supplied sequences replace them. Decorators accept
+valid incomplete constructor bindings, allowing required values to be supplied
+at occurrences. Low-level explicit class registration retains its zero-argument
+factory rule. Configurable targets include native module classes and nested
+standard partials; opaque factories/prototypes still work without overrides.
+
+Resolver-local bound ComponentSpecs validate every eligible constructor before
+sampling that occurrence, without constructing inactive candidates or changing
+the registry. Selected roots retain local metadata for later optimization. Nested
+children keep their own settings; no parent arguments are guessed or inherited.
+Aliases, independent instances, shared implementation IDs with separate settings,
+fixed/opaque boundaries, supported containers and native copy/save/load remain
+covered. Configuration payloads are excluded from every structural/context walk,
+but physical native-copy isolation still validates them. A no-provider spike also
+verified that native program copying accepts configured DSPy LM state.
+
+Study identity is now schema 5, with private SHA256 digests for active source
+occurrence settings. Exact builtin values/container ordering/cycles contribute;
+opaque resources contribute nominal types without getters/repr/serialization.
+Opaque state, noncyclic payload sharing, implementation changes and settings
+created inside factories remain caller-managed stability/study_identity duties.
+Raw configuration values are not stored in identity or added to semantic context.
+Older study identities reject explicitly; native DSPy artifacts retain their
+normal serialization contract.
+
+Full suites pass **729 tests on Python 3.12.14 and 3.13.18**, with legacy warnings
+treated as errors on both and ResourceWarning as an error on 3.13. Coverage gates
+pass at **1859/1891 statements = 98.3078%** and **795/824 branches = 96.4806%**,
+with unchanged floors/exclusions. Strict HTML and **259 executable documentation
+checks** pass; all **six canonical CLIs** pass on both interpreters. API checks
+cover **22 exports / 99 parameters**. The new occurrence example selects one
+registered ID twice with limits **2 and 4**, separate instances and exact replay;
+its retained four-trial run uses 12 metric calls and scores 100. The 14-run offline
+benchmark was refreshed at 280 trials / 1,400 metric calls with no overshoot.
+Noneditable installed-package execution also passes. Evidence is retained under
+evidence/. No paid/live provider requests, commit, push or remote CI execution
+are claimed for this local follow-up.
+
 ## 2026-11-27: constructor configuration on register
 
 Added explicit `@register(init_args=(), init_kwargs=None, ...)` binding using
@@ -486,7 +563,7 @@ Copied exact Ruff selection, ignores, formatting, Python 3.10 Ruff target and ap
 | G08 scoring | PASS | `test_scoring.py`, integrated custom scorer cases: exact native Evaluate percentage parity, optional trace forwarding, finite scalar/JSON observations, common reservation contract. |
 | G09 budgets | PASS | `test_budget.py`, `test_optimizer.py`: all modes, atomic concurrency, exceptions, reserve/release, swallowed breaches, unfunded semantic request bypass, no-valid-trial errors and bounded zero-call attempts. |
 | G10 reconstruction/deployment | PASS | `test_persistence.py`, `test_resume.py`: actual current winner state, strict FixedTrial replay, native trusted save/load, search-free fresh-process inference and subsequent BootstrapFewShot. |
-| G11 docs/examples | PASS | README, Sphinx reference/guides and migration map; strict HTML, 249 executable documentation checks, 21 exports/96 parameters and all five canonical CLI examples on both interpreters. |
+| G11 docs/examples | PASS | README, Sphinx reference/guides and migration map; strict HTML, 268 executable documentation checks, 24 exports/102 parameters and all six canonical CLI examples on both interpreters. |
 | G12 benchmark | PASS | [raw JSON](evidence/benchmark.json), [CSV](evidence/benchmark.csv): 11 exhaustive architectures, Random/TPE/group TPE and four uniform semantic mock ablations, two seeds, equal budgets and per-trial measurements. |
 | G13 final review | PASS | Independent source/spec review, fixes below; no deferred subsystem, custom execution engine, duplicate search lifecycle or production fake provider evidence. |
 | G14 engineering quality | PASS | [pytest/JUnit](evidence/pytest.xml), [terminal result](evidence/pytest.txt), [coverage JSON](evidence/coverage.json), [separate threshold report](evidence/coverage-gate.json), [3.13 report](evidence/coverage-gate-python313.json), [Ruff](evidence/ruff-check.txt), [format](evidence/ruff-format.txt), [ty](evidence/ty-check.txt), [pre-commit](evidence/pre-commit.txt). |

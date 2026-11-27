@@ -1,0 +1,25 @@
+Help on function configure in dspy_structure:
+
+dspy_structure.configure = configure(module: ~ModuleT, *, init_args: collections.abc.Sequence[typing.Any] | None = None, init_kwargs: collections.abc.Mapping[str, typing.Any] | None = None) -> ~ModuleT
+    Attach constructor settings for replacements of this module occurrence.
+
+    Settings apply to this occurrence only. Calling this function again replaces
+    its previous settings. The original native module and its execution remain
+    unchanged; no alternative is constructed or inferred.
+
+    Args:
+        module: Existing native DSPy module to mark, returned by identity.
+        init_args: Optional positional constructor arguments. None uses active
+            constructor_defaults(), or retains registration defaults if absent.
+            An explicit empty sequence clears positional defaults. The outer
+            sequence is copied to a tuple, retaining contained values.
+        init_kwargs: Optional constructor keyword arguments overriding registered
+            and scoped defaults. The mapping is shallowly copied; values retain
+            identity. None supplies no explicit keyword overrides.
+
+    Returns:
+        The exact module supplied, carrying private constructor metadata.
+
+    Raises:
+        TypeError: The module or argument containers are invalid, keyword names
+            are not native strings, or physical instance storage is unsupported.

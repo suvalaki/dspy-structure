@@ -227,7 +227,7 @@ def test_identity_ignores_inactive_placeholders_under_a_registered_replacement_b
 
 
 @pytest.mark.parametrize("typed", [True, False])
-def test_schema_four_records_fixed_descent_policy_and_rejects_policy_changes(registry, data, typed):
+def test_schema_five_records_fixed_descent_policy_and_rejects_policy_changes(registry, data, typed):
     class Plain(dspy.Module):
         def forward(self, x):
             return dspy.Prediction(y=x + 1)
@@ -236,7 +236,7 @@ def test_schema_four_records_fixed_descent_policy_and_rejects_policy_changes(reg
     optimizer = StructuralOptimizer(registry=registry, metric=metric, max_full_evals=1)
     optimizer.compile(student, valset=data)
     identity = optimizer.study.user_attrs["dspy_structure_identity"]
-    assert identity["schema"] == 4
+    assert identity["schema"] == 5
     assert identity["fixed_modules"][0][-1] is False
     fixed(student, descend=True)
     with pytest.raises(ValueError, match="incompatible"):

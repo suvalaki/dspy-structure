@@ -1,5 +1,19 @@
 # Implementation plan — DSPy Structural Optimizer
 
+2026-11-27 setup-scope follow-up: add constructor_defaults and registry_scope
+using standard context managers/context variables; test nesting, precedence,
+exception restoration, independent contexts/tasks and compilation after scopes
+exit. Keep explicit configure calls and captured metadata, preserve registries
+and bound optimizers, and document scope limits without constructor interception.
+
+2026-11-27 occurrence-configuration follow-up: attach configuration to ordinary
+native module instances, bind it through registered constructor factories, and
+preserve automatic choice discovery. Cover independent settings, nested branches,
+defaults/overrides, deferred required arguments, explicit factories/controls,
+aliases, fixed boundaries, payload exclusion, native copying/saving, replay and
+schema-5 compatibility digests. Keep configuration values out of semantic context.
+Update executable examples, parameter/API guides and retained quality evidence.
+
 2026-11-27 configured-decorator follow-up: bind explicit init_args/init_kwargs
 through standard partial factories, reusing constructor validation and existing
 registration/resolution. Test lazy construction, argument validation, unchanged

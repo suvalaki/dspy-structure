@@ -16,6 +16,7 @@ import pytest
         ("examples.typed_nested", ["--budget", "2"]),
         ("examples.decorated", ["--budget", "2"]),
         ("examples.document_review", ["--budget", "2"]),
+        ("examples.occurrence_config", ["--budget", "2"]),
     ],
 )
 def test_canonical_example_cli_treats_legacy_api_warnings_as_errors(module, arguments):

@@ -1,5 +1,15 @@
 # Examples and synthetic benchmark
 
+For different constructor settings at automatically discovered occurrences, run
+`uv run python -m examples.occurrence_config --budget 4`. Two ordinary native
+predictors share one signature and the same two implementation IDs. Their local
+limits are 2 and 4, supplied through `configure`; neither implementation needs
+global constructor defaults. The example optimizes implementation identity,
+prints the separate instances/settings and checks exact replay. One reference
+architecture is enqueued, and no model is called. It uses ``registry_scope`` for
+isolated enrollment/optimizer setup and nested ``constructor_defaults`` for local
+limits. Compilation and replay happen after those blocks exit.
+
 For the full seven-contract document-review tree, run
 `uv run python -m examples.document_review --budget 12 --seed 7 --sampler tpe`
 and read the [document-review guide](guides/document_review.rst). Each signature

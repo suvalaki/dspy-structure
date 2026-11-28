@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dspy-structure-cookbook-ag_news"
-version = "0.1.0"
+version = "0.1.0rc1"
 description = "Standalone ag_news recipe using DSPy Structure as a library"
 requires-python = ">=3.12,<3.14"
-dependencies = ["dspy-structure==0.1.0", "dspy-structure-cookbook[local]==0.1.0"]
+dependencies = ["dspy-structure==0.1.0rc1", "dspy-structure-cookbook[local]==0.1.0rc1"]
 
 [project.scripts]
 dspy-cookbook-ag_news = "dspy_structure_cookbook_ag_news.__main__:main"

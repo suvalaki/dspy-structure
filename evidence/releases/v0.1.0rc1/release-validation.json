@@ -1,0 +1,231 @@
+{
+  "release": "v0.1.0rc1",
+  "date": "2026-11-28",
+  "status": "pass",
+  "visibility": "private",
+  "distributions": [
+    {
+      "name": "dspy_structure-0.1.0rc1-py3-none-any.whl",
+      "distribution": "dspy-structure",
+      "version": "0.1.0rc1",
+      "size": 59414,
+      "sha256": "0b63146b7a9645a6b1e68703052ced26d2c26658217c6ae487d4c74d6b5f480b"
+    },
+    {
+      "name": "dspy_structure-0.1.0rc1.tar.gz",
+      "distribution": "dspy-structure",
+      "version": "0.1.0rc1",
+      "size": 166887,
+      "sha256": "4c711e7f22de97d7f7786a7dc1fd285bd4ec9b10b3026d35d6ed2a9c2e2f5e70"
+    },
+    {
+      "name": "dspy_structure_cookbook-0.1.0rc1-py3-none-any.whl",
+      "distribution": "dspy-structure-cookbook",
+      "version": "0.1.0rc1",
+      "size": 13754,
+      "sha256": "5bb988a108f697d232eb8623b47ef8b81ebc2ade156bb23334469ec59dcb0048"
+    },
+    {
+      "name": "dspy_structure_cookbook-0.1.0rc1.tar.gz",
+      "distribution": "dspy-structure-cookbook",
+      "version": "0.1.0rc1",
+      "size": 11838,
+      "sha256": "d7fc413b9324d161ed33266bcc4066c5b91223eed8b175e93425ffc019da6a56"
+    },
+    {
+      "name": "dspy_structure_cookbook_ag_news-0.1.0rc1-py3-none-any.whl",
+      "distribution": "dspy-structure-cookbook-ag_news",
+      "version": "0.1.0rc1",
+      "size": 4504,
+      "sha256": "ab0d905d67f1046bb498c6318fa1ab47dceedf409aac216f116a8a91b62665a6"
+    },
+    {
+      "name": "dspy_structure_cookbook_ag_news-0.1.0rc1.tar.gz",
+      "distribution": "dspy-structure-cookbook-ag_news",
+      "version": "0.1.0rc1",
+      "size": 3424,
+      "sha256": "1f9efaba481f712305817db012dd3cf32edf4a01247742c570add0e4023b8d53"
+    },
+    {
+      "name": "dspy_structure_cookbook_boolq-0.1.0rc1-py3-none-any.whl",
+      "distribution": "dspy-structure-cookbook-boolq",
+      "version": "0.1.0rc1",
+      "size": 4428,
+      "sha256": "144b8be7de3fb70bf1af918408790e6dd740b5e8369b50ab7d1a8d109b5611b9"
+    },
+    {
+      "name": "dspy_structure_cookbook_boolq-0.1.0rc1.tar.gz",
+      "distribution": "dspy-structure-cookbook-boolq",
+      "version": "0.1.0rc1",
+      "size": 3369,
+      "sha256": "1f046d77d142b958f795c4ffca74273be3fb502c070ff6112faa53ca24cf36cb"
+    },
+    {
+      "name": "dspy_structure_cookbook_decision-0.1.0rc1-py3-none-any.whl",
+      "distribution": "dspy-structure-cookbook-decision",
+      "version": "0.1.0rc1",
+      "size": 13784,
+      "sha256": "4af7941723618d06afe69473b7b5cb1354f8253230414b8e13a8e7c8e17ed768"
+    },
+    {
+      "name": "dspy_structure_cookbook_decision-0.1.0rc1.tar.gz",
+      "distribution": "dspy-structure-cookbook-decision",
+      "version": "0.1.0rc1",
+      "size": 13061,
+      "sha256": "c31029a80b5fe2539c732ba6a5b538e608b4a3525499923851d85e91b2942763"
+    },
+    {
+      "name": "dspy_structure_cookbook_gsm8k-0.1.0rc1-py3-none-any.whl",
+      "distribution": "dspy-structure-cookbook-gsm8k",
+      "version": "0.1.0rc1",
+      "size": 4296,
+      "sha256": "7293b3b7295b70979f412ac012adebabb6bb32960a729ab1376f2fdbeaec0fc9"
+    },
+    {
+      "name": "dspy_structure_cookbook_gsm8k-0.1.0rc1.tar.gz",
+      "distribution": "dspy-structure-cookbook-gsm8k",
+      "version": "0.1.0rc1",
+      "size": 3235,
+      "sha256": "027857bc6b941aec9269492ca6c2a853e8e3abc6a86a16ffc50d10376b61330c"
+    },
+    {
+      "name": "dspy_structure_cookbook_squad-0.1.0rc1-py3-none-any.whl",
+      "distribution": "dspy-structure-cookbook-squad",
+      "version": "0.1.0rc1",
+      "size": 4412,
+      "sha256": "f039ad1f0c850894b1440887b16cb1be24e9b22b5b5bc6f10fc102468ce3a76a"
+    },
+    {
+      "name": "dspy_structure_cookbook_squad-0.1.0rc1.tar.gz",
+      "distribution": "dspy-structure-cookbook-squad",
+      "version": "0.1.0rc1",
+      "size": 3348,
+      "sha256": "82c5ff3f3a9783394c93a8c61709623d90e7db211d4deb49681f95f957584536"
+    },
+    {
+      "name": "dspy_structure_cookbook_sst2-0.1.0rc1-py3-none-any.whl",
+      "distribution": "dspy-structure-cookbook-sst2",
+      "version": "0.1.0rc1",
+      "size": 4339,
+      "sha256": "68e278cf011812c641e2acfc3fecb22be35b1c8677320d3d691410a73b412a13"
+    },
+    {
+      "name": "dspy_structure_cookbook_sst2-0.1.0rc1.tar.gz",
+      "distribution": "dspy-structure-cookbook-sst2",
+      "version": "0.1.0rc1",
+      "size": 3292,
+      "sha256": "4681fd2636f8dd3e38a7acadd2706d7e42c93a84bc89441a14f2f5df987b2986"
+    }
+  ],
+  "archive_audit": {
+    "versions_internal_pins_sources_entrypoints": "pass",
+    "credential_and_cache_payloads": "absent",
+    "build_method": "Serial uv build --package NAME; wheel rebuilt from each sdist"
+  },
+  "interpreters": {
+    "3.12.14": {
+      "tests_passed": 1034,
+      "legacy_warnings_are_errors": true,
+      "resource_warnings_are_errors": false,
+      "statement_percent": 98.3837330552659,
+      "branch_percent": 96.61016949152543,
+      "minimum_module_statement_percent": 91.78082191780823,
+      "strict_html": "pass",
+      "doctests_passed": 275
+    },
+    "3.13.18": {
+      "tests_passed": 1034,
+      "legacy_warnings_are_errors": true,
+      "resource_warnings_are_errors": true,
+      "statement_percent": 98.3837330552659,
+      "branch_percent": 96.61016949152543,
+      "minimum_module_statement_percent": 91.78082191780823,
+      "strict_html": "pass",
+      "doctests_passed": 275
+    }
+  },
+  "quality": {
+    "ruff": "pass",
+    "format": "pass",
+    "ty": "pass",
+    "pre_commit_hooks_passed": 8,
+    "documented_exports": 24,
+    "documented_parameters": 102,
+    "canonical_examples_passed": 6
+  },
+  "clean_wheel_install": {
+    "status": "pass",
+    "versions": {
+      "dspy-structure": "0.1.0rc1",
+      "dspy-structure-cookbook": "0.1.0rc1",
+      "dspy-structure-cookbook-sst2": "0.1.0rc1",
+      "dspy-structure-cookbook-ag-news": "0.1.0rc1",
+      "dspy-structure-cookbook-boolq": "0.1.0rc1",
+      "dspy-structure-cookbook-gsm8k": "0.1.0rc1",
+      "dspy-structure-cookbook-squad": "0.1.0rc1",
+      "dspy-structure-cookbook-decision": "0.1.0rc1"
+    },
+    "editable": false,
+    "outside_repository_cwd": true,
+    "network_and_dotenv_forbidden": true,
+    "results": [
+      {
+        "task": "sst2",
+        "reference_predictors": {
+          "direct": 1,
+          "decomposed": 2,
+          "reviewed": 3
+        },
+        "module_list": true,
+        "console_list": true
+      },
+      {
+        "task": "ag_news",
+        "reference_predictors": {
+          "direct": 1,
+          "decomposed": 2,
+          "reviewed": 3
+        },
+        "module_list": true,
+        "console_list": true
+      },
+      {
+        "task": "boolq",
+        "reference_predictors": {
+          "direct": 1,
+          "decomposed": 2,
+          "reviewed": 3
+        },
+        "module_list": true,
+        "console_list": true
+      },
+      {
+        "task": "gsm8k",
+        "reference_predictors": {
+          "direct": 1,
+          "decomposed": 2,
+          "reviewed": 3
+        },
+        "module_list": true,
+        "console_list": true
+      },
+      {
+        "task": "squad",
+        "reference_predictors": {
+          "direct": 1,
+          "decomposed": 2,
+          "reviewed": 3
+        },
+        "module_list": true,
+        "console_list": true
+      }
+    ],
+    "decision_module_and_console": true
+  },
+  "live_provider_calls_during_release_validation": 0,
+  "documentation_archive": {
+    "name": "dspy-structure-0.1.0rc1-docs.zip",
+    "sha256": "b6a92384d118069e3f566274effd7578e6a8a1e9651c0d007e4e8484ec326ddb",
+    "root_entry": "index.html"
+  }
+}

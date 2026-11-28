@@ -1,0 +1,69 @@
+{
+  "status": "pass",
+  "versions": {
+    "dspy-structure": "0.1.0rc1",
+    "dspy-structure-cookbook": "0.1.0rc1",
+    "dspy-structure-cookbook-sst2": "0.1.0rc1",
+    "dspy-structure-cookbook-ag-news": "0.1.0rc1",
+    "dspy-structure-cookbook-boolq": "0.1.0rc1",
+    "dspy-structure-cookbook-gsm8k": "0.1.0rc1",
+    "dspy-structure-cookbook-squad": "0.1.0rc1",
+    "dspy-structure-cookbook-decision": "0.1.0rc1"
+  },
+  "editable": false,
+  "outside_repository_cwd": true,
+  "network_and_dotenv_forbidden": true,
+  "results": [
+    {
+      "task": "sst2",
+      "reference_predictors": {
+        "direct": 1,
+        "decomposed": 2,
+        "reviewed": 3
+      },
+      "module_list": true,
+      "console_list": true
+    },
+    {
+      "task": "ag_news",
+      "reference_predictors": {
+        "direct": 1,
+        "decomposed": 2,
+        "reviewed": 3
+      },
+      "module_list": true,
+      "console_list": true
+    },
+    {
+      "task": "boolq",
+      "reference_predictors": {
+        "direct": 1,
+        "decomposed": 2,
+        "reviewed": 3
+      },
+      "module_list": true,
+      "console_list": true
+    },
+    {
+      "task": "gsm8k",
+      "reference_predictors": {
+        "direct": 1,
+        "decomposed": 2,
+        "reviewed": 3
+      },
+      "module_list": true,
+      "console_list": true
+    },
+    {
+      "task": "squad",
+      "reference_predictors": {
+        "direct": 1,
+        "decomposed": 2,
+        "reviewed": 3
+      },
+      "module_list": true,
+      "console_list": true
+    }
+  ],
+  "decision_module_and_console": true
+}

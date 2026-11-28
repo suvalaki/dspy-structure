@@ -38,6 +38,7 @@ restrictions and explicit selection sharing.
    reference/index
    reference/parameters
    development
+   releases/0.1.0rc1
 
 Runtime pins are DSPy 3.5.0, Optuna 5.1.0 and NumPy 2.5.5 on Python 3.12–3.13.
 Guides use deterministic task modules and explicitly labeled semantic HTTP mocks.

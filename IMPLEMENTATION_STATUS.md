@@ -1,5 +1,35 @@
 # Implementation evidence and acceptance report
 
+## 2026-11-28: 0.1.0rc1 release candidate
+
+Aligned all eight distribution versions and exact internal dependency pins at
+`0.1.0rc1`, regenerated the workspace lock, and added versioned release notes.
+Core runtime dependencies, implementations and historical experiment snapshots
+remain unchanged. Publication targets the existing private GitHub repository.
+
+All eight source distributions and their rebuilt wheels passed a separate
+archive audit: matching source bytes, portable dependency metadata, correct
+versions/entry points and no credential files or caches. The initial concurrent
+`uv build --all-packages` failed while producing six recipe wheels on Windows;
+serial `uv build --package NAME` succeeded for every sdist-to-wheel build without
+source changes. Release builds use those serial results.
+
+A fresh noneditable environment installed all eight release wheels using the
+core cookbook extra, with no workspace source overrides. Dependency checks pass.
+Outside the checkout, all five recipe module/console commands and fifteen
+reference graphs passed, along with the decision module/console dry runs, under
+guards forbidding network and dotenv access. No live model calls were needed.
+
+The RC passes **1,034 tests on each of Python 3.12.14 and 3.13.18**, with legacy
+API warnings treated as errors and ResourceWarning errors on 3.13. Coverage is
+**98.3837% statements / 96.6102% branches**; every substantive module clears its
+required floor. Both strict HTML builds and **275 documentation tests per
+interpreter** pass. Ruff, formatting, types, 24-export/102-parameter API coverage
+and six canonical CLI examples pass. Versioned validation reports are retained
+in [release evidence](evidence/releases/v0.1.0rc1/README.md). Wheels, sdists, HTML
+docs and checksums accompany the GitHub prerelease; the annotated release tag
+identifies its complete workspace source.
+
 ## 2026-11-27: dependent recipe libraries and live OpenRouter decisions
 
 Added independently buildable shared support plus six cookbook projects under

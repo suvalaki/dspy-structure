@@ -4,31 +4,31 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dspy-structure"
-version = "0.1.0"
+version = "0.1.0rc1"
 description = "Structural implementation selection for native DSPy programs using Optuna"
 requires-python = ">=3.12,<3.14"
 dependencies = ["dspy==3.5.0", "optuna==5.1.0", "numpy==2.5.5"]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "coverage==7.17.5", "ruff==0.15.0", "pre-commit==4.7.0", "ty==0.0.89", "virtualenv==21.15.13", "dspy-structure-cookbook-sst2==0.1.0", "dspy-structure-cookbook-ag_news==0.1.0", "dspy-structure-cookbook-boolq==0.1.0", "dspy-structure-cookbook-gsm8k==0.1.0", "dspy-structure-cookbook-squad==0.1.0", "dspy-structure-cookbook-decision==0.1.0"]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "coverage==7.17.5", "ruff==0.15.0", "pre-commit==4.7.0", "ty==0.0.89", "virtualenv==21.15.13", "dspy-structure-cookbook-sst2==0.1.0rc1", "dspy-structure-cookbook-ag_news==0.1.0rc1", "dspy-structure-cookbook-boolq==0.1.0rc1", "dspy-structure-cookbook-gsm8k==0.1.0rc1", "dspy-structure-cookbook-squad==0.1.0rc1", "dspy-structure-cookbook-decision==0.1.0rc1"]
 docs = [
     "furo==2025.12.19",
     "myst-parser==5.2.0",
     "sphinx==9.1.1",
-    "dspy-structure-cookbook-decision==0.1.0",
-    "dspy-structure-cookbook-sst2==0.1.0",
-    "dspy-structure-cookbook-ag_news==0.1.0",
-    "dspy-structure-cookbook-boolq==0.1.0",
-    "dspy-structure-cookbook-gsm8k==0.1.0",
-    "dspy-structure-cookbook-squad==0.1.0",
+    "dspy-structure-cookbook-decision==0.1.0rc1",
+    "dspy-structure-cookbook-sst2==0.1.0rc1",
+    "dspy-structure-cookbook-ag_news==0.1.0rc1",
+    "dspy-structure-cookbook-boolq==0.1.0rc1",
+    "dspy-structure-cookbook-gsm8k==0.1.0rc1",
+    "dspy-structure-cookbook-squad==0.1.0rc1",
 ]
 cookbook = [
-    "dspy-structure-cookbook-decision==0.1.0",
-    "dspy-structure-cookbook-sst2==0.1.0",
-    "dspy-structure-cookbook-ag_news==0.1.0",
-    "dspy-structure-cookbook-boolq==0.1.0",
-    "dspy-structure-cookbook-gsm8k==0.1.0",
-    "dspy-structure-cookbook-squad==0.1.0",
+    "dspy-structure-cookbook-decision==0.1.0rc1",
+    "dspy-structure-cookbook-sst2==0.1.0rc1",
+    "dspy-structure-cookbook-ag_news==0.1.0rc1",
+    "dspy-structure-cookbook-boolq==0.1.0rc1",
+    "dspy-structure-cookbook-gsm8k==0.1.0rc1",
+    "dspy-structure-cookbook-squad==0.1.0rc1",
 ]
 
 [tool.setuptools.packages.find]

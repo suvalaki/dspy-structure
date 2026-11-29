@@ -10,8 +10,7 @@ import pytest
 from dspy.utils.dummies import DummyLM
 
 import dspy_structure_cookbook_sst2.recipe as recipe_module
-from dspy_structure import get_default_registry, resolve_program
-from dspy_structure.resolver import resolve
+from dspy_structure import TypedModule
 
 TASKS = {"sst2": (recipe_module, "negative")}
 
@@ -29,37 +28,33 @@ def responses(task, architecture):
 
 @pytest.mark.parametrize("task", TASKS)
 def test_build_creates_an_isolated_hierarchical_portfolio_without_model_calls(task):
-    before = get_default_registry().snapshot()
     lm = DummyLM([])
     with dspy.context(lm=lm, adapter=dspy.JSONAdapter()):
         recipe = TASKS[task][0].build()
         second = TASKS[task][0].build()
         assert recipe.registry is not second.registry
         assert set(recipe.references) == set(recipe.topology) == {"direct", "decomposed", "reviewed"}
-        assert set(recipe.student.signature.input_fields) == {"context", "question"}
-        assert set(recipe.student.signature.output_fields) == {"answer"}
-        assert recipe.student.signature.fields["answer"].annotation is str
-        roots = recipe.registry.find(recipe.student.signature)
+        assert set(recipe.root_signature.input_fields) == {"context", "question"}
+        assert set(recipe.root_signature.output_fields) == {"answer"}
+        assert recipe.root_signature.fields["answer"].annotation is str
+        roots = recipe.registry.candidates(recipe.root_signature)
         assert [component.id for component in roots] == ["direct", "decomposed", "reviewed"]
-        lower = [component for component in recipe.registry.snapshot().components if component not in roots]
+        lower = [component for component in recipe.registry.components if component not in roots]
         assert len(lower) == 2
         assert lower[0].signature is lower[1].signature
         for parameters in recipe.references.values():
-            resolution = resolve(
-                recipe.student, recipe.registry.snapshot(), optuna.trial.FixedTrial(parameters), auto_discover=True
-            )
-            assert resolution.selections == parameters
-            assert all(predictor.lm is None for _, predictor in resolution.program.named_predictors())
-        assert recipe.student.demos == []
+            trial = optuna.trial.FixedTrial(parameters)
+            program = recipe.registry.build(recipe.root_signature, trial)
+            assert trial.params == parameters
+            assert all(predictor.lm is None for _, predictor in program.named_predictors())
     assert lm.history == []
-    assert get_default_registry().snapshot() == before
 
 
 @pytest.mark.parametrize("task", TASKS)
 @pytest.mark.parametrize("architecture,expected_calls", [("direct", 1), ("decomposed", 2), ("reviewed", 3)])
 def test_reference_architectures_use_native_predictions_and_forward_their_evidence(task, architecture, expected_calls):
     recipe = TASKS[task][0].build()
-    program = resolve_program(recipe.student, params=recipe.references[architecture], registry=recipe.registry)
+    program = recipe.registry.build(recipe.root_signature, optuna.trial.FixedTrial(recipe.references[architecture]))
     lm = DummyLM(responses(task, architecture))
     with dspy.context(lm=lm, adapter=dspy.JSONAdapter()):
         prediction = program(context="CONTEXT_ONLY_SENTINEL", question="QUESTION_ONLY_SENTINEL")
@@ -89,14 +84,14 @@ def test_lower_choice_can_switch_implementation_without_changing_the_root_contra
     reference = recipe.references["decomposed"]
     child_parameter = next(name for name in reference if name != "root")
     initial = reference[child_parameter]
-    contract = recipe.registry.get(initial).signature
-    alternate = next(component.id for component in recipe.registry.find(contract) if component.id != initial)
+    contract = next(component.signature for component in recipe.registry.components if component.id == initial)
+    alternate = next(component.id for component in recipe.registry.candidates(contract) if component.id != initial)
     prompts = []
     for implementation_id in (initial, alternate):
         params = {**reference, child_parameter: implementation_id}
-        program = resolve_program(recipe.student, params=params, registry=recipe.registry)
+        program = recipe.registry.build(recipe.root_signature, optuna.trial.FixedTrial(params))
         child_attribute = child_parameter.rsplit(".a:", 1)[1]
-        assert type(getattr(program, child_attribute)) is recipe.registry.get(implementation_id).factory
+        assert isinstance(getattr(program, child_attribute), TypedModule)
         lm = DummyLM(responses(task, "decomposed"))
         with dspy.context(lm=lm, adapter=dspy.JSONAdapter()):
             assert program(context="context", question="question").answer == TASKS[task][1]
@@ -115,3 +110,31 @@ def test_build_does_not_require_importing_the_optional_datasets_package(tmp_path
         check=True,
     )
     assert result.stdout.strip() == "optional datasets remained unloaded"
+
+
+def test_reference_maps_match_registered_classes_and_declared_child_slots():
+    recipe = recipe_module.build()
+    for params in recipe.references.values():
+        root = next(
+            component
+            for component in recipe.registry.candidates(recipe.root_signature)
+            if component.id == params["root"]
+        )
+        program = recipe.registry.build(recipe.root_signature, optuna.trial.FixedTrial(params))
+        assert type(program) is root.implementation
+        assert set(root.children) == {path.rsplit(".a:", 1)[1] for path in params if path != "root"}
+        for slot, signature in root.children.items():
+            selected = params[f"root::{root.id}.a:{slot}"]
+            component = next(item for item in recipe.registry.candidates(signature) if item.id == selected)
+            assert type(getattr(program, slot)) is component.implementation
+
+
+def test_equal_child_implementation_ids_construct_independent_strategy_instances():
+    recipe = recipe_module.build()
+    params = dict(recipe.references["reviewed"])
+    params["root::reviewed.a:polarity"] = "polarity-cues"
+    params["root::reviewed.a:contrast"] = "polarity-cues"
+    program = recipe.registry.build(recipe.root_signature, optuna.trial.FixedTrial(params))
+    assert type(program.polarity) is type(program.contrast)
+    assert program.polarity is not program.contrast
+    assert program.polarity.predict is not program.contrast.predict

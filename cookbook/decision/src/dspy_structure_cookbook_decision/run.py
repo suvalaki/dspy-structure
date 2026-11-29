@@ -18,12 +18,7 @@ import dspy
 import optuna
 from pydantic_settings import CliApp
 
-from dspy_structure import (
-    DecisionSampler,
-    OptunaHistoryMiddleware,
-    ProgramDescriptionMiddleware,
-    SourceCodeMiddleware,
-)
+from dspy_structure import DecisionSampler
 from dspy_structure_cookbook.driver import ExperimentData, ExperimentDriver, LifecycleCallback
 from dspy_structure_cookbook.reporting import CompleteReport, ContextRecord, ReportDraft, SelectorUsage, Usage
 from dspy_structure_cookbook.run import (
@@ -38,7 +33,7 @@ from dspy_structure_cookbook.run import (
 from dspy_structure_cookbook.settings import build_lm, resolve_credentials
 from dspy_structure_cookbook.strategies import SamplerStrategy
 from dspy_structure_cookbook_boolq import build
-from dspy_structure_cookbook_decision.context import CompactHistoryMiddleware, TaskContextMiddleware
+from dspy_structure_cookbook_decision.context import TaskContext
 from dspy_structure_cookbook_decision.provider import (
     HF_REPOSITORY,
     HF_REVISION,
@@ -64,9 +59,9 @@ class CaptureContext:
     def __init__(self):
         self.records: list[ContextRecord] = []
 
-    def __call__(self, context, environment):
-        self.records.append({"trial": environment.trial.number, "context": json.loads(context.to_json(24000))})
-        return context
+    def __call__(self, payload):
+        self.records.append({"trial": payload["trial_number"], "context": json.loads(json.dumps(payload))})
+        return payload
 
 
 def _price(value: float | str) -> float:
@@ -133,19 +128,14 @@ def make_sampler(policy, *, selector, selection, provenance, task_model, call_pe
         return optuna.samplers.TPESampler(seed=seed, n_startup_trials=2)
     if policy not in ("decision", "decision-no-history"):
         raise ValueError("Unknown cookbook search policy")
-    middleware = []
-    if policy == "decision":
-        middleware.append(OptunaHistoryMiddleware(max_trials=4))
-        middleware.append(CompactHistoryMiddleware())
-    middleware.extend(
-        [
-            ProgramDescriptionMiddleware(),
-            SourceCodeMiddleware(max_chars=1600),
-            TaskContextMiddleware(selection, provenance, task_model=task_model, call_penalty=call_penalty),
-            capture,
-        ]
+    task_context = TaskContext(selection, provenance, task_model=task_model, call_penalty=call_penalty)
+
+    def context(payload):
+        return capture(task_context(payload))
+
+    return DecisionSampler(
+        lm=selector, context=context, history=4 if policy == "decision" else 0, seed=seed, max_context_chars=24000
     )
-    return DecisionSampler(lm=selector, middleware=middleware, history=False, seed=seed, max_context_chars=24000)
 
 
 def comparison(reports: Sequence[CompleteReport], destination: Path) -> list[ComparisonRow]:

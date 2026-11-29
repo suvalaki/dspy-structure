@@ -1,0 +1,78 @@
+{
+  "source_version": "0.2.0rc3",
+  "base_commit": "126e1dc4e7069167070e3b064ff957b8b17c5847",
+  "tests": {
+    "312": {
+      "tests": 640,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_seconds": 85.931,
+      "statements": 99.53271028037383,
+      "branches": 97.44186046511628,
+      "minimum_module_statements": 91.66666666666667,
+      "totals": {
+        "covered_lines": 2343,
+        "num_statements": 2354,
+        "percent_covered": 99.20977011494253,
+        "percent_covered_display": "99",
+        "missing_lines": 11,
+        "excluded_lines": 0,
+        "percent_statements_covered": 99.53271028037383,
+        "percent_statements_covered_display": "99",
+        "num_branches": 430,
+        "num_partial_branches": 11,
+        "covered_branches": 419,
+        "missing_branches": 11,
+        "percent_branches_covered": 97.44186046511628,
+        "percent_branches_covered_display": "97"
+      }
+    },
+    "313": {
+      "tests": 640,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_seconds": 77.497,
+      "statements": 99.53271028037383,
+      "branches": 97.44186046511628,
+      "minimum_module_statements": 91.66666666666667,
+      "totals": {
+        "covered_lines": 2343,
+        "num_statements": 2354,
+        "percent_covered": 99.20977011494253,
+        "percent_covered_display": "99",
+        "missing_lines": 11,
+        "excluded_lines": 0,
+        "percent_statements_covered": 99.53271028037383,
+        "percent_statements_covered_display": "99",
+        "num_branches": 430,
+        "num_partial_branches": 11,
+        "covered_branches": 419,
+        "missing_branches": 11,
+        "percent_branches_covered": 97.44186046511628,
+        "percent_branches_covered_display": "97"
+      }
+    }
+  },
+  "ruff": "pass",
+  "format": "pass132files",
+  "ty": "pass configuredscope",
+  "lock": "pass offline check",
+  "docs": {
+    "strict_html_each": 26,
+    "doctest_tests_each": 17,
+    "canonical_lessons_each": 5,
+    "exports": 4,
+    "documented_parameters": 23
+  },
+  "cookbook_collection_each": 416,
+  "packages": "eight offline sdists and rebuilt wheels, exact47runtimePythonfiles; isolated installedproject checks",
+  "requirements": "169 unique applicable requirements including transitive local/http2 extras; unchanged pinned dependencies reused read-only",
+  "benchmark": "11referencearchitectures+60seededtrialparams/scores/costs unchanged from rc2; mechanics only",
+  "removed_api": "installed probe rejects7oldcallshapes,15oldmodulesnotimportable,23oldexportsabsent",
+  "independent_review": "final source/artifact/evidence review: no actionable findings; acceptance satisfied; no required work remains",
+  "pre_commit": "eight hooks pass using temporary index; real index hash unchanged",
+  "committed": false,
+  "pushed": false
+}

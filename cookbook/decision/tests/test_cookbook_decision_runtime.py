@@ -524,7 +524,7 @@ def test_native_openrouter_configuration_has_fixed_origin_and_separate_model_ide
 @pytest.mark.parametrize(
     "policy,expected_type", [("random", optuna.samplers.RandomSampler), ("tpe", optuna.samplers.TPESampler)]
 )
-def test_raw_native_policies_do_not_require_selector_or_middleware(policy, expected_type):
+def test_raw_native_policies_do_not_require_selector_or_context_callback(policy, expected_type):
     sampler = run.make_sampler(
         policy,
         selector=None,
@@ -598,17 +598,16 @@ def test_native_decision_sampling_has_bounded_real_context_history_callbacks_and
         assert selector_counter.calls == sampler.decision_calls == len(capture.records) == 4
         for record in capture.records:
             context = record["context"]
-            assert "task_brief" in context["extensions"]
-            assert "program_descriptions" in context["extensions"]
-            assert "factory_source" in context["extensions"]
-            assert ("optuna_history" in context["extensions"]) is with_history
+            assert "task_brief" in context
+            assert context["descriptions"]
+            assert bool(context["history"]) is with_history
             assert "HELDOUT_" not in json.dumps(context)
-            assert context["extensions"]["task_brief"]["dataset"]["selection_count"] == 2
-            assert context["extensions"]["task_brief"]["objective"]["call_penalty"] == 0
-            assert context["extensions"]["task_brief"]["selection_demonstrations"][0]["expected_answer"] == "yes"
+            assert context["task_brief"]["dataset"]["selection_count"] == 2
+            assert context["task_brief"]["objective"]["call_penalty"] == 0
+            assert context["task_brief"]["selection_demonstrations"][0]["expected_answer"] == "yes"
         roots = [record["context"] for record in capture.records if record["context"]["parameter_id"] == "root"]
         if with_history:
-            assert [len(context["extensions"]["optuna_history"]["trials"]) for context in roots] == [3, 4]
+            assert [len(context["history"]) for context in roots] == [3, 4]
         child = capture.records[1]["context"]
         assert child["selections"] == {"root": "decomposed"}
         assert child["candidate_ids"] == ["supporting-quotes", "counter-evidence"]
@@ -627,7 +626,7 @@ def test_native_decision_sampling_has_bounded_real_context_history_callbacks_and
         assert selector_usage["completion_tokens_reported"] == 4 * 29
         assert task_usage["prompt_tokens_reported"] == task_counter.calls * 11
         assert task_usage["completion_tokens_reported"] == task_counter.calls * 13
-        assert sampler._session is None
+        assert sampler.decisions == {}
     finally:
         selector.close()
         task_lm.close()
@@ -842,7 +841,7 @@ def test_main_orchestrates_native_studies_with_selection_only_context_and_policy
             assert report["selector"]["completion_tokens_reported"] == 116
             assert report["selector"]["estimated_cost_usd"] == pytest.approx(0.000324)
             assert len(report["context_records"]) == 4
-            assert ("optuna_history" in report["context_records"][0]["context"]["extensions"]) is (policy == "decision")
+            assert bool(report["context_records"][0]["context"]["history"]) is (policy == "decision")
     with (output / "comparison.csv").open(encoding="utf-8", newline="") as handle:
         assert len(list(csv.DictReader(handle))) == 3
     assert all("fixture-router-key" not in path.read_text(encoding="utf-8") for path in output.rglob("*.json"))
@@ -906,7 +905,7 @@ def test_generic_task_and_selector_endpoints_require_no_ollama_or_openrouter_adm
     report = json.loads((settings.output / "decision/boolq/decision-seed7.json").read_text())
     assert report["selector"]["estimated_cost_usd"] is None
     assert report["environment"]["identity_note"].startswith("Configuration fingerprint")
-    assert report["context_records"][0]["context"]["extensions"]["task_brief"]["task_model"]["model"] == "local/task"
+    assert report["context_records"][0]["context"]["task_brief"]["task_model"]["model"] == "local/task"
     assert all(
         all(key not in path.read_text() for key in ("selector-only-key", "task-only-key"))
         for path in settings.output.rglob("*.json")
@@ -1004,7 +1003,7 @@ def test_main_closes_models_and_retains_spent_selector_work_on_failure(tmp_path,
         counter.on_lm_start("failed", selector, {})
         counter.on_lm_end("failed", None, RuntimeError("fixture failure"))
         sampler.decision_calls = 2
-        sampler.middleware[-1].records.append({"trial": 3, "context": {"fixture_context_retained": True}})
+        sampler.context({"trial_number": 3, "candidate_ids": ["direct"], "fixture_context_retained": True})
         driver.report.update(status="failed", failed_phase="selection", error_type="RuntimeError")
         driver.report["trials"] = [{"number": 3, "state": "FAIL"}]
         shared.write_report(driver.report, driver.destination)
@@ -1028,7 +1027,8 @@ def test_main_closes_models_and_retains_spent_selector_work_on_failure(tmp_path,
         assert report["selector"]["prompt_tokens_reported"] == 23
         assert report["selector"]["completion_tokens_reported"] == 29
         assert report["selector"]["estimated_cost_usd"] is None
-        assert report["context_records"] == [{"trial": 3, "context": {"fixture_context_retained": True}}]
+        assert report["context_records"][0]["trial"] == 3
+        assert report["context_records"][0]["context"]["fixture_context_retained"] is True
     else:
         assert closed == ["task"] and not destination.exists()
     assert all(

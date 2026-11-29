@@ -43,19 +43,13 @@ REFERENCES = """
 import importlib
 import json
 import sys
-import warnings
-from dspy_structure import get_default_registry, resolve_program
-from dspy_structure.errors import LegacyAPIWarning
-
-warnings.simplefilter("error", LegacyAPIWarning)
+import optuna
 name = sys.argv[1]
 module = importlib.import_module("dspy_structure_cookbook_" + name)
-before = get_default_registry().components
 first, second = module.build(), module.build()
 assert first.registry is not second.registry
-assert get_default_registry().components == before
 for params in first.references.values():
-    resolve_program(first.student, registry=first.registry, params=params)
+    first.registry.build(first.root_signature, optuna.trial.FixedTrial(params))
 print(json.dumps({"recipe": name, "references": len(first.references), "source": module.__file__}))
 """
 
@@ -79,7 +73,6 @@ def check(python: Path) -> dict:
                 text=True,
                 timeout=45,
             )
-            assert "LegacyAPIWarning" not in completed.stderr
             return completed.stdout
 
         for name in ("sst2", "ag_news", "boolq", "gsm8k", "squad", "decision"):

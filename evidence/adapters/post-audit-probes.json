@@ -1,0 +1,158 @@
+{
+  "source312": {
+    "python": "3.12.14",
+    "source": "C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\src\\dspy_structure\\__init__.py",
+    "exports": [
+      "Registry",
+      "Build",
+      "TypedModule",
+      "DecisionSampler"
+    ],
+    "importable_submodules": [
+      "registry",
+      "sampler",
+      "typed_module"
+    ],
+    "removed_modules_not_importable": 15,
+    "removed_top_level_symbols_absent": 23,
+    "removed_call_rejections": [
+      {
+        "case": "function factory registration",
+        "error": "implementation must be a native DSPy module class, not a factory"
+      },
+      {
+        "case": "lambda factory registration",
+        "error": "implementation must be a native DSPy module class, not a factory"
+      },
+      {
+        "case": "partial factory registration",
+        "error": "implementation must be a native DSPy module class, not a factory"
+      },
+      {
+        "case": "builder keyword registration",
+        "error": "Registry.register() got an unexpected keyword argument 'builder'"
+      },
+      {
+        "case": "registration constructor overlay",
+        "error": "Registry.register() got an unexpected keyword argument 'init_kwargs'"
+      },
+      {
+        "case": "child repeated positional Signature",
+        "error": "Build.child() takes 2 positional arguments but 3 were given"
+      },
+      {
+        "case": "child positional construction input",
+        "error": "Build.child() takes 2 positional arguments but 3 were given"
+      }
+    ],
+    "supported_contract_fallback_and_exact_specialisation": "pass",
+    "selection_before_construction": "pass",
+    "no_implicit_constructor_fallback": "pass",
+    "ordinary_native_execution": "pass",
+    "network_and_dotenv": "blocked"
+  },
+  "source313": {
+    "python": "3.13.18",
+    "source": "C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\src\\dspy_structure\\__init__.py",
+    "exports": [
+      "Registry",
+      "Build",
+      "TypedModule",
+      "DecisionSampler"
+    ],
+    "importable_submodules": [
+      "registry",
+      "sampler",
+      "typed_module"
+    ],
+    "removed_modules_not_importable": 15,
+    "removed_top_level_symbols_absent": 23,
+    "removed_call_rejections": [
+      {
+        "case": "function factory registration",
+        "error": "implementation must be a native DSPy module class, not a factory"
+      },
+      {
+        "case": "lambda factory registration",
+        "error": "implementation must be a native DSPy module class, not a factory"
+      },
+      {
+        "case": "partial factory registration",
+        "error": "implementation must be a native DSPy module class, not a factory"
+      },
+      {
+        "case": "builder keyword registration",
+        "error": "Registry.register() got an unexpected keyword argument 'builder'"
+      },
+      {
+        "case": "registration constructor overlay",
+        "error": "Registry.register() got an unexpected keyword argument 'init_kwargs'"
+      },
+      {
+        "case": "child repeated positional Signature",
+        "error": "Build.child() takes 2 positional arguments but 3 were given"
+      },
+      {
+        "case": "child positional construction input",
+        "error": "Build.child() takes 2 positional arguments but 3 were given"
+      }
+    ],
+    "supported_contract_fallback_and_exact_specialisation": "pass",
+    "selection_before_construction": "pass",
+    "no_implicit_constructor_fallback": "pass",
+    "ordinary_native_execution": "pass",
+    "network_and_dotenv": "blocked"
+  },
+  "installed312": {
+    "python": "3.12.14",
+    "source": "C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\build\\adapters-install\\Lib\\site-packages\\dspy_structure\\__init__.py",
+    "exports": [
+      "Registry",
+      "Build",
+      "TypedModule",
+      "DecisionSampler"
+    ],
+    "importable_submodules": [
+      "registry",
+      "sampler",
+      "typed_module"
+    ],
+    "removed_modules_not_importable": 15,
+    "removed_top_level_symbols_absent": 23,
+    "removed_call_rejections": [
+      {
+        "case": "function factory registration",
+        "error": "implementation must be a native DSPy module class, not a factory"
+      },
+      {
+        "case": "lambda factory registration",
+        "error": "implementation must be a native DSPy module class, not a factory"
+      },
+      {
+        "case": "partial factory registration",
+        "error": "implementation must be a native DSPy module class, not a factory"
+      },
+      {
+        "case": "builder keyword registration",
+        "error": "Registry.register() got an unexpected keyword argument 'builder'"
+      },
+      {
+        "case": "registration constructor overlay",
+        "error": "Registry.register() got an unexpected keyword argument 'init_kwargs'"
+      },
+      {
+        "case": "child repeated positional Signature",
+        "error": "Build.child() takes 2 positional arguments but 3 were given"
+      },
+      {
+        "case": "child positional construction input",
+        "error": "Build.child() takes 2 positional arguments but 3 were given"
+      }
+    ],
+    "supported_contract_fallback_and_exact_specialisation": "pass",
+    "selection_before_construction": "pass",
+    "no_implicit_constructor_fallback": "pass",
+    "ordinary_native_execution": "pass",
+    "network_and_dotenv": "blocked"
+  }
+}

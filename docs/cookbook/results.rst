@@ -1,6 +1,13 @@
 Measured results and what they mean
 ====================================
 
+.. note::
+
+   This page records historical 0.1 measurements and protocol. The 0.2 breaking
+   construction migration preserves raw reports/source snapshots and adds no
+   live measurement. Current construction/settings are described in
+   :doc:`configuration`; use archived source for historical reproduction.
+
 All five tasks completed with both native TPE and Random search on 27 November
 2026. These are real local Ollama measurements, using ``qwen2.5:3b`` on an
 RTX 2070 SUPER. Every run used eight selection rows, sixteen separate held-out
@@ -197,7 +204,7 @@ selected-program measurements:
 * SQuAD: :download:`TPE <../../evidence/cookbook/squad/tpe-seed7.json>` and
   :download:`Random <../../evidence/cookbook/squad/random-seed7.json>`.
 
-Use :doc:`index`'s commands with a fresh output directory to repeat the protocol.
+Use archived sources for exact historical reproduction. Current :doc:`index` commands start a new experiment with a fresh output directory.
 Regenerate tables without making any model calls:
 
 .. code-block:: powershell

@@ -61,93 +61,28 @@ On a plainly enthusiastic review, extra analysis can add cost or introduce an
 incorrect reversal. Two perspectives from the same model need not be independent
 evidence of correctness.
 
-Materialize and change a reference offline
-------------------------------------------
+Materialize a reference offline
+--------------------------------
 
-This code resolves native modules without loading data or calling a model. The
-explicit registry keeps this portfolio separate from package registrations.
+Registrations declare child slots, and explicit adapters inject their already
+selected strategies into parent constructors before inference. Build every reference without dataset/model calls:
 
 .. testcode::
 
    from dspy_structure_cookbook_sst2 import build
-   from dspy_structure import resolve_program
 
    recipe = build()
-   direct_params = {"root": "direct"}
-   decomposed_params = {
-       "root": "decomposed",
-       "root::decomposed.a:analysis": "polarity-cues",
-   }
-   reviewed_params = {
-       "root": "reviewed",
-       "root::reviewed.a:polarity": "polarity-cues",
-       "root::reviewed.a:contrast": "negation-contrast",
-   }
-   direct = resolve_program(recipe.student, registry=recipe.registry, params=direct_params)
-   decomposed = resolve_program(recipe.student, registry=recipe.registry, params=decomposed_params)
-   reviewed = resolve_program(recipe.student, registry=recipe.registry, params=reviewed_params)
+   programs = {name: recipe.registry.build(recipe.root_signature, optuna.trial.FixedTrial(params))
+               for name, params in recipe.references.items()}
+   assert set(programs) == {"direct", "decomposed", "reviewed"}
+   assert len(programs["direct"].predictors()) == 1
 
-   alternate_params = {
-       **decomposed_params,
-       "root::decomposed.a:analysis": "negation-contrast",
-   }
-   alternate = resolve_program(recipe.student, registry=recipe.registry, params=alternate_params)
-   assert [len(program.predictors()) for program in (direct, decomposed, reviewed)] == [1, 2, 3]
-   print(type(alternate.analysis).__name__)
+Run ``python -m dspy_structure_cookbook_sst2 --help`` for typed settings.
+Imports/help/default inspection are offline. ``--run`` explicitly enables pinned
+dataset loading and real model calls; configure task endpoints and output paths
+as described in :doc:`configuration`. Selection uses native Optuna and complete
+program DSPy evaluation. Held-out rows are assessed only after selection.
 
-.. testoutput::
-
-   NegationContrast
-
-Run bounded local selection
----------------------------
-
-With Ollama serving the downloaded local model, run this from the repository root
-in PowerShell. Dataset download and model inference are opt-in; the documentation
-does not execute this command.
-
-.. code-block:: powershell
-
-   uv run --locked --project cookbook/sst2 python -m dspy_structure_cookbook_sst2 `
-     --run --task.base-url http://localhost:11434/v1 --task.model qwen2.5:3b `
-     --selection-size 8 --test-size 16 `
-     --trials 8 --seed 7 --sampler tpe --task.max-tokens 256 `
-     --output evidence/cookbook-reproduction
-
-The three references are enqueued first. Later trials can vary the active
-evidence choices. Eight selection examples and eight trials allow up to 64 metric
-calls during selection; model-call and token costs depend on the chosen tree.
-Only after search finishes does the runner evaluate the fixed references and
-winner on the 16 held-out examples. It does not use those scores to choose again.
-
-To trade accuracy against logical calls, repeat the same command with
-``--call-penalty 0.5 --output evidence/cookbook-cost`` appended. This subtracts
-0.5 percentage points per mean logical model call from the selection objective.
-It does not change the reported held-out accuracy. See :doc:`methodology` for
-cache accounting and the distinction between calls, tokens and elapsed time.
-
-Read the evidence
------------------
-
-The command writes fresh results under ``evidence/cookbook-reproduction``.
-The inspection example below reads the retained measured report instead.
-
-The retained report is ``evidence/cookbook/sst2/tpe-seed7.json``. Open a report after
-``status`` becomes ``complete``:
-
-.. code-block:: python
-
-   import json
-   from pathlib import Path
-
-   report = json.loads(Path("evidence/cookbook/sst2/tpe-seed7.json").read_text())
-   print(report["best_params"])
-   print(report["heldout_selected"]["quality_percent"])
-   print(report["heldout_delta_vs_direct"])
-
-Compare ``heldout_selected`` with all three ``heldout_references``; inspect their
-``rows`` for negation or contrast failures. ``trials`` contains selection outcomes,
-not held-out measurements. ``dataset`` identifies the exact sampled rows and
-revision. A small sample can prefer an unnecessarily expensive strategy by
-chance, so treat this as a reproducible experiment rather than a benchmark claim.
-Measured runs and their conditions belong in :doc:`results`.
+Historical measurements in :doc:`results` use their recorded 0.1 source and
+provider environment. This 0.2 construction migration does not recalculate their
+scores or claim a fresh reproduction. Use a new output directory for current runs.

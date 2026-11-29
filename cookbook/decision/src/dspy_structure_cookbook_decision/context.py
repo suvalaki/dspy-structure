@@ -1,12 +1,12 @@
 """Selection-only task context for the BoolQ decision-sampler cookbook."""
 
+import copy
 import math
 import re
 from collections.abc import Mapping, Sequence
+from typing import Any
 
 import dspy
-
-from dspy_structure import DecisionContext
 
 _PASSAGE_CHARS = 500
 _QUESTION_CHARS = 240
@@ -76,51 +76,7 @@ def _text(value, label, *, max_chars):
     return value
 
 
-class CompactHistoryMiddleware:
-    """Project already supplied native history to configuration-level evidence.
-
-    Place this immediately after OptunaHistoryMiddleware. It neither queries the
-    study nor creates scores: trial number, parameters, value and the five named
-    measured summary fields are preserved when present. Missing fields remain
-    absent, and an explicitly unknown observations value remains None. Raw row
-    predictions/identifiers and token details are omitted from selector context.
-
-    If history is disabled and its namespace is absent, return the same context.
-    Other context extensions and the mandatory decision contract are preserved.
-    """
-
-    def __call__(self, context: DecisionContext, environment) -> DecisionContext:
-        if "optuna_history" not in context.extensions:
-            return context
-        history = context.extensions["optuna_history"]
-        if not isinstance(history, Mapping) or not isinstance(history.get("trials"), (list, tuple)):
-            raise ValueError("optuna_history must contain native trial records")
-        trials = []
-        for record in history["trials"]:
-            if not isinstance(record, Mapping):
-                raise ValueError("optuna_history trial records must be mappings")
-            summary = {key: record[key] for key in ("number", "params", "value") if key in record}
-            observations = record.get("scoring_observations", {})
-            if observations is None:
-                summary["scoring_observations"] = None
-            elif isinstance(observations, Mapping):
-                summary["scoring_observations"] = {
-                    key: observations[key] for key in _HISTORY_OBSERVATIONS if key in observations
-                }
-            else:
-                raise ValueError("history scoring_observations must be a mapping or None")
-            trials.append(summary)
-        return context.with_extension(
-            "optuna_history",
-            {
-                "trials": trials,
-                "scope": "whole configurations",
-                "detail": "Per-row predictions/identifiers and token details omitted; missing measurements remain absent.",
-            },
-        )
-
-
-class TaskContextMiddleware:
+class TaskContext:
     """Describe the fixed task and eligible strategies without hidden evaluation.
 
     Args:
@@ -144,10 +100,9 @@ class TaskContextMiddleware:
         ValueError: Selection/provenance/model identity is invalid, constructor
             bounds are invalid, or a decision has unknown/mixed candidate IDs.
 
-    This cookbook-specific enricher adds task_brief through with_extension. It
+    This cookbook-specific enricher adds task_brief to an explicit JSON payload. It
     copies only explicit fields, reads no environment variables, constructs no
-    candidate, and never calls a model or metric. History, descriptions and source
-    are separate middleware. Gold labels in these optional demonstrations belong
+    candidate, and never calls a model or metric. Native history and registered descriptions are supplied by the sampler. Gold labels in these optional demonstrations belong
     to selection rows; the caller must never pass held-out examples as selection.
     """
 
@@ -266,9 +221,9 @@ class TaskContextMiddleware:
             ],
         }
 
-    def __call__(self, context: DecisionContext, environment) -> DecisionContext:
-        """Add a copied briefing for only the current eligible candidate family."""
-        ids = context.candidate_ids
+    def __call__(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Return a copied JSON payload with the current eligible task briefing."""
+        ids = payload["candidate_ids"]
         if not ids or len(set(ids)) != len(ids) or not (set(ids) <= _ROOT_IDS or set(ids) <= _CHILD_IDS):
             raise ValueError("BoolQ context requires known root or evidence candidate IDs")
         brief = {
@@ -276,4 +231,9 @@ class TaskContextMiddleware:
             "candidate_scope": "root programs" if set(ids) <= _ROOT_IDS else "passage-evidence components",
             "eligible_strategies": {component_id: _CANDIDATES[component_id] for component_id in ids},
         }
-        return context.with_extension("task_brief", brief)
+        result = copy.deepcopy(payload)
+        result["task_brief"] = copy.deepcopy(brief)
+        for record in result.get("history", []):
+            observations = record.get("observations", {})
+            record["observations"] = {key: observations[key] for key in _HISTORY_OBSERVATIONS if key in observations}
+        return result

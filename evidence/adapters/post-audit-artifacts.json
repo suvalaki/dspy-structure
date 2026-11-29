@@ -1,0 +1,126 @@
+{
+  "packages": [
+    {
+      "package": "dspy-structure",
+      "version": "0.2.0rc2",
+      "python_files": 4,
+      "wheel_sdist_installed_match_current_source": true,
+      "retained_archive_hashes_unchanged": true,
+      "runtime_files": [
+        "dspy_structure/__init__.py",
+        "dspy_structure/registry.py",
+        "dspy_structure/sampler.py",
+        "dspy_structure/typed_module.py"
+      ]
+    },
+    {
+      "package": "dspy-structure-cookbook",
+      "version": "0.2.0rc2",
+      "python_files": 11,
+      "wheel_sdist_installed_match_current_source": true,
+      "retained_archive_hashes_unchanged": true,
+      "runtime_files": [
+        "dspy_structure_cookbook/__init__.py",
+        "dspy_structure_cookbook/catalog.py",
+        "dspy_structure_cookbook/common.py",
+        "dspy_structure_cookbook/data.py",
+        "dspy_structure_cookbook/driver.py",
+        "dspy_structure_cookbook/ollama.py",
+        "dspy_structure_cookbook/reporting.py",
+        "dspy_structure_cookbook/run.py",
+        "dspy_structure_cookbook/settings.py",
+        "dspy_structure_cookbook/strategies.py",
+        "dspy_structure_cookbook/summarize.py"
+      ]
+    },
+    {
+      "package": "dspy-structure-cookbook-sst2",
+      "version": "0.2.0rc2",
+      "python_files": 5,
+      "wheel_sdist_installed_match_current_source": true,
+      "retained_archive_hashes_unchanged": true,
+      "runtime_files": [
+        "dspy_structure_cookbook_sst2/__init__.py",
+        "dspy_structure_cookbook_sst2/__main__.py",
+        "dspy_structure_cookbook_sst2/data.py",
+        "dspy_structure_cookbook_sst2/recipe.py",
+        "dspy_structure_cookbook_sst2/settings.py"
+      ]
+    },
+    {
+      "package": "dspy-structure-cookbook-ag_news",
+      "version": "0.2.0rc2",
+      "python_files": 5,
+      "wheel_sdist_installed_match_current_source": true,
+      "retained_archive_hashes_unchanged": true,
+      "runtime_files": [
+        "dspy_structure_cookbook_ag_news/__init__.py",
+        "dspy_structure_cookbook_ag_news/__main__.py",
+        "dspy_structure_cookbook_ag_news/data.py",
+        "dspy_structure_cookbook_ag_news/recipe.py",
+        "dspy_structure_cookbook_ag_news/settings.py"
+      ]
+    },
+    {
+      "package": "dspy-structure-cookbook-boolq",
+      "version": "0.2.0rc2",
+      "python_files": 5,
+      "wheel_sdist_installed_match_current_source": true,
+      "retained_archive_hashes_unchanged": true,
+      "runtime_files": [
+        "dspy_structure_cookbook_boolq/__init__.py",
+        "dspy_structure_cookbook_boolq/__main__.py",
+        "dspy_structure_cookbook_boolq/data.py",
+        "dspy_structure_cookbook_boolq/recipe.py",
+        "dspy_structure_cookbook_boolq/settings.py"
+      ]
+    },
+    {
+      "package": "dspy-structure-cookbook-gsm8k",
+      "version": "0.2.0rc2",
+      "python_files": 5,
+      "wheel_sdist_installed_match_current_source": true,
+      "retained_archive_hashes_unchanged": true,
+      "runtime_files": [
+        "dspy_structure_cookbook_gsm8k/__init__.py",
+        "dspy_structure_cookbook_gsm8k/__main__.py",
+        "dspy_structure_cookbook_gsm8k/data.py",
+        "dspy_structure_cookbook_gsm8k/recipe.py",
+        "dspy_structure_cookbook_gsm8k/settings.py"
+      ]
+    },
+    {
+      "package": "dspy-structure-cookbook-squad",
+      "version": "0.2.0rc2",
+      "python_files": 5,
+      "wheel_sdist_installed_match_current_source": true,
+      "retained_archive_hashes_unchanged": true,
+      "runtime_files": [
+        "dspy_structure_cookbook_squad/__init__.py",
+        "dspy_structure_cookbook_squad/__main__.py",
+        "dspy_structure_cookbook_squad/data.py",
+        "dspy_structure_cookbook_squad/recipe.py",
+        "dspy_structure_cookbook_squad/settings.py"
+      ]
+    },
+    {
+      "package": "dspy-structure-cookbook-decision",
+      "version": "0.2.0rc2",
+      "python_files": 7,
+      "wheel_sdist_installed_match_current_source": true,
+      "retained_archive_hashes_unchanged": true,
+      "runtime_files": [
+        "dspy_structure_cookbook_decision/__init__.py",
+        "dspy_structure_cookbook_decision/__main__.py",
+        "dspy_structure_cookbook_decision/context.py",
+        "dspy_structure_cookbook_decision/provider.py",
+        "dspy_structure_cookbook_decision/reporting.py",
+        "dspy_structure_cookbook_decision/run.py",
+        "dspy_structure_cookbook_decision/settings.py"
+      ]
+    }
+  ],
+  "total_python_files": 47,
+  "rebuild_required": false,
+  "reason": "All runtime source is unchanged and exact source/archive/installed bytes and original audit hashes were reverified."
+}

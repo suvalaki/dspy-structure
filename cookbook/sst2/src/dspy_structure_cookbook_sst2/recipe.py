@@ -2,7 +2,7 @@
 
 import dspy
 
-from dspy_structure import ComponentRegistry, TypedModule, fixed, register
+from dspy_structure import Build, Registry, TypedModule
 from dspy_structure_cookbook.common import Recipe
 from dspy_structure_cookbook_sst2.data import DATASET, metric
 
@@ -68,7 +68,7 @@ class PolarityCues(TypedModule[SentimentEvidence]):
             "overall attitude, rather than counting isolated positive words. Explain decisive sentiment "
             "cues in at most eighteen words."
         )
-        self.predict = fixed(dspy.Predict(signature), descend=False)
+        self.predict = dspy.Predict(signature)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         return self.predict(context=context, question=question)
@@ -84,7 +84,7 @@ class NegationContrast(TypedModule[SentimentEvidence]):
             "as but or although. State the resulting overall evaluation in at most eighteen words. "
             "If there is no reversal, say which attitude remains dominant."
         )
-        self.predict = fixed(dspy.Predict(signature), descend=False)
+        self.predict = dspy.Predict(signature)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         return self.predict(context=context, question=question)
@@ -95,7 +95,7 @@ class Direct(TypedModule[Sentiment]):
 
     def __init__(self, callbacks=None):
         super().__init__(callbacks=callbacks)
-        self.predict = fixed(dspy.Predict(Sentiment), descend=False)
+        self.predict = dspy.Predict(Sentiment)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         return self.predict(context=context, question=question)
@@ -104,10 +104,10 @@ class Direct(TypedModule[Sentiment]):
 class AnalyzeThenDecide(TypedModule[Sentiment]):
     """Choose an evidence extractor, then decide sentiment using its notes and the review."""
 
-    def __init__(self, callbacks=None):
+    def __init__(self, analysis: TypedModule[SentimentEvidence], callbacks=None):
         super().__init__(callbacks=callbacks)
-        self.analysis = dspy.Predict(SentimentEvidence)
-        self.decide = fixed(dspy.Predict(SentimentDecision), descend=False)
+        self.analysis = analysis
+        self.decide = dspy.Predict(SentimentDecision)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         notes = self.analysis(context=context, question=question).notes
@@ -117,11 +117,13 @@ class AnalyzeThenDecide(TypedModule[Sentiment]):
 class TwoPerspectives(TypedModule[Sentiment]):
     """Independently inspect polarity and reversal cues, then adjudicate both perspectives."""
 
-    def __init__(self, callbacks=None):
+    def __init__(
+        self, polarity: TypedModule[SentimentEvidence], contrast: TypedModule[SentimentEvidence], callbacks=None
+    ):
         super().__init__(callbacks=callbacks)
-        self.polarity = dspy.Predict(SentimentEvidence)
-        self.contrast = dspy.Predict(SentimentEvidence)
-        self.judge = fixed(dspy.Predict(SentimentJudgment), descend=False)
+        self.polarity = polarity
+        self.contrast = contrast
+        self.judge = dspy.Predict(SentimentJudgment)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         polarity = self.polarity(context=context, question=question).notes
@@ -131,20 +133,56 @@ class TwoPerspectives(TypedModule[Sentiment]):
 
 def build() -> Recipe:
     """Build a fresh isolated portfolio without loading datasets or calling a model."""
-    registry = ComponentRegistry()
-    for component_id, implementation in (
-        ("direct", Direct),
-        ("decomposed", AnalyzeThenDecide),
-        ("reviewed", TwoPerspectives),
-        ("polarity-cues", PolarityCues),
-        ("negation-contrast", NegationContrast),
-    ):
-        register(id=component_id, registry=registry)(implementation)
+    registry = Registry()
+    registry.register(Sentiment, Direct, id="direct", description=Direct.__doc__ or "")
+
+    @registry.adapter("direct")
+    def adapt_direct(build: Build) -> Direct:
+        return Direct()
+
+    registry.register(
+        Sentiment,
+        AnalyzeThenDecide,
+        id="decomposed",
+        description=AnalyzeThenDecide.__doc__ or "",
+        children={"analysis": SentimentEvidence},
+    )
+
+    @registry.adapter("decomposed")
+    def adapt_decomposed(build: Build) -> AnalyzeThenDecide:
+        return AnalyzeThenDecide(analysis=build.child("analysis"))
+
+    registry.register(
+        Sentiment,
+        TwoPerspectives,
+        id="reviewed",
+        description=TwoPerspectives.__doc__ or "",
+        children={"polarity": SentimentEvidence, "contrast": SentimentEvidence},
+    )
+
+    @registry.adapter("reviewed")
+    def adapt_reviewed(build: Build) -> TwoPerspectives:
+        return TwoPerspectives(polarity=build.child("polarity"), contrast=build.child("contrast"))
+
+    registry.register(SentimentEvidence, PolarityCues, id="polarity-cues", description=PolarityCues.__doc__ or "")
+
+    @registry.adapter("polarity-cues")
+    def adapt_polarity_cues(build: Build) -> PolarityCues:
+        return PolarityCues()
+
+    registry.register(
+        SentimentEvidence, NegationContrast, id="negation-contrast", description=NegationContrast.__doc__ or ""
+    )
+
+    @registry.adapter("negation-contrast")
+    def adapt_negation_contrast(build: Build) -> NegationContrast:
+        return NegationContrast()
+
     return Recipe(
         name="sst2",
         title="SST-2 movie-review sentiment",
         registry=registry,
-        student=dspy.Predict(Sentiment),
+        root_signature=Sentiment,
         metric=metric,
         dataset=DATASET,
         metric_name="accuracy",

@@ -15,8 +15,9 @@ uv run --locked --project cookbook/decision dspy-cookbook-decision --help
 The recipe owns `DecisionSettings` and the comparison/context policy. BoolQ owns
 the dataset contract, conversions, metric and portfolio. Shared support provides
 generic sampling, native evaluation, validated LM construction and reports.
-Every build uses a fresh explicit registry; importing the libraries does not
-populate the package registry.
+Every recipe setup creates a fresh explicit registry. Registrations declare child contracts. Explicit adapters request each selected
+child by slot and pass the ordinary module to the implementation constructor.
+There is no process-global registry or existing-object replacement.
 
 Task and selector each have configurable model, OpenAI-compatible API base,
 credential reference and generation settings. These explicit live commands make
@@ -51,8 +52,10 @@ LiteLLM/Ollama request path; use preserved sources for that exact protocol.
 
 Each policy retains three enqueued reference trials plus five sampled trials
 with defaults of 8 selection rows, 16 held-out rows, 8 trials and seed 7. Context
-includes the objective/rubric, active eligible IDs, structure/previous choices,
-candidate descriptions, bounded source, and two public selection demonstrations.
+includes the objective/rubric, active eligible IDs, previous same-trial choices,
+registered candidate descriptions and two public selection demonstrations.
+A small explicit JSON context callback supplies the task briefing; implementation
+source and constructor arguments are not disclosed.
 The full-context policy adds the latest four completed configurations plus the
 best when distinct. The no-history ablation removes prior-trial history only.
 Neither selector sees held-out content or scores.
@@ -64,7 +67,8 @@ and probabilities, captured contexts, fixed held-out assessments, settings,
 provenance and separate task/selector usage. Optional catalog-based dollar
 estimates are not invoices. Errors do not silently fall back to random sampling.
 
-Historical sources and reports remain unchanged. All four historical policies
+Current execution uses the breaking 0.2.0rc2 adapter construction API and a native
+Optuna objective. Historical 0.1 sources and reports remain unchanged. All four historical policies
 selected direct answering at 75% held-out accuracy on one seed; direct was
 enqueued first. This seven-configuration portfolio and tiny sample do not
 establish search-efficiency superiority. The refactor ran no live model calls.

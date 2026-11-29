@@ -16,8 +16,7 @@ import pytest
 from cookbook_shared_test_support import Decomposed, Reviewed, RootContract, examples, recipe_with_metric
 from pydantic_settings import CliApp
 
-from dspy_structure import TypedModule
-from dspy_structure.scoring import EvaluationContext
+from dspy_structure import Registry, TypedModule
 from dspy_structure_cookbook import driver as application
 from dspy_structure_cookbook import run
 from dspy_structure_cookbook import settings as configuration
@@ -170,9 +169,10 @@ def test_constructor_failure_commits_failed_native_trial_then_emits_phase_failur
             raise RuntimeError("Offline constructor failure")
 
     recipe = recipe_with_metric(lambda example, prediction: 1.0)
-    recipe.registry.clear()
+    recipe = replace(recipe, registry=Registry())
     for name, implementation in (("direct", Broken), ("decomposed", Decomposed), ("reviewed", Reviewed)):
         recipe.registry.register(RootContract, implementation, id=name)
+        recipe.registry.adapter(name)(lambda build, cls=implementation: cls())
     events = []
     driver = make_driver(recipe=recipe, callbacks=[events.append])
     with pytest.raises(RuntimeError, match="constructor failure"):
@@ -207,7 +207,7 @@ def test_configure_failure_has_explicit_absent_dataset_and_sanitized_checkpoint(
     assert report["dataset"] is None
     assert report["status"] == "failed" and report["failed_phase"] == "configure"
     assert report["error_type"] == "ValueError" and report["trials"] == []
-    assert driver.study is driver.optimizer is None
+    assert driver.study is None
     assert "SECRET_DATA_CONFIGURATION_DETAIL" not in driver.destination.read_text(encoding="utf-8")
     assert "SECRET_DATA_CONFIGURATION_DETAIL" not in caplog.text
 
@@ -274,12 +274,17 @@ def test_late_failure_retains_completed_trials_and_exact_failed_phase(make_drive
 
         monkeypatch.setattr(driver, "finalize", fail_finalization)
     elif failed_phase == "assessment":
-        monkeypatch.setattr(application, "evaluate", fail)
+        original_evaluate = application.evaluate
+
+        def fail_assessment(*args, **kwargs):
+            return fail() if driver.phase == "assessment" else original_evaluate(*args, **kwargs)
+
+        monkeypatch.setattr(application, "evaluate", fail_assessment)
     else:
         original = driver.verify_replay
 
         def fail_reconstruction():
-            monkeypatch.setattr(driver.optimizer, "reconstruct", fail)
+            monkeypatch.setattr(driver.recipe.registry, "build", fail)
             original()
 
         monkeypatch.setattr(driver, "verify_replay", fail_reconstruction)
@@ -447,20 +452,19 @@ def test_callback_interrupt_propagates_after_native_trial_commit_and_retains_fai
     assert not driver.destination.with_suffix(".json.lock").exists()
 
 
-def test_reference_assessment_and_replay_retain_the_compilation_portfolio_after_registry_changes(make_driver):
-    def clear_mutable_registry(event):
-        if event.kind == "phase" and event.phase == "finalize":
-            driver.recipe.registry.clear()
+def test_registry_is_fixed_during_selection_and_reference_replay(make_driver):
+    attempts = []
 
-    driver = make_driver(callbacks=[clear_mutable_registry])
+    def change_registry(event):
+        if event.kind == "phase" and event.phase == "finalize":
+            with pytest.raises(RuntimeError):
+                driver.recipe.registry.register(RootContract, Decomposed, id="late")
+            attempts.append(True)
+
+    driver = make_driver(callbacks=[change_registry])
     report = driver.run()
-    assert not driver.recipe.registry.find(RootContract)
-    assert report["heldout_references"]["direct"]["quality_percent"] == 0.0
-    assert report["heldout_references"]["decomposed"]["quality_percent"] == 100.0
-    assert report["heldout_references"]["reviewed"]["quality_percent"] == 100.0
-    assert report["heldout_selected"]["quality_percent"] == 100.0
+    assert attempts == [True]
     assert report["replay_verified"] is True
-    assert report["status"] == "complete"
 
 
 def test_named_extra_metrics_are_reported_without_changing_native_objective():
@@ -597,14 +601,10 @@ def test_explicit_execute_uses_real_native_lm_setup_and_restores_caller_state_on
     assert len(closed_lms) == 1 and len(loads) == 1
 
 
-def test_recipe_without_explicit_dataset_and_scorer_without_metric_reservation_fail_before_work():
+def test_recipe_without_explicit_dataset_fails_before_work():
     recipe = recipe_with_metric(lambda example, prediction: 1.0)
     with pytest.raises(ValueError, match="does not declare a dataset contract"):
         recipe.load_splits()
-    scorer = run.CookbookScoring(recipe, SimpleNamespace(history=[]), run.CallCounter(), call_penalty=0)
-    data = fixture_data()
-    with pytest.raises(ValueError, match="metric reservation"):
-        scorer.score(Decomposed(), EvaluationContext(data.selection, data.selection))
 
 
 @pytest.mark.parametrize("names", [[], ["boolq", "boolq"], ["unlisted-task"]])
@@ -644,3 +644,21 @@ def test_catalog_default_task_compatibility_uses_native_cli_and_stays_offline(mo
     monkeypatch.setattr(sys, "argv", ["cookbook", "--list"])
     run.main(default_tasks=("boolq",))
     assert capsys.readouterr().out.splitlines() == ["boolq"]
+
+
+def test_failed_post_evaluation_observation_retains_entered_metric_count(make_driver):
+    def broken_observation(example, prediction):
+        raise RuntimeError("Observation calculation failed")
+
+    recipe = replace(
+        recipe_with_metric(lambda example, prediction: float(example.answer == prediction.answer)),
+        extra_metrics={"broken": broken_observation},
+    )
+    driver = make_driver(recipe=recipe)
+    with pytest.raises(RuntimeError, match="Observation calculation failed"):
+        driver.run()
+    trial = driver.study.trials[0]
+    assert trial.state is optuna.trial.TrialState.FAIL
+    assert trial.user_attrs["metric_calls"] == len(driver.data.selection)
+    assert read_report(driver)["selection_metric_calls"] == len(driver.data.selection)
+    assert read_report(driver)["trials"][0]["observations"] == {}

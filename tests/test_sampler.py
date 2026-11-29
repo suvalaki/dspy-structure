@@ -1,251 +1,212 @@
-"""Native Optuna/DSPy semantic sampling with only HTTP provider mocks."""
+"""Native DSPy probability evidence drives only registered Optuna choices."""
 
 import json
-from dataclasses import replace
 
 import dspy
-import numpy as np
 import optuna
 import pytest
 
-from dspy_structure.choice import ModuleChoice
-from dspy_structure.decisions import DecisionSpec
-from dspy_structure.registry import ComponentRegistry
-from dspy_structure.resolver import resolve
-from dspy_structure.sampler import DecisionSampler, validate_probabilities
+from dspy_structure import DecisionSampler, Registry
+from dspy_structure.sampler import _probabilities
+from tests.test_registry_build import Constant, Task
 from tests.test_upstream_decision import install_provider_response, provider_lm
 
 
-class Contract(dspy.Signature):
-    """Return an implementation label."""
-
-    label: str = dspy.OutputField()
-
-
-class Label(dspy.Module):
-    def __init__(self, label):
-        super().__init__()
-        self.label = label
-
-    def forward(self):
-        return dspy.Prediction(label=self.label)
-
-
-def registry():
-    result = ComponentRegistry()
-    result.register(Contract, lambda: Label("a"), id="a")
-    result.register(Contract, lambda: Label("b"), id="b")
-    return result.snapshot()
-
-
-def decision(snapshot, parameter="root"):
-    return DecisionSpec(parameter, parameter, Contract, snapshot.components, None, {"active": []})
+def two_options():
+    registry = Registry()
+    registry.register(Task, Constant, id="a", description="First option")
+    registry.register(Task, Constant, id="b", description="Second option")
+    registry.adapter("a")(lambda build, **kwargs: Constant(offset=1, **kwargs))
+    registry.adapter("b")(lambda build, **kwargs: Constant(offset=2, **kwargs))
+    return registry
 
 
 @pytest.mark.parametrize("route", ["jev", "generative"])
-def test_native_optuna_semantic_distribution_and_diagnostics(monkeypatch, route):
-    requests = install_provider_response(monkeypatch, {"a": 0.0, "b": 0.7})
+def test_real_native_probability_routes_select_and_preserve_task_lm(monkeypatch, route):
+    requests = install_provider_response(monkeypatch, {"a": 0.0, "b": 1.0})
     lm = provider_lm(route)
-    sampler = DecisionSampler(lm=lm, seed=7)
-    before_calls = []
-    native_before = sampler.before_trial
-
-    def record_before(study, trial):
-        before_calls.append(trial.number)
-        return native_before(study, trial)
-
-    monkeypatch.setattr(sampler, "before_trial", record_before)
+    task_lm = provider_lm("generative")
+    sampler = DecisionSampler(lm=lm, seed=4)
     study = optuna.create_study(direction="maximize", sampler=sampler)
-    snapshot = registry()
-    sampler._bind(study, snapshot, "maximize label correctness", track_stats=True)
-
-    def objective(trial):
-        try:
-            result = resolve(
-                ModuleChoice(Contract),
-                snapshot,
-                trial,
-                decision_sink=lambda spec: sampler._register(trial.number, spec),
-            )
-            assert result.program().label == "b"
-            trial.set_user_attr("scoring_observations", {"note": "whole program"})
-            return 100.0
-        finally:
-            trial.set_user_attr("decision_probabilities", sampler._get_diagnostics(trial.number))
-            sampler._clear_trial(trial.number)
-
+    registry = two_options()
+    trial = study.ask()
     try:
-        study.optimize(objective, n_trials=2)
-        assert sampler.decision_calls == 2
-        assert before_calls == [0, 1]
-        assert len(requests) == 2
-        assert all(t.params == {"root": "b"} for t in study.trials)
-        assert study.trials[0].user_attrs["decision_probabilities"]["root"] == {
+        with dspy.context(lm=task_lm, adapter=dspy.ChatAdapter()):
+            program = registry.build(Task, trial)
+            assert dspy.settings.lm is task_lm
+            assert isinstance(dspy.settings.adapter, dspy.ChatAdapter)
+        assert program.offset == 2
+        assert trial.params == {"root": "b"}
+        assert sampler.decisions[trial.number]["root"] == {
             "probabilities": {"a": 0.0, "b": 1.0},
             "selected": "b",
         }
-        wire = json.dumps(requests[-1][1])
-        assert "whole program" in wire
-        assert "optuna_history" in wire
-        assert sampler._catalog == {}
-    finally:
-        sampler._unbind()
-        lm.close()
-    assert sampler._session is None
-
-
-def test_seeded_weighted_draws_and_reseed(monkeypatch):
-    requests = install_provider_response(monkeypatch)
-    sequences = []
-    previous_verbosity = optuna.logging.get_verbosity()
-    optuna.logging.set_verbosity(optuna.logging.WARNING)
-    lm = provider_lm("jev")
-    try:
-        for _ in range(2):
-            sampler = DecisionSampler(lm=lm, seed=19, history=False)
-            study = optuna.create_study(direction="maximize", sampler=sampler)
-            snapshot = registry()
-            sampler._bind(study, snapshot, "test")
-
-            def objective(trial, sampler=sampler, snapshot=snapshot):
-                sampler._register(trial.number, decision(snapshot))
-                try:
-                    trial.suggest_categorical("root", ["a", "b"])
-                    return 0.0
-                finally:
-                    sampler._clear_trial(trial.number)
-
-            study.optimize(objective, n_trials=150)
-            sequences.append([t.params["root"] for t in study.trials])
-            assert 100 < sequences[-1].count("b") < 140
-            rng = sampler._weighted_rng
-            sampler.reseed_rng()
-            assert sampler._weighted_rng is not rng
-            sampler._unbind()
-        assert sequences[0] == sequences[1]
-        assert len(requests) == 300
-        assert "optuna_history" not in json.dumps(requests[0][1])
-    finally:
-        lm.close()
-        optuna.logging.set_verbosity(previous_verbosity)
-
-
-def test_prior_params_singleton_and_native_fallback(monkeypatch):
-    requests = install_provider_response(monkeypatch)
-    lm = provider_lm("jev")
-    sampler = DecisionSampler(lm=lm)
-    study = optuna.create_study(direction="maximize", sampler=sampler)
-    snapshot = registry()
-    sampler._bind(study, snapshot, "test")
-
-    def objective(trial):
-        # Native singleton bypasses sample_independent entirely.
-        sampler._register(
-            trial.number, replace(decision(snapshot, "root.singleton"), candidates=snapshot.components[:1])
-        )
-        assert trial.suggest_categorical("root.singleton", ["a"]) == "a"
-        sampler._register(trial.number, decision(snapshot, "root.next"))
-        selected = trial.suggest_categorical("root.next", ["a", "b"])
-        assert trial.suggest_categorical("root.next", ["a", "b"]) == selected
-        trial.suggest_int("ordinary", 1, 3)
-        return 0.0
-
-    try:
-        study.optimize(objective, n_trials=1)
         assert len(requests) == 1
-        assert "root.singleton" in json.dumps(requests[0][1])
-        frozen = study.trials[0]
-        only = replace(decision(snapshot), candidates=snapshot.components[:1])
-        sampler._register(frozen.number, only)
-        assert (
-            sampler.sample_independent(study, frozen, "root", optuna.distributions.CategoricalDistribution(["a"]))
-            == "a"
-        )
-        assert sampler.decision_calls == 1
+        request = json.dumps(requests[0][1])
+        assert "First option" in request
+        assert "Second option" in request
+        assert "Transform an integer" in request
+        assert requests[0][0].endswith("/systemone" if route == "jev" else "/chat/completions")
     finally:
-        sampler._unbind()
         lm.close()
+        task_lm.close()
 
 
-def test_bound_lifecycle_and_contract_errors(monkeypatch):
-    install_provider_response(monkeypatch)
-    lm = provider_lm("jev")
-    sampler = DecisionSampler(lm=lm)
-    study = optuna.create_study(direction="maximize", sampler=sampler)
-    other = optuna.create_study(direction="maximize")
-    snapshot = registry()
-    spec = decision(snapshot)
+def test_singleton_and_unrelated_native_suggestions_do_not_call_selector(monkeypatch):
+    requests = install_provider_response(monkeypatch)
+    lm = provider_lm("generative")
     try:
-        with pytest.raises(RuntimeError, match="bound before"):
-            sampler._register(0, spec)
-        with pytest.raises(ValueError, match="study's sampler"):
-            sampler._bind(other, snapshot, "test")
-        sampler._bind(study, snapshot, "test")
-        with pytest.raises(RuntimeError, match="already bound"):
-            sampler._bind(study, snapshot, "test")
+        sampler = DecisionSampler(lm=lm, seed=5)
+        study = optuna.create_study(direction="maximize", sampler=sampler)
         trial = study.ask()
-        frozen = study.get_trials()[-1]
-        with pytest.raises(RuntimeError, match="Missing structural"):
-            trial.suggest_categorical("root", ["a", "b"])
-        sampler._register(trial.number, spec)
-        sampler._register(trial.number, spec)
-        with pytest.raises(ValueError, match="incompatible contract"):
-            sampler._register(trial.number, replace(spec, candidates=spec.candidates[:1]))
-        with pytest.raises(TypeError, match="categorical"):
-            sampler.sample_independent(study, frozen, "root", optuna.distributions.FloatDistribution(0, 1))
-        with pytest.raises(ValueError, match="does not match"):
-            sampler.sample_independent(study, frozen, "root", optuna.distributions.CategoricalDistribution(["b", "a"]))
-        with pytest.raises(RuntimeError, match="outside"):
-            sampler.sample_independent(other, frozen, "root", optuna.distributions.CategoricalDistribution(["a", "b"]))
-        sampler._unbind()
-        sampler._unbind()
-        sampler._bind(study, snapshot, "test")
+        assert trial.suggest_float("ordinary_float", 0.0, 1.0) >= 0.0
+        assert trial.suggest_categorical("ordinary_category", ["a", "b"]) in {"a", "b"}
+        registry = Registry()
+        registry.register(Task, Constant, id="single")
+        registry.adapter("single")(lambda build: Constant(offset=3))
+        assert registry.build(Task, trial).offset == 3
+        assert requests == []
+        assert "root" in trial.user_attrs["construction"]
+        assert not sampler.decisions.get(trial.number)
     finally:
-        sampler._unbind()
         lm.close()
 
 
-@pytest.mark.parametrize("change", [lambda context: replace(context, candidate_ids=("evil",)), lambda context: None])
-def test_middleware_cannot_alter_action_space(monkeypatch, change):
-    requests = install_provider_response(monkeypatch)
-    lm = provider_lm("jev")
-    sampler = DecisionSampler(lm=lm, middleware=[lambda context, environment: change(context)])
-    study = optuna.create_study(direction="maximize", sampler=sampler)
-    snapshot = registry()
-    sampler._bind(study, snapshot, "test")
-    trial = study.ask()
-    sampler._register(trial.number, decision(snapshot))
+def test_completed_native_history_and_observations_reach_context_without_builder_payloads(monkeypatch):
+    requests = install_provider_response(monkeypatch, {"a": 1.0, "b": 0.0})
+    seen = []
+
+    def context(payload):
+        seen.append(json.loads(json.dumps(payload)))
+        return {**payload, "task_note": "application-supplied objective"}
+
+    lm = provider_lm("generative")
     try:
-        with pytest.raises(ValueError, match="changed the mandatory"):
-            trial.suggest_categorical("root", ["a", "b"])
-        assert requests == []
+        sampler = DecisionSampler(lm=lm, history=1, context=context)
+        study = optuna.create_study(direction="maximize", sampler=sampler)
+        study.add_trial(optuna.trial.create_trial(value=0.1, user_attrs={"observations": {"old": "excluded-row"}}))
+        study.add_trial(optuna.trial.create_trial(value=0.9, user_attrs={"observations": {"signal": "empirical-row"}}))
+        study.add_trial(
+            optuna.trial.create_trial(
+                state=optuna.trial.TrialState.FAIL, user_attrs={"observations": {"failure": "excluded-failure"}}
+            )
+        )
+        registry = two_options()
+        trial = study.ask()
+        program = registry.build(Task, trial, resource="private-builder-payload")
+        assert program.resource == "private-builder-payload"
+        rendered = json.dumps(seen[0])
+        assert "empirical-row" in rendered
+        assert "excluded-row" not in rendered
+        assert "excluded-failure" not in rendered
+        assert "private-builder-payload" not in rendered
+        assert "application-supplied objective" in json.dumps(requests[0][1])
+        trial.set_user_attr("probabilities", sampler.decisions.pop(trial.number))
+        study.tell(trial, 1.0)
+        assert study.best_trial.user_attrs["probabilities"]["root"]["selected"] == "a"
     finally:
-        sampler._unbind()
         lm.close()
 
 
-def test_custom_enrichment_context_limit_and_failed_requests(monkeypatch):
-    requests = install_provider_response(monkeypatch)
-    lm = provider_lm("jev")
-
-    def enrich(context, environment):
-        return context.with_extension("custom", {"explicit": "annotation"})
-
-    sampler = DecisionSampler(lm=lm, middleware=[enrich], max_context_chars=10)
-    study = optuna.create_study(direction="maximize", sampler=sampler)
-    snapshot = registry()
-    sampler._bind(study, snapshot, "test")
-    trial = study.ask()
-    sampler._register(trial.number, decision(snapshot))
+def test_zero_history_is_an_explicit_ablation(monkeypatch):
+    install_provider_response(monkeypatch, {"a": 1.0, "b": 0.0})
+    seen = []
+    lm = provider_lm("generative")
     try:
-        with pytest.raises(ValueError, match="exceeds"):
-            trial.suggest_categorical("root", ["a", "b"])
-        assert requests == []
-        sampler.max_context_chars = 65536
-        trial.suggest_categorical("root", ["a", "b"])
-        assert "annotation" in json.dumps(requests[-1][1])
+        sampler = DecisionSampler(lm=lm, history=0, context=lambda payload: (seen.append(payload), payload)[1])
+        study = optuna.create_study(direction="maximize", sampler=sampler)
+        study.add_trial(optuna.trial.create_trial(value=1.0, user_attrs={"observations": {"hidden": "history-row"}}))
+        two_options().build(Task, study.ask())
+        assert "history-row" not in json.dumps(seen)
     finally:
-        sampler._unbind()
+        lm.close()
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"history": -1},
+        {"history": True},
+        {"history": 1.5},
+        {"max_context_chars": 0},
+        {"max_context_chars": True},
+        {"max_context_chars": 2.5},
+        {"context": 3},
+    ],
+)
+def test_sampler_rejects_invalid_configuration(options):
+    lm = provider_lm("generative")
+    try:
+        with pytest.raises((TypeError, ValueError)):
+            DecisionSampler(lm=lm, **options)
+    finally:
+        lm.close()
+
+
+@pytest.mark.parametrize("lm", [None, object(), "openai/model"])
+def test_sampler_requires_a_native_lm(lm):
+    with pytest.raises(TypeError):
+        DecisionSampler(lm=lm)
+
+
+@pytest.mark.parametrize("transform", [lambda payload: None, lambda payload: {**payload, "extra": object()}])
+def test_context_must_remain_serializable_json(monkeypatch, transform):
+    requests = install_provider_response(monkeypatch)
+    lm = provider_lm("generative")
+    try:
+        sampler = DecisionSampler(lm=lm, context=transform)
+        with pytest.raises((TypeError, ValueError)):
+            two_options().build(Task, optuna.create_study(direction="maximize", sampler=sampler).ask())
+        assert requests == []
+    finally:
+        lm.close()
+
+
+def test_context_cannot_replace_the_canonical_choice_set(monkeypatch):
+    requests = install_provider_response(monkeypatch)
+    lm = provider_lm("generative")
+    try:
+        sampler = DecisionSampler(lm=lm, context=lambda payload: {**payload, "candidate_ids": ["invented"]})
+        with pytest.raises(ValueError):
+            two_options().build(Task, optuna.create_study(direction="maximize", sampler=sampler).ask())
+        assert requests == []
+    finally:
+        lm.close()
+
+
+def test_context_size_limit_rejects_before_model_request(monkeypatch):
+    requests = install_provider_response(monkeypatch)
+    lm = provider_lm("generative")
+    try:
+        sampler = DecisionSampler(lm=lm, max_context_chars=10)
+        with pytest.raises(ValueError):
+            two_options().build(Task, optuna.create_study(direction="maximize", sampler=sampler).ask())
+        assert requests == []
+    finally:
+        lm.close()
+
+
+def test_probability_draw_seed_reproduces_identical_evidence(monkeypatch):
+    requests = install_provider_response(monkeypatch, {"a": 0.2, "b": 0.8})
+    lm = provider_lm("generative")
+    try:
+        selections = []
+        for _ in range(2):
+            sampler = DecisionSampler(lm=lm, seed=81)
+            study = optuna.create_study(direction="maximize", sampler=sampler)
+            registry = two_options()
+            current = []
+            for _ in range(24):
+                trial = study.ask()
+                registry.build(Task, trial)
+                current.append(trial.params["root"])
+                study.tell(trial, 1.0)
+            selections.append(current)
+        assert selections[0] == selections[1]
+        assert set(selections[0]) == {"a", "b"}
+        assert selections[0].count("b") > selections[0].count("a")
+        assert len(requests) == 48
+    finally:
         lm.close()
 
 
@@ -253,86 +214,82 @@ def test_custom_enrichment_context_limit_and_failed_requests(monkeypatch):
     "evidence",
     [
         None,
-        {},
-        {"a": 1},
-        {"a": 1, "b": 0, "extra": 0},
-        {"a": 0, "b": 0},
-        {"a": -1, "b": 2},
-        {"a": float("nan"), "b": 1},
-        {"a": float("inf"), "b": 1},
-        {"a": True, "b": 1},
-        {"a": "0.5", "b": 0.5},
+        [0.2, 0.8],
+        {"a": 1.0},
+        {"a": 0.2, "b": 0.8, "c": 0.0},
+        {"a": True, "b": 1.0},
+        {"a": "0.2", "b": 0.8},
+        {"a": float("nan"), "b": 1.0},
+        {"a": float("inf"), "b": 1.0},
+        {"a": -0.1, "b": 1.1},
+        {"a": 0.0, "b": 0.0},
         {"a": 1e308, "b": 1e308},
     ],
 )
-def test_invalid_probability_evidence(evidence):
-    with pytest.raises(ValueError, match="probabilit"):
-        validate_probabilities(evidence, ("a", "b"))
+def test_probability_evidence_rejects_invalid_labels_values_and_mass(evidence):
+    with pytest.raises(ValueError):
+        _probabilities(evidence, ("a", "b"))
 
 
-def test_probability_order_and_normalization():
-    assert np.allclose(validate_probabilities({"b": 0.3, "a": 0.1}, ("a", "b")), [0.25, 0.75])
+def test_probability_evidence_normalizes_positive_mass():
+    assert _probabilities({"a": 2, "b": 8.0}, ("a", "b")).tolist() == pytest.approx([0.2, 0.8])
 
 
-def test_invalid_constructor():
-    with pytest.raises(TypeError, match=r"native dspy\.LM"):
-        DecisionSampler(lm=object())
-    lm = provider_lm("jev")
-    try:
-        for limit in [0, -1, True, 2.5]:
-            with pytest.raises(ValueError, match="positive integer"):
-                DecisionSampler(lm=lm, max_context_chars=limit)
-    finally:
-        lm.close()
-
-
-@pytest.mark.parametrize(
-    ("evidence", "error"),
-    [
-        ({"a": 0, "b": 0}, ValueError),
-        ({"a": -0.2, "b": 1.2}, dspy.utils.exceptions.LMProviderError),
-        ({"a": float("nan"), "b": 0.5}, dspy.utils.exceptions.LMProviderError),
-        ({"a": 0.5, "wrong": 0.5}, dspy.utils.exceptions.LMProviderError),
-    ],
-)
-def test_malformed_real_jev_provider_evidence_fails_without_fallback(monkeypatch, evidence, error):
-    requests = install_provider_response(monkeypatch, evidence)
-    lm = provider_lm("jev")
-    sampler = DecisionSampler(lm=lm)
-    study = optuna.create_study(direction="maximize", sampler=sampler)
-    snapshot = registry()
-    sampler._bind(study, snapshot, "test")
-    trial = study.ask()
-    sampler._register(trial.number, decision(snapshot))
-    try:
-        with pytest.raises(error):
-            trial.suggest_categorical("root", ["a", "b"])
-        assert len(requests) == 1
-        assert trial.params == {}
-        assert sampler.decision_calls == 1
-    finally:
-        sampler._unbind()
-        lm.close()
-
-
-def test_production_selector_preserves_task_model_and_adapter(monkeypatch):
-    install_provider_response(monkeypatch)
+def test_structural_metadata_requires_the_same_native_categorical_domain(monkeypatch):
+    requests = install_provider_response(monkeypatch)
     lm = provider_lm("generative")
-    task_lm = provider_lm("jev")
-    task_adapter = dspy.ChatAdapter()
-    sampler = DecisionSampler(lm=lm)
-    study = optuna.create_study(direction="maximize", sampler=sampler)
-    snapshot = registry()
-    sampler._bind(study, snapshot, "test")
-    trial = study.ask()
-    sampler._register(trial.number, decision(snapshot))
     try:
-        with dspy.context(lm=task_lm, adapter=task_adapter):
-            trial.suggest_categorical("root", ["a", "b"])
-            assert dspy.settings.lm is task_lm
-            assert dspy.settings.adapter is task_adapter
-        assert task_lm.history == []
+        sampler = DecisionSampler(lm=lm)
+        study = optuna.create_study(direction="maximize", sampler=sampler)
+        study.enqueue_trial({"root": "a"})
+        initial = study.ask()
+        two_options().build(Task, initial)
+        metadata = initial.user_attrs["construction"]
+        study.tell(initial, 1.0)
+        continuous = study.ask()
+        continuous.set_user_attr("construction", metadata)
+        with pytest.raises(TypeError, match="categorical"):
+            continuous.suggest_float("root", 0.0, 1.0)
+        changed = study.ask()
+        changed.set_user_attr("construction", metadata)
+        with pytest.raises(ValueError, match="domain"):
+            changed.suggest_categorical("root", ["a", "different"])
+        assert requests == []
     finally:
-        sampler._unbind()
         lm.close()
-        task_lm.close()
+
+
+def test_native_sampler_hook_handles_singleton_and_reseeding(monkeypatch):
+    requests = install_provider_response(monkeypatch)
+    lm = provider_lm("generative")
+    try:
+        sampler = DecisionSampler(lm=lm)
+        sampler.reseed_rng()
+        study = optuna.create_study(direction="maximize", sampler=sampler)
+        trial = optuna.trial.create_trial(
+            value=1.0,
+            user_attrs={"construction": {"single": {"candidate_ids": ["only"]}}},
+        )
+        assert (
+            sampler.sample_independent(study, trial, "single", optuna.distributions.CategoricalDistribution(["only"]))
+            == "only"
+        )
+        assert requests == []
+        assert sampler.decision_calls == 0
+    finally:
+        lm.close()
+
+
+def test_history_includes_older_best_alongside_the_recent_window(monkeypatch):
+    install_provider_response(monkeypatch, {"a": 1.0, "b": 0.0})
+    seen = []
+    lm = provider_lm("generative")
+    try:
+        sampler = DecisionSampler(lm=lm, history=1, context=lambda payload: (seen.append(payload), payload)[1])
+        study = optuna.create_study(direction="maximize", sampler=sampler)
+        study.add_trial(optuna.trial.create_trial(value=1.0, user_attrs={"observations": {"label": "older-best"}}))
+        study.add_trial(optuna.trial.create_trial(value=0.2, user_attrs={"observations": {"label": "recent"}}))
+        two_options().build(Task, study.ask())
+        assert [entry["observations"]["label"] for entry in seen[0]["history"]] == ["older-best", "recent"]
+    finally:
+        lm.close()

@@ -18,8 +18,6 @@ from dspy.utils.callback import BaseCallback
 from pydantic import Field
 from pydantic_settings import CliApp
 
-from dspy_structure import ScoringResult
-from dspy_structure.scoring import EvaluationContext
 from dspy_structure_cookbook.catalog import TASK_NAMES, build_recipe
 from dspy_structure_cookbook.common import Recipe
 from dspy_structure_cookbook.data import load_splits
@@ -27,7 +25,7 @@ from dspy_structure_cookbook.reporting import Assessment, CompleteReport, Predic
 from dspy_structure_cookbook.settings import RecipeSettings, build_lm, resolve_credentials
 
 logger = logging.getLogger(__name__)
-TASKS = TASK_NAMES  # Compatibility list of explicit recipe names; no dataset definitions.
+TASKS = TASK_NAMES  # Explicit finite recipe names; no dataset definitions.
 
 
 class CallCounter(BaseCallback):
@@ -127,26 +125,6 @@ def evaluate(
                 100 * sum(row["additional_metrics"][metric_name] for row in rows) / len(rows)
             )
     return measured
-
-
-class CookbookScoring:
-    """Whole-program accuracy/F1 with an optional logical-call penalty."""
-
-    def __init__(self, recipe: Recipe, lm: dspy.LM, counter: CallCounter, call_penalty: float):
-        self.recipe, self.lm, self.counter = recipe, lm, counter
-        self.call_penalty = call_penalty
-
-    def estimate_metric_calls(self, context: EvaluationContext) -> int:
-        return len(context.valset)
-
-    def score(self, program: dspy.Module, context: EvaluationContext) -> ScoringResult:
-        if context.budget is None:
-            raise ValueError("Scoring requires the native optimizer's metric reservation")
-        measured = evaluate(
-            program, context.valset, self.recipe, self.lm, self.counter, context.budget.wrap(self.recipe.metric)
-        )
-        objective = measured["quality_percent"] - self.call_penalty * measured["mean_logical_lm_calls"]
-        return ScoringResult(objective, measured)
 
 
 def write_report(report: Mapping[str, object], destination: Path) -> None:
@@ -277,7 +255,7 @@ def run_recipe(
     output,
     sampler=None,
 ):
-    """Compatibility function; new examples construct ExperimentDriver explicitly."""
+    """Run a recipe with caller-owned runtime; use ExperimentDriver to access phases."""
     from dspy_structure_cookbook.driver import ExperimentData, ExperimentDriver
     from dspy_structure_cookbook.strategies import NativeStrategy, SamplerStrategy
 

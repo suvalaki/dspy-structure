@@ -1,0 +1,86 @@
+[
+  {
+    "python": ".venv\\Scripts\\python.exe",
+    "package": "shared",
+    "collected": 134,
+    "case_ids_sha256": "6c0a06c5002e631b07a9093269db5e1d660d2198509694fa71cdd283bac8b58a"
+  },
+  {
+    "python": ".venv\\Scripts\\python.exe",
+    "package": "sst2",
+    "collected": 31,
+    "case_ids_sha256": "f326101b0111d80e26a5a260802edf054b6cea1d1460cfb4bb19aa1c4a41877e"
+  },
+  {
+    "python": ".venv\\Scripts\\python.exe",
+    "package": "ag_news",
+    "collected": 23,
+    "case_ids_sha256": "bbd7e3f15bb02bff277e618b936e942ce46d9de1b183a9a97b0db4776af4842a"
+  },
+  {
+    "python": ".venv\\Scripts\\python.exe",
+    "package": "boolq",
+    "collected": 25,
+    "case_ids_sha256": "bab12026bcdef966151b1aff553fe2b8f6b59c7b3b0a5d56ce9189bdefa9698c"
+  },
+  {
+    "python": ".venv\\Scripts\\python.exe",
+    "package": "gsm8k",
+    "collected": 37,
+    "case_ids_sha256": "b3066d7ee64c9e5239eb1678ec4562e5b0fd4d5a84960321b5ad594a24e2cbe9"
+  },
+  {
+    "python": ".venv\\Scripts\\python.exe",
+    "package": "squad",
+    "collected": 36,
+    "case_ids_sha256": "2a1a8b712e2a6aee3566fd12d1a1b845e8460ec62441060e3d1166b4572e43f2"
+  },
+  {
+    "python": ".venv\\Scripts\\python.exe",
+    "package": "decision",
+    "collected": 130,
+    "case_ids_sha256": "fdeb04aef72396dc85e91df9c93c0b2a5ee1f570087f004a87f4a1dafd53b9bb"
+  },
+  {
+    "python": ".venv-313\\Scripts\\python.exe",
+    "package": "shared",
+    "collected": 134,
+    "case_ids_sha256": "6c0a06c5002e631b07a9093269db5e1d660d2198509694fa71cdd283bac8b58a"
+  },
+  {
+    "python": ".venv-313\\Scripts\\python.exe",
+    "package": "sst2",
+    "collected": 31,
+    "case_ids_sha256": "f326101b0111d80e26a5a260802edf054b6cea1d1460cfb4bb19aa1c4a41877e"
+  },
+  {
+    "python": ".venv-313\\Scripts\\python.exe",
+    "package": "ag_news",
+    "collected": 23,
+    "case_ids_sha256": "bbd7e3f15bb02bff277e618b936e942ce46d9de1b183a9a97b0db4776af4842a"
+  },
+  {
+    "python": ".venv-313\\Scripts\\python.exe",
+    "package": "boolq",
+    "collected": 25,
+    "case_ids_sha256": "bab12026bcdef966151b1aff553fe2b8f6b59c7b3b0a5d56ce9189bdefa9698c"
+  },
+  {
+    "python": ".venv-313\\Scripts\\python.exe",
+    "package": "gsm8k",
+    "collected": 37,
+    "case_ids_sha256": "b3066d7ee64c9e5239eb1678ec4562e5b0fd4d5a84960321b5ad594a24e2cbe9"
+  },
+  {
+    "python": ".venv-313\\Scripts\\python.exe",
+    "package": "squad",
+    "collected": 36,
+    "case_ids_sha256": "2a1a8b712e2a6aee3566fd12d1a1b845e8460ec62441060e3d1166b4572e43f2"
+  },
+  {
+    "python": ".venv-313\\Scripts\\python.exe",
+    "package": "decision",
+    "collected": 130,
+    "case_ids_sha256": "fdeb04aef72396dc85e91df9c93c0b2a5ee1f570087f004a87f4a1dafd53b9bb"
+  }
+]

@@ -1,579 +1,514 @@
-"""Explicit nominal DSPy component registration, independent of search engines."""
+"""Declared strategies, deterministic constructor adapters and native trial choices."""
 
-import copy
-from collections.abc import Callable, Generator, Mapping, Sequence
-from contextlib import contextmanager
-from contextvars import ContextVar
-from dataclasses import dataclass, field, replace
-from functools import partial
-from inspect import signature as inspect_signature
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Any, TypeVar, overload
+from typing import Any
+from urllib.parse import quote
 
 import dspy
+import optuna
 
-from dspy_structure.configuration import _snapshot_config
-from dspy_structure.errors import warn_legacy
-from dspy_structure.module_state import state_items as _module_state_items
-from dspy_structure.module_state import strict_copy as _strict_copy
-from dspy_structure.typed_module import TypedModule, typed_contract
+from dspy_structure.typed_module import typed_contract
+
+Trial = optuna.Trial | optuna.trial.FixedTrial
 
 
-def validate_signature(signature: type[dspy.Signature]) -> None:
-    """Require an actual nominal DSPy signature class.
-
-    Args:
-        signature: Class to validate; strings and signature instances are invalid.
-
-    Raises:
-        TypeError: The value is not a subclass of ``dspy.Signature``.
-    """
+def _signature(signature: type[dspy.Signature]) -> None:
     if not isinstance(signature, type) or not issubclass(signature, dspy.Signature):
-        raise TypeError("signature must be a DSPy Signature class")
+        raise TypeError("signature must be a native DSPy Signature class")
 
 
-def _freeze(value: Any) -> Any:
-    if isinstance(value, Mapping):
-        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
-    if isinstance(value, (list, tuple)):
-        return tuple(_freeze(item) for item in value)
-    if isinstance(value, (set, frozenset)):
-        return frozenset(_freeze(item) for item in value)
-    return copy.deepcopy(value)
-
-
-def _validate_factory_call(
-    factory: Callable[..., Any],
-    args: tuple[Any, ...] = (),
-    kwargs: Mapping[str, Any] | None = None,
-    *,
-    allow_partial: bool = False,
-) -> None:
-    constructor = _module_constructor(factory)
-    if constructor is not None:
-        factory, defaults, keywords = constructor
-        args = defaults + args
-        kwargs = {**keywords, **(kwargs or {})}
-    callables_to_check: list[tuple[Callable[..., Any], tuple[Any, ...]]] = [(factory, ())]
-    if isinstance(factory, type) and issubclass(factory, dspy.Module):
-        # DSPy's metaclass exposes (*args, **kwargs), hiding required constructor
-        # parameters. Inspect both native allocation and initialization directly.
-        callables_to_check += [(factory.__new__, (factory,)), (factory.__init__, (factory,))]
-    for callable_to_check, bound_receiver in callables_to_check:
-        try:
-            factory_signature = inspect_signature(callable_to_check)
-        except (TypeError, ValueError):
-            continue
-        try:
-            bind = factory_signature.bind_partial if allow_partial else factory_signature.bind
-            bind(*bound_receiver, *args, **(kwargs or {}))
-        except TypeError as error:
-            if args or kwargs:
-                raise TypeError(
-                    "configured constructor cannot bind init_args/init_kwargs; "
-                    "check required parameters, duplicate arguments and argument names"
-                ) from None
-            raise TypeError("factory must accept zero arguments") from error
-
-
-def _module_constructor(
-    factory: Callable[..., Any],
-) -> tuple[type[dspy.Module], tuple[Any, ...], dict[str, Any]] | None:
-    args: tuple[Any, ...] = ()
-    kwargs: dict[str, Any] = {}
-    while type(factory) is partial:
-        args = factory.args + args
-        kwargs = {**factory.keywords, **kwargs}
-        factory = factory.func
-    if isinstance(factory, type) and issubclass(factory, dspy.Module):
-        return factory, args, kwargs
-    return None
+def _fragment(value: str) -> str:
+    return quote(value, safe="").replace(".", "%2E")
 
 
 @dataclass(frozen=True)
-class ComponentSpec:
-    """A stable identity and asserted nominal contract for a module factory.
-
-    Prefer constructing records through ``ComponentRegistry.register`` so IDs,
-    callable signatures and metadata receive registration validation. Registration
-    asserts external behavioral compatibility; internal predictors need not share
-    the registered contract, and task correctness is measured during evaluation.
-
-    Args:
-        id: Nonempty registry-wide unique implementation ID.
-        signature: Exact nominal DSPy signature class implemented externally.
-        factory: Construction callable returning a fresh, equivalently
-            initialized native module. Decorated module classes may require
-            occurrence settings before their constructor binding is complete.
-        description: Optional application description, empty by default. It is
-            sent to a decision model only when description middleware is enabled.
-        metadata: Optional application metadata, empty by default. Registry
-            registration copies and freezes ordinary nested containers.
-
-    Attributes:
-        id: Stable implementation identity persisted in native Optuna parameters.
-        signature: Nominal contract class, compared by class identity.
-        factory: Application-owned construction callable; closures and external
-            resources remain the application's stability responsibility.
-        description: Human-readable implementation description.
-        metadata: Application information, independent of scores/search policy.
-    """
+class Candidate:
+    """Registered class identity and its fixed direct dependency contracts."""
 
     id: str
     signature: type[dspy.Signature]
-    factory: Callable[[], dspy.Module]
+    implementation: type[dspy.Module]
+    children: Mapping[str, type[dspy.Signature]]
     description: str = ""
-    metadata: Mapping[str, Any] = field(default_factory=dict)
-
-    def _configured(
-        self,
-        *,
-        init_args: Sequence[Any] | None = None,
-        init_kwargs: Mapping[str, Any] | None = None,
-    ) -> "ComponentSpec":
-        """Bind one occurrence's settings without constructing the implementation."""
-        args, kwargs = _snapshot_config(init_args, init_kwargs)
-        constructor = _module_constructor(self.factory)
-        if constructor is None:
-            if args or kwargs:
-                raise TypeError(
-                    "constructor overrides require a module class or functools.partial of a module class; "
-                    "opaque factories and prototypes do not support overrides"
-                )
-            _validate_factory_call(self.factory)
-            return self
-        module_class, defaults, keywords = constructor
-        effective_args = defaults if args is None else args
-        effective_kwargs = {**keywords, **kwargs}
-        _validate_factory_call(module_class, effective_args, effective_kwargs)
-        if args is None and not kwargs:
-            return self
-        factory = partial(module_class, *effective_args, **effective_kwargs)
-        return replace(self, factory=factory)
-
-    def instantiate(self) -> dspy.Module:
-        """Construct this implementation without evaluating or optimizing it.
-
-        Returns:
-            The native module returned by the registered factory. Factory
-            freshness, equivalent initial state and behavior are caller contracts.
-
-        Raises:
-            TypeError: Known constructor arguments remain incomplete or invalid,
-                the factory does not return a ``dspy.Module``, or its generic
-                contract is invalid or differs from registration.
-                Exceptions raised by application factory code propagate unchanged.
-        """
-        _validate_factory_call(self.factory)
-        module = self.factory()
-        if not isinstance(module, dspy.Module):
-            raise TypeError(f"Factory {self.id!r} did not return a DSPy Module")
-        declared = typed_contract(module)
-        if declared is not None and declared is not self.signature:
-            raise TypeError(
-                f"Factory {self.id!r} declares TypedModule[{declared.__qualname__}], "
-                f"but is registered for {self.signature.__qualname__}"
-            )
-        return module
 
 
 @dataclass(frozen=True)
-class RegistrySnapshot:
-    """An ordered immutable portfolio for one compilation or replay.
+class _Adapter:
+    pattern: tuple[str | None, ...]
+    function: Callable[..., Any]
 
-    Obtain snapshots through ``ComponentRegistry.snapshot``. Subsequent registry
-    registrations do not alter them. Records preserve registration order; the
-    snapshot does not freeze arbitrary factory closures or external resources.
+
+@dataclass(frozen=True)
+class _Dependency:
+    id: str
+    provided_type: type
+
+
+@dataclass(frozen=True)
+class _Selected:
+    """Temporary selected calls, discarded after materialisation; never executed at inference."""
+
+    candidate: Candidate
+    adapter: Callable[..., dspy.Module]
+    children: dict[str, "_Selected"]
+
+
+class Build:
+    """An adapter's access to preselected children and named shared dependencies.
+
+    Dependency names come from registration, not module attributes. A child is
+    materialised once with explicit arguments for its own adapter. To share its
+    instance, reuse that ordinary module. Shared dependencies are lazy and cached
+    by ID for this build only. This context expires on adapter return.
+    """
+
+    def __init__(self, selection: _Selected | None, construction: "_Construction"):
+        self._selection = selection
+        self._construction = construction
+        self._requested: set[str] = set()
+        self._built: set[str] = set()
+        self._active = True
+
+    def child(self, name: str, **kwargs: Any) -> dspy.Module:
+        """Materialise one already-selected child, without any sampling.
+
+        Args:
+            name: Direct dependency name declared on this implementation.
+            **kwargs: Passed directly to the child's selected constructor adapter.
+
+        Returns:
+            The exact selected implementation instance with its nominal contract.
+
+        Raises:
+            RuntimeError: The owning adapter has returned.
+            ValueError: Name is undeclared or already requested.
+            TypeError: Child adapter's arguments or result are incompatible.
+        """
+        if not self._active:
+            raise RuntimeError("Build contexts expire when their adapter returns")
+        if self._selection is None:
+            raise RuntimeError("shared dependency providers cannot request structural children")
+        if not isinstance(name, str) or name not in self._selection.children:
+            raise ValueError("child name must be a declared direct dependency")
+        if name in self._requested:
+            raise ValueError("a declared child may only be requested once; reuse its instance explicitly")
+        self._requested.add(name)
+        program = _materialize(self._selection.children[name], kwargs, self._construction)
+        self._built.add(name)
+        return program
+
+    def shared(self, dependency: str | type) -> Any:
+        """Get one lazily constructed dependency, shared by ID within this build.
+
+        Args:
+            dependency: Exact dependency ID, or its uniquely declared type.
+
+        Returns:
+            The cached instance, validated with isinstance against its declared type.
+            Subclasses are allowed. Application code owns lifetime and cleanup.
+
+        Raises:
+            RuntimeError: Context expired or dependency providers form a cycle.
+            ValueError: Reference is unknown/ambiguous, wrong-kind, or lacks an adapter.
+            TypeError: Reference/result is invalid, or provider binding fails.
+            Exception: Provider failures propagate and are retained for this build.
+        """
+        if not self._active:
+            raise RuntimeError("Build contexts expire when their adapter returns")
+        return self._construction.shared(dependency)
+
+
+class Registry:
+    """Explicit component classes, shared dependencies and constructor adapters.
+
+    Register classes/dependencies first, then adapters. Type references resolve
+    immediately to unique registered string IDs; later enrollment never retargets
+    an already resolved ID. Finish all enrollment before the first build freezes
+    both components and adapters. No class is auto-enrolled or constructed.
+
+    Builders/factories from 0.2.0rc1 are removed. Adapters own fresh equivalent
+    initialization, argument binding and resources. A nominal contract asserts
+    execution compatibility; it does not prove behavior or arbitrary Python wiring.
 
     Args:
-        components: Ordered component records eligible for this snapshot.
-
-    Attributes:
-        components: Immutable tuple of component records used by resolution.
+        max_depth: Positive maximum selected depth including the root.
+        max_choices: Positive maximum selected occurrences per build.
     """
 
-    components: tuple[ComponentSpec, ...]
+    def __init__(self, *, max_depth: int = 32, max_choices: int = 256):
+        for value in (max_depth, max_choices):
+            if type(value) is not int or value < 1:
+                raise ValueError("selection limits must be positive integers")
+        self.max_depth = max_depth
+        self.max_choices = max_choices
+        self._components: list[Candidate] = []
+        self._dependencies: list[_Dependency] = []
+        self._adapters: dict[str, list[_Adapter]] = {}
+        self._frozen = False
 
-    def find(self, signature: type[dspy.Signature]) -> tuple[ComponentSpec, ...]:
-        """Find implementations for one exact nominal contract.
+    def _open(self) -> None:
+        if self._frozen:
+            raise RuntimeError("component, dependency and adapter enrollment is frozen after the first build")
 
-        Args:
-            signature: Native signature class; matching schemas/names do not match.
-
-        Returns:
-            Matching records in registration order, or an empty tuple.
-
-        Raises:
-            TypeError: ``signature`` is not a DSPy signature class.
-        """
-        validate_signature(signature)
-        return tuple(item for item in self.components if item.signature is signature)
-
-    def get(self, component_id: str) -> ComponentSpec:
-        """Look up one explicitly registered implementation.
-
-        Args:
-            component_id: Exact stable ID to retrieve.
-
-        Returns:
-            The corresponding component record, without instantiating it.
-
-        Raises:
-            KeyError: The snapshot has no record with this ID.
-        """
-        for item in self.components:
-            if item.id == component_id:
-                return item
-        raise KeyError(f"Unknown component ID: {component_id!r}")
-
-
-class ComponentRegistry:
-    """Application-owned explicit implementations, independent of optimization.
-
-    A registry begins empty. Registration is explicit and preserves order; it
-    neither scans application code nor invokes inactive factories. Native module
-    contracts and explicit annotations identify eligible occurrences during
-    automatic structural compilation. Entries cannot be replaced under an ID.
-    """
-
-    def __init__(self) -> None:
-        """Create an empty registry without global registration state."""
-        self._components: dict[str, ComponentSpec] = {}
+    def _identifier(self, implementation: type, identifier: str | None) -> str:
+        if identifier is None:
+            identifier = implementation.__module__ + "." + implementation.__qualname__
+        if (
+            not isinstance(identifier, str)
+            or not identifier
+            or any(item.id == identifier for item in (*self._components, *self._dependencies))
+        ):
+            raise ValueError("candidate and dependency IDs must be nonempty unique strings")
+        return identifier
 
     @property
-    def components(self) -> tuple[ComponentSpec, ...]:
-        """All current records as a tuple in deterministic registration order."""
-        return tuple(self._components.values())
+    def components(self) -> tuple[Candidate, ...]:
+        """Inspect immutable component records in enrollment order."""
+        return tuple(self._components)
+
+    def candidates(self, signature: type[dspy.Signature]) -> tuple[Candidate, ...]:
+        """Return alternatives matching exact nominal identity.
+
+        Args:
+            signature: Native Signature class whose alternatives are requested.
+
+        Returns:
+            Ordered immutable records, or an empty tuple for an unenrolled contract.
+
+        Raises:
+            TypeError: Contract is not a native Signature class.
+        """
+        _signature(signature)
+        return tuple(item for item in self._components if item.signature is signature)
 
     def register(
         self,
         signature: type[dspy.Signature],
-        factory: Callable[[], dspy.Module],
+        implementation: type[dspy.Module],
         *,
-        id: str,
+        id: str | None = None,
+        children: Mapping[str, type[dspy.Signature]] | None = None,
         description: str = "",
-        metadata: Mapping[str, Any] | None = None,
-    ) -> ComponentSpec:
-        """Register a no-argument factory without executing it.
-
-        IDs may be any nonempty strings. The resolver percent-encodes them in
-        structural paths. Factories must return fresh, equivalently initialized
-        modules; external behavioral compatibility is the caller's contract.
+    ) -> None:
+        """Declare a pre-existing class and its fixed direct child contracts.
 
         Args:
-            signature: Exact nominal DSPy signature class implemented externally.
-            factory: Zero-argument callable or module class. Its return type is
-                checked when selected, without constructing inactive candidates.
-            id: Nonempty ID unique across this entire registry.
-            description: Optional implementation description; defaults to empty.
-            metadata: Optional mapping of application information. Ordinary nested
-                mappings/lists/sets are copied and frozen; defaults to empty.
-
-        Returns:
-            The immutable component record added to the registry.
+            signature: Exact native nominal execution contract.
+            implementation: Concrete TypedModule class, or native Predict class.
+            id: Stable unique ID; defaults to implementation module + qualified name.
+            children: Ordered direct dependency names mapped to nominal contracts.
+            description: Public semantic evidence for DecisionSampler.
 
         Raises:
-            TypeError: The signature is invalid, factory is not callable, or its
-                inspectable call signature cannot be invoked without arguments.
-            ValueError: ``id`` is empty, is not a string, or is already registered.
+            RuntimeError: Enrollment is frozen.
+            TypeError: Class/contract/dependencies/description are invalid.
+            ValueError: ID collides or a child name is empty.
         """
-        return self._register(signature, factory, id=id, description=description, metadata=metadata)
+        self._open()
+        _signature(signature)
+        if not isinstance(implementation, type) or not issubclass(implementation, dspy.Module):
+            raise TypeError("implementation must be a native DSPy module class, not a factory")
+        declared = typed_contract(implementation)
+        if declared is not signature and not (declared is None and issubclass(implementation, dspy.Predict)):
+            raise TypeError("implementation must declare the exact TypedModule contract or be a native Predict class")
+        if not isinstance(description, str):
+            raise TypeError("description must be a string")
+        id = self._identifier(implementation, id)
+        if children is not None and not isinstance(children, Mapping):
+            raise TypeError("children must map direct names to Signature contracts")
+        dependencies = dict(children) if children is not None else {}
+        for name, contract in dependencies.items():
+            if not isinstance(name, str) or not name:
+                raise ValueError("child names must be nonempty strings")
+            _signature(contract)
+        self._components.append(Candidate(id, signature, implementation, MappingProxyType(dependencies), description))
 
-    def _register(
-        self,
-        signature: type[dspy.Signature],
-        factory: Callable[[], dspy.Module],
-        *,
-        id: str,
-        description: str = "",
-        metadata: Mapping[str, Any] | None = None,
-        allow_partial: bool = False,
-    ) -> ComponentSpec:
-        validate_signature(signature)
-        if not isinstance(id, str) or not id:
-            raise ValueError("component id must be a nonempty string")
-        if id in self._components:
-            raise ValueError(f"Duplicate component ID: {id!r}")
-        if not callable(factory):
-            raise TypeError("factory must be callable")
-        _validate_factory_call(factory, allow_partial=allow_partial)
-        spec = ComponentSpec(id, signature, factory, description, _freeze(metadata or {}))
-        self._components[id] = spec
-        return spec
-
-    def register_module(
-        self,
-        signature: type[dspy.Signature],
-        module: dspy.Module,
-        *,
-        id: str,
-        description: str = "",
-        metadata: Mapping[str, Any] | None = None,
-    ) -> ComponentSpec:
-        """Register a copied prototype while preserving native optimized state.
-
-        The prototype is copied at registration, then copied again whenever its
-        component is instantiated. Demonstrations, instructions, compilation flags
-        and supported aliases survive; subsequent prototype mutations are isolated.
+    def dependency(self, provided_type: type, *, id: str | None = None) -> None:
+        """Declare a named shared construction target, without calling its provider.
 
         Args:
-            signature: Exact nominal DSPy signature class implemented externally.
-            module: Native module prototype with safely copyable mutable state.
-            id: Nonempty ID unique across the registry.
-            description: Optional description, empty by default.
-            metadata: Optional copied/frozen application information; defaults
-                to an empty mapping.
-
-        Returns:
-            A component record whose factory produces native prototype copies.
+            provided_type: Ordinary class used to validate the provider's result
+                with isinstance. It needs no DSPy execution signature.
+            id: Unique logical instance name; defaults to type module + qualified name.
+                Multiple names can declare independent instances of the same type.
 
         Raises:
-            TypeError: The prototype/signature is invalid or native copying cannot
-                guarantee supported state isolation. Mutable unordered members
-                are unsupported; scalar sets and immutable nested tuples work.
-            ValueError: The ID is empty, is not a string, or is already registered.
+            RuntimeError: Enrollment is frozen.
+            TypeError: provided_type is not a class.
+            ValueError: ID is invalid or collides with a component/dependency ID.
         """
-        if not isinstance(module, dspy.Module):
-            raise TypeError("prototype must be a DSPy Module")
-        prototype = _strict_copy(module)
-        return self.register(
-            signature, lambda: _strict_copy(prototype), id=id, description=description, metadata=metadata
-        )
+        self._open()
+        if not isinstance(provided_type, type):
+            raise TypeError("provided_type must be a class")
+        self._dependencies.append(_Dependency(self._identifier(provided_type, id), provided_type))
 
-    def find(self, signature: type[dspy.Signature]) -> tuple[ComponentSpec, ...]:
-        """Inspect all implementations of one exact nominal contract.
-
-        Args:
-            signature: DSPy signature class to match by identity.
-
-        Returns:
-            Matching records in registration order, or an empty tuple. Factories
-            are not invoked.
-
-        Raises:
-            TypeError: The supplied contract is not a DSPy signature class.
-        """
-        return self.snapshot().find(signature)
-
-    def get(self, component_id: str) -> ComponentSpec:
-        """Inspect a registered implementation by stable identity.
-
-        Args:
-            component_id: Exact registry-wide implementation ID.
-
-        Returns:
-            The component record, without instantiating it.
-
-        Raises:
-            KeyError: No implementation is registered under this ID.
-        """
-        return self._components[component_id]
-
-    def snapshot(self) -> RegistrySnapshot:
-        """Capture current eligibility in a fixed ordered portfolio.
-
-        Returns:
-            A snapshot unaffected by later registrations. Registered metadata is
-            already frozen; factories and external resources remain application
-            code and must stay stable throughout a study and its reconstruction.
-        """
-        return RegistrySnapshot(self.components)
-
-    def clear(self) -> None:
-        """Remove current registrations for an explicit application lifecycle reset.
-
-        Existing snapshots retain their records and portfolios. Clear between
-        independent runs; replay and study resumption still require the original
-        compatible registrations and stable factories.
-        """
-        self._components.clear()
-
-
-_default_registry = ComponentRegistry()
-_scoped_registry: ContextVar[ComponentRegistry | None] = ContextVar("dspy_structure_registry", default=None)
-ModuleClassT = TypeVar("ModuleClassT", bound=type[TypedModule[Any]])
-
-
-def __getattr__(name: str) -> Any:
-    """Warn when callers explicitly request historical state-helper locations."""
-    if name == "strict_copy":
-        warn_legacy(
-            "dspy_structure.registry.strict_copy",
-            "ComponentRegistry.register_module() or resolve_program(); copying is private to dspy_structure.module_state",
-        )
-        return _strict_copy
-    if name == "_state_items":
-        warn_legacy(
-            "dspy_structure.registry._state_items",
-            "native DSPy module APIs; physical state inspection is private to dspy_structure.module_state",
-        )
-        return _module_state_items
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-
-
-def get_default_registry() -> ComponentRegistry:
-    """Return the active scoped registry or the process-local package default.
-
-    The registry begins empty and is populated only by explicit registration or
-    the ``register`` decorator. Importing a module that defines decorated classes
-    runs those registrations; the package performs no scanning or implicit
-    subclass registration. Duplicate IDs, including during reload, remain errors.
-
-    Returns:
-        The registry selected by the current registry_scope, or the process-local
-        singleton outside a scope. Scopes do not clear either registry on exit.
-        Applications may use ``clear`` between independent runs or supply an
-        explicit isolated registry.
-    """
-    scoped = _scoped_registry.get()
-    return _default_registry if scoped is None else scoped
-
-
-@contextmanager
-def registry_scope(registry: ComponentRegistry | None = None) -> Generator[ComponentRegistry, None, None]:
-    """Select a context-local default registry for registration and optimizers.
-
-    Omitted-registry decorators consult this scope when applied to a class.
-    Explicit registry arguments take precedence. StructuralOptimizer captures
-    its default registry at construction and may compile after the scope exits.
-    Nested scopes restore their previous target, including on exceptions.
-
-    The scope only selects a registry; it does not clear entries, roll back
-    registration or reset frozen portfolios. ContextVar propagation follows
-    standard Python behavior: newly created async tasks inherit the current
-    target, and may independently enter their own scopes.
-
-    Args:
-        registry: Existing ComponentRegistry to use, or None to create a fresh
-            isolated registry each time the context manager is entered.
-
-    Returns:
-        A context manager yielding the selected mutable ComponentRegistry.
-        Registrations remain available on that object after scope exit.
-
-    Raises:
-        TypeError: A supplied registry is not a ComponentRegistry.
-    """
-    if registry is not None and not isinstance(registry, ComponentRegistry):
-        raise TypeError("registry must be a ComponentRegistry or None")
-    target = ComponentRegistry() if registry is None else registry
-    token = _scoped_registry.set(target)
-    try:
-        yield target
-    finally:
-        _scoped_registry.reset(token)
-
-
-@overload
-def register(
-    module_class: ModuleClassT,
-    *,
-    id: str | None = None,
-    description: str = "",
-    metadata: Mapping[str, Any] | None = None,
-    registry: ComponentRegistry | None = None,
-    init_args: Sequence[Any] = (),
-    init_kwargs: Mapping[str, Any] | None = None,
-) -> ModuleClassT: ...
-
-
-@overload
-def register(
-    module_class: None = None,
-    *,
-    id: str | None = None,
-    description: str = "",
-    metadata: Mapping[str, Any] | None = None,
-    registry: ComponentRegistry | None = None,
-    init_args: Sequence[Any] = (),
-    init_kwargs: Mapping[str, Any] | None = None,
-) -> Callable[[ModuleClassT], ModuleClassT]: ...
-
-
-def register(
-    module_class: ModuleClassT | None = None,
-    *,
-    id: str | None = None,
-    description: str = "",
-    metadata: Mapping[str, Any] | None = None,
-    registry: ComponentRegistry | None = None,
-    init_args: Sequence[Any] = (),
-    init_kwargs: Mapping[str, Any] | None = None,
-) -> ModuleClassT | Callable[[ModuleClassT], ModuleClassT]:
-    """Register a concrete TypedModule class, preserving the original class.
-
-    Use bare ``@register`` or configure ``@register(id="stable_id")``. The exact
-    nominal contract comes from the concrete generic class declaration. The class
-    is stored directly when its zero-argument constructor is complete, or through
-    functools.partial when arguments are supplied or still required. Missing
-    required arguments may be supplied with configure() on an occurrence. Unknown
-    or duplicate arguments fail at decoration. Decoration never instantiates a
-    module, calls forward, or wraps native execution. Subclasses are not auto-registered.
-
-    Args:
-        module_class: Concrete TypedModule subclass for bare decoration. Leave
-            None, the default, when requesting a configured decorator.
-        id: Optional registry-wide implementation ID. None derives
-            ``module_class.__module__ + "." + module_class.__qualname__``.
-            An explicit nonempty ID is recommended for stability across renames.
-        description: Optional implementation description; defaults to empty.
-        metadata: Optional copied/frozen application information; defaults to an
-            empty mapping through normal registry registration.
-        registry: Explicit isolated ComponentRegistry, or None to use the active
-            scoped registry or package default returned by get_default_registry
-            when the decorator is applied to a class.
-        init_args: Constructor positional arguments, empty by default. Must be a
-            non-string sequence. The outer sequence is snapshotted as a tuple;
-            contained dependencies retain their original identities.
-        init_kwargs: Constructor keyword arguments, None by default. Must be a
-            mapping with string keys. The outer mapping is copied; contained
-            dependencies are retained by reference. No dependencies are copied or
-            constructed, and configuration is not included in study identity.
-
-    Returns:
-        The same class object for bare decoration, or a decorator returning that
-        same class object when called with configuration only.
-
-    Raises:
-        TypeError: The target is not a class with a concrete valid TypedModule
-            contract, supplied constructor arguments cannot bind, argument containers are
-            invalid, or registry is invalid. Known constructor signatures are
-            checked without instantiation; application constructor errors still
-            propagate when the component is selected.
-        ValueError: The implementation ID is invalid or already registered. IDs
-            are never silently replaced, including when decorated code reloads.
-    """
-    if registry is not None and not isinstance(registry, ComponentRegistry):
-        raise TypeError("registry must be a ComponentRegistry")
-    if not isinstance(init_args, Sequence) or isinstance(init_args, (str, bytes, bytearray)):
-        raise TypeError("init_args must be a non-string sequence")
-    if init_kwargs is not None and not isinstance(init_kwargs, Mapping):
-        raise TypeError("init_kwargs must be a mapping with string keys")
-    constructor_args = tuple(init_args)
-    constructor_kwargs = dict(init_kwargs) if init_kwargs is not None else {}
-    if any(not isinstance(key, str) for key in constructor_kwargs):
-        raise TypeError("init_kwargs must be a mapping with string keys")
-
-    def decorate(candidate: ModuleClassT) -> ModuleClassT:
-        if not isinstance(candidate, type):
-            raise TypeError("register requires a concrete TypedModule subclass")
-        signature = typed_contract(candidate)
-        if signature is None:
-            raise TypeError("register requires a concrete TypedModule subclass")
-        component_id = id if id is not None else f"{candidate.__module__}.{candidate.__qualname__}"
-        target = get_default_registry() if registry is None else registry
-        factory: Callable[[], dspy.Module] = candidate
-        _validate_factory_call(candidate, constructor_args, constructor_kwargs, allow_partial=True)
-        if constructor_args or constructor_kwargs:
-            factory = partial(candidate, *constructor_args, **constructor_kwargs)
+    def _target(self, reference: str | type, kind: type | None = None) -> Candidate | _Dependency:
+        targets = (*self._components, *self._dependencies)
+        if isinstance(reference, str):
+            matches = [item for item in targets if item.id == reference]
+            if matches and kind is not None and not isinstance(matches[0], kind):
+                raise ValueError("reference has the wrong kind: component versus shared dependency")
+        elif isinstance(reference, type):
+            matches = [
+                item
+                for item in targets
+                if (kind is None or isinstance(item, kind))
+                and (item.implementation if isinstance(item, Candidate) else item.provided_type) is reference
+            ]
+            if (
+                not matches
+                and kind is not None
+                and any(
+                    (item.implementation if isinstance(item, Candidate) else item.provided_type) is reference
+                    for item in targets
+                )
+            ):
+                raise ValueError("reference has the wrong kind: component versus shared dependency")
         else:
-            try:
-                _validate_factory_call(candidate)
-            except TypeError:
-                factory = partial(candidate)
-        target._register(
-            signature, factory, id=component_id, description=description, metadata=metadata, allow_partial=True
-        )
-        return candidate
+            raise TypeError("reference must be a registered type or string ID")
+        if not matches:
+            raise ValueError("unknown registered implementation or dependency reference")
+        if len(matches) != 1:
+            raise ValueError("ambiguous registered type; use an exact string ID")
+        return matches[0]
 
-    return decorate if module_class is None else decorate(module_class)
+    def _component(self, reference: str | type) -> Candidate:
+        target = self._target(reference, Candidate)
+        assert isinstance(target, Candidate)
+        return target
+
+    def adapter(
+        self,
+        implementation: str | type,
+        *,
+        children: Mapping[str, str | type] | None = None,
+    ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        """Enroll a component constructor or a named shared dependency provider.
+
+        Args:
+            implementation: Uniquely registered component/dependency type, or exact ID.
+            children: Partial direct pattern. Omitted slots or their exact Signature
+                mean contract fallback. Registered implementation types/IDs mean
+                exact selection. Type references resolve now, without auto-enrollment.
+                A shared dependency provider has no structural children; its pattern
+                must be omitted or empty and it receives only its Build context.
+
+        Returns:
+            Decorator preserving the original adapter function unchanged.
+
+        Raises:
+            RuntimeError: Enrollment is frozen.
+            TypeError: Pattern/function/reference types are invalid.
+            ValueError: Unknown/ambiguous/wrong-contract references, unknown slots,
+                or duplicate normalized patterns.
+        """
+        self._open()
+        component = self._target(implementation)
+        if children is not None and not isinstance(children, Mapping):
+            raise TypeError("adapter children must be a direct dependency pattern mapping")
+        slots = component.children if isinstance(component, Candidate) else {}
+        pattern: dict[str, str | None] = dict.fromkeys(slots)
+        for name, reference in (children or {}).items():
+            if name not in slots:
+                raise ValueError("adapter pattern contains an unknown direct child slot")
+            contract = slots[name]
+            if isinstance(reference, type) and issubclass(reference, dspy.Signature):
+                if reference is not contract:
+                    raise ValueError("contract fallback must match the child's exact nominal signature")
+            else:
+                selected = self._component(reference)
+                if selected.signature is not contract:
+                    raise ValueError("child candidate has the wrong nominal contract")
+                pattern[name] = selected.id
+        normalized = tuple(pattern.values())
+
+        def decorate(function: Callable[..., Any]) -> Callable[..., Any]:
+            self._open()
+            if not callable(function):
+                raise TypeError("adapter must be callable")
+            adapters = self._adapters.setdefault(component.id, [])
+            if any(item.pattern == normalized for item in adapters):
+                raise ValueError("duplicate normalized adapter pattern")
+            adapters.append(_Adapter(normalized, function))
+            return function
+
+        return decorate
+
+    def _dispatch(self, candidate: Candidate | _Dependency, children: Mapping[str, Candidate]) -> Callable[..., Any]:
+        chosen = tuple(child.id for child in children.values())
+        matches = [
+            adapter
+            for adapter in self._adapters.get(candidate.id, ())
+            if all(
+                expected is None or expected == actual for expected, actual in zip(adapter.pattern, chosen, strict=True)
+            )
+        ]
+        if not matches:
+            raise ValueError(f"No applicable adapter for {candidate.id!r}")
+
+        def dominates(left: _Adapter, right: _Adapter) -> bool:
+            return left.pattern != right.pattern and all(
+                other is None or own == other for own, other in zip(left.pattern, right.pattern, strict=True)
+            )
+
+        best = [item for item in matches if not any(dominates(other, item) for other in matches)]
+        if len(best) != 1:
+            raise ValueError(f"Ambiguous incomparable adapter patterns for {candidate.id!r}")
+        return best[0].function
+
+    def build(self, signature: type[dspy.Signature], trial: Trial, **kwargs: Any) -> dspy.Module:
+        """Select/resolve the complete active structure, then construct its modules.
+
+        Args:
+            signature: Root nominal contract; no initial student is required.
+            trial: Native Trial for selection or FixedTrial for scorer-free replay.
+            **kwargs: Common external arguments to the root's selected adapter.
+
+        Returns:
+            Ordinary native program. No trial, registry or selection record is
+            attached by this package. Adapters must not retain Build contexts.
+
+        Raises:
+            TypeError: Trial/contract/adapter result is invalid; normal Python
+                argument-binding and constructor exceptions propagate.
+            ValueError: Selection, dispatch, limits or child consumption is invalid.
+
+        Order: choose a parent, choose all its direct children in declaration
+        order, resolve its adapter, then recurse through those children. Finish
+        all active selection/dispatch before invoking any application adapter.
+        Constructor arguments derived by parents can only bind during construction.
+        A constructor failure never retries a fallback adapter.
+
+        Replay needs unchanged code/IDs/arguments. FixedTrial ignores extra unused
+        params and restores initialization, not evaluation-mutated winning state.
+        Each call owns fresh lazy dependency caches. Providers own no automatic
+        cleanup; application code manages resources and persistence limitations.
+        """
+        _signature(signature)
+        if not isinstance(trial, (optuna.Trial, optuna.trial.FixedTrial)):
+            raise TypeError("build requires a native Optuna Trial or FixedTrial")
+        self._frozen = True
+        selector = _Selector(self, trial)
+        root = selector.choose(signature, "root", 0)
+        return _materialize(selector.select(root, "root", 0), kwargs, _Construction(self))
+
+
+class _Construction:
+    """One build's lazy values, failures and in-progress dependency path."""
+
+    def __init__(self, registry: Registry):
+        self.registry = registry
+        self.values: dict[str, Any] = {}
+        self.failures: dict[str, BaseException] = {}
+        self.pending: list[str] = []
+
+    def shared(self, reference: str | type) -> Any:
+        dependency = self.registry._target(reference, _Dependency)
+        assert isinstance(dependency, _Dependency)
+        key = dependency.id
+        if key in self.values:
+            return self.values[key]
+        if key in self.failures:
+            raise self.failures[key]
+        if key in self.pending:
+            cycle = self.pending[self.pending.index(key) :]
+            error = RuntimeError("Shared dependency cycle: " + " -> ".join((*cycle, key)))
+            for member in cycle:
+                self.failures[member] = error
+            raise error
+        self.pending.append(key)
+        try:
+            context = Build(None, self)
+            try:
+                value = self.registry._dispatch(dependency, {})(context)
+            finally:
+                context._active = False
+            if key in self.failures:
+                raise self.failures[key]
+            if not isinstance(value, dependency.provided_type):
+                raise TypeError(f"Shared dependency {key!r} must return an instance of its declared type")
+            self.values[key] = value
+            return value
+        except BaseException as error:
+            self.failures[key] = error
+            raise
+        finally:
+            self.pending.pop()
+
+
+class _Selector:
+    def __init__(self, registry: Registry, trial: Trial):
+        self.registry = registry
+        self.trial = trial
+        self.count = 0
+
+    def choose(self, signature: type[dspy.Signature], path: str, depth: int) -> Candidate:
+        self.count += 1
+        if depth >= self.registry.max_depth or self.count > self.registry.max_choices:
+            raise ValueError("selection exceeded max_depth or max_choices")
+        candidates = self.registry.candidates(signature)
+        if not candidates:
+            raise ValueError(f"No registered candidates for {signature.__qualname__}")
+        metadata = {
+            "parameter_id": path,
+            "signature": {
+                "name": f"{signature.__module__}.{signature.__qualname__}",
+                "instructions": signature.instructions,
+                "fields": [
+                    {
+                        "name": name,
+                        "type": str(field.annotation),
+                        "role": "input" if name in signature.input_fields else "output",
+                        "description": (
+                            field.json_schema_extra.get("desc", "") if isinstance(field.json_schema_extra, dict) else ""
+                        ),
+                    }
+                    for name, field in signature.fields.items()
+                ],
+            },
+            "candidate_ids": [item.id for item in candidates],
+            "descriptions": {item.id: item.description for item in candidates},
+        }
+        construction = dict(self.trial.user_attrs.get("construction", {}))
+        construction[path] = metadata
+        self.trial.set_user_attr("construction", construction)
+        selected = self.trial.suggest_categorical(path, metadata["candidate_ids"])
+        if selected not in metadata["candidate_ids"]:
+            raise ValueError("Trial selected an ineligible candidate")
+        return next(item for item in candidates if item.id == selected)
+
+    def select(self, candidate: Candidate, path: str, depth: int) -> _Selected:
+        branch = path + "::" + _fragment(candidate.id)
+        selected = {
+            name: self.choose(contract, branch + ".a:" + _fragment(name), depth + 1)
+            for name, contract in candidate.children.items()
+        }
+        adapter = self.registry._dispatch(candidate, selected)
+        children = {
+            name: self.select(child, branch + ".a:" + _fragment(name), depth + 1) for name, child in selected.items()
+        }
+        return _Selected(candidate, adapter, children)
+
+
+def _materialize(selection: _Selected, kwargs: dict[str, Any], construction: _Construction) -> dspy.Module:
+    context = Build(selection, construction)
+    try:
+        program = selection.adapter(context, **kwargs)
+    finally:
+        context._active = False
+    missing = selection.children.keys() - context._built
+    if missing:
+        raise ValueError(f"Adapter did not consume declared children: {sorted(missing)}")
+    candidate = selection.candidate
+    if type(program) is not candidate.implementation:
+        raise TypeError(f"Adapter must return the exact selected implementation {candidate.id!r}")
+    declared = typed_contract(program)
+    if isinstance(program, dspy.Predict):
+        if declared is not None and declared is not program.signature:
+            raise TypeError("Predict and TypedModule declare conflicting nominal contracts")
+        declared = program.signature
+    if declared is not candidate.signature:
+        raise TypeError("Adapter result has the wrong exact nominal execution contract")
+    return program

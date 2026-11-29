@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dspy-structure-cookbook-boolq"
-version = "0.1.0rc2"
+version = "0.2.0rc3"
 description = "Standalone boolq recipe using DSPy Structure as a library"
 requires-python = ">=3.12,<3.14"
-dependencies = ["dspy-structure==0.1.0rc2", "dspy-structure-cookbook[local]==0.1.0rc2"]
+dependencies = ["dspy-structure==0.2.0rc3", "dspy-structure-cookbook[local]==0.2.0rc3"]
 
 [project.scripts]
 dspy-cookbook-boolq = "dspy_structure_cookbook_boolq.__main__:main"

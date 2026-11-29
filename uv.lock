@@ -477,7 +477,7 @@ wheels = [
 
 [[package]]
 name = "dspy-structure"
-version = "0.1.0rc2"
+version = "0.2.0rc3"
 source = { editable = "." }
 dependencies = [
     { name = "dspy" },
@@ -559,7 +559,7 @@ provides-extras = ["dev", "docs", "cookbook"]
 
 [[package]]
 name = "dspy-structure-cookbook"
-version = "0.1.0rc2"
+version = "0.2.0rc3"
 source = { editable = "cookbook/shared" }
 dependencies = [
     { name = "dspy-structure" },
@@ -595,7 +595,7 @@ test = [{ name = "pytest", specifier = "==9.2.0" }]
 
 [[package]]
 name = "dspy-structure-cookbook-ag-news"
-version = "0.1.0rc2"
+version = "0.2.0rc3"
 source = { editable = "cookbook/ag_news" }
 dependencies = [
     { name = "dspy-structure" },
@@ -618,7 +618,7 @@ test = [{ name = "pytest", specifier = "==9.2.0" }]
 
 [[package]]
 name = "dspy-structure-cookbook-boolq"
-version = "0.1.0rc2"
+version = "0.2.0rc3"
 source = { editable = "cookbook/boolq" }
 dependencies = [
     { name = "dspy-structure" },
@@ -641,7 +641,7 @@ test = [{ name = "pytest", specifier = "==9.2.0" }]
 
 [[package]]
 name = "dspy-structure-cookbook-decision"
-version = "0.1.0rc2"
+version = "0.2.0rc3"
 source = { editable = "cookbook/decision" }
 dependencies = [
     { name = "dspy-structure" },
@@ -668,7 +668,7 @@ test = [{ name = "pytest", specifier = "==9.2.0" }]
 
 [[package]]
 name = "dspy-structure-cookbook-gsm8k"
-version = "0.1.0rc2"
+version = "0.2.0rc3"
 source = { editable = "cookbook/gsm8k" }
 dependencies = [
     { name = "dspy-structure" },
@@ -691,7 +691,7 @@ test = [{ name = "pytest", specifier = "==9.2.0" }]
 
 [[package]]
 name = "dspy-structure-cookbook-squad"
-version = "0.1.0rc2"
+version = "0.2.0rc3"
 source = { editable = "cookbook/squad" }
 dependencies = [
     { name = "dspy-structure" },
@@ -714,7 +714,7 @@ test = [{ name = "pytest", specifier = "==9.2.0" }]
 
 [[package]]
 name = "dspy-structure-cookbook-sst2"
-version = "0.1.0rc2"
+version = "0.2.0rc3"
 source = { editable = "cookbook/sst2" }
 dependencies = [
     { name = "dspy-structure" },

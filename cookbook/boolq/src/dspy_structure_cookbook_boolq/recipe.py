@@ -2,7 +2,7 @@
 
 import dspy
 
-from dspy_structure import ComponentRegistry, TypedModule, fixed, register
+from dspy_structure import Build, Registry, TypedModule
 from dspy_structure_cookbook.common import Recipe
 from dspy_structure_cookbook_boolq.data import DATASET, metric
 
@@ -70,7 +70,7 @@ class SupportingQuotes(TypedModule[PassageEvidence]):
             "the question's proposition. Preserve negation and entity/time qualifiers. Quote or paraphrase "
             "the evidence in at most eighteen words; do not use outside knowledge."
         )
-        self.predict = fixed(dspy.Predict(signature), descend=False)
+        self.predict = dspy.Predict(signature)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         return self.predict(context=context, question=question)
@@ -86,7 +86,7 @@ class CounterEvidence(TypedModule[PassageEvidence]):
             "or quantity contradicts a superficial reading of the yes/no question. Report the decisive "
             "counterevidence, or say the proposition is supported, in at most eighteen words."
         )
-        self.predict = fixed(dspy.Predict(signature), descend=False)
+        self.predict = dspy.Predict(signature)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         return self.predict(context=context, question=question)
@@ -97,7 +97,7 @@ class Direct(TypedModule[BooleanAnswer]):
 
     def __init__(self, callbacks=None):
         super().__init__(callbacks=callbacks)
-        self.predict = fixed(dspy.Predict(BooleanAnswer), descend=False)
+        self.predict = dspy.Predict(BooleanAnswer)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         return self.predict(context=context, question=question)
@@ -106,10 +106,10 @@ class Direct(TypedModule[BooleanAnswer]):
 class ExtractThenAnswer(TypedModule[BooleanAnswer]):
     """Choose an evidence extractor, then answer using both its notes and the passage."""
 
-    def __init__(self, callbacks=None):
+    def __init__(self, evidence: TypedModule[PassageEvidence], callbacks=None):
         super().__init__(callbacks=callbacks)
-        self.evidence = dspy.Predict(PassageEvidence)
-        self.answerer = fixed(dspy.Predict(EvidenceAnswer), descend=False)
+        self.evidence = evidence
+        self.answerer = dspy.Predict(EvidenceAnswer)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         notes = self.evidence(context=context, question=question).notes
@@ -119,11 +119,11 @@ class ExtractThenAnswer(TypedModule[BooleanAnswer]):
 class CompareEvidence(TypedModule[BooleanAnswer]):
     """Independently collect support and challenges, then judge the passage's entailment."""
 
-    def __init__(self, callbacks=None):
+    def __init__(self, support: TypedModule[PassageEvidence], counter: TypedModule[PassageEvidence], callbacks=None):
         super().__init__(callbacks=callbacks)
-        self.support = dspy.Predict(PassageEvidence)
-        self.counter = dspy.Predict(PassageEvidence)
-        self.judge = fixed(dspy.Predict(EvidenceJudgment), descend=False)
+        self.support = support
+        self.counter = counter
+        self.judge = dspy.Predict(EvidenceJudgment)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         support = self.support(context=context, question=question).notes
@@ -133,20 +133,58 @@ class CompareEvidence(TypedModule[BooleanAnswer]):
 
 def build() -> Recipe:
     """Build a fresh isolated portfolio without loading datasets or calling a model."""
-    registry = ComponentRegistry()
-    for component_id, implementation in (
-        ("direct", Direct),
-        ("decomposed", ExtractThenAnswer),
-        ("reviewed", CompareEvidence),
-        ("supporting-quotes", SupportingQuotes),
-        ("counter-evidence", CounterEvidence),
-    ):
-        register(id=component_id, registry=registry)(implementation)
+    registry = Registry()
+    registry.register(BooleanAnswer, Direct, id="direct", description=Direct.__doc__ or "")
+
+    @registry.adapter("direct")
+    def adapt_direct(build: Build) -> Direct:
+        return Direct()
+
+    registry.register(
+        BooleanAnswer,
+        ExtractThenAnswer,
+        id="decomposed",
+        description=ExtractThenAnswer.__doc__ or "",
+        children={"evidence": PassageEvidence},
+    )
+
+    @registry.adapter("decomposed")
+    def adapt_decomposed(build: Build) -> ExtractThenAnswer:
+        return ExtractThenAnswer(evidence=build.child("evidence"))
+
+    registry.register(
+        BooleanAnswer,
+        CompareEvidence,
+        id="reviewed",
+        description=CompareEvidence.__doc__ or "",
+        children={"support": PassageEvidence, "counter": PassageEvidence},
+    )
+
+    @registry.adapter("reviewed")
+    def adapt_reviewed(build: Build) -> CompareEvidence:
+        return CompareEvidence(support=build.child("support"), counter=build.child("counter"))
+
+    registry.register(
+        PassageEvidence, SupportingQuotes, id="supporting-quotes", description=SupportingQuotes.__doc__ or ""
+    )
+
+    @registry.adapter("supporting-quotes")
+    def adapt_supporting_quotes(build: Build) -> SupportingQuotes:
+        return SupportingQuotes()
+
+    registry.register(
+        PassageEvidence, CounterEvidence, id="counter-evidence", description=CounterEvidence.__doc__ or ""
+    )
+
+    @registry.adapter("counter-evidence")
+    def adapt_counter_evidence(build: Build) -> CounterEvidence:
+        return CounterEvidence()
+
     return Recipe(
         name="boolq",
         title="BoolQ passage-grounded yes/no questions",
         registry=registry,
-        student=dspy.Predict(BooleanAnswer),
+        root_signature=BooleanAnswer,
         metric=metric,
         dataset=DATASET,
         metric_name="accuracy",

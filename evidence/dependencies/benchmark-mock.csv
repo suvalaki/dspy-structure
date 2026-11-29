@@ -1,0 +1,61 @@
+policy,seed,trial,state,params,score,best_score,metric_calls,decision_calls,unique_architectures,elapsed_seconds
+random,0,0,COMPLETE,"{""root"": ""double""}",50.0,50.0,5,0,1,0.000998
+random,0,1,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""minus_one"", ""root::staged.a:second"": ""plus_one""}",50.0,50.0,10,0,2,0.002
+random,0,2,COMPLETE,"{""root"": ""double""}",50.0,50.0,15,0,2,0.002997
+random,0,3,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""minus_one"", ""root::staged.a:second"": ""zero""}",33.33,50.0,20,0,3,0.003999
+random,0,4,COMPLETE,"{""root"": ""double""}",50.0,50.0,25,0,3,0.003999
+random,0,5,COMPLETE,"{""root"": ""identity""}",14.5,50.0,30,0,4,0.005503
+random,1,0,COMPLETE,"{""root"": ""double""}",50.0,50.0,5,0,1,0.000517
+random,1,1,COMPLETE,"{""root"": ""identity""}",14.5,50.0,10,0,2,0.000517
+random,1,2,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""minus_one"", ""root::staged.a:second"": ""plus_one""}",50.0,50.0,15,0,3,0.001524
+random,1,3,COMPLETE,"{""root"": ""identity""}",14.5,50.0,20,0,3,0.002531
+random,1,4,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""zero"", ""root::staged.a:second"": ""plus_one""}",100.0,100.0,25,0,4,0.00353
+random,1,5,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""minus_one"", ""root::staged.a:second"": ""plus_one""}",50.0,100.0,30,0,4,0.004531
+tpe,0,0,COMPLETE,"{""root"": ""double""}",50.0,50.0,5,0,1,0.000999
+tpe,0,1,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""minus_one"", ""root::staged.a:second"": ""plus_one""}",50.0,50.0,10,0,2,0.000999
+tpe,0,2,COMPLETE,"{""root"": ""double""}",50.0,50.0,15,0,2,0.002
+tpe,0,3,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""minus_one"", ""root::staged.a:second"": ""zero""}",33.33,50.0,20,0,3,0.003511
+tpe,0,4,COMPLETE,"{""root"": ""double""}",50.0,50.0,25,0,3,0.003511
+tpe,0,5,COMPLETE,"{""root"": ""identity""}",14.5,50.0,30,0,4,0.004519
+tpe,1,0,COMPLETE,"{""root"": ""double""}",50.0,50.0,5,0,1,0.001405
+tpe,1,1,COMPLETE,"{""root"": ""identity""}",14.5,50.0,10,0,2,0.001912
+tpe,1,2,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""minus_one"", ""root::staged.a:second"": ""plus_one""}",50.0,50.0,15,0,3,0.002921
+tpe,1,3,COMPLETE,"{""root"": ""identity""}",14.5,50.0,20,0,3,0.002921
+tpe,1,4,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""zero"", ""root::staged.a:second"": ""plus_one""}",100.0,100.0,25,0,4,0.00392
+tpe,1,5,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""minus_one"", ""root::staged.a:second"": ""plus_one""}",50.0,100.0,30,0,4,0.004921
+tpe_multivariate_group,0,0,COMPLETE,"{""root"": ""double""}",50.0,50.0,5,0,1,0.000507
+tpe_multivariate_group,0,1,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""minus_one"", ""root::staged.a:second"": ""plus_one""}",50.0,50.0,10,0,2,0.001513
+tpe_multivariate_group,0,2,COMPLETE,"{""root"": ""double""}",50.0,50.0,15,0,2,0.001513
+tpe_multivariate_group,0,3,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""minus_one"", ""root::staged.a:second"": ""zero""}",33.33,50.0,20,0,3,0.002519
+tpe_multivariate_group,0,4,COMPLETE,"{""root"": ""double""}",50.0,50.0,25,0,3,0.003518
+tpe_multivariate_group,0,5,COMPLETE,"{""root"": ""identity""}",14.5,50.0,30,0,4,0.003518
+tpe_multivariate_group,1,0,COMPLETE,"{""root"": ""double""}",50.0,50.0,5,0,1,0.000996
+tpe_multivariate_group,1,1,COMPLETE,"{""root"": ""identity""}",14.5,50.0,10,0,2,0.000996
+tpe_multivariate_group,1,2,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""minus_one"", ""root::staged.a:second"": ""plus_one""}",50.0,50.0,15,0,3,0.002854
+tpe_multivariate_group,1,3,COMPLETE,"{""root"": ""identity""}",14.5,50.0,20,0,3,0.002854
+tpe_multivariate_group,1,4,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""zero"", ""root::staged.a:second"": ""plus_one""}",100.0,100.0,25,0,4,0.005024
+tpe_multivariate_group,1,5,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""minus_one"", ""root::staged.a:second"": ""plus_one""}",50.0,100.0,30,0,4,0.006032
+semantic_mock_prior,0,0,COMPLETE,"{""root"": ""double""}",50.0,50.0,5,1,1,1.734434
+semantic_mock_prior,0,1,COMPLETE,"{""root"": ""identity""}",14.5,50.0,10,2,2,1.737074
+semantic_mock_prior,0,2,COMPLETE,"{""root"": ""identity""}",14.5,50.0,15,3,2,1.738593
+semantic_mock_prior,0,3,COMPLETE,"{""root"": ""identity""}",14.5,50.0,20,4,2,1.7406
+semantic_mock_prior,0,4,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""minus_one"", ""root::staged.a:second"": ""plus_one""}",50.0,50.0,25,7,3,1.74734
+semantic_mock_prior,0,5,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""plus_one"", ""root::staged.a:second"": ""minus_one""}",50.0,50.0,30,10,4,1.752387
+semantic_mock_prior,1,0,COMPLETE,"{""root"": ""double""}",50.0,50.0,5,1,1,0.003344
+semantic_mock_prior,1,1,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""zero"", ""root::staged.a:second"": ""minus_one""}",33.33,50.0,10,4,2,0.009371
+semantic_mock_prior,1,2,COMPLETE,"{""root"": ""identity""}",14.5,50.0,15,5,3,0.012105
+semantic_mock_prior,1,3,COMPLETE,"{""root"": ""double""}",50.0,50.0,20,6,3,0.013613
+semantic_mock_prior,1,4,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""plus_one"", ""root::staged.a:second"": ""plus_one""}",50.0,50.0,25,9,4,0.018649
+semantic_mock_prior,1,5,COMPLETE,"{""root"": ""identity""}",14.5,50.0,30,10,4,0.019647
+semantic_mock_history,0,0,COMPLETE,"{""root"": ""double""}",50.0,50.0,5,1,1,0.002506
+semantic_mock_history,0,1,COMPLETE,"{""root"": ""identity""}",14.5,50.0,10,2,2,0.004234
+semantic_mock_history,0,2,COMPLETE,"{""root"": ""identity""}",14.5,50.0,15,3,2,0.00574
+semantic_mock_history,0,3,COMPLETE,"{""root"": ""identity""}",14.5,50.0,20,4,2,0.007747
+semantic_mock_history,0,4,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""minus_one"", ""root::staged.a:second"": ""plus_one""}",50.0,50.0,25,7,3,0.013265
+semantic_mock_history,0,5,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""plus_one"", ""root::staged.a:second"": ""minus_one""}",50.0,50.0,30,10,4,0.019759
+semantic_mock_history,1,0,COMPLETE,"{""root"": ""double""}",50.0,50.0,5,1,1,0.001613
+semantic_mock_history,1,1,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""zero"", ""root::staged.a:second"": ""minus_one""}",33.33,50.0,10,4,2,0.00632
+semantic_mock_history,1,2,COMPLETE,"{""root"": ""identity""}",14.5,50.0,15,5,3,0.008327
+semantic_mock_history,1,3,COMPLETE,"{""root"": ""double""}",50.0,50.0,20,6,3,0.010838
+semantic_mock_history,1,4,COMPLETE,"{""root"": ""staged"", ""root::staged.a:first"": ""plus_one"", ""root::staged.a:second"": ""plus_one""}",50.0,50.0,25,9,4,0.01636
+semantic_mock_history,1,5,COMPLETE,"{""root"": ""identity""}",14.5,50.0,30,10,4,0.019073

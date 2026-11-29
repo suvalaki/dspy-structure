@@ -2,7 +2,7 @@
 
 import dspy
 
-from dspy_structure import ComponentRegistry, TypedModule, fixed, register
+from dspy_structure import Build, Registry, TypedModule
 from dspy_structure_cookbook.common import Recipe
 from dspy_structure_cookbook_ag_news.data import DATASET, metric
 
@@ -72,7 +72,7 @@ class EventFocus(TypedModule[TopicEvidence]):
             "Separate competitive sport, politics, commercial activity and scientific/technical work. "
             "Give decisive evidence in at most eighteen words."
         )
-        self.predict = fixed(dspy.Predict(signature), descend=False)
+        self.predict = dspy.Predict(signature)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         return self.predict(context=context, question=question)
@@ -88,7 +88,7 @@ class EntityFocus(TypedModule[TopicEvidence]):
             "Do not classify by entity names alone: distinguish financial results from inventions and "
             "political events from sports. Give decisive evidence in at most eighteen words."
         )
-        self.predict = fixed(dspy.Predict(signature), descend=False)
+        self.predict = dspy.Predict(signature)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         return self.predict(context=context, question=question)
@@ -99,7 +99,7 @@ class Direct(TypedModule[NewsTopic]):
 
     def __init__(self, callbacks=None):
         super().__init__(callbacks=callbacks)
-        self.predict = fixed(dspy.Predict(NewsTopic), descend=False)
+        self.predict = dspy.Predict(NewsTopic)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         return self.predict(context=context, question=question)
@@ -108,10 +108,10 @@ class Direct(TypedModule[NewsTopic]):
 class CoarseThenFine(TypedModule[NewsTopic]):
     """Choose a coarse-topic evidence extractor, then resolve the final four-way category."""
 
-    def __init__(self, callbacks=None):
+    def __init__(self, topic: TypedModule[TopicEvidence], callbacks=None):
         super().__init__(callbacks=callbacks)
-        self.topic = dspy.Predict(TopicEvidence)
-        self.decide = fixed(dspy.Predict(TopicDecision), descend=False)
+        self.topic = topic
+        self.decide = dspy.Predict(TopicDecision)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         notes = self.topic(context=context, question=question).notes
@@ -121,11 +121,11 @@ class CoarseThenFine(TypedModule[NewsTopic]):
 class DraftThenVerify(TypedModule[NewsTopic]):
     """Extract topic evidence, draft a category, then verify it against the article."""
 
-    def __init__(self, callbacks=None):
+    def __init__(self, topic: TypedModule[TopicEvidence], callbacks=None):
         super().__init__(callbacks=callbacks)
-        self.topic = dspy.Predict(TopicEvidence)
-        self.draft = fixed(dspy.Predict(TopicDecision), descend=False)
-        self.verify = fixed(dspy.Predict(TopicVerification), descend=False)
+        self.topic = topic
+        self.draft = dspy.Predict(TopicDecision)
+        self.verify = dspy.Predict(TopicVerification)
 
     def forward(self, context: str, question: str) -> dspy.Prediction:
         notes = self.topic(context=context, question=question).notes
@@ -135,20 +135,54 @@ class DraftThenVerify(TypedModule[NewsTopic]):
 
 def build() -> Recipe:
     """Build a fresh isolated portfolio without loading datasets or calling a model."""
-    registry = ComponentRegistry()
-    for component_id, implementation in (
-        ("direct", Direct),
-        ("decomposed", CoarseThenFine),
-        ("reviewed", DraftThenVerify),
-        ("event-focus", EventFocus),
-        ("entity-focus", EntityFocus),
-    ):
-        register(id=component_id, registry=registry)(implementation)
+    registry = Registry()
+    registry.register(NewsTopic, Direct, id="direct", description=Direct.__doc__ or "")
+
+    @registry.adapter("direct")
+    def adapt_direct(build: Build) -> Direct:
+        return Direct()
+
+    registry.register(
+        NewsTopic,
+        CoarseThenFine,
+        id="decomposed",
+        description=CoarseThenFine.__doc__ or "",
+        children={"topic": TopicEvidence},
+    )
+
+    @registry.adapter("decomposed")
+    def adapt_decomposed(build: Build) -> CoarseThenFine:
+        return CoarseThenFine(topic=build.child("topic"))
+
+    registry.register(
+        NewsTopic,
+        DraftThenVerify,
+        id="reviewed",
+        description=DraftThenVerify.__doc__ or "",
+        children={"topic": TopicEvidence},
+    )
+
+    @registry.adapter("reviewed")
+    def adapt_reviewed(build: Build) -> DraftThenVerify:
+        return DraftThenVerify(topic=build.child("topic"))
+
+    registry.register(TopicEvidence, EventFocus, id="event-focus", description=EventFocus.__doc__ or "")
+
+    @registry.adapter("event-focus")
+    def adapt_event_focus(build: Build) -> EventFocus:
+        return EventFocus()
+
+    registry.register(TopicEvidence, EntityFocus, id="entity-focus", description=EntityFocus.__doc__ or "")
+
+    @registry.adapter("entity-focus")
+    def adapt_entity_focus(build: Build) -> EntityFocus:
+        return EntityFocus()
+
     return Recipe(
         name="ag_news",
         title="AG News four-way topic classification",
         registry=registry,
-        student=dspy.Predict(NewsTopic),
+        root_signature=NewsTopic,
         metric=metric,
         dataset=DATASET,
         metric_name="accuracy",

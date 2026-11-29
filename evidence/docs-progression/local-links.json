@@ -1,0 +1,30 @@
+[
+  {
+    "python": "312",
+    "html_pages": 32,
+    "local_links_and_anchors": 1402,
+    "download_sources_verified": [
+      "basic.py",
+      "construction.py",
+      "nested.py",
+      "dependencies.py",
+      "semantic.py"
+    ],
+    "broken_links": 0,
+    "external_network_linkcheck": "not run; offline validation only"
+  },
+  {
+    "python": "313",
+    "html_pages": 32,
+    "local_links_and_anchors": 1402,
+    "download_sources_verified": [
+      "basic.py",
+      "construction.py",
+      "nested.py",
+      "dependencies.py",
+      "semantic.py"
+    ],
+    "broken_links": 0,
+    "external_network_linkcheck": "not run; offline validation only"
+  }
+]

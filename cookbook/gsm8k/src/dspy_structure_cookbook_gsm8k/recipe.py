@@ -2,7 +2,7 @@
 
 import dspy
 
-from dspy_structure import ComponentRegistry, TypedModule, fixed, register
+from dspy_structure import Build, Registry, TypedModule
 from dspy_structure_cookbook.common import Recipe
 from dspy_structure_cookbook_gsm8k.data import DATASET, metric
 
@@ -60,7 +60,7 @@ class CorrectedSolution(dspy.Signature):
 
 
 def _native(signature, *, reasoning=False):
-    """Keep native prompting strategies opaque to further structural replacement."""
+    """Construct a fixed native prompting implementation."""
     predictor = (
         dspy.ChainOfThought(
             signature,
@@ -70,14 +70,13 @@ def _native(signature, *, reasoning=False):
         if reasoning
         else dspy.Predict(signature)
     )
-    return fixed(predictor, descend=False)
+    return predictor
 
 
 def build() -> Recipe:
     """Build an isolated portfolio without binding or calling any language model."""
-    registry = ComponentRegistry()
+    registry = Registry()
 
-    @register(id="direct", registry=registry)
     class Direct(TypedModule[MathAnswer]):
         def __init__(self):
             super().__init__()
@@ -86,25 +85,28 @@ def build() -> Recipe:
         def forward(self, context, question):
             return dspy.Prediction(answer=self.answer(context=context, question=question).answer)
 
-    @register(id="decomposed", registry=registry)
     class PlanThenSolve(TypedModule[MathAnswer]):
-        def __init__(self):
+        def __init__(self, plan: TypedModule[MathPlan], solve: TypedModule[PlannedSolution]):
             super().__init__()
-            self.plan = dspy.Predict(MathPlan)
-            self.solve = dspy.Predict(PlannedSolution)
+            self.plan = plan
+            self.solve = solve
 
         def forward(self, context, question):
             notes = self.plan(context=context, question=question).notes
             answer = self.solve(context=context, question=question, notes=notes).answer
             return dspy.Prediction(answer=answer)
 
-    @register(id="reviewed", registry=registry)
     class DraftCriticCorrect(TypedModule[MathAnswer]):
-        def __init__(self):
+        def __init__(
+            self,
+            draft: TypedModule[MathDraft],
+            critic: TypedModule[MathCritique],
+            correct: TypedModule[CorrectedSolution],
+        ):
             super().__init__()
-            self.draft = dspy.Predict(MathDraft)
-            self.critic = dspy.Predict(MathCritique)
-            self.correct = dspy.Predict(CorrectedSolution)
+            self.draft = draft
+            self.critic = critic
+            self.correct = correct
 
         def forward(self, context, question):
             draft = self.draft(context=context, question=question).draft
@@ -112,7 +114,6 @@ def build() -> Recipe:
             answer = self.correct(context=context, question=question, draft=draft, notes=notes).answer
             return dspy.Prediction(answer=answer)
 
-    @register(id="plan-brief", registry=registry)
     class BriefPlan(TypedModule[MathPlan]):
         def __init__(self):
             super().__init__()
@@ -121,13 +122,11 @@ def build() -> Recipe:
         def forward(self, context, question):
             return self.predict(context=context, question=question)
 
-    @register(id="plan-reasoned", registry=registry)
     class ReasonedPlan(BriefPlan):
         def __init__(self):
             super().__init__()
             self.predict = _native(MathPlan, reasoning=True)
 
-    @register(id="solve-direct", registry=registry)
     class DirectSolve(TypedModule[PlannedSolution]):
         def __init__(self):
             super().__init__()
@@ -136,13 +135,11 @@ def build() -> Recipe:
         def forward(self, context, question, notes):
             return self.predict(context=context, question=question, notes=notes)
 
-    @register(id="solve-reasoned", registry=registry)
     class ReasonedSolve(DirectSolve):
         def __init__(self):
             super().__init__()
             self.predict = _native(PlannedSolution, reasoning=True)
 
-    @register(id="draft-direct", registry=registry)
     class DirectDraft(TypedModule[MathDraft]):
         def __init__(self):
             super().__init__()
@@ -151,13 +148,11 @@ def build() -> Recipe:
         def forward(self, context, question):
             return self.predict(context=context, question=question)
 
-    @register(id="draft-reasoned", registry=registry)
     class ReasonedDraft(DirectDraft):
         def __init__(self):
             super().__init__()
             self.predict = _native(MathDraft, reasoning=True)
 
-    @register(id="critic-direct", registry=registry)
     class DirectCritic(TypedModule[MathCritique]):
         def __init__(self):
             super().__init__()
@@ -166,13 +161,11 @@ def build() -> Recipe:
         def forward(self, context, question, draft):
             return self.predict(context=context, question=question, draft=draft)
 
-    @register(id="critic-reasoned", registry=registry)
     class ReasonedCritic(DirectCritic):
         def __init__(self):
             super().__init__()
             self.predict = _native(MathCritique, reasoning=True)
 
-    @register(id="correct-direct", registry=registry)
     class DirectCorrect(TypedModule[CorrectedSolution]):
         def __init__(self):
             super().__init__()
@@ -181,11 +174,104 @@ def build() -> Recipe:
         def forward(self, context, question, draft, notes):
             return self.predict(context=context, question=question, draft=draft, notes=notes)
 
-    @register(id="correct-reasoned", registry=registry)
     class ReasonedCorrect(DirectCorrect):
         def __init__(self):
             super().__init__()
             self.predict = _native(CorrectedSolution, reasoning=True)
+
+    registry.register(MathAnswer, Direct, id="direct", description=Direct.__doc__ or "")
+
+    @registry.adapter("direct")
+    def adapt_direct(build: Build) -> Direct:
+        return Direct()
+
+    registry.register(
+        MathAnswer,
+        PlanThenSolve,
+        id="decomposed",
+        description=PlanThenSolve.__doc__ or "",
+        children={"plan": MathPlan, "solve": PlannedSolution},
+    )
+
+    @registry.adapter("decomposed")
+    def adapt_decomposed(build: Build) -> PlanThenSolve:
+        return PlanThenSolve(plan=build.child("plan"), solve=build.child("solve"))
+
+    registry.register(
+        MathAnswer,
+        DraftCriticCorrect,
+        id="reviewed",
+        description=DraftCriticCorrect.__doc__ or "",
+        children={"draft": MathDraft, "critic": MathCritique, "correct": CorrectedSolution},
+    )
+
+    @registry.adapter("reviewed")
+    def adapt_reviewed(build: Build) -> DraftCriticCorrect:
+        return DraftCriticCorrect(
+            draft=build.child("draft"), critic=build.child("critic"), correct=build.child("correct")
+        )
+
+    registry.register(MathPlan, BriefPlan, id="plan-brief", description=BriefPlan.__doc__ or "")
+
+    @registry.adapter("plan-brief")
+    def adapt_plan_brief(build: Build) -> BriefPlan:
+        return BriefPlan()
+
+    registry.register(MathPlan, ReasonedPlan, id="plan-reasoned", description=ReasonedPlan.__doc__ or "")
+
+    @registry.adapter("plan-reasoned")
+    def adapt_plan_reasoned(build: Build) -> ReasonedPlan:
+        return ReasonedPlan()
+
+    registry.register(PlannedSolution, DirectSolve, id="solve-direct", description=DirectSolve.__doc__ or "")
+
+    @registry.adapter("solve-direct")
+    def adapt_solve_direct(build: Build) -> DirectSolve:
+        return DirectSolve()
+
+    registry.register(PlannedSolution, ReasonedSolve, id="solve-reasoned", description=ReasonedSolve.__doc__ or "")
+
+    @registry.adapter("solve-reasoned")
+    def adapt_solve_reasoned(build: Build) -> ReasonedSolve:
+        return ReasonedSolve()
+
+    registry.register(MathDraft, DirectDraft, id="draft-direct", description=DirectDraft.__doc__ or "")
+
+    @registry.adapter("draft-direct")
+    def adapt_draft_direct(build: Build) -> DirectDraft:
+        return DirectDraft()
+
+    registry.register(MathDraft, ReasonedDraft, id="draft-reasoned", description=ReasonedDraft.__doc__ or "")
+
+    @registry.adapter("draft-reasoned")
+    def adapt_draft_reasoned(build: Build) -> ReasonedDraft:
+        return ReasonedDraft()
+
+    registry.register(MathCritique, DirectCritic, id="critic-direct", description=DirectCritic.__doc__ or "")
+
+    @registry.adapter("critic-direct")
+    def adapt_critic_direct(build: Build) -> DirectCritic:
+        return DirectCritic()
+
+    registry.register(MathCritique, ReasonedCritic, id="critic-reasoned", description=ReasonedCritic.__doc__ or "")
+
+    @registry.adapter("critic-reasoned")
+    def adapt_critic_reasoned(build: Build) -> ReasonedCritic:
+        return ReasonedCritic()
+
+    registry.register(CorrectedSolution, DirectCorrect, id="correct-direct", description=DirectCorrect.__doc__ or "")
+
+    @registry.adapter("correct-direct")
+    def adapt_correct_direct(build: Build) -> DirectCorrect:
+        return DirectCorrect()
+
+    registry.register(
+        CorrectedSolution, ReasonedCorrect, id="correct-reasoned", description=ReasonedCorrect.__doc__ or ""
+    )
+
+    @registry.adapter("correct-reasoned")
+    def adapt_correct_reasoned(build: Build) -> ReasonedCorrect:
+        return ReasonedCorrect()
 
     references = {
         "direct": {"root": "direct"},
@@ -205,7 +291,7 @@ def build() -> Recipe:
         name="gsm8k",
         title="GSM8K arithmetic word problems",
         registry=registry,
-        student=dspy.Predict(MathAnswer),
+        root_signature=MathAnswer,
         metric=metric,
         dataset=DATASET,
         metric_name="numeric exact match",

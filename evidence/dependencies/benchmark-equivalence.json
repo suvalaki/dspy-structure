@@ -1,0 +1,13 @@
+{
+  "reference_architectures": 11,
+  "seeded_trial_rows": 60,
+  "same_reference_params_scores_metric_calls": true,
+  "same_policy_params_scores_costs_and_initialization": true,
+  "runs": 10,
+  "metric_calls_per_run": [
+    30
+  ],
+  "decision_calls": 40,
+  "mock_http_requests": 40,
+  "scope": "offline mechanics, not live superiority evidence"
+}

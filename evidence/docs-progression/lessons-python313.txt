@@ -1,0 +1,5 @@
+Passed offline lesson: examples.basic
+Passed offline lesson: examples.construction
+Passed offline lesson: examples.nested
+Passed offline lesson: examples.dependencies
+Passed offline lesson: examples.semantic

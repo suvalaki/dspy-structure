@@ -2,7 +2,7 @@
 
 import dspy
 
-from dspy_structure import ComponentRegistry, TypedModule, fixed, register
+from dspy_structure import Build, Registry, TypedModule
 from dspy_structure_cookbook.common import Recipe
 from dspy_structure_cookbook_squad.data import DATASET, exact_match, metric
 
@@ -60,7 +60,7 @@ class RefinedAnswer(dspy.Signature):
 
 
 def _native(signature, *, reasoning=False):
-    """Keep native prompting strategies opaque to further structural replacement."""
+    """Construct a fixed native prompting implementation."""
     predictor = (
         dspy.ChainOfThought(
             signature,
@@ -70,14 +70,13 @@ def _native(signature, *, reasoning=False):
         if reasoning
         else dspy.Predict(signature)
     )
-    return fixed(predictor, descend=False)
+    return predictor
 
 
 def build() -> Recipe:
     """Build an isolated portfolio without binding or calling any language model."""
-    registry = ComponentRegistry()
+    registry = Registry()
 
-    @register(id="direct", registry=registry)
     class Direct(TypedModule[ReadingAnswer]):
         def __init__(self):
             super().__init__()
@@ -86,25 +85,28 @@ def build() -> Recipe:
         def forward(self, context, question):
             return dspy.Prediction(answer=self.answer(context=context, question=question).answer)
 
-    @register(id="decomposed", registry=registry)
     class SupportThenExtract(TypedModule[ReadingAnswer]):
-        def __init__(self):
+        def __init__(self, support: TypedModule[SupportSelection], extract: TypedModule[SupportedExtraction]):
             super().__init__()
-            self.support = dspy.Predict(SupportSelection)
-            self.extract = dspy.Predict(SupportedExtraction)
+            self.support = support
+            self.extract = extract
 
         def forward(self, context, question):
             evidence = self.support(context=context, question=question).evidence
             answer = self.extract(context=context, question=question, evidence=evidence).answer
             return dspy.Prediction(answer=answer)
 
-    @register(id="reviewed", registry=registry)
     class DraftVerifyRefine(TypedModule[ReadingAnswer]):
-        def __init__(self):
+        def __init__(
+            self,
+            draft: TypedModule[ReadingDraft],
+            verify: TypedModule[AnswerVerification],
+            refine: TypedModule[RefinedAnswer],
+        ):
             super().__init__()
-            self.draft = dspy.Predict(ReadingDraft)
-            self.verify = dspy.Predict(AnswerVerification)
-            self.refine = dspy.Predict(RefinedAnswer)
+            self.draft = draft
+            self.verify = verify
+            self.refine = refine
 
         def forward(self, context, question):
             draft = self.draft(context=context, question=question).draft
@@ -112,7 +114,6 @@ def build() -> Recipe:
             answer = self.refine(context=context, question=question, draft=draft, notes=notes).answer
             return dspy.Prediction(answer=answer)
 
-    @register(id="support-direct", registry=registry)
     class DirectSupport(TypedModule[SupportSelection]):
         def __init__(self):
             super().__init__()
@@ -121,13 +122,11 @@ def build() -> Recipe:
         def forward(self, context, question):
             return self.predict(context=context, question=question)
 
-    @register(id="support-reasoned", registry=registry)
     class ReasonedSupport(DirectSupport):
         def __init__(self):
             super().__init__()
             self.predict = _native(SupportSelection, reasoning=True)
 
-    @register(id="extract-direct", registry=registry)
     class DirectExtraction(TypedModule[SupportedExtraction]):
         def __init__(self):
             super().__init__()
@@ -136,13 +135,11 @@ def build() -> Recipe:
         def forward(self, context, question, evidence):
             return self.predict(context=context, question=question, evidence=evidence)
 
-    @register(id="extract-reasoned", registry=registry)
     class ReasonedExtraction(DirectExtraction):
         def __init__(self):
             super().__init__()
             self.predict = _native(SupportedExtraction, reasoning=True)
 
-    @register(id="draft-direct", registry=registry)
     class DirectDraft(TypedModule[ReadingDraft]):
         def __init__(self):
             super().__init__()
@@ -151,13 +148,11 @@ def build() -> Recipe:
         def forward(self, context, question):
             return self.predict(context=context, question=question)
 
-    @register(id="draft-reasoned", registry=registry)
     class ReasonedDraft(DirectDraft):
         def __init__(self):
             super().__init__()
             self.predict = _native(ReadingDraft, reasoning=True)
 
-    @register(id="verify-direct", registry=registry)
     class DirectVerification(TypedModule[AnswerVerification]):
         def __init__(self):
             super().__init__()
@@ -166,13 +161,11 @@ def build() -> Recipe:
         def forward(self, context, question, draft):
             return self.predict(context=context, question=question, draft=draft)
 
-    @register(id="verify-reasoned", registry=registry)
     class ReasonedVerification(DirectVerification):
         def __init__(self):
             super().__init__()
             self.predict = _native(AnswerVerification, reasoning=True)
 
-    @register(id="refine-direct", registry=registry)
     class DirectRefinement(TypedModule[RefinedAnswer]):
         def __init__(self):
             super().__init__()
@@ -181,11 +174,112 @@ def build() -> Recipe:
         def forward(self, context, question, draft, notes):
             return self.predict(context=context, question=question, draft=draft, notes=notes)
 
-    @register(id="refine-reasoned", registry=registry)
     class ReasonedRefinement(DirectRefinement):
         def __init__(self):
             super().__init__()
             self.predict = _native(RefinedAnswer, reasoning=True)
+
+    registry.register(ReadingAnswer, Direct, id="direct", description=Direct.__doc__ or "")
+
+    @registry.adapter("direct")
+    def adapt_direct(build: Build) -> Direct:
+        return Direct()
+
+    registry.register(
+        ReadingAnswer,
+        SupportThenExtract,
+        id="decomposed",
+        description=SupportThenExtract.__doc__ or "",
+        children={"support": SupportSelection, "extract": SupportedExtraction},
+    )
+
+    @registry.adapter("decomposed")
+    def adapt_decomposed(build: Build) -> SupportThenExtract:
+        return SupportThenExtract(support=build.child("support"), extract=build.child("extract"))
+
+    registry.register(
+        ReadingAnswer,
+        DraftVerifyRefine,
+        id="reviewed",
+        description=DraftVerifyRefine.__doc__ or "",
+        children={"draft": ReadingDraft, "verify": AnswerVerification, "refine": RefinedAnswer},
+    )
+
+    @registry.adapter("reviewed")
+    def adapt_reviewed(build: Build) -> DraftVerifyRefine:
+        return DraftVerifyRefine(draft=build.child("draft"), verify=build.child("verify"), refine=build.child("refine"))
+
+    registry.register(SupportSelection, DirectSupport, id="support-direct", description=DirectSupport.__doc__ or "")
+
+    @registry.adapter("support-direct")
+    def adapt_support_direct(build: Build) -> DirectSupport:
+        return DirectSupport()
+
+    registry.register(
+        SupportSelection, ReasonedSupport, id="support-reasoned", description=ReasonedSupport.__doc__ or ""
+    )
+
+    @registry.adapter("support-reasoned")
+    def adapt_support_reasoned(build: Build) -> ReasonedSupport:
+        return ReasonedSupport()
+
+    registry.register(
+        SupportedExtraction, DirectExtraction, id="extract-direct", description=DirectExtraction.__doc__ or ""
+    )
+
+    @registry.adapter("extract-direct")
+    def adapt_extract_direct(build: Build) -> DirectExtraction:
+        return DirectExtraction()
+
+    registry.register(
+        SupportedExtraction, ReasonedExtraction, id="extract-reasoned", description=ReasonedExtraction.__doc__ or ""
+    )
+
+    @registry.adapter("extract-reasoned")
+    def adapt_extract_reasoned(build: Build) -> ReasonedExtraction:
+        return ReasonedExtraction()
+
+    registry.register(ReadingDraft, DirectDraft, id="draft-direct", description=DirectDraft.__doc__ or "")
+
+    @registry.adapter("draft-direct")
+    def adapt_draft_direct(build: Build) -> DirectDraft:
+        return DirectDraft()
+
+    registry.register(ReadingDraft, ReasonedDraft, id="draft-reasoned", description=ReasonedDraft.__doc__ or "")
+
+    @registry.adapter("draft-reasoned")
+    def adapt_draft_reasoned(build: Build) -> ReasonedDraft:
+        return ReasonedDraft()
+
+    registry.register(
+        AnswerVerification, DirectVerification, id="verify-direct", description=DirectVerification.__doc__ or ""
+    )
+
+    @registry.adapter("verify-direct")
+    def adapt_verify_direct(build: Build) -> DirectVerification:
+        return DirectVerification()
+
+    registry.register(
+        AnswerVerification, ReasonedVerification, id="verify-reasoned", description=ReasonedVerification.__doc__ or ""
+    )
+
+    @registry.adapter("verify-reasoned")
+    def adapt_verify_reasoned(build: Build) -> ReasonedVerification:
+        return ReasonedVerification()
+
+    registry.register(RefinedAnswer, DirectRefinement, id="refine-direct", description=DirectRefinement.__doc__ or "")
+
+    @registry.adapter("refine-direct")
+    def adapt_refine_direct(build: Build) -> DirectRefinement:
+        return DirectRefinement()
+
+    registry.register(
+        RefinedAnswer, ReasonedRefinement, id="refine-reasoned", description=ReasonedRefinement.__doc__ or ""
+    )
+
+    @registry.adapter("refine-reasoned")
+    def adapt_refine_reasoned(build: Build) -> ReasonedRefinement:
+        return ReasonedRefinement()
 
     references = {
         "direct": {"root": "direct"},
@@ -205,7 +299,7 @@ def build() -> Recipe:
         name="squad",
         title="SQuAD passage-grounded question answering",
         registry=registry,
-        student=dspy.Predict(ReadingAnswer),
+        root_signature=ReadingAnswer,
         metric=metric,
         dataset=DATASET,
         extra_metrics={"exact_match": exact_match},

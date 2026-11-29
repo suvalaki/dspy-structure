@@ -1,0 +1,33 @@
+{
+  "python": "3.13",
+  "checks": [
+    {
+      "command": ".venv-313/Scripts/python.exe -B scripts/check_docs.py",
+      "exit_code": 0,
+      "exports": 4,
+      "supported_parameters": 23,
+      "log": "build/dependencies-docs313/api.txt"
+    },
+    {
+      "command": ".venv-313/Scripts/python.exe -B scripts/check_canonical_examples.py",
+      "exit_code": 0,
+      "lessons": 5,
+      "log": "build/dependencies-docs313/examples.txt"
+    },
+    {
+      "command": ".venv-313/Scripts/python.exe -B -m sphinx -W --keep-going -b html docs docs/_build/dependency-html-313",
+      "exit_code": 0,
+      "sources": 26,
+      "log": "build/dependencies-docs313/html.txt"
+    },
+    {
+      "command": ".venv-313/Scripts/python.exe -B -m sphinx -W --keep-going -b doctest docs docs/_build/dependency-doctest-313",
+      "exit_code": 0,
+      "tests": 17,
+      "failures": 0,
+      "log": "build/dependencies-docs313/doctest.txt"
+    }
+  ],
+  "raw_doctest_output": "docs/_build/dependency-doctest-313/output.txt",
+  "html_buildinfo": "docs/_build/dependency-html-313/.buildinfo"
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "package": "dspy-structure",
+    "version": "0.2.0rc1",
+    "python_files": 4,
+    "wheel_sha256": "ee5bb545ef1d730c32743c0f312abd4d726b3f90f10511a7660b600d64b174de",
+    "sdist_sha256": "97d5c6fb516384dd4304502060474f745afe43ca5e02987e400f3c90138a78a8",
+    "source_bytes_match": true,
+    "sdist_rebuilt": true
+  },
+  {
+    "package": "dspy-structure-cookbook",
+    "version": "0.2.0rc1",
+    "python_files": 11,
+    "wheel_sha256": "3409e830d5d1b143d4a756117011643ec41006143c3041b58574472fe4911de8",
+    "sdist_sha256": "d5b9d917dc9b74d8036b9a7e325723ed6ee11e7685d298375162ebd4c272aa0d",
+    "source_bytes_match": true,
+    "sdist_rebuilt": true
+  },
+  {
+    "package": "dspy-structure-cookbook-sst2",
+    "version": "0.2.0rc1",
+    "python_files": 5,
+    "wheel_sha256": "6b47fd257c8e5b887caf9465e6f7f8798294096032a58a6d67d4fe2ea69394f1",
+    "sdist_sha256": "6bd7895762ad1a431cbccddf1b74a62e43de47b376d3e42b2951ed3085fc01b2",
+    "source_bytes_match": true,
+    "sdist_rebuilt": true
+  },
+  {
+    "package": "dspy-structure-cookbook-ag_news",
+    "version": "0.2.0rc1",
+    "python_files": 5,
+    "wheel_sha256": "21354446d50d26b96553e809508091fe9d7d8ef7f166c47bcf3c1e799cd91003",
+    "sdist_sha256": "c6f0deba184765f7edee4ccc4acbef2d90fe1da894bdb9ee1941b69d42dadaa5",
+    "source_bytes_match": true,
+    "sdist_rebuilt": true
+  },
+  {
+    "package": "dspy-structure-cookbook-boolq",
+    "version": "0.2.0rc1",
+    "python_files": 5,
+    "wheel_sha256": "6c42c6ec2af0252fbe49b6ee59461287e7e1fdb3b0be6f52e5336e5b86c69633",
+    "sdist_sha256": "4a9b79dff168e6313fa4edd28941479f170238cca2249ba8fb04bff4fe868d93",
+    "source_bytes_match": true,
+    "sdist_rebuilt": true
+  },
+  {
+    "package": "dspy-structure-cookbook-gsm8k",
+    "version": "0.2.0rc1",
+    "python_files": 5,
+    "wheel_sha256": "6d652d3b4a9a1716f8c7b65f3e0c062edacefedd0d1894512c3a1022e95c4be5",
+    "sdist_sha256": "9f1954ec15d73e34ecbfbdf6cf3efe75f5aa78a22f64314a5c372db4929d425f",
+    "source_bytes_match": true,
+    "sdist_rebuilt": true
+  },
+  {
+    "package": "dspy-structure-cookbook-squad",
+    "version": "0.2.0rc1",
+    "python_files": 5,
+    "wheel_sha256": "28f0a893ae20ee1706c28910fe6412fb72e8d384a3983f6120cebcb62e1c11da",
+    "sdist_sha256": "b083780654e8d0e185ccfb635acdda5cdda0004cc32f7de2e5e197838876cf1b",
+    "source_bytes_match": true,
+    "sdist_rebuilt": true
+  },
+  {
+    "package": "dspy-structure-cookbook-decision",
+    "version": "0.2.0rc1",
+    "python_files": 7,
+    "wheel_sha256": "d5508b700197c032ebcf2bab6d467b6ae02cb462f2699282b4e8806877e27852",
+    "sdist_sha256": "8b2da2c5331af371dec99e3848cfe0b2212b36f9d76542f4e258e8047520ec0d",
+    "source_bytes_match": true,
+    "sdist_rebuilt": true
+  }
+]

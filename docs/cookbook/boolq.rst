@@ -61,93 +61,28 @@ come from the same underlying model, so agreement alone does not validate an
 answer. Successful direct, decomposed and reviewed executions normally make one,
 two and three logical model calls.
 
-Materialize and change a reference offline
-------------------------------------------
+Materialize a reference offline
+--------------------------------
 
-The following code creates the native trees and explores a different evidence
-strategy without calling a model or downloading data.
+Registrations declare child slots, and explicit adapters inject their already
+selected strategies into parent constructors before inference. Build every reference without dataset/model calls:
 
 .. testcode::
 
    from dspy_structure_cookbook_boolq import build
-   from dspy_structure import resolve_program
 
    recipe = build()
-   direct_params = {"root": "direct"}
-   decomposed_params = {
-       "root": "decomposed",
-       "root::decomposed.a:evidence": "supporting-quotes",
-   }
-   reviewed_params = {
-       "root": "reviewed",
-       "root::reviewed.a:support": "supporting-quotes",
-       "root::reviewed.a:counter": "counter-evidence",
-   }
-   direct = resolve_program(recipe.student, registry=recipe.registry, params=direct_params)
-   decomposed = resolve_program(recipe.student, registry=recipe.registry, params=decomposed_params)
-   reviewed = resolve_program(recipe.student, registry=recipe.registry, params=reviewed_params)
+   programs = {name: recipe.registry.build(recipe.root_signature, optuna.trial.FixedTrial(params))
+               for name, params in recipe.references.items()}
+   assert set(programs) == {"direct", "decomposed", "reviewed"}
+   assert len(programs["direct"].predictors()) == 1
 
-   alternate_params = {
-       **decomposed_params,
-       "root::decomposed.a:evidence": "counter-evidence",
-   }
-   alternate = resolve_program(recipe.student, registry=recipe.registry, params=alternate_params)
-   assert [len(program.predictors()) for program in (direct, decomposed, reviewed)] == [1, 2, 3]
-   print(type(alternate.evidence).__name__)
+Run ``python -m dspy_structure_cookbook_boolq --help`` for typed settings.
+Imports/help/default inspection are offline. ``--run`` explicitly enables pinned
+dataset loading and real model calls; configure task endpoints and output paths
+as described in :doc:`configuration`. Selection uses native Optuna and complete
+program DSPy evaluation. Held-out rows are assessed only after selection.
 
-.. testoutput::
-
-   CounterEvidence
-
-Run bounded local selection
----------------------------
-
-With the downloaded model available through Ollama, run from the repository root
-in PowerShell:
-
-.. code-block:: powershell
-
-   uv run --locked --project cookbook/boolq python -m dspy_structure_cookbook_boolq `
-     --run --task.base-url http://localhost:11434/v1 --task.model qwen2.5:3b `
-     --selection-size 8 --test-size 16 `
-     --trials 8 --seed 7 --sampler tpe --task.max-tokens 256 `
-     --output evidence/cookbook-reproduction
-
-This command performs real local inference. Search uses only the eight selection
-examples and enqueues the three references before exploring other active child
-choices. Eight trials allow up to 64 selection metric calls. Each metric call
-scores a complete architecture; a three-stage tree can cost three model calls
-per example even though it produces one scored answer.
-
-Only after the search is finished are the three fixed references and winner
-evaluated on 16 held-out rows. Those scores are reported without reselection.
-Repeatedly changing prompts in response to those rows would turn them into
-development data; use another untouched partition for a subsequent assessment.
-See :doc:`methodology` for selection, caching and cost accounting.
-
-Read the evidence
------------------
-
-The command writes fresh results under ``evidence/cookbook-reproduction``.
-The inspection example below reads the retained measured report instead.
-
-The retained report is ``evidence/cookbook/boolq/tpe-seed7.json``:
-
-.. code-block:: python
-
-   import json
-   from pathlib import Path
-
-   report = json.loads(Path("evidence/cookbook/boolq/tpe-seed7.json").read_text())
-   print(report["best_params"])
-   print(report["heldout_selected"]["quality_percent"])
-   print(report["heldout_selected"]["mean_logical_lm_calls"])
-
-Check ``status == "complete"`` before comparing final results. Inspect
-``heldout_references`` alongside ``heldout_selected`` and their per-example
-``rows``. A changed answer after the judge may reveal either a useful qualifier
-check or an unnecessary reversal. ``trials`` contains selection measurements;
-``dataset.selection`` and ``dataset.test`` identify the disjoint samples. A
-16-example held-out result has substantial sampling uncertainty and does not
-establish benchmark performance. See :doc:`results` for measured runs rather
-than inferring that a deeper tree must win.
+Historical measurements in :doc:`results` use their recorded 0.1 source and
+provider environment. This 0.2 construction migration does not recalculate their
+scores or claim a fresh reproduction. Use a new output directory for current runs.

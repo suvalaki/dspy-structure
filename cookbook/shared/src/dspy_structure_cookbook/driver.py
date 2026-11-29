@@ -11,7 +11,7 @@ from typing import Literal, cast
 import dspy
 import optuna
 
-from dspy_structure import DecisionSampler, StructuralOptimizer
+from dspy_structure import DecisionSampler
 from dspy_structure_cookbook.common import Recipe
 from dspy_structure_cookbook.reporting import (
     CompleteReport,
@@ -21,7 +21,7 @@ from dspy_structure_cookbook.reporting import (
     ReportDraft,
     TrialRecord,
 )
-from dspy_structure_cookbook.run import CallCounter, CookbookScoring, evaluate, reserve_report, write_report
+from dspy_structure_cookbook.run import CallCounter, evaluate, reserve_report, write_report
 from dspy_structure_cookbook.settings import RecipeSettings
 from dspy_structure_cookbook.strategies import NativeStrategy, SelectionStrategy
 
@@ -59,36 +59,6 @@ class LifecycleEvent:
 LifecycleCallback = Callable[[LifecycleEvent], None]
 
 
-class _ObservedStudy(optuna.Study):
-    """Add an ordinary native optimize callback to the compiler-owned call.
-
-    StructuralOptimizer owns its optimize invocation. This small public Study
-    subclass forwards it unchanged, adding only observation/checkpoint callbacks.
-    No ask/tell loop, storage internals or sampler wrapping is involved.
-    """
-
-    def __init__(self, sampler, on_trial):
-        storage = optuna.storages.InMemoryStorage()
-        created = optuna.create_study(direction="maximize", storage=storage, sampler=sampler)
-        super().__init__(created.study_name, storage=storage, sampler=sampler)
-        self.on_trial = on_trial
-        self.observed: set[int] = set()
-
-    def _observe(self, study, trial):
-        if trial.number not in self.observed and trial.state.is_finished():
-            self.observed.add(trial.number)
-            self.on_trial(study, trial)
-
-    def optimize(self, *args, callbacks=None, **kwargs):
-        try:
-            return super().optimize(*args, callbacks=[*(callbacks or ()), self._observe], **kwargs)
-        finally:
-            # Optuna propagates uncaught objective failures before its callback
-            # loop; the trial has already been committed to native storage.
-            for trial in self.get_trials(deepcopy=False):
-                self._observe(self, trial)
-
-
 class ExperimentDriver:
     """Configure, select, finalize, assess, verify replay, and report.
 
@@ -118,7 +88,7 @@ class ExperimentDriver:
         self.destination = settings.output / recipe.name / f"{self.strategy.name}-seed{settings.seed}.json"
         self.phase: Phase = "configure"
         self.study: optuna.Study | None = None
-        self.optimizer: StructuralOptimizer | None = None
+        self._observed: set[int] = set()
         self.winner: dspy.Module | None = None
         self._used = False
         self.report: ReportDraft = self._initial_report()
@@ -185,13 +155,16 @@ class ExperimentDriver:
             "params": dict(trial.params),
             "objective": trial.value,
             "metric_calls": trial.user_attrs.get("metric_calls"),
-            "observations": trial.user_attrs.get("scoring_observations", {}),
+            "observations": trial.user_attrs.get("observations", {}),
         }
         if self.study is not None and isinstance(self.study.sampler, DecisionSampler):
             record["semantic_decisions"] = trial.user_attrs.get("decision_probabilities", {})
         return record
 
     def _on_trial(self, study: optuna.Study, trial: optuna.trial.FrozenTrial) -> None:
+        if trial.number in self._observed:
+            return
+        self._observed.add(trial.number)
         self.report["trials"] = [self._trial_record(item) for item in study.trials]
         write_report(self.report, self.destination)
         record = self._trial_record(trial)
@@ -205,13 +178,13 @@ class ExperimentDriver:
         )
         self._emit("trial", trial=record)
 
-    def _configured(self) -> tuple[ExperimentData, optuna.Study, StructuralOptimizer]:
-        if self.data is None or self.study is None or self.optimizer is None:
+    def _configured(self) -> tuple[ExperimentData, optuna.Study]:
+        if self.data is None or self.study is None:
             raise RuntimeError("Configure the experiment before selection or assessment")
-        return self.data, self.study, self.optimizer
+        return self.data, self.study
 
     def configure(self) -> None:
-        """Freeze the explicit recipe data and create the native study/optimizer."""
+        """Fix the explicit recipe data and create an ordinary native study."""
         self._begin("configure")
         if self.data is None:
             self.data = ExperimentData(
@@ -225,38 +198,59 @@ class ExperimentDriver:
             raise ValueError("Selection and held-out partitions must both be nonempty")
         self.report["dataset"] = copy.deepcopy(self.data.provenance)
         self.report["conditions"].update(selection_size=len(self.data.selection), heldout_size=len(self.data.heldout))
-        self.study = _ObservedStudy(self.strategy.create_sampler(self.settings.seed), self._on_trial)
+        self.study = optuna.create_study(direction="maximize", sampler=self.strategy.create_sampler(self.settings.seed))
         for params in self.recipe.references.values():
             self.study.enqueue_trial(params)
-        self.optimizer = StructuralOptimizer(
-            registry=self.recipe.registry,
-            scoring=CookbookScoring(self.recipe, self.lm, self.counter, self.settings.call_penalty),
-            max_full_evals=self.settings.trials,
-            study=self.study,
-            track_stats=isinstance(self.study.sampler, DecisionSampler),
-            study_identity=f"cookbook:{self.recipe.name}:{self.metadata['model']['digest']}:{self.settings.seed}",
-        )
         write_report(self.report, self.destination)
 
     def select(self) -> None:
-        """Select structure on selection rows, within the existing metric budget."""
-        data, study, optimizer = self._configured()
+        """Evaluate fresh explicit constructions using the native Optuna objective."""
+        data, study = self._configured()
         self._begin("selection")
         self.report["status"] = "selection_in_progress"
         write_report(self.report, self.destination)
         started = time.perf_counter()
+        best = -float("inf")
+
+        def objective(trial):
+            nonlocal best
+            metric_calls = 0
+
+            def metric(example, prediction):
+                nonlocal metric_calls
+                metric_calls += 1
+                return self.recipe.metric(example, prediction)
+
+            try:
+                program = self.recipe.registry.build(self.recipe.root_signature, trial)
+                measured = evaluate(program, data.selection, self.recipe, self.lm, self.counter, metric)
+                value = measured["quality_percent"] - self.settings.call_penalty * measured["mean_logical_lm_calls"]
+                trial.set_user_attr("observations", measured)
+                if value > best:
+                    best, self.winner = value, program
+                return value
+            finally:
+                trial.set_user_attr("metric_calls", metric_calls)
+                if isinstance(study.sampler, DecisionSampler):
+                    trial.set_user_attr("decision_probabilities", study.sampler.decisions.pop(trial.number, {}))
+
         try:
-            self.winner = optimizer.compile(self.recipe.student, valset=data.selection, n_trials=self.settings.trials)
+            study.optimize(objective, n_trials=self.settings.trials, callbacks=[self._on_trial])
         finally:
+            # Native callbacks run after completed trials; uncaught objective
+            # errors are already stored before optimize propagates them.
+            for trial in study.trials:
+                if trial.state.is_finished():
+                    self._on_trial(study, trial)
             self.report["selection_seconds"] = time.perf_counter() - started
-            self.report["selection_metric_calls"] = optimizer.budget.used if optimizer.budget else 0
+            self.report["selection_metric_calls"] = sum(t.user_attrs.get("metric_calls", 0) for t in study.trials)
             self.report["metric_call_limit"] = self.settings.trials * len(data.selection)
             if isinstance(study.sampler, DecisionSampler):
                 self.report["decision_calls_selection"] = study.sampler.decision_calls
 
     def finalize(self) -> None:
         """Record the winner already chosen by the native study, before holdout."""
-        _, study, _ = self._configured()
+        _, study = self._configured()
         self._begin("finalize")
         self.report.update(
             status="finalized", best_params=dict(study.best_params), best_selection_objective=study.best_value
@@ -265,14 +259,14 @@ class ExperimentDriver:
 
     def assess(self) -> None:
         """Assess fixed references and the fixed winner on separate held-out rows."""
-        data, _, optimizer = self._configured()
+        data, _ = self._configured()
         if self.winner is None:
             raise RuntimeError("Select and finalize a program before held-out assessment")
         self._begin("assessment")
         self.report.update(status="heldout_in_progress", heldout_references={})
         write_report(self.report, self.destination)
         for name, params in self.recipe.references.items():
-            program = optimizer.reconstruct(self.recipe.student, params=params)
+            program = self.recipe.registry.build(self.recipe.root_signature, optuna.trial.FixedTrial(params))
             self.report["heldout_references"][name] = evaluate(
                 program, data.heldout, self.recipe, self.lm, self.counter
             )
@@ -289,10 +283,10 @@ class ExperimentDriver:
 
     def verify_replay(self) -> None:
         """Materialize the chosen topology without scoring or selector calls."""
-        _, study, optimizer = self._configured()
+        _, study = self._configured()
         self._begin("replay")
         before = self.counter.calls
-        replayed = optimizer.reconstruct(self.recipe.student, params=study.best_params)
+        replayed = self.recipe.registry.build(self.recipe.root_signature, optuna.trial.FixedTrial(study.best_params))
         self.report["replay_materialized_without_calls"] = replayed is not self.winner and self.counter.calls == before
 
         def topology(program):

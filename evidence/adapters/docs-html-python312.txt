@@ -1,0 +1,98 @@
+Running Sphinx v9.1.1
+loading translations [en]... done
+making output directory... done
+myst v5.2.0: MdParserConfig(commonmark_only=False, gfm_only=False, enable_extensions=set(), disable_syntax=[], all_links_external=False, links_external_new_tab=False, url_schemes=('http', 'https', 'mailto', 'ftp'), ref_domains=None, fence_as_directive=set(), number_code_blocks=[], title_to_header=False, heading_anchors=0, heading_slug_func=None, heading_anchors_html_ids=True, html_meta={}, footnote_sort=True, footnote_transition=True, words_per_minute=200, substitutions={}, linkify_fuzzy_links=True, dmath_allow_labels=True, dmath_allow_space=True, dmath_allow_digits=True, dmath_double_inline=False, update_mathjax=True, mathjax_classes='tex2jax_process|mathjax_process|math|output_area', enable_checkboxes=False, strikethrough_single_tilde=False, colon_fence_exact_match=False, suppress_warnings=[], highlight_code_blocks=True)
+building [mo]: targets for 0 po files that are out of date
+writing output...
+building [html]: targets for 24 source files that are out of date
+updating environment: [new config] 24 added, 0 changed, 0 removed
+reading sources... [  4%] EXAMPLES
+reading sources... [  8%] cookbook/ag_news
+reading sources... [ 12%] cookbook/boolq
+reading sources... [ 17%] cookbook/configuration
+reading sources... [ 21%] cookbook/decision
+reading sources... [ 25%] cookbook/gsm8k
+reading sources... [ 29%] cookbook/index
+reading sources... [ 33%] cookbook/methodology
+reading sources... [ 38%] cookbook/results
+reading sources... [ 42%] cookbook/squad
+reading sources... [ 46%] cookbook/sst2
+reading sources... [ 50%] development
+reading sources... [ 54%] guides/construction
+reading sources... [ 58%] guides/migration
+reading sources... [ 62%] guides/persistence
+reading sources... [ 67%] guides/search
+reading sources... [ 71%] guides/semantic
+reading sources... [ 75%] index
+reading sources... [ 79%] quickstart
+reading sources... [ 83%] reference/index
+reading sources... [ 88%] releases/0.1.0rc1
+reading sources... [ 92%] releases/0.1.0rc2
+reading sources... [ 96%] releases/0.2.0rc1
+reading sources... [100%] releases/0.2.0rc2
+
+looking for now-outdated files... none found
+pickling environment... done
+checking consistency... done
+preparing documents... done
+copying assets...
+copying downloadable files... [  7%] ../../evidence/cookbook/source-snapshot/manifest.json
+copying downloadable files... [ 13%] ../../evidence/cookbook/comparison.csv
+copying downloadable files... [ 20%] ../../evidence/cookbook/strategies.csv
+copying downloadable files... [ 27%] ../../evidence/cookbook/acceptance-audit.json
+copying downloadable files... [ 33%] ../../evidence/cookbook/environment.json
+copying downloadable files... [ 40%] ../../evidence/cookbook/sst2/tpe-seed7.json
+copying downloadable files... [ 47%] ../../evidence/cookbook/sst2/random-seed7.json
+copying downloadable files... [ 53%] ../../evidence/cookbook/ag_news/tpe-seed7.json
+copying downloadable files... [ 60%] ../../evidence/cookbook/ag_news/random-seed7.json
+copying downloadable files... [ 67%] ../../evidence/cookbook/boolq/tpe-seed7.json
+copying downloadable files... [ 73%] ../../evidence/cookbook/boolq/random-seed7.json
+copying downloadable files... [ 80%] ../../evidence/cookbook/gsm8k/tpe-seed7.json
+copying downloadable files... [ 87%] ../../evidence/cookbook/gsm8k/random-seed7.json
+copying downloadable files... [ 93%] ../../evidence/cookbook/squad/tpe-seed7.json
+copying downloadable files... [100%] ../../evidence/cookbook/squad/random-seed7.json
+
+copying static files...
+Writing evaluated template result to C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\build\adapters-docs312\html\_static\basic.css
+Writing evaluated template result to C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\build\adapters-docs312\html\_static\documentation_options.js
+Writing evaluated template result to C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\build\adapters-docs312\html\_static\language_data.js
+copying static files: done
+copying extra files...
+copying extra files: done
+copying assets: done
+writing output... [  4%] EXAMPLES
+writing output... [  8%] cookbook/ag_news
+writing output... [ 12%] cookbook/boolq
+writing output... [ 17%] cookbook/configuration
+writing output... [ 21%] cookbook/decision
+writing output... [ 25%] cookbook/gsm8k
+writing output... [ 29%] cookbook/index
+writing output... [ 33%] cookbook/methodology
+writing output... [ 38%] cookbook/results
+writing output... [ 42%] cookbook/squad
+writing output... [ 46%] cookbook/sst2
+writing output... [ 50%] development
+writing output... [ 54%] guides/construction
+writing output... [ 58%] guides/migration
+writing output... [ 62%] guides/persistence
+writing output... [ 67%] guides/search
+writing output... [ 71%] guides/semantic
+writing output... [ 75%] index
+writing output... [ 79%] quickstart
+writing output... [ 83%] reference/index
+writing output... [ 88%] releases/0.1.0rc1
+writing output... [ 92%] releases/0.1.0rc2
+writing output... [ 96%] releases/0.2.0rc1
+writing output... [100%] releases/0.2.0rc2
+
+generating indices... genindex done
+highlighting module code... [ 33%] dspy_structure.registry
+highlighting module code... [ 67%] dspy_structure.sampler
+highlighting module code... [100%] dspy_structure.typed_module
+
+writing additional pages... search done
+dumping search index in English (code: en)... done
+dumping object inventory... done
+build succeeded.
+
+The HTML pages are in build\adapters-docs312\html.

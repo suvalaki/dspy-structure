@@ -1,0 +1,111 @@
+Results of doctest builder run on 2026-11-29 22:49:15
+=====================================================
+
+Document: cookbook/ag_news
+--------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/boolq
+------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/configuration
+--------------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/gsm8k
+------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/squad
+------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/sst2
+-----------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: guides/construction
+-----------------------------
+6 items passed all tests:
+   1 test in child-injection
+   1 test in closed-setting
+   1 test in constant-setting
+   2 tests in heterogeneous-children
+   1 test in parent-values
+   1 test in root-setting
+7 tests in 6 items.
+7 passed.
+Test passed.
+
+Document: guides/dependencies
+-----------------------------
+1 item passed all tests:
+   2 tests in default
+2 tests in 1 item.
+2 passed.
+Test passed.
+
+Document: guides/persistence
+----------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: guides/search
+-----------------------
+2 items passed all tests:
+   1 test in default
+   1 test in native-workflow
+2 tests in 2 items.
+2 passed.
+Test passed.
+
+Document: guides/semantic
+-------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: quickstart
+--------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Doctest summary
+===============
+   20 tests
+    0 failures in tests
+    0 failures in setup code
+    0 failures in cleanup code

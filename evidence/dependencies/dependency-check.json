@@ -1,0 +1,884 @@
+{
+  "project_versions": {
+    "dspy-structure": "0.2.0rc3",
+    "dspy-structure-cookbook": "0.2.0rc3",
+    "dspy-structure-cookbook-ag_news": "0.2.0rc3",
+    "dspy-structure-cookbook-boolq": "0.2.0rc3",
+    "dspy-structure-cookbook-decision": "0.2.0rc3",
+    "dspy-structure-cookbook-gsm8k": "0.2.0rc3",
+    "dspy-structure-cookbook-squad": "0.2.0rc3",
+    "dspy-structure-cookbook-sst2": "0.2.0rc3"
+  },
+  "native_versions": {
+    "dspy": "3.5.0",
+    "optuna": "5.1.0",
+    "numpy": "2.5.5",
+    "gepa": "0.1.4"
+  },
+  "applicable_requirements": 169,
+  "constraints": [
+    {
+      "owner": "dspy-structure-cookbook-sst2",
+      "requirement": "dspy-structure==0.2.0rc3",
+      "installed": "0.2.0rc3"
+    },
+    {
+      "owner": "dspy-structure-cookbook-sst2",
+      "requirement": "dspy-structure-cookbook[local]==0.2.0rc3",
+      "installed": "0.2.0rc3"
+    },
+    {
+      "owner": "dspy-structure-cookbook",
+      "requirement": "dspy-structure==0.2.0rc3",
+      "installed": "0.2.0rc3"
+    },
+    {
+      "owner": "dspy-structure-cookbook",
+      "requirement": "pydantic==2.14.4",
+      "installed": "2.14.4"
+    },
+    {
+      "owner": "dspy-structure-cookbook",
+      "requirement": "pydantic-settings==2.16.3",
+      "installed": "2.16.3"
+    },
+    {
+      "owner": "dspy-structure-cookbook",
+      "requirement": "python-dotenv==1.2.4",
+      "installed": "1.2.4"
+    },
+    {
+      "owner": "dspy-structure-cookbook",
+      "requirement": "datasets==5.2.0; extra == \"local\"",
+      "installed": "5.2.0"
+    },
+    {
+      "owner": "dspy-structure-cookbook",
+      "requirement": "litellm==1.111.0; extra == \"local\"",
+      "installed": "1.111.0"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "fastuuid>=0.14.0,<1.0 ; python_full_version < '3.15'",
+      "installed": "0.14.0"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "filelock>=3.16.1,<5",
+      "installed": "4.3.1"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "httpx[http2]>=0.28.0,<1.0",
+      "installed": "0.29.0"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "openai>=2.20.0,<4.0.0",
+      "installed": "3.60.0"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "python-dotenv>=1.0.0,<2.0",
+      "installed": "1.2.4"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "pyyaml>=6.0.3,<7.0",
+      "installed": "6.0.4"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "packaging>=24.0",
+      "installed": "26.4"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "importlib-metadata>=8.0.0,<9.0",
+      "installed": "8.9.0"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "tiktoken>=0.8.0,<1.0 ; python_full_version < '3.14'",
+      "installed": "0.14.0"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "tokenizers>=0.21.0,<1.0",
+      "installed": "0.23.3"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "huggingface-hub>=0.34.0,<3.0",
+      "installed": "2.5.0"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "click>=8.0.0,<9.0",
+      "installed": "8.5.1"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "jinja2>=3.1.6,<4.0",
+      "installed": "3.1.6"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "aiohttp>=3.14.2,<4.0",
+      "installed": "3.14.5"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "anyio>=4.14.0,<5.0",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "pydantic>=2.11.0,<3.0.0 ; python_full_version < '3.14'",
+      "installed": "2.14.4"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "pydantic-settings>=2.14.1,<3.0",
+      "installed": "2.16.3"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "jsonschema>=4.0.0,<5.0",
+      "installed": "4.26.0"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "boto3>=1.43.117,<2.0",
+      "installed": "1.44.12"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "certifi>=2026.10.19",
+      "installed": "2026.11.20"
+    },
+    {
+      "owner": "litellm",
+      "requirement": "typing-extensions>=4.13.0,<5.0",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "boto3",
+      "requirement": "botocore (<1.45.0,>=1.44.12)",
+      "installed": "1.44.12"
+    },
+    {
+      "owner": "boto3",
+      "requirement": "jmespath (<2.0.0,>=0.7.1)",
+      "installed": "1.1.0"
+    },
+    {
+      "owner": "boto3",
+      "requirement": "s3transfer (<0.20.0,>=0.19.0)",
+      "installed": "0.19.3"
+    },
+    {
+      "owner": "s3transfer",
+      "requirement": "botocore (<2.0a.0,>=1.37.4)",
+      "installed": "1.44.12"
+    },
+    {
+      "owner": "botocore",
+      "requirement": "jmespath (<2.0.0,>=0.7.1)",
+      "installed": "1.1.0"
+    },
+    {
+      "owner": "botocore",
+      "requirement": "python-dateutil (<3.0.0,>=2.1)",
+      "installed": "2.9.0.post0"
+    },
+    {
+      "owner": "botocore",
+      "requirement": "urllib3 (!=2.2.0,<3,>=1.25.4)",
+      "installed": "2.8.0"
+    },
+    {
+      "owner": "python-dateutil",
+      "requirement": "six >=1.5",
+      "installed": "1.17.0"
+    },
+    {
+      "owner": "jsonschema",
+      "requirement": "attrs>=22.2.0",
+      "installed": "26.1.0"
+    },
+    {
+      "owner": "jsonschema",
+      "requirement": "jsonschema-specifications>=2023.03.6",
+      "installed": "2025.9.1"
+    },
+    {
+      "owner": "jsonschema",
+      "requirement": "referencing>=0.28.4",
+      "installed": "0.37.0"
+    },
+    {
+      "owner": "jsonschema",
+      "requirement": "rpds-py>=0.25.0",
+      "installed": "2026.9.1"
+    },
+    {
+      "owner": "referencing",
+      "requirement": "attrs>=22.2.0",
+      "installed": "26.1.0"
+    },
+    {
+      "owner": "referencing",
+      "requirement": "rpds-py>=0.7.0",
+      "installed": "2026.9.1"
+    },
+    {
+      "owner": "referencing",
+      "requirement": "typing-extensions>=4.4.0; python_version < '3.13'",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "jsonschema-specifications",
+      "requirement": "referencing>=0.31.0",
+      "installed": "0.37.0"
+    },
+    {
+      "owner": "pydantic-settings",
+      "requirement": "pydantic>=2.7.0",
+      "installed": "2.14.4"
+    },
+    {
+      "owner": "pydantic-settings",
+      "requirement": "python-dotenv>=1.2.2",
+      "installed": "1.2.4"
+    },
+    {
+      "owner": "pydantic-settings",
+      "requirement": "typing-extensions>=4.0.0",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "pydantic-settings",
+      "requirement": "typing-inspection>=0.4.0",
+      "installed": "0.4.5"
+    },
+    {
+      "owner": "typing-inspection",
+      "requirement": "typing-extensions>=4.15.0",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "pydantic",
+      "requirement": "annotated-types>=0.6.0",
+      "installed": "0.8.0"
+    },
+    {
+      "owner": "pydantic",
+      "requirement": "pydantic-core==2.50.5",
+      "installed": "2.50.5"
+    },
+    {
+      "owner": "pydantic",
+      "requirement": "typing-extensions>=4.16.0",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "pydantic",
+      "requirement": "typing-inspection>=0.4.4",
+      "installed": "0.4.5"
+    },
+    {
+      "owner": "pydantic-core",
+      "requirement": "typing-extensions>=4.16.0",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "anyio",
+      "requirement": "idna>=2.8",
+      "installed": "3.20"
+    },
+    {
+      "owner": "anyio",
+      "requirement": "typing_extensions>=4.16.0; python_version < \"3.15\"",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "aiohttp",
+      "requirement": "aiohappyeyeballs>=2.5.0",
+      "installed": "2.7.1"
+    },
+    {
+      "owner": "aiohttp",
+      "requirement": "aiosignal>=1.4.0",
+      "installed": "1.4.0"
+    },
+    {
+      "owner": "aiohttp",
+      "requirement": "attrs>=17.3.0",
+      "installed": "26.1.0"
+    },
+    {
+      "owner": "aiohttp",
+      "requirement": "frozenlist>=1.1.1",
+      "installed": "1.8.0"
+    },
+    {
+      "owner": "aiohttp",
+      "requirement": "multidict<8.0,>=4.5",
+      "installed": "7.2.1"
+    },
+    {
+      "owner": "aiohttp",
+      "requirement": "propcache>=0.2.0",
+      "installed": "0.5.4"
+    },
+    {
+      "owner": "aiohttp",
+      "requirement": "typing_extensions>=4.4; python_version < \"3.13\"",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "aiohttp",
+      "requirement": "yarl<2.0,>=1.25.1",
+      "installed": "1.25.1"
+    },
+    {
+      "owner": "yarl",
+      "requirement": "idna>=2.0",
+      "installed": "3.20"
+    },
+    {
+      "owner": "yarl",
+      "requirement": "multidict>=4.0",
+      "installed": "7.2.1"
+    },
+    {
+      "owner": "yarl",
+      "requirement": "propcache>=0.2.1",
+      "installed": "0.5.4"
+    },
+    {
+      "owner": "aiosignal",
+      "requirement": "frozenlist>=1.1.0",
+      "installed": "1.8.0"
+    },
+    {
+      "owner": "aiosignal",
+      "requirement": "typing-extensions>=4.2; python_version < \"3.13\"",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "jinja2",
+      "requirement": "MarkupSafe>=2.0",
+      "installed": "3.0.4"
+    },
+    {
+      "owner": "huggingface-hub",
+      "requirement": "click<9.0.0,>=8.4.2",
+      "installed": "8.5.1"
+    },
+    {
+      "owner": "huggingface-hub",
+      "requirement": "filelock>=3.10.0",
+      "installed": "4.3.1"
+    },
+    {
+      "owner": "huggingface-hub",
+      "requirement": "fsspec>=2023.5.0",
+      "installed": "2026.9.0"
+    },
+    {
+      "owner": "huggingface-hub",
+      "requirement": "hf-xet<2.0.0,>=1.6.0; platform_machine == \"x86_64\" or platform_machine == \"amd64\" or platform_machine == \"AMD64\" or platform_machine == \"arm64\" or platform_machine == \"ARM64\" or platform_machine == \"aarch64\"",
+      "installed": "1.8.0"
+    },
+    {
+      "owner": "huggingface-hub",
+      "requirement": "httpx2<3,>=2.0.0",
+      "installed": "2.16.2"
+    },
+    {
+      "owner": "huggingface-hub",
+      "requirement": "packaging>=20.9",
+      "installed": "26.4"
+    },
+    {
+      "owner": "huggingface-hub",
+      "requirement": "pyyaml>=5.1",
+      "installed": "6.0.4"
+    },
+    {
+      "owner": "huggingface-hub",
+      "requirement": "tqdm>=4.42.1",
+      "installed": "4.70.1"
+    },
+    {
+      "owner": "huggingface-hub",
+      "requirement": "typing-extensions>=4.1.0",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "tqdm",
+      "requirement": "colorama; platform_system == \"Windows\"",
+      "installed": "0.4.6"
+    },
+    {
+      "owner": "httpx2",
+      "requirement": "anyio>=4.10; sys_platform != 'emscripten'",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "httpx2",
+      "requirement": "httpcore2==2.16.2; sys_platform != 'emscripten'",
+      "installed": "2.16.2"
+    },
+    {
+      "owner": "httpx2",
+      "requirement": "idna>=3.18",
+      "installed": "3.20"
+    },
+    {
+      "owner": "httpx2",
+      "requirement": "truststore>=0.10; sys_platform != 'emscripten'",
+      "installed": "0.10.5"
+    },
+    {
+      "owner": "httpx2",
+      "requirement": "typing-extensions>=4.5.0; python_version < '3.13'",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "httpcore2",
+      "requirement": "h11>=0.16",
+      "installed": "0.16.0"
+    },
+    {
+      "owner": "httpcore2",
+      "requirement": "truststore>=0.10",
+      "installed": "0.10.5"
+    },
+    {
+      "owner": "tokenizers",
+      "requirement": "huggingface-hub>=0.16.4,<3.0",
+      "installed": "2.5.0"
+    },
+    {
+      "owner": "tiktoken",
+      "requirement": "regex",
+      "installed": "2026.11.25"
+    },
+    {
+      "owner": "tiktoken",
+      "requirement": "requests",
+      "installed": "2.34.2"
+    },
+    {
+      "owner": "requests",
+      "requirement": "charset_normalizer<4,>=2",
+      "installed": "3.5.3"
+    },
+    {
+      "owner": "requests",
+      "requirement": "idna<4,>=2.5",
+      "installed": "3.20"
+    },
+    {
+      "owner": "requests",
+      "requirement": "urllib3<3,>=1.26",
+      "installed": "2.8.0"
+    },
+    {
+      "owner": "requests",
+      "requirement": "certifi>=2023.5.7",
+      "installed": "2026.11.20"
+    },
+    {
+      "owner": "importlib-metadata",
+      "requirement": "zipp>=3.20",
+      "installed": "4.1.2"
+    },
+    {
+      "owner": "openai",
+      "requirement": "anyio<5,>=4.10.0",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "openai",
+      "requirement": "httpx2<3,>=2.12.0",
+      "installed": "2.16.2"
+    },
+    {
+      "owner": "openai",
+      "requirement": "jiter<1,>=0.16.0",
+      "installed": "0.19.0"
+    },
+    {
+      "owner": "openai",
+      "requirement": "pydantic!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.*,<3,>=1.10.13",
+      "installed": "2.14.4"
+    },
+    {
+      "owner": "openai",
+      "requirement": "sniffio",
+      "installed": "1.3.1"
+    },
+    {
+      "owner": "openai",
+      "requirement": "typing-extensions<5,>=4.14",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "httpx",
+      "requirement": "anyio",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "httpx",
+      "requirement": "certifi",
+      "installed": "2026.11.20"
+    },
+    {
+      "owner": "httpx",
+      "requirement": "httpcore==1.*",
+      "installed": "1.0.9"
+    },
+    {
+      "owner": "httpx",
+      "requirement": "idna",
+      "installed": "3.20"
+    },
+    {
+      "owner": "httpx",
+      "requirement": "h2<5,>=3; extra == 'http2'",
+      "installed": "4.4.1"
+    },
+    {
+      "owner": "h2",
+      "requirement": "hyperframe<7,>=6.1",
+      "installed": "6.1.0"
+    },
+    {
+      "owner": "h2",
+      "requirement": "hpack<5,>=4.2",
+      "installed": "4.2.0"
+    },
+    {
+      "owner": "httpcore",
+      "requirement": "certifi",
+      "installed": "2026.11.20"
+    },
+    {
+      "owner": "httpcore",
+      "requirement": "h11>=0.16",
+      "installed": "0.16.0"
+    },
+    {
+      "owner": "datasets",
+      "requirement": "filelock",
+      "installed": "4.3.1"
+    },
+    {
+      "owner": "datasets",
+      "requirement": "numpy>=1.17",
+      "installed": "2.5.5"
+    },
+    {
+      "owner": "datasets",
+      "requirement": "pyarrow>=24.0.0",
+      "installed": "26.0.1"
+    },
+    {
+      "owner": "datasets",
+      "requirement": "dill<0.4.2,>=0.3.0",
+      "installed": "0.4.1"
+    },
+    {
+      "owner": "datasets",
+      "requirement": "pandas",
+      "installed": "3.1.1"
+    },
+    {
+      "owner": "datasets",
+      "requirement": "tqdm>=4.66.3",
+      "installed": "4.70.1"
+    },
+    {
+      "owner": "datasets",
+      "requirement": "xxhash",
+      "installed": "4.1.0"
+    },
+    {
+      "owner": "datasets",
+      "requirement": "multiprocess<0.70.20",
+      "installed": "0.70.19"
+    },
+    {
+      "owner": "datasets",
+      "requirement": "fsspec<=2026.9.0,>=2023.1.0",
+      "installed": "2026.9.0"
+    },
+    {
+      "owner": "datasets",
+      "requirement": "huggingface-hub<3.0,>=1.31.0",
+      "installed": "2.5.0"
+    },
+    {
+      "owner": "datasets",
+      "requirement": "packaging",
+      "installed": "26.4"
+    },
+    {
+      "owner": "datasets",
+      "requirement": "pyyaml>=5.1",
+      "installed": "6.0.4"
+    },
+    {
+      "owner": "multiprocess",
+      "requirement": "dill>=0.4.1",
+      "installed": "0.4.1"
+    },
+    {
+      "owner": "pandas",
+      "requirement": "numpy>=2.0.2; python_version < \"3.14\"",
+      "installed": "2.5.5"
+    },
+    {
+      "owner": "pandas",
+      "requirement": "python-dateutil>=2.9.0",
+      "installed": "2.9.0.post0"
+    },
+    {
+      "owner": "pandas",
+      "requirement": "tzdata; sys_platform == \"win32\"",
+      "installed": "2026.6"
+    },
+    {
+      "owner": "dspy-structure",
+      "requirement": "dspy==3.5.0",
+      "installed": "3.5.0"
+    },
+    {
+      "owner": "dspy-structure",
+      "requirement": "optuna==5.1.0",
+      "installed": "5.1.0"
+    },
+    {
+      "owner": "dspy-structure",
+      "requirement": "numpy==2.5.5",
+      "installed": "2.5.5"
+    },
+    {
+      "owner": "optuna",
+      "requirement": "alembic>=1.5.0",
+      "installed": "1.20.1"
+    },
+    {
+      "owner": "optuna",
+      "requirement": "colorlog",
+      "installed": "6.12.0"
+    },
+    {
+      "owner": "optuna",
+      "requirement": "numpy",
+      "installed": "2.5.5"
+    },
+    {
+      "owner": "optuna",
+      "requirement": "packaging>=20.0",
+      "installed": "26.4"
+    },
+    {
+      "owner": "optuna",
+      "requirement": "sqlalchemy>=1.4.2",
+      "installed": "2.1.9"
+    },
+    {
+      "owner": "optuna",
+      "requirement": "tqdm",
+      "installed": "4.70.1"
+    },
+    {
+      "owner": "optuna",
+      "requirement": "PyYAML",
+      "installed": "6.0.4"
+    },
+    {
+      "owner": "sqlalchemy",
+      "requirement": "typing-extensions>=4.6.0",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "colorlog",
+      "requirement": "colorama; sys_platform == \"win32\"",
+      "installed": "0.4.6"
+    },
+    {
+      "owner": "alembic",
+      "requirement": "SQLAlchemy>=2.0",
+      "installed": "2.1.9"
+    },
+    {
+      "owner": "alembic",
+      "requirement": "Mako",
+      "installed": "1.4.3"
+    },
+    {
+      "owner": "alembic",
+      "requirement": "typing-extensions>=4.12",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "mako",
+      "requirement": "MarkupSafe>=2.0",
+      "installed": "3.0.4"
+    },
+    {
+      "owner": "dspy",
+      "requirement": "regex>=2023.10.3",
+      "installed": "2026.11.25"
+    },
+    {
+      "owner": "dspy",
+      "requirement": "orjson>=3.9.0",
+      "installed": "3.13.0"
+    },
+    {
+      "owner": "dspy",
+      "requirement": "tqdm>=4.66.1",
+      "installed": "4.70.1"
+    },
+    {
+      "owner": "dspy",
+      "requirement": "requests>=2.31.0",
+      "installed": "2.34.2"
+    },
+    {
+      "owner": "dspy",
+      "requirement": "certifi>=2026.10.19",
+      "installed": "2026.11.20"
+    },
+    {
+      "owner": "dspy",
+      "requirement": "pydantic>=2.11.0",
+      "installed": "2.14.4"
+    },
+    {
+      "owner": "dspy",
+      "requirement": "pyyaml>=6.0.1",
+      "installed": "6.0.4"
+    },
+    {
+      "owner": "dspy",
+      "requirement": "jsonschema>=4.0.0",
+      "installed": "4.26.0"
+    },
+    {
+      "owner": "dspy",
+      "requirement": "diskcache>=5.6.0",
+      "installed": "5.6.3"
+    },
+    {
+      "owner": "dspy",
+      "requirement": "json-repair>=0.54.2",
+      "installed": "0.64.9"
+    },
+    {
+      "owner": "dspy",
+      "requirement": "anyio",
+      "installed": "4.16.0"
+    },
+    {
+      "owner": "dspy",
+      "requirement": "cachetools>=5.5.0",
+      "installed": "8.0.3"
+    },
+    {
+      "owner": "dspy",
+      "requirement": "cloudpickle>=3.1.2",
+      "installed": "3.1.3"
+    },
+    {
+      "owner": "dspy",
+      "requirement": "gepa<0.2.0,>=0.1.4; python_version < \"3.15\"",
+      "installed": "0.1.4"
+    },
+    {
+      "owner": "dspy-structure-cookbook-squad",
+      "requirement": "dspy-structure==0.2.0rc3",
+      "installed": "0.2.0rc3"
+    },
+    {
+      "owner": "dspy-structure-cookbook-squad",
+      "requirement": "dspy-structure-cookbook[local]==0.2.0rc3",
+      "installed": "0.2.0rc3"
+    },
+    {
+      "owner": "dspy-structure-cookbook-gsm8k",
+      "requirement": "dspy-structure==0.2.0rc3",
+      "installed": "0.2.0rc3"
+    },
+    {
+      "owner": "dspy-structure-cookbook-gsm8k",
+      "requirement": "dspy-structure-cookbook[local]==0.2.0rc3",
+      "installed": "0.2.0rc3"
+    },
+    {
+      "owner": "dspy-structure-cookbook-decision",
+      "requirement": "dspy-structure==0.2.0rc3",
+      "installed": "0.2.0rc3"
+    },
+    {
+      "owner": "dspy-structure-cookbook-decision",
+      "requirement": "dspy-structure-cookbook[local]==0.2.0rc3",
+      "installed": "0.2.0rc3"
+    },
+    {
+      "owner": "dspy-structure-cookbook-decision",
+      "requirement": "dspy-structure-cookbook-boolq==0.2.0rc3",
+      "installed": "0.2.0rc3"
+    },
+    {
+      "owner": "dspy-structure-cookbook-decision",
+      "requirement": "python-dotenv==1.2.4",
+      "installed": "1.2.4"
+    },
+    {
+      "owner": "dspy-structure-cookbook-boolq",
+      "requirement": "dspy-structure==0.2.0rc3",
+      "installed": "0.2.0rc3"
+    },
+    {
+      "owner": "dspy-structure-cookbook-boolq",
+      "requirement": "dspy-structure-cookbook[local]==0.2.0rc3",
+      "installed": "0.2.0rc3"
+    },
+    {
+      "owner": "dspy-structure-cookbook-ag-news",
+      "requirement": "dspy-structure==0.2.0rc3",
+      "installed": "0.2.0rc3"
+    },
+    {
+      "owner": "dspy-structure-cookbook-ag-news",
+      "requirement": "dspy-structure-cookbook[local]==0.2.0rc3",
+      "installed": "0.2.0rc3"
+    }
+  ],
+  "activated_dependency_extras": {
+    "dspy-structure-cookbook": [
+      "local"
+    ],
+    "httpx": [
+      "http2"
+    ]
+  },
+  "installed_core_origin": "C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\build\\dependencies-install\\Lib\\site-packages\\dspy_structure\\__init__.py",
+  "named_lazy_sharing_fresh_replay_no_extra_choices": "pass",
+  "provider_calls": [
+    "primary_db",
+    "reporting_db",
+    "primary_db",
+    "reporting_db"
+  ],
+  "network_and_dotenv": "blocked",
+  "third_party_dependencies": "existing pinned pool reused read-only"
+}

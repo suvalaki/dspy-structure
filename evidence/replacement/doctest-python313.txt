@@ -1,0 +1,97 @@
+Results of doctest builder run on 2026-11-29 19:20:04
+=====================================================
+
+Document: cookbook/ag_news
+--------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/boolq
+------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/configuration
+--------------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/gsm8k
+------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/squad
+------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/sst2
+-----------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: guides/construction
+-----------------------------
+1 item passed all tests:
+   2 tests in default
+2 tests in 1 item.
+2 passed.
+Test passed.
+
+Document: guides/persistence
+----------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: guides/search
+-----------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: guides/semantic
+-------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: quickstart
+--------------------
+1 item passed all tests:
+   3 tests in default
+3 tests in 1 item.
+3 passed.
+Test passed.
+
+Doctest summary
+===============
+   14 tests
+    0 failures in tests
+    0 failures in setup code
+    0 failures in cleanup code

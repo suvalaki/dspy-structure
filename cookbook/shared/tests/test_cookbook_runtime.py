@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from types import SimpleNamespace
 
 import dspy
@@ -13,9 +14,7 @@ import pytest
 from cookbook_shared_test_support import Decomposed, Reviewed, RootContract, examples, recipe_with_metric
 from dspy.utils.dummies import DummyLM
 
-from dspy_structure import TypedModule
-from dspy_structure.budget import MetricBudget
-from dspy_structure.scoring import EvaluationContext
+from dspy_structure import Registry, TypedModule
 from dspy_structure_cookbook import ollama, run
 
 
@@ -167,43 +166,31 @@ def test_native_program_failure_has_no_metric_invocation_and_records_failure_row
     assert "failure_score=0" in measured["rows"][0]["error"]
 
 
-def test_cookbook_scoring_reserves_counts_actual_metric_calls_and_penalizes_native_logical_calls():
+def test_native_evaluation_counts_metric_attempts_and_logical_calls():
     rows = examples("selection")
     counter = run.CallCounter()
     lm = DummyLM([{"answer": "yes"}] * len(rows))
     lm.callbacks = [counter]
-    attempts = []
-
-    def metric(example, prediction):
-        attempts.append(example.example_id)
-        return float(example.answer == prediction.answer)
-
-    recipe = SimpleNamespace(name="boolq", metric=metric)
-    scoring = run.CookbookScoring(recipe, lm, counter, call_penalty=2)
-    context = EvaluationContext(rows, rows)
-    assert scoring.estimate_metric_calls(context) == len(rows)
-    budget = MetricBudget(len(rows))
-    with budget.reserve(scoring.estimate_metric_calls(context)) as reservation, dspy.context(lm=lm):
-        result = scoring.score(dspy.Predict(RootContract), EvaluationContext(rows, rows, budget=reservation))
-    assert result.objective == 98.0
-    assert result.observations["metric_calls"] == budget.used == len(attempts) == len(rows)
-    assert result.observations["logical_lm_calls"] == len(rows)
-    assert budget.remaining == 0
+    recipe = SimpleNamespace(
+        name="boolq", metric=lambda example, prediction: float(example.answer == prediction.answer)
+    )
+    with dspy.context(lm=lm):
+        result = run.evaluate(dspy.Predict(RootContract), rows, recipe, lm, counter)
+    assert result["quality_percent"] == 100.0
+    assert result["metric_calls"] == result["logical_lm_calls"] == len(rows)
+    assert result["quality_percent"] - 2 * result["mean_logical_lm_calls"] == 98.0
 
 
-def test_metric_exceptions_still_spend_native_evaluation_budget():
-    rows = examples("selection", 1)
-    budget = MetricBudget(1)
-
+def test_metric_exceptions_are_counted_in_native_evaluation():
     def broken_metric(example, prediction):
         raise ValueError("Fixture metric failure")
 
     recipe = SimpleNamespace(name="boolq", metric=broken_metric)
-    scorer = run.CookbookScoring(recipe, SimpleNamespace(history=[]), run.CallCounter(), call_penalty=0)
-    with budget.reserve(1) as reservation:
-        result = scorer.score(Decomposed(), EvaluationContext(rows, rows, budget=reservation))
-    assert budget.used == result.observations["metric_calls"] == 1
-    assert result.objective == 0.0
+    result = run.evaluate(
+        Decomposed(), examples("selection", 1), recipe, SimpleNamespace(history=[]), run.CallCounter()
+    )
+    assert result["metric_calls"] == 1
+    assert result["quality_percent"] == 0.0
 
 
 @pytest.mark.parametrize("sampler_name", ["random", "tpe"])
@@ -286,10 +273,13 @@ def test_recipe_checkpoints_native_failed_trial_before_propagating_constructor_f
             raise RuntimeError("Fixture construction failure")
 
     recipe = recipe_with_metric(lambda example, prediction: 1.0)
-    recipe.registry.clear()
+    recipe = replace(recipe, registry=Registry())
     recipe.registry.register(RootContract, Broken, id="direct")
+    recipe.registry.adapter("direct")(lambda build: Broken())
     recipe.registry.register(RootContract, Decomposed, id="decomposed")
+    recipe.registry.adapter("decomposed")(lambda build: Decomposed())
     recipe.registry.register(RootContract, Reviewed, id="reviewed")
+    recipe.registry.adapter("reviewed")(lambda build: Reviewed())
     monkeypatch.setattr(run, "build_recipe", lambda name: recipe)
     monkeypatch.setattr(
         run, "load_splits", lambda name, **kwargs: (examples("selection", 1), examples("heldout", 1), {})
@@ -382,6 +372,6 @@ def test_shared_runner_retains_semantic_sampler_diagnostics_and_stops_selecting_
         assert report["conditions"]["tpe_startup_trials"] is None
         assert report["trials"][3]["semantic_decisions"]["root"]["selected"] == "decomposed"
         assert report["best_params"] == {"root": "decomposed"}
-        assert sampler._session is None
+        assert sampler.decisions == {}
     finally:
         selector_lm.close()

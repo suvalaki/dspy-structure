@@ -16,11 +16,11 @@ class TypedModule(dspy.Module, Generic[S]):
     behavior, synthesize a signature, invoke a model, or change execution. Native
     callbacks, copying, compilation flags and serialization are inherited intact.
 
-    Decorate concrete implementation classes with ``dspy_structure.register``
-    to add them to the package's default registry (or an explicit target).
-    Inheritance alone does not register a class.
+    Enroll implementation classes/dependencies with Registry.register and their
+    explicit constructor adapters with Registry.adapter. Inheritance alone
+    does not enroll a class or construct its child strategies.
 
-    Generic intermediate classes are supported. Before discovery, their runtime
+    Generic intermediate classes are supported. Before registration, their runtime
     class must bind the signature to one concrete nominal DSPy signature class.
     Instantiate a concrete subclass: ``TypedModule[YourSignature]()`` itself has
     the unresolved runtime class TypedModule, and instance ``__orig_class__`` is

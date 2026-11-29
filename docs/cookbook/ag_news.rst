@@ -60,93 +60,28 @@ decisive detail or anchor the later predictor on an incorrect category. A
 verifier can repair a draft or reinforce the same mistake. Successful executions
 normally cost one, two or three logical model calls for the respective roots.
 
-Materialize and change a reference offline
-------------------------------------------
+Materialize a reference offline
+--------------------------------
 
-These complete parameter maps resolve the three trees without inference or data
-downloads. A child parameter exists only under its active root branch.
+Registrations declare child slots, and explicit adapters inject their already
+selected strategies into parent constructors before inference. Build every reference without dataset/model calls:
 
 .. testcode::
 
    from dspy_structure_cookbook_ag_news import build
-   from dspy_structure import resolve_program
 
    recipe = build()
-   direct_params = {"root": "direct"}
-   decomposed_params = {
-       "root": "decomposed",
-       "root::decomposed.a:topic": "event-focus",
-   }
-   reviewed_params = {
-       "root": "reviewed",
-       "root::reviewed.a:topic": "entity-focus",
-   }
-   direct = resolve_program(recipe.student, registry=recipe.registry, params=direct_params)
-   decomposed = resolve_program(recipe.student, registry=recipe.registry, params=decomposed_params)
-   reviewed = resolve_program(recipe.student, registry=recipe.registry, params=reviewed_params)
+   programs = {name: recipe.registry.build(recipe.root_signature, optuna.trial.FixedTrial(params))
+               for name, params in recipe.references.items()}
+   assert set(programs) == {"direct", "decomposed", "reviewed"}
+   assert len(programs["direct"].predictors()) == 1
 
-   alternate_params = {
-       **decomposed_params,
-       "root::decomposed.a:topic": "entity-focus",
-   }
-   alternate = resolve_program(recipe.student, registry=recipe.registry, params=alternate_params)
-   assert [len(program.predictors()) for program in (direct, decomposed, reviewed)] == [1, 2, 3]
-   print(type(alternate.topic).__name__)
+Run ``python -m dspy_structure_cookbook_ag_news --help`` for typed settings.
+Imports/help/default inspection are offline. ``--run`` explicitly enables pinned
+dataset loading and real model calls; configure task endpoints and output paths
+as described in :doc:`configuration`. Selection uses native Optuna and complete
+program DSPy evaluation. Held-out rows are assessed only after selection.
 
-.. testoutput::
-
-   EntityFocus
-
-Run bounded local selection
----------------------------
-
-After downloading the local model and starting Ollama, run from the repository
-root in PowerShell:
-
-.. code-block:: powershell
-
-   uv run --locked --project cookbook/ag_news python -m dspy_structure_cookbook_ag_news `
-     --run --task.base-url http://localhost:11434/v1 --task.model qwen2.5:3b `
-     --selection-size 8 --test-size 16 `
-     --trials 8 --seed 7 --sampler tpe --task.max-tokens 256 `
-     --output evidence/cookbook-reproduction
-
-This is a live model command, not a documentation test. The runner enqueues all
-three references, then continues conditional structural search using only the
-eight selection examples. Eight trials allow up to 64 selection metric calls;
-a metric call evaluates a whole program, which may itself call the model three
-times. After selection ends, it evaluates the references and fixed winner on
-16 held-out examples. Held-out scores do not trigger further search.
-
-For a sampler comparison, repeat with ``--sampler random`` and keep the remaining
-arguments unchanged. It writes ``random-seed7.json`` next to the TPE report.
-Both searches include the same enqueued references; random sampling is therefore
-a comparison of later proposals within this experiment, not an unseeded baseline.
-See :doc:`methodology` for the full procedure.
-
-Read the evidence
------------------
-
-The command writes fresh results under ``evidence/cookbook-reproduction``.
-The inspection example below reads the retained measured report instead.
-
-The retained report is ``evidence/cookbook/ag_news/tpe-seed7.json``:
-
-.. code-block:: python
-
-   import json
-   from pathlib import Path
-
-   report = json.loads(Path("evidence/cookbook/ag_news/tpe-seed7.json").read_text())
-   print(report["status"], report.get("best_params"))
-   print(report["heldout_references"]["direct"]["quality_percent"])
-   print(report["heldout_selected"]["quality_percent"])
-
-For a completed report, compare the per-row predictions in ``heldout_references``
-and ``heldout_selected``. Look for world/business or business/technology
-confusions, and check whether verification changes correct drafts into errors.
-``trials[*].observations`` records selection quality and logical-call cost;
-``dataset`` records sample provenance. An eight-row selection set can overfit a
-few ambiguous articles, so do not read a small held-out delta as a general
-accuracy improvement. Published measurements and their scope are in
-:doc:`results`.
+Historical measurements in :doc:`results` use their recorded 0.1 source and
+provider environment. This 0.2 construction migration does not recalculate their
+scores or claim a fresh reproduction. Use a new output directory for current runs.

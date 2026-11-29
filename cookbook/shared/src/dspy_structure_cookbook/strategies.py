@@ -44,7 +44,7 @@ class NativeStrategy:
 class SamplerStrategy:
     """Supply an application-configured native sampler, including DecisionSampler.
 
-    The sampler is borrowed for one run. Its middleware and LM remain owned by
+    The sampler is borrowed for one run. Its context callback and LM remain owned by
     the application. Construct a fresh strategy/sampler for independent runs.
     """
 

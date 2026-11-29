@@ -33,7 +33,7 @@ jobs:
             uv run --locked --directory cookbook/$recipe --group test python -m pytest --collect-only -qq
           done
       - name: Run core, integration and cookbook suites with branch coverage
-        run: uv run --locked --extra dev python -m coverage run -m pytest -W error::dspy_structure.errors.LegacyAPIWarning -q --junitxml=evidence/pytest.xml
+        run: uv run --locked --extra dev python -m coverage run -m pytest -q --junitxml=evidence/pytest.xml
       - run: uv run --locked --extra dev python -m coverage json -o evidence/coverage.json
       - run: uv run --locked --extra dev python -m coverage report -m
       - run: uv run --locked --extra dev python scripts/check_coverage.py evidence/coverage.json

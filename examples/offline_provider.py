@@ -27,7 +27,7 @@ def offline_decision_lm():
         labels = tuple(payload["questions"]["selection"]["criteria"])
         probabilities = dict.fromkeys(labels, 1.0 / len(labels))
         context = json.loads(payload["state"]["inputs"]["context"])
-        history = context["extensions"].get("optuna_history", {}).get("trials", [])
+        history = context.get("history", [])
         records.append({"candidate_ids": list(labels), "history_records": len(history)})
         body = {
             "model": "jev-latest",

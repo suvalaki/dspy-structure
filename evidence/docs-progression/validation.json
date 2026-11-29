@@ -1,0 +1,28 @@
+{
+  "scope": "documentation-only; no runtime/metadata/example-source changes",
+  "version": "0.2.0rc3",
+  "base_commit": "126e1dc4e7069167070e3b064ff957b8b17c5847",
+  "protected_file_hashes_unchanged": 121,
+  "checks_each_interpreter": {
+    "strict_fresh_html_sources": 26,
+    "doctest_blocks": 20,
+    "doctest_failures": 0,
+    "canonical_lessons": 5,
+    "public_exports": 4,
+    "documented_parameters": 23,
+    "readme_leaf_example": "pass with network/dotenv blocked",
+    "local_html_pages": 32,
+    "local_links_and_anchors": 1402,
+    "broken_local_links": 0,
+    "source_downloads_verified": 5
+  },
+  "ruff": "pass",
+  "format": "pass132files",
+  "ty": "pass configured scope",
+  "pre_commit": "eight hooks pass using temporary index; real index hash unchanged",
+  "independent_review": "no actionable findings; technical/readability/baseline and selected navigation/download links reviewed",
+  "full_library_campaign": "not repeated; prior640cases/coverage unchanged source evidence retained under evidence/dependencies",
+  "external_network_linkcheck": "not run; offline validation only",
+  "committed": false,
+  "pushed": false
+}

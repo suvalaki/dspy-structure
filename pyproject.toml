@@ -4,31 +4,31 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dspy-structure"
-version = "0.1.0rc2"
+version = "0.2.0rc3"
 description = "Structural implementation selection for native DSPy programs using Optuna"
 requires-python = ">=3.12,<3.14"
 dependencies = ["dspy==3.5.0", "optuna==5.1.0", "numpy==2.5.5"]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "coverage==7.17.5", "ruff==0.15.0", "pre-commit==4.7.0", "ty==0.0.89", "virtualenv==21.15.13", "dspy-structure-cookbook-sst2==0.1.0rc2", "dspy-structure-cookbook-ag_news==0.1.0rc2", "dspy-structure-cookbook-boolq==0.1.0rc2", "dspy-structure-cookbook-gsm8k==0.1.0rc2", "dspy-structure-cookbook-squad==0.1.0rc2", "dspy-structure-cookbook-decision==0.1.0rc2"]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "coverage==7.17.5", "ruff==0.15.0", "pre-commit==4.7.0", "ty==0.0.89", "virtualenv==21.15.13", "dspy-structure-cookbook-sst2==0.2.0rc3", "dspy-structure-cookbook-ag_news==0.2.0rc3", "dspy-structure-cookbook-boolq==0.2.0rc3", "dspy-structure-cookbook-gsm8k==0.2.0rc3", "dspy-structure-cookbook-squad==0.2.0rc3", "dspy-structure-cookbook-decision==0.2.0rc3"]
 docs = [
     "furo==2025.12.19",
     "myst-parser==5.2.0",
     "sphinx==9.1.1",
-    "dspy-structure-cookbook-decision==0.1.0rc2",
-    "dspy-structure-cookbook-sst2==0.1.0rc2",
-    "dspy-structure-cookbook-ag_news==0.1.0rc2",
-    "dspy-structure-cookbook-boolq==0.1.0rc2",
-    "dspy-structure-cookbook-gsm8k==0.1.0rc2",
-    "dspy-structure-cookbook-squad==0.1.0rc2",
+    "dspy-structure-cookbook-decision==0.2.0rc3",
+    "dspy-structure-cookbook-sst2==0.2.0rc3",
+    "dspy-structure-cookbook-ag_news==0.2.0rc3",
+    "dspy-structure-cookbook-boolq==0.2.0rc3",
+    "dspy-structure-cookbook-gsm8k==0.2.0rc3",
+    "dspy-structure-cookbook-squad==0.2.0rc3",
 ]
 cookbook = [
-    "dspy-structure-cookbook-decision==0.1.0rc2",
-    "dspy-structure-cookbook-sst2==0.1.0rc2",
-    "dspy-structure-cookbook-ag_news==0.1.0rc2",
-    "dspy-structure-cookbook-boolq==0.1.0rc2",
-    "dspy-structure-cookbook-gsm8k==0.1.0rc2",
-    "dspy-structure-cookbook-squad==0.1.0rc2",
+    "dspy-structure-cookbook-decision==0.2.0rc3",
+    "dspy-structure-cookbook-sst2==0.2.0rc3",
+    "dspy-structure-cookbook-ag_news==0.2.0rc3",
+    "dspy-structure-cookbook-boolq==0.2.0rc3",
+    "dspy-structure-cookbook-gsm8k==0.2.0rc3",
+    "dspy-structure-cookbook-squad==0.2.0rc3",
 ]
 
 [tool.setuptools.packages.find]
@@ -47,7 +47,7 @@ show_missing = true
 exclude_lines = []
 
 [tool.ty.src]
-include = ["src/dspy_structure/budget.py", "src/dspy_structure/scoring.py", "src/dspy_structure/registry.py", "src/dspy_structure/discovery.py", "src/dspy_structure/static_inference.py", "src/dspy_structure/typed_module.py", "src/dspy_structure/module_state.py", "src/dspy_structure/annotations.py", "src/dspy_structure/policy.py", "src/dspy_structure/configuration.py", "src/dspy_structure/decisions.py", "src/dspy_structure/errors.py", "src/dspy_structure/legacy_contracts.py", "cookbook/shared/src/**/*.py", "cookbook/decision/src/**/*.py"]
+include = ["src/dspy_structure/**/*.py", "cookbook/shared/src/**/*.py", "cookbook/decision/src/**/*.py"]
 
 [tool.ty.rules]
 missing-type-argument = "error"

@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dspy-structure-cookbook"
-version = "0.1.0rc2"
+version = "0.2.0rc3"
 description = "Shared data and native execution for DSPy Structure cookbook projects"
 requires-python = ">=3.12,<3.14"
-dependencies = ["dspy-structure==0.1.0rc2", "pydantic==2.14.4", "pydantic-settings==2.16.3", "python-dotenv==1.2.4"]
+dependencies = ["dspy-structure==0.2.0rc3", "pydantic==2.14.4", "pydantic-settings==2.16.3", "python-dotenv==1.2.4"]
 
 [project.optional-dependencies]
 local = ["datasets==5.2.0", "litellm==1.111.0"]

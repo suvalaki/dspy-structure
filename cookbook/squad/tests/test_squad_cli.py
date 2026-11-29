@@ -20,7 +20,7 @@ import sys
 import urllib.request
 
 import dspy
-from dspy_structure import get_default_registry, resolve_program
+import optuna
 
 name = sys.argv[1]
 package = "dspy_structure_cookbook_" + name
@@ -33,7 +33,6 @@ def forbidden(*args, **kwargs):
     raise AssertionError("Offline import/build requested network")
 urllib.request.urlopen = forbidden
 environment = dict(os.environ)
-registry = get_default_registry().snapshot()
 module = importlib.import_module(package + ".recipe")
 settings = importlib.import_module(package + ".settings")
 previous = None
@@ -45,16 +44,14 @@ for _ in range(3):
     assert current.dataset.convert_row.__module__ == package + ".data"
     if previous is not None:
         assert current.registry is not previous.registry
-        assert current.student is not previous.student
+        assert current.root_signature is previous.root_signature
         assert current.references == previous.references
-        previous.registry.clear()
-        assert current.registry.snapshot().components
+        assert current.registry.components
     for params in current.references.values():
-        program = resolve_program(current.student, registry=current.registry, params=params)
+        program = current.registry.build(current.root_signature, optuna.trial.FixedTrial(params))
         assert all(predictor.lm is None for _, predictor in program.named_predictors())
     previous = current
 assert dict(os.environ) == environment
-assert get_default_registry().snapshot() == registry
 assert "datasets" not in sys.modules
 print(json.dumps({"recipe": name, "isolated_builds": 3, "references": len(previous.references)}))
 """
@@ -74,7 +71,6 @@ print(json.dumps({"recipe": name, "isolated_builds": 3, "references": len(previo
 def test_recipe_native_main_and_settings_command_list_offline_even_with_run_flags(
     name, live_flags, tmp_path, monkeypatch, capsys
 ):
-    from dspy_structure import get_default_registry
     from dspy_structure_cookbook import run, settings
     from dspy_structure_cookbook.common import Recipe
 
@@ -89,11 +85,9 @@ def test_recipe_native_main_and_settings_command_list_offline_even_with_run_flag
     monkeypatch.setattr(sys, "argv", ["recipe", "--list", "--env-file", str(tmp_path / "missing.env"), *live_flags])
     module = importlib.import_module(f"dspy_structure_cookbook_{name}.__main__")
     before_environment = dict(os.environ)
-    before_registry = get_default_registry().snapshot()
     module.main()
     assert capsys.readouterr().out.strip() == name
     assert dict(os.environ) == before_environment
-    assert get_default_registry().snapshot() == before_registry
     assert not list(tmp_path.iterdir())
 
 

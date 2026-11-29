@@ -1,5 +1,270 @@
 # Implementation evidence and acceptance report
 
+## Subsequent delivery authorization
+
+After completing the rc3 implementation and learning-route checks, the user
+explicitly authorized committing and pushing the complete combined checkpoint.
+Earlier sections and evidence preserve their measured pre-commit state; they are
+not claims about subsequent Git delivery. The release remains 0.2.0rc3. No tag or
+package/release publication is requested. Staged review, sensitive-data scan,
+commit hooks, remote-ref verification and triggered CI are reported in the
+delivery chat and GitHub check records, without rewriting historical results.
+
+## 2026-11-29: constructor/dependency learning progression — documentation only
+
+Reorganized the existing learning route without runtime/API/example-source,
+metadata/lock or version changes. The current version remains 0.2.0rc3. Readers
+start with a no-settings leaf, then explicit constants/closures/root arguments,
+selected child injection, parent-derived values and heterogeneous adapter
+specialisation. Named lazy resources, multiple same-type instances and explicit
+application ownership follow. The native objective/winner/replay workflow comes
+after construction; semantic sampling is optional and cookbook apps are separate.
+README/landing/EXAMPLES follow that order. Detailed rules moved to reference
+anchors and short source excerpts replaced full registry dumps.
+
+Both Python3.12.14 and Python3.13.18 pass fresh strict HTML over 26 sources,
+20 executable doctest blocks, all five fresh-process lessons, the four-export/
+23-parameter API check and the guarded README example. Each rendered site passes
+1,402 local target/anchor checks across 32 HTML pages; all five downloadable
+lessons match source. No external network link checker was run. Ruff/format
+(132 files), configured ty and all eight hooks pass. Hooks used a temporary
+index; the real index is unchanged. Independent readability/technical review
+found no actionable issues.
+
+All 121 protected source/metadata/governing hashes match the pre-edit baseline.
+The unchanged 640-test/library-coverage/wheel campaign was not repeated for this
+documentation-only request; earlier results below retain their original measured
+meaning. See [focused documentation evidence](evidence/docs-progression/README.md)
+for exact commands, results and limitations. No live model/database call,
+credential/dotenv read, dataset download, dependency upgrade, commit/push/tag or
+publication occurred; previous authorized work and historical evidence remain.
+
+## 2026-11-29: 0.2.0rc3 named lazy shared dependencies
+
+The user-authorized extension is implemented on the preserved unstaged rc2 tree.
+Registry.dependency(Type, id=...) declares named ordinary-class targets; the same
+Registry.adapter enrolls Build-only providers. Build.shared(type_or_id) memoizes
+isinstance-validated values by canonical ID for one build. Multiple names of one
+type stay distinct; unique dependency-type shorthand honors explicit IDs, with
+global component/dependency collision and kind checks. All eight manifests,
+internal pins, lock and rebuilt/installed project versions are 0.2.0rc3.
+
+Structural choices remain nested and complete before construction. Providers run
+only on demand, may request other shared targets and cannot consume structural
+child slots. Private build-local values/failures/cycle paths never live on the
+Registry or in automatic trial metadata. Errors are memoized without retry;
+cycles fail with their path, including when provider code catches an inner cycle.
+Both provider/module frames expire. Trials/replay/nested and independent
+concurrent builds get separate caches. No root argument injection, ancestor
+scopes, hoisting, provider overrides, global/contextvar store or runtime wrapper
+was added. All factory/legacy structural removals remain enforced.
+
+Provider settings, cleanup and serialization limitations remain application-owned.
+The commented lesson uses fake pools and an explicit ExitStack to keep resources
+open through inference and close them on successful/failed builds. New caches do
+not promise fresh application-owned external instances or portable real pools.
+
+| Gate | Actual rc3 evidence |
+|---|---|
+| G01 | Eight offline sdists/rebuilt wheels match all 47 final runtime Python files; installed rc3 project wheels pass outside-checkout module/console inspection and fifteen recipe references. An installed native probe verifies lazy identity/fresh replay/no extra choices and 169 unique applicable requirement edges with transitive local/http2 extras. Unchanged pinned dependencies are reused read-only, not fresh bootstrapping. |
+| G02–G04 | Named same-type instances, exact/default IDs/kinds/ambiguity/collisions/freezing, lazy zero/one calls, sibling/grandchild identity, nested/concurrent/replay cache isolation, chains/cycles/caught failures, wrong types/missing adapters/binding failures, expiry and provider child prohibition have direct tests. Existing structural specificity/contracts/once-only selection remain covered. |
+| G05–G09 | Native Random/TPE/semantic portfolios, trials/storage/Evaluate/costs/limits remain unchanged. A real native provider-boundary semantic test verifies no resource ID/value/configuration in automatic decision evidence or trial attrs and no extra selector call. |
+| G10 | Fresh FixedTrial caches and native serializable-fixture save/load preserve intended aliasing. Actual winner retention and ordinary resource lifetime/persistence limits are explicit; no automatic close or resource-manager guarantee. |
+| G11 | Both interpreters: five fresh-process lessons; four exports/23 documented parameters; strict HTML over 26 sources and all 17 doctest blocks pass with no warnings/failures. |
+| G12 | Eleven exhaustive architectures and all sixty seeded policy/params/scores/cost rows match rc2. Ten mock runs, thirty metric calls per run, forty selector calls = forty mocked HTTP requests. Mechanics only; no live superiority claim. |
+| G13 | 416 package-local cookbook cases on both interpreters match aggregate discovery. Existing explicit settings/endpoints/reports/portfolios need no resource refactor. Final independent source/artifact/evidence review found no actionable findings or remaining required work. |
+| G14 | Python3.12.14: **640 passed, 85.94s**. Python3.13.18: **640 passed, 77.51s**, ResourceWarning errors. Both: **2,343/2,354 statements = 99.5327%**, **419/430 branches = 97.4419%**; minimum module statements **91.6667%**, 47 implementation files, zero excluded lines. Ruff/format (132 files), configured ty, lock/whitespace and all eight hooks pass with unchanged thresholds/exclusions. |
+
+Fresh [dependency evidence](evidence/dependencies/README.md) retains exact commands,
+both full measurements/JUnit/docs, artifact/installed checks, local collection,
+benchmark equivalence and hooks. Forty-four dependency cases were added. The sole
+core coverage miss remains the native ineligible-selection defensive guard, which
+native trials reject first; no forced internal states or exclusions improve the
+measurement. Historical rc2/rc1 reports below and prior evidence were preserved.
+
+DSPy3.5.0/Optuna5.1.0/NumPy2.5.5/GEPA0.1.4 remain unchanged. Fresh third-party
+bootstrapping remains a separate unverified environment check under the reviewed
+bounded G01/G14 qualification. No live/paid calls, real dotenv/credential reads,
+dataset downloads, dependency upgrades, untrusted generated code or remote CI
+occurred. HEAD remains 126e1dc4e7069167070e3b064ff957b8b17c5847 on main. No real
+index staging, commit/push/tag/publication occurred.
+
+The final reviewer independently reconciled all 47 runtime bytes and 139 current
+source files included in sdists, both full measurements, docs/hooks, all 169
+active requirement edges with extras, and benchmark equivalence. Bounded G01/G14
+are satisfied; fresh third-party bootstrapping remains an explicitly separate
+unverified environment check. Final Git: main at the HEAD above, empty index,
+79 modified tracked paths, 71 tracked deletions, 17 untracked entries. See
+[final review](evidence/dependencies/final-review.md) and
+[Git state](evidence/dependencies/git-state.json).
+
+## 2026-11-29: 0.2.0rc2 declared dependencies and constructor adapters
+
+The next user-authorized breaking replacement is implemented on top of the
+preceding unstaged rc1 work; nothing was reset to HEAD. All eight workspace
+versions/internal pins/lock and rebuilt/installed artifacts are `0.2.0rc2`.
+HEAD remains `126e1dc4e7069167070e3b064ff957b8b17c5847`. No real-index staging,
+commit, push, tag or publication occurred.
+
+`Registry.register(Signature, ImplementationClass, children=...)` now declares
+pre-existing class identities and fixed direct nominal dependencies.
+`Registry.adapter(type_or_id, children=pattern)` supplies explicit constructors.
+Default IDs use module + qualified name; type references resolve immediately to
+actual canonical registered IDs, honoring explicit overrides. Unknown/ambiguous
+types and ID/pattern collisions fail without automatic enrollment.
+
+Contract fallbacks and exact implementation specialisations use componentwise
+specificity; incomparable matching maxima fail regardless of enrollment order or
+number of exact slots. Native trials choose parent, all direct child roots,
+resolve its adapter, then recurse. Complete active selection/dispatch precedes
+all application adapter/constructor calls. `Build.child(name, **kwargs)`
+materialises an already-selected child once. All declared children must be
+successfully consumed; unknown/repeated requests, caught failed-child attempts,
+wrong exact return class/contract and invalid references fail explicitly.
+Constructor/binding exceptions never retry fallback adapters.
+
+The old factory registration and repeated child Signature argument are removed,
+without compatibility overloads. Parent adapter variants share external parent
+inputs while deriving completely different child argument shapes. The commented
+Before/After lesson demonstrates Add/Subtract/FancyShift, explicit/default IDs,
+type/string equivalence and native optimization/replay. No constructor recovery,
+overlays, automatic argument filtering, graph scanner, persistent IR, execution
+engine or extra adapter optimization variable exists. Private bounded selected
+call records are discarded after native module construction.
+
+| Gate | Actual evidence |
+|---|---|
+| G01 | Eight sdists/rebuilt wheels with exact final Python source bytes, no removed modules/stale pins; all eight rc2 project wheels installed/inspected outside checkout with network/dotenv blocked. Native pins and 173 applicable dependency requirements verified using unchanged dependencies read-only. Fresh third-party bootstrap remains a separate unverified environment check, not a failed current gate. |
+| G02–G04 | Direct declarations/immutable snapshots, canonical IDs/ambiguity/collisions, partial fallback/exact dominance/incomparable errors, all-selection-before-constructors, heterogeneous parent-derived inputs, child once/unconsumed/caught failures/context expiry and strict return checks have positive/negative tests. |
+| G05–G07 | Native Random/TPE/semantic portfolios/IDs/paths/initialization and native Trial/storage/history/observations verified. Jev/generative Choice provider boundaries mocked; separate BaseLM required; all probability/context failure paths and history ablation pass. |
+| G08–G10 | Native Evaluate objectives, actual cost/failure observations, bounded selection, native replay/serialization/deployment and subsequent native prompt optimization pass. Actual evaluated winners remain distinct from initialization replay. |
+| G11 | Four fresh-process lessons and API checks (four exports/twenty parameters) pass on both interpreters. Strict HTML: 24 sources, no warnings. Fourteen doctest blocks pass on both. All active factory consumers/docs/tooling are migrated. |
+| G12 | Eleven exhaustive architectures and sixty seeded policy/seed/params/score rows exactly match the prior rc1 synthetic smoke. Ten runs, thirty metric calls per run, forty selector calls = forty mocked HTTP responses. This is mechanics/initialization evidence, not live model superiority. |
+| G13 | 416 cookbook-local cases on both interpreters match aggregate discovery; root adds 173 core/native and seven historical-preservation cases. Cookbook settings/endpoints/reports/native lifecycle remain coherent. Final independent source/artifact/G14 review found no actionable findings or remaining required work. |
+| G14 | Python3.12.14: **596 passed, 92.63s**. Python3.13.18: **596 passed, 83.11s**, ResourceWarning errors. Both: **2,277/2,288 statements = 99.5192%**, **397/408 branches = 97.3039%**; minimum module statements **91.6667%**, zero excluded lines. Ruff/format (130 files), configured ty, all eight hooks, lock and whitespace checks pass with unchanged thresholds/exclusions. |
+
+Fresh reports and exact commands are in
+[evidence/adapters](evidence/adapters/README.md): both full coverage JSON/gates,
+JUnit/doctest/HTML evidence, package collection, archive/source audit, installed
+wheel/dependency checks, mock benchmark/equivalence and pre-commit results.
+Core remains four modules/four exports (628 lines including docstrings/comments).
+No old API, factory shims or inference-time live registry/trial/sampler is attached
+by this package. Builders are replaced by explicit constructor adapters; these
+remain trusted application code, not behavioral proofs or sandboxes.
+
+Installed-new-wheel validation reuses unchanged DSPy3.5.0/Optuna5.1.0/NumPy2.5.5
+(and transitive GEPA0.1.4) through an explicit read-only dependency path. No fresh
+third-party bootstrap or uv pip check success is claimed. No live/paid calls,
+real credentials/dotenv reads, dataset downloads, shared dependency upgrades,
+untrusted generated code execution or remote CI occurred. Historical tracked
+artifacts and prior rc1 evidence/outcomes were not rewritten.
+
+Final independent review reconciled all 47 measured implementation files, zero
+coverage exclusions, all eight wheel payloads/hashes, benchmark equivalence,
+documentation, package discovery and hooks. The qualified read-only dependency
+reuse satisfies bounded G01; fresh third-party bootstrap is a separate unverified
+environment check, not an unmet acceptance gate. Final Git state is `main` at the
+HEAD above, empty real index, 79 modified tracked paths, 71 tracked deletions and
+12 untracked entries; see [final review](evidence/adapters/final-review.md) and
+[Git state](evidence/adapters/git-state.json).
+
+### Subsequent obsolete API/runtime audit
+
+The explicit post-implementation audit found no retained rc1 factory registration,
+child-Signature overload, old structural runtime or compatibility shim. Core,
+active consumers/docs/CI and all eight packaged/installed payloads were inspected.
+Three isolated source/installed executable probes reject seven removed call
+shapes, establish fifteen removed modules are nonimportable and twenty-three old
+exports absent, and preserve supported fallback/specialisation behavior. All
+47 runtime files and original archive hashes still match current source exactly.
+An independent read-only consumer review found no actionable remnants.
+
+Focused core/native/semantic suites passed 130 cases each on Python 3.12/3.13;
+Ruff lint/format pass. No package/consumer/test source change was needed, so the
+full G14/docs/build campaign was not repeated. Only audit evidence/status was
+added; version and Git state above remain unchanged. Historical/removal references
+and unrelated cookbook catalog/native facilities remain intentionally. See
+[audit scope, exact outcomes and commands](evidence/adapters/post-implementation-audit.md).
+
+## Earlier rc1 validation — historical checkpoint, not current API
+
+The sections below retain the preceding replacement's actual results and earlier
+0.1 history. They do not describe the current factory-free adapter API or rc2
+validation numbers.
+
+## 2026-11-29: 0.2.0rc1 breaking explicit-construction replacement
+
+The user-authorized replacement is implemented in the current checkout, based on
+HEAD `126e1dc4e7069167070e3b064ff957b8b17c5847`. All eight workspace libraries and
+their internal pins/lock now declare `0.2.0rc1`. Nothing from this replacement
+has been staged in the real index, committed, pushed, tagged or published.
+
+The public API is `Registry`, `Build`, `TypedModule` and `DecisionSampler`.
+Root signatures and explicit builders construct pre-existing strategies before
+inference. Parents derive child inputs in ordinary Python; each selected builder
+maps those inputs to its own heterogeneous class constructor. Runtime validation
+checks exact selected declarations and the synchronous construction interface,
+without graph scanning or claims of behavioral proof. Native Optuna owns
+objectives/studies/trials/storage/sampling/replay values and DSPy owns evaluation
+and execution. The semantic bridge reads native attributes/history through one
+small JSON context callback.
+
+Deleted the old optimizer, placeholders, automatic graph discovery/replacement,
+state-copy/alias rewriting, constructor overlays/scopes, default/decorator
+registry, source inference/legacy warnings, middleware/scoring/budget/session
+frameworks and compatibility schemas. No aliases/shims remain. Core source is
+four modules/476 lines including docstrings/comments, versus nineteen/4,222 at
+the checkpoint. Progressive examples, all cookbook libraries/local tests, root
+synthetic benchmark, docs, quality tooling and governing documents use the new
+system. Historical measured reports and source snapshots are unchanged and
+explicitly described as evidence for their original 0.1 implementation.
+
+| Gate | Status and actual evidence |
+|---|---|
+| G01 | Offline source/wheel builds, eight new installed versions, exact payload/source bytes and 173 applicable dependency constraints verified. Fresh third-party bootstrap is qualified below. |
+| G02–G04 | Explicit/lazy/frozen nominal portfolios; recursive conditional paths; inactive factories; fresh initialization; heterogeneous and parent-derived constructor mappings; expired contexts and contract/generic/conflict failures tested. |
+| G05 | Native Random/TPE objectives use identical registered IDs/arguments; native storage/callbacks/FixedTrial exercised. |
+| G06–G07 | Native Jev and generative Choice provider boundaries mocked; independent task/decision LMs, validated probability mass/labels, history/observations/context callback and ablation/failure tests pass. |
+| G08–G09 | Real native Evaluate and native trial caps, explicit metric/task/selector observations and failure accounting tested. Core hard metric reservations were deliberately removed under the amendment; native limits do not promise hard cancellation or monetary caps. |
+| G10 | Native replay, retained actual evaluated winner, fresh-process serialization and subsequent native DSPy optimization tested. Replay recreates initialization rather than evaluation-mutated state. |
+| G11 | Four fresh-process lessons, four-export/eighteen-parameter API check, strict HTML and fourteen doctest blocks pass on both supported interpreters; breaking removals documented. |
+| G12 | Offline mock smoke: eleven exhaustive references, ten runs/sixty trials across two seeds/five modes, thirty metric calls per run, forty selector requests = forty mocked HTTP responses. No performance-superiority claim. |
+| G13 | All seven cookbook-local collections match 409 aggregate cases on both interpreters; root adds 130 core/native and seven historical-preservation cases. Settings/CliApp/endpoints/typed reports remain application-owned; independent review found and verified fixes for missing selector-LM fallback and hybrid nominal conflicts. |
+| G14 | Both complete suites pass **546 tests**, no skips/failures. Both cover **2,059/2,070 statements = 99.4686%**, **351/362 branches = 96.9613%**; minimum module statements **91.6667%**. Ruff lint/format, configured ty, all eight pre-commit hooks, lock and whitespace checks pass. No thresholds/exclusions weakened. |
+
+Final runs: Python 3.12.14, 82.12 seconds; Python 3.13.18, 73.28 seconds
+(ResourceWarning treated as error). Strict fresh HTML has 23 Sphinx sources and
+no Sphinx warnings. Full machine-readable coverage/gates/JUnit, doctest outputs,
+package collection, archive/source audit, installed-wheel/dependency verification
+and the new synthetic mock output are retained in
+[evidence/replacement](evidence/replacement/README.md), with exact commands and
+uncovered-path review. Local/CI operations match; local paths/data files preserve
+existing environments and historical evidence. Local hooks used a temporary Git
+index and verified the real index hash was unchanged.
+
+**Environment qualification:** no fully fresh third-party dependency bootstrap
+is claimed. Offline cache lacks several required native wheels, so that install
+could not resolve without downloads. All eight new project wheels were installed
+in an ignored isolated environment; their inspection/reference/console checks
+passed outside the checkout with network/dotenv blocked, using the unchanged
+pinned native dependency installation read-only through an explicit .pth path.
+The runtime metadata checker validates all applicable requirements. uv pip check
+does not include that external pool and is not claimed passing. Repeat a clean
+dependency bootstrap in CI/a provisioned environment. Short temporary extraction
+paths resolved Windows sdist-to-wheel path failures without source changes.
+
+No live/paid model calls, real credentials/dotenv reads, dataset downloads,
+dependency/environment upgrades, untrusted generated code execution or remote CI
+run were performed. Builders/resources remain trusted application responsibilities;
+TypedModule retains the extension base dependency. No implementation blocker
+remains; the clean dependency bootstrap qualification above remains external.
+
+## Historical 0.1 evidence — not current API or replacement validation
+
+All sections below record the earlier implementation and its accepted scope at
+that time. Current supported behavior and gates are the 0.2 documents and the
+replacement report above. Historical success counts are not claims about 0.2.
+
 ## 2026-11-29: remote CI exposed a cache-dependent test fixture
 
 For commit `b3ca2f9`, the remote Python docs workflow succeeded, but Quality failed

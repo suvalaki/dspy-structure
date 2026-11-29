@@ -1,0 +1,7 @@
+{
+  "rc1_exhaustive_and_seeded_rows_match": true,
+  "reference_architectures": 11,
+  "seeded_trials": 60,
+  "runs": 10,
+  "comparison": "params+scores only; elapsed time and diagnostics are intentionally not performance equivalence claims"
+}

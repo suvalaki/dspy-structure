@@ -2,7 +2,7 @@
 
 import dspy
 
-from dspy_structure import ComponentRegistry, TypedModule
+from dspy_structure import Registry, TypedModule
 from dspy_structure_cookbook.common import Recipe
 
 
@@ -63,14 +63,15 @@ def examples(split, size=3):
 
 
 def recipe_with_metric(metric):
-    registry = ComponentRegistry()
+    registry = Registry()
     for component_id, module_class in (("direct", Direct), ("decomposed", Decomposed), ("reviewed", Reviewed)):
         registry.register(RootContract, module_class, id=component_id)
+        registry.adapter(component_id)(lambda build, cls=module_class: cls())
     return Recipe(
         name="boolq",
         title="Offline fixture portfolio",
         registry=registry,
-        student=dspy.Predict(RootContract),
+        root_signature=RootContract,
         metric=metric,
         metric_name="Accuracy percent",
         references={name: {"root": name} for name in ("direct", "decomposed", "reviewed")},

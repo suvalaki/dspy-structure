@@ -85,97 +85,28 @@ A verifier can correct an unsupported draft, or turn a correct span into a
 paraphrase that loses exact match. Token F1 rewards partial overlap, so always
 inspect exact match as well when assessing answer boundaries.
 
-Materialize and change a reference offline
-------------------------------------------
+Materialize a reference offline
+--------------------------------
 
-This code constructs all three native trees without inference or data download,
-then explores a reasoned support selector under the decomposed root.
+Registrations declare child slots, and explicit adapters inject their already
+selected strategies into parent constructors before inference. Build every reference without dataset/model calls:
 
 .. testcode::
 
    from dspy_structure_cookbook_squad import build
-   from dspy_structure import resolve_program
 
    recipe = build()
-   direct_params = {"root": "direct"}
-   decomposed_params = {
-       "root": "decomposed",
-       "root::decomposed.a:support": "support-direct",
-       "root::decomposed.a:extract": "extract-direct",
-   }
-   reviewed_params = {
-       "root": "reviewed",
-       "root::reviewed.a:draft": "draft-direct",
-       "root::reviewed.a:verify": "verify-direct",
-       "root::reviewed.a:refine": "refine-direct",
-   }
-   direct = resolve_program(recipe.student, registry=recipe.registry, params=direct_params)
-   decomposed = resolve_program(recipe.student, registry=recipe.registry, params=decomposed_params)
-   reviewed = resolve_program(recipe.student, registry=recipe.registry, params=reviewed_params)
+   programs = {name: recipe.registry.build(recipe.root_signature, optuna.trial.FixedTrial(params))
+               for name, params in recipe.references.items()}
+   assert set(programs) == {"direct", "decomposed", "reviewed"}
+   assert len(programs["direct"].predictors()) == 1
 
-   alternate_params = {
-       **decomposed_params,
-       "root::decomposed.a:support": "support-reasoned",
-   }
-   alternate = resolve_program(recipe.student, registry=recipe.registry, params=alternate_params)
-   assert [len(program.predictors()) for program in (direct, decomposed, reviewed)] == [1, 2, 3]
-   print(type(alternate.support).__name__)
+Run ``python -m dspy_structure_cookbook_squad --help`` for typed settings.
+Imports/help/default inspection are offline. ``--run`` explicitly enables pinned
+dataset loading and real model calls; configure task endpoints and output paths
+as described in :doc:`configuration`. Selection uses native Optuna and complete
+program DSPy evaluation. Held-out rows are assessed only after selection.
 
-.. testoutput::
-
-   ReasonedSupport
-
-Run bounded local selection
----------------------------
-
-With Ollama serving the downloaded model, run from the repository root in
-PowerShell:
-
-.. code-block:: powershell
-
-   uv run --locked --project cookbook/squad python -m dspy_structure_cookbook_squad `
-     --run --task.base-url http://localhost:11434/v1 --task.model qwen2.5:3b `
-     --selection-size 8 --test-size 16 `
-     --trials 8 --seed 7 --sampler tpe --task.max-tokens 256 `
-     --output evidence/cookbook-reproduction
-
-This is an opt-in live inference command. The three complete references enter
-the study first; later trials can vary the active child strategies. Eight
-trials on eight selection examples allow up to 64 metric calls. Each metric
-call scores one complete answer, while the selected architecture may require
-three model calls and repeatedly include a long passage in prompts.
-
-After selection finishes, the runner evaluates all three fixed references and
-the fixed winner on 16 held-out examples. It does not use those scores to choose
-again. Small selection sets can favor a strategy that happens to retrieve the
-right spans for a few passages, so another seed or a larger untouched evaluation
-may give a different picture. :doc:`methodology` describes passage separation,
-sampling provenance, cost measurement and generation settings.
-
-Read the evidence
------------------
-
-The command writes fresh results under ``evidence/cookbook-reproduction``.
-The inspection example below reads the retained measured report instead.
-
-The retained report is ``evidence/cookbook/squad/tpe-seed7.json``:
-
-.. code-block:: python
-
-   import json
-   from pathlib import Path
-
-   report = json.loads(Path("evidence/cookbook/squad/tpe-seed7.json").read_text())
-   result = report["heldout_selected"]
-   print(report["best_params"])
-   print(result["quality_percent"], result["exact_match_percent"])
-   print(result["mean_logical_lm_calls"])
-
-Wait for ``status == "complete"`` before interpreting final measurements.
-Compare F1 and exact match with ``heldout_references`` rather than comparing the
-winner's held-out score with its selection score. Per-example ``rows`` include
-both F1 and exact match, making extra words, missing tokens and absent parsed
-answers visible. ``dataset`` records sampled rows and context-separation policy;
-``environment`` records the actual model. These small-subset runs demonstrate
-the selection workflow and do not establish full SQuAD benchmark performance.
-See :doc:`results` for measured evidence and its conditions.
+Historical measurements in :doc:`results` use their recorded 0.1 source and
+provider environment. This 0.2 construction migration does not recalculate their
+scores or claim a fresh reproduction. Use a new output directory for current runs.

@@ -1,5 +1,53 @@
 # Implementation evidence and acceptance report
 
+## 2026-11-29: canonical cookbook layout follow-up readiness
+
+The baseline checkpoint `ce305d01c2bd3082376b5d97ef7f680a656d411d` was committed,
+pushed to `origin/main` and verified remotely before this follow-up began.
+Removed the ten current `examples/cookbook` forwarding files and updated current
+README/cookbook references to the real package imports and entry points. Historical
+snapshots (including their original `examples/cookbook` paths), reports and
+accurate history are preserved. The root synthetic benchmark and all core/runtime
+and constructor behavior remain unchanged.
+
+Verified the canonical `dspy_structure_cookbook.summarize` CLI, then regenerated
+ten comparison and forty strategy rows from existing reports with socket/URL and
+dotenv access blocked, writing to ignored build output. Strict HTML and all
+362 doctests pass. The package-test migration below is included after its tested
+handoff; both aggregate suites pass 1,192 tests with unchanged coverage gates.
+The follow-up credential/offline audit found no real credentials or unmocked
+provider calls; the final staged set is rescanned before commit. No real dotenv
+read, live/paid model call, benchmark relocation or constructor refactor occurred.
+See [layout cleanup evidence](evidence/cookbook-layout-cleanup/README.md).
+
+## 2026-11-29: cookbook package test ownership and aggregate CI discovery
+
+Each of the seven independently packaged cookbook libraries now owns its
+component tests, local pytest configuration and pinned test dependency group.
+Root pytest explicitly collects all seven suites alongside 767 unchanged core
+cases and seven repository-wide historical preservation checks under
+`tests/integration/`. Shared tests use local deterministic support instead of
+importing core test modules; recipe suites require no sibling recipe test code.
+The uv lock records test groups only, and CI verifies package-local collection
+before the aggregate coverage run. README/development instructions describe both
+ordinary commands; no custom test runner or runtime dependency was introduced.
+
+All seven package-local runs pass (418 cases), exactly matching their aggregate
+case set. Python 3.12.14 and 3.13.18 each pass **1,192 offline tests** with
+**98.9145% statements / 96.6011% branches**, identical to the baseline coverage
+totals; the lowest module statement result is 91.7808%. The five extra cases
+relative to 1,187 are documented splits (+3) and two shared synthetic-contract
+checks. Prior test-function case counts are retained except for those documented
+splits; no duplicates or skips were introduced and no gate was relaxed.
+Ruff/formatting/types, all eight hooks (including new files),
+lock/diff checks, strict HTML, **362 doctests**, six canonical examples and the
+unchanged synthetic CI benchmark pass. No core/cookbook runtime source,
+historical hashes, experiment methodology or constructor semantics changed.
+No live/paid model calls or real dotenv reads occurred. No staging, commit or
+push was performed by this test-ownership task. Evidence, exact commands,
+count reconciliation and resolved local tooling issues are recorded in
+[cookbook test ownership evidence](evidence/cookbook-test-ownership/README.md).
+
 ## 2026-11-29: combined cookbook/API learning checkpoint readiness
 
 The user authorized committing and pushing the completed cookbook refactor and

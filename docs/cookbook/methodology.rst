@@ -32,14 +32,14 @@ bytes. The snapshot also contains the original ``pyproject.toml`` and
 <../../evidence/cookbook/source-snapshot/environment/fingerprint.json>`.
 Historical report hashes and core-source hashes make this boundary auditable.
 
-Current examples import ``dspy_structure_cookbook`` and the five
+Current cookbook applications import ``dspy_structure_cookbook`` and the five
 ``dspy_structure_cookbook_<task>`` libraries. Moving classes changes their Python
 module identities even when prompts and dataflow are preserved. Use the archived
 sources and environment for historical source reproduction; use a fresh study
-and output directory for a new run of the installed projects. The old
-``examples.cookbook.*`` entry points are compatibility wrappers, not copies of
-the historical implementation. Packaging does not update the prior measured
-scores or establish an additional experiment.
+and output directory for a new run of the installed projects. The intermediate
+``examples.cookbook.*`` forwarding entry points have been removed. Their original
+historical sources remain only in the archived snapshot. Packaging does not
+update the prior measured scores or establish an additional experiment.
 
 Data separation and task metrics
 --------------------------------

@@ -25,8 +25,9 @@ without dataset or model calls. Each task has its own `pyproject.toml` and
 installed `dspy_structure_cookbook_<task>` package owning its dataset contract,
 conversion, metrics, portfolio and Pydantic settings. Generic native execution
 lives in `dspy_structure_cookbook`. All projects depend on `dspy-structure` as a library.
-The uv workspace shares one lockfile and environment. The old
-`examples.cookbook.*` modules remain compatibility wrappers. See its methodology
+The uv workspace shares one lockfile and environment. Import and run these
+packages directly; the former `examples.cookbook.*` forwarding modules are
+removed. Ordinary API lessons stay under `examples/`. See the cookbook methodology
 before running live examples.
 
 The additional [decision-model recipe](cookbook/decision.rst) is its own project

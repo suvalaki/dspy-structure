@@ -130,11 +130,12 @@ Resolve an absolute project path first when invoking them elsewhere:
    }
 
 Use the corresponding task/project name for AG News, BoolQ, GSM8K or SQuAD.
-The old ``examples.cookbook.*`` modules remain thin compatibility imports and
-CLI wrappers after the cookbook projects have been installed. New application
-code should import the installed libraries directly.
+Import and run the installed libraries directly. The former
+``examples.cookbook.*`` forwarding modules have been removed; ordinary API
+lessons remain under ``examples/``. Shared report tooling is available as
+``python -m dspy_structure_cookbook.summarize``.
 
-Each recipe's ``--list`` prints only that recipe; the shared compatibility CLI
+Each recipe's ``--list`` prints only that recipe; the shared catalog CLI
 lists the five task names. Default invocations print an offline description;
 ``--help`` uses native Pydantic CLI support. Actual runs download the pinned
 public datasets through Hugging Face's standard cache. A project-local dataset

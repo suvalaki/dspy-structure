@@ -8,6 +8,10 @@ jobs:
       matrix:
         python: ["3.12", "3.13"]
     runs-on: ubuntu-latest
+    env:
+      HF_HUB_OFFLINE: "1"
+      HF_DATASETS_OFFLINE: "1"
+      LITELLM_MODE: PRODUCTION
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
@@ -23,7 +27,13 @@ jobs:
       - run: uv run --locked --extra dev ruff format --check .
       - run: uv run --locked --extra dev pre-commit run --all-files
       - run: uv run --locked --extra dev ty check
-      - run: uv run --locked --extra dev python -m coverage run -m pytest -W error::dspy_structure.errors.LegacyAPIWarning -q --junitxml=evidence/pytest.xml
+      - name: Check package-local cookbook collection
+        run: |
+          for recipe in shared sst2 ag_news boolq gsm8k squad decision; do
+            uv run --locked --directory cookbook/$recipe --group test python -m pytest --collect-only -qq
+          done
+      - name: Run core, integration and cookbook suites with branch coverage
+        run: uv run --locked --extra dev python -m coverage run -m pytest -W error::dspy_structure.errors.LegacyAPIWarning -q --junitxml=evidence/pytest.xml
       - run: uv run --locked --extra dev python -m coverage json -o evidence/coverage.json
       - run: uv run --locked --extra dev python -m coverage report -m
       - run: uv run --locked --extra dev python scripts/check_coverage.py evidence/coverage.json

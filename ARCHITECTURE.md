@@ -35,8 +35,10 @@ selection-only evidence/history; context recording is observational. The task
 LM in the historical run served a content-pinned Hugging Face GGUF locally through Ollama. None of this
 changes the core optimizer, creates a new search runtime or trains model weights.
 
-The real-data cookbook is an application layer under cookbook/; examples/cookbook
-contains compatibility wrappers. Dataset
+The real-data cookbook is an application layer under cookbook/. Ordinary API
+lessons live under examples/; cookbook imports and entry points use the installed
+recipe packages directly. The former examples/cookbook forwarding layer is removed.
+Dataset
 conversion/metrics, isolated registered portfolios and the opt-in experiment
 runner are separate conventional Python modules. Optional Hugging Face/LiteLLM
 dependencies do not enlarge the core package requirements. The runner delegates

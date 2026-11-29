@@ -18,3 +18,10 @@ dspy-cookbook-summarize = "dspy_structure_cookbook.summarize:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[dependency-groups]
+test = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

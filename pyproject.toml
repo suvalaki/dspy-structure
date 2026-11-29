@@ -35,7 +35,7 @@ cookbook = [
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "cookbook/shared/tests", "cookbook/sst2/tests", "cookbook/ag_news/tests", "cookbook/boolq/tests", "cookbook/gsm8k/tests", "cookbook/squad/tests", "cookbook/decision/tests"]
 pythonpath = ["src", "."]
 
 [tool.coverage.run]

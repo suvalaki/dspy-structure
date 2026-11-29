@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "scope": "Final staged changed blobs plus explicit deletions; audit record rescanned after staging",
+  "changed_text_blobs": 97,
+  "deleted_paths": 20,
+  "real_credential_findings": 0,
+  "independent_working_set_audit": {
+    "text_files": 85,
+    "python_ast_files": 34,
+    "json_artifacts": 4,
+    "reviewed_deletions": 20,
+    "findings": 0
+  },
+  "dotenv": {
+    "ignored": true,
+    "tracked": false,
+    "staged": false,
+    "contents_read": false
+  },
+  "live_paid_model_calls": "not run",
+  "provider_boundary": "Native HTTP intercepts and deterministic/DummyLM task modules; new shared helper installs transport mock before LM construction",
+  "historical_evidence_changes": false,
+  "constructor_runtime_changes": false,
+  "benchmark_relocation": false,
+  "final_hooks": "all eight passed"
+}

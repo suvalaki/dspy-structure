@@ -33,8 +33,9 @@ Use an absolute `--project` path to run from another working directory. The uv
 workspace deliberately shares its lockfile and environment. Historical measured
 sources and environment fingerprints are preserved in
 [evidence/cookbook/source-snapshot](evidence/cookbook/source-snapshot/manifest.json);
-raw measured reports are unchanged. Legacy `examples.cookbook.*` commands remain
-compatibility wrappers.
+raw measured reports are unchanged. Import and run the cookbook packages directly.
+The former `examples.cookbook.*` forwarding modules have been removed; ordinary
+API lessons remain under `examples/`.
 
 An additional [`cookbook/decision`](cookbook/decision/pyproject.toml) project
 uses the real `DecisionSampler` with separate task and selector LMs. All recipe
@@ -435,6 +436,11 @@ observations. `track_stats=True` adds probability diagnostics and a small winner
 summary; false leaves optimizer stats unset and attaches no winner diagnostics.
 
 ## Validation and measured evidence
+
+Cookbook component tests live with each library. For example,
+`uv run --locked --directory cookbook/sst2 --group test python -m pytest -q`
+runs SST-2's suite. Root pytest discovers the core, repository integration tests
+and all seven cookbook suites; see the [package testing guide](docs/development.rst).
 
 ```sh
 uv run --locked --extra dev ruff check .

@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "canonical_module": "dspy_structure_cookbook.summarize",
+  "network_and_dotenv": "blocked",
+  "regenerated_rows": {
+    "comparison.csv": 10,
+    "strategies.csv": 40
+  },
+  "historical_inputs_modified": false
+}

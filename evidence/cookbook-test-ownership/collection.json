@@ -1,0 +1,35 @@
+{
+  "baseline_tests": 1187,
+  "aggregate_tests": 1192,
+  "duplicate_node_ids": 0,
+  "ownership": {
+    "cookbook/ag_news": 22,
+    "cookbook/boolq": 23,
+    "cookbook/decision": 140,
+    "cookbook/gsm8k": 36,
+    "cookbook/shared": 133,
+    "cookbook/squad": 35,
+    "cookbook/sst2": 29,
+    "core": 767,
+    "integration": 7
+  },
+  "count_changes": {
+    "optional_import_check_split_across_three_classification_libraries": 2,
+    "combined_missing_answer_check_split_between_boolq_and_squad": 1,
+    "shared_synthetic_contract_checks_for_distinct_and_shared_source_splits": 2
+  },
+  "all_prior_test_function_case_counts_preserved_except_documented_splits": true,
+  "package_local_junit_union_matches_aggregate_cookbook_cases": true,
+  "package_local_passed": {
+    "shared": 133,
+    "sst2": 29,
+    "ag_news": 22,
+    "boolq": 23,
+    "gsm8k": 36,
+    "squad": 35,
+    "decision": 140
+  },
+  "aggregate_python312_passed": 1192,
+  "aggregate_python313_passed": 1192,
+  "python312_and_python313_case_sets_equal": true
+}

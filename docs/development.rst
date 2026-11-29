@@ -23,6 +23,46 @@ actual signatures. CI runs all three checks and retains the HTML and doctest
 artifacts. Docs and canonical examples treat ``LegacyAPIWarning`` as an error;
 the :doc:`guides/migration` guide captures expected warnings explicitly.
 
+Run package and aggregate tests
+-------------------------------
+
+Each cookbook project owns its component tests in its own ``tests/`` directory
+and pins pytest in a ``test`` dependency group. From the repository root:
+
+.. code-block:: console
+
+   uv run --locked --directory cookbook/sst2 --group test python -m pytest -W error::dspy_structure.errors.LegacyAPIWarning -q
+
+Use ``shared``, ``ag_news``, ``boolq``, ``gsm8k``, ``squad`` or ``decision`` in
+place of ``sst2`` for the other projects. Equivalently, change into that project
+and run ``uv run --locked --group test python -m pytest``. The uv ``--directory``
+option changes the working directory; ``--project`` alone does not. Shared
+support tests use deterministic native modules and synthetic rows, without
+depending on installed recipe libraries. Recipe suites import only their own
+library and its declared dependencies. Small local conftests isolate DSPy
+settings and memory caches independently in each suite.
+
+Root pytest discovery explicitly includes the core ``tests/`` directory and all
+seven cookbook test directories. Repository-wide historical source/report hash
+checks and comparisons with archived code live in ``tests/integration/`` because
+they require the repository's evidence and several recipes together. No package
+component suite depends on those integration tests or archived files.
+
+The aggregate quality command, also used by CI on Python 3.12 and 3.13, is:
+
+.. code-block:: console
+
+   uv run --locked --extra dev python -m coverage run -m pytest -W error::dspy_structure.errors.LegacyAPIWarning -q --junitxml=evidence/pytest.xml
+   uv run --locked --extra dev python -m coverage json -o evidence/coverage.json
+   uv run --locked --extra dev python -m coverage report -m
+   uv run --locked --extra dev python scripts/check_coverage.py evidence/coverage.json
+
+CI also collects each package from its own directory before the aggregate run.
+Coverage starts before warning-category imports, measures the core and all
+cookbook libraries with branches, and retains the unchanged separate 90%
+statement, 85% branch and 85% per-module statement floors. All these tests run
+offline using synthetic data, DummyLM or intercepted native provider boundaries.
+
 Publish the Python documentation
 --------------------------------
 

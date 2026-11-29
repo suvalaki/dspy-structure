@@ -202,9 +202,9 @@ Regenerate tables without making any model calls:
 
 .. code-block:: powershell
 
-   uv run --locked python -m examples.cookbook.summarize `
+   uv run --locked --project cookbook/shared python -m dspy_structure_cookbook.summarize `
      --source evidence/cookbook `
-     --output evidence/cookbook
+     --output evidence/cookbook-summary
 
 The summarizer rejects missing tasks, incomplete reports, selection budget
 overshoot, missing reference assessments or failed replay checks. Model/runtime

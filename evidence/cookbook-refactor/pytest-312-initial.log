@@ -1,0 +1,45 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+F....................................................................... [ 31%]
+........................................................................ [ 37%]
+........................................................................ [ 43%]
+........................................................................ [ 49%]
+........................................................................ [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 68%]
+........................................................................ [ 74%]
+........................................................................ [ 81%]
+........................................................................ [ 87%]
+........................................................................ [ 93%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+================================== FAILURES ===================================
+_ test_decision_settings_keep_historical_methodology_and_isolate_instance_defaults _
+
+    def test_decision_settings_keep_historical_methodology_and_isolate_instance_defaults():
+        first, second = DecisionSettings(), DecisionSettings()
+        assert (first.selection_size, first.test_size, first.trials, first.seed) == (8, 16, 8, 7)
+        assert first.task.model == provider.TASK_MODEL
+        assert first.decision.model == provider.DECISION_MODEL
+        assert first.task is not second.task and first.decision is not second.decision
+        first.policies.clear()
+        assert second.policies == list(run.POLICIES)
+        assert not first.run and not first.use_env and first.env_file is None
+        assert not first.verify_pinned_ollama and not first.openrouter_catalog
+>       assert "sampler" not in first.model_dump()
+E       AssertionError: assert 'sampler' not in {'run': FieldInfo(annotation=bool, required=False, default=False), 'list': FieldInfo(annotation=bool, required=False, ...ired=False, default=False), 'env_file': FieldInfo(annotation=Union[Path, NoneType], required=False, default=None), ...}
+E        +  where {'run': FieldInfo(annotation=bool, required=False, default=False), 'list': FieldInfo(annotation=bool, required=False, ...ired=False, default=False), 'env_file': FieldInfo(annotation=Union[Path, NoneType], required=False, default=None), ...} = <class 'dspy_structure_cookbook_decision.settings.DecisionSettings'>.model_fields
+E        +    where <class 'dspy_structure_cookbook_decision.settings.DecisionSettings'> = type(DecisionSettings(run=False, list=False, use_env=False, env_file=None, task=LMSettings(model='hf.co/Qwen/Qwen2.5-3B-Ins...eed=None, timeout=90.0, num_retries=0, cache=False), policies=[], verify_pinned_ollama=False, openrouter_catalog=False))
+
+tests\test_cookbook_decision_runtime.py:182: AssertionError
+============================== warnings summary ===============================
+tests/test_examples.py::test_exhaustive_reference_and_measured_benchmark
+  C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\benchmarks\run.py:69: ExperimentalWarning: Argument ``group`` is an experimental feature. The interface can change in the future.
+    return optuna.samplers.TPESampler(seed=seed, multivariate=True, group=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_cookbook_decision_runtime.py::test_decision_settings_keep_historical_methodology_and_isolate_instance_defaults
+1 failed, 1154 passed, 1 warning in 123.80s (0:02:03)

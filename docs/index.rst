@@ -14,19 +14,26 @@ are deprecated; see the migration guide. Automatic discovery
 is enabled by default. ``ModuleChoice`` remains the lower-level API for candidate
 restrictions and explicit selection sharing.
 
+Begin with the three arithmetic replacement lessons in :doc:`quickstart`, then
+follow :doc:`guides/workflow`. That route separates defining the search space,
+objective and bounds from running/rerunning search, using the selected program
+and inspecting optimization records. The cookbook assembles these APIs into
+complete experiments; the basic examples remain small teaching companions.
+
 .. toctree::
    :maxdepth: 2
    :caption: Learn and apply
 
    quickstart
-   cookbook/index
+   guides/workflow
    guides/api_layers
-   guides/document_review
    guides/composition
    guides/search
-   guides/semantic
    guides/scoring
+   guides/semantic
    guides/persistence
+   guides/document_review
+   cookbook/index
    guides/troubleshooting
    guides/migration
    EXAMPLES

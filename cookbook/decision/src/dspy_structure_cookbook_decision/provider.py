@@ -6,9 +6,13 @@ import re
 import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
+from typing import cast
 
 import dspy
 from dotenv import dotenv_values
+from pydantic import SecretStr
+
+from dspy_structure_cookbook.settings import LMSettings, build_lm
 
 OPENROUTER_BASE = "https://openrouter.ai/api/v1"
 DECISION_MODEL = "openai/gpt-4.1-mini"
@@ -56,10 +60,10 @@ def verify_task_model(origin: str) -> str:
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         modelfile = json.load(response).get("modelfile", "")
-    match = re.search(r"(?m)^FROM .*sha256[:-]([a-f0-9]{64})\s*$", modelfile)
+    match = re.search(r"(?m)^FROM .*sha256[:-]([a-f0-9]{64})\s*$", modelfile) if isinstance(modelfile, str) else None
     if match is None or match.group(1) != HF_MODEL_SHA256:
         raise ValueError("Installed task model does not match the pinned Hugging Face GGUF SHA256")
-    return match.group(1)
+    return cast(str, match.group(1))
 
 
 def load_key(env_file: Path) -> str:
@@ -82,16 +86,17 @@ def decision_lm(key: str, *, model: str = DECISION_MODEL, callbacks=()) -> dspy.
     sent to OpenRouter. The task model receives only a local Ollama placeholder
     credential, never this key. Selector responses are not cached for this study.
     """
-    return dspy.LM(
-        f"openai/{model}",
-        model_type="chat",
-        engine="lm15",
-        api_base=OPENROUTER_BASE,
-        api_key=key,
-        temperature=0,
-        max_tokens=384,
-        num_retries=0,
-        timeout=90,
-        cache=False,
-        callbacks=list(callbacks),
+    return build_lm(
+        LMSettings(
+            model=model,
+            base_url=OPENROUTER_BASE,
+            api_key=SecretStr(key),
+            temperature=0,
+            max_tokens=384,
+            seed=None,
+            num_retries=0,
+            timeout=90,
+            cache=False,
+        ),
+        callbacks=callbacks,
     )

@@ -4,6 +4,7 @@ import dspy
 
 from dspy_structure import ComponentRegistry, TypedModule, fixed, register
 from dspy_structure_cookbook.common import Recipe
+from dspy_structure_cookbook_sst2.data import DATASET, metric
 
 
 class Sentiment(dspy.Signature):
@@ -130,8 +131,6 @@ class TwoPerspectives(TypedModule[Sentiment]):
 
 def build() -> Recipe:
     """Build a fresh isolated portfolio without loading datasets or calling a model."""
-    from dspy_structure_cookbook.data import metric_for
-
     registry = ComponentRegistry()
     for component_id, implementation in (
         ("direct", Direct),
@@ -146,7 +145,8 @@ def build() -> Recipe:
         title="SST-2 movie-review sentiment",
         registry=registry,
         student=dspy.Predict(Sentiment),
-        metric=metric_for("sst2"),
+        metric=metric,
+        dataset=DATASET,
         metric_name="accuracy",
         references={
             "direct": {"root": "direct"},

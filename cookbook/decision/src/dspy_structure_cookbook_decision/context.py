@@ -11,6 +11,9 @@ from dspy_structure import DecisionContext
 _PASSAGE_CHARS = 500
 _QUESTION_CHARS = 240
 _MODEL_FIELDS = (
+    "model",
+    "configuration_sha256",
+    "weights_sha256",
     "huggingface_repository",
     "huggingface_revision",
     "ollama_tag",
@@ -126,9 +129,11 @@ class TaskContextMiddleware:
             Identifiers and source splits must match selection provenance.
         provenance: Loader provenance for google/boolq with a pinned commit and
             matching selection identifiers. Held-out and extra fields are ignored.
-        task_model: Explicit safe identity strings. huggingface_repository is
-            required; optional keys are huggingface_revision, ollama_tag,
-            model_digest, quantization and provider. Unknown fields are ignored.
+        task_model: Explicit safe identity strings. model is required for generic
+            endpoints; historical Hugging Face identities remain accepted. The
+            model digest may identify configuration rather than weight content;
+            only the explicit pinned Ollama check verifies model-file content.
+            Unknown fields, including credentials and endpoint URLs, are ignored.
         call_penalty: Nonnegative finite objective percentage points subtracted
             per mean logical LM call per example. Zero optimizes quality only.
         max_examples: Number of selection demonstrations, from zero to two.
@@ -178,8 +183,10 @@ class TaskContextMiddleware:
             or len(set(identifiers)) != len(identifiers)
         ):
             raise ValueError("selection provenance requires matching unique example_ids")
-        if not isinstance(task_model, Mapping) or not task_model.get("huggingface_repository"):
-            raise ValueError("task_model requires a huggingface_repository identity")
+        if not isinstance(task_model, Mapping) or not (
+            task_model.get("model") or task_model.get("huggingface_repository")
+        ):
+            raise ValueError("task_model requires a model or historical huggingface_repository identity")
         model = {
             key: _text(task_model[key], f"task_model {key}", max_chars=200)
             for key in _MODEL_FIELDS

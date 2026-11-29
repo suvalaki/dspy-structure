@@ -1,0 +1,132 @@
+{
+  "archives": [
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure-0.1.0rc2-py3-none-any.whl",
+      "sha256": "a307a5279f71dcc906776c31fa3570e82581ec87260049eddd386f262d971584",
+      "bytes": 59415,
+      "matched_current_source_files": 19,
+      "entry_points": []
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure-0.1.0rc2.tar.gz",
+      "sha256": "713e81176e977ead6c338e4cba33ed815f48e3819627b4c33f01533dd7fd936d",
+      "bytes": 182931,
+      "matched_current_source_files": 19,
+      "entry_points": []
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure_cookbook-0.1.0rc2-py3-none-any.whl",
+      "sha256": "9d15fc4360317eb8411cdc505babb753d32dfd211a8fda1a75fd2bc3ef80973e",
+      "bytes": 24047,
+      "matched_current_source_files": 11,
+      "entry_points": [
+        "[console_scripts]\ndspy-cookbook = dspy_structure_cookbook.run:main\ndspy-cookbook-summarize = dspy_structure_cookbook.summarize:main\n"
+      ]
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure_cookbook-0.1.0rc2.tar.gz",
+      "sha256": "e0bdb84f27ad701a90e56314061eb23d2588bdabcf522bc44b1d1ec86d8abb3e",
+      "bytes": 19169,
+      "matched_current_source_files": 11,
+      "entry_points": []
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure_cookbook_ag_news-0.1.0rc2-py3-none-any.whl",
+      "sha256": "e62aadc6d69ac547b86126c580b737cdbd930dccc6383636b12396ba75297f03",
+      "bytes": 5928,
+      "matched_current_source_files": 5,
+      "entry_points": [
+        "[console_scripts]\ndspy-cookbook-ag_news = dspy_structure_cookbook_ag_news.__main__:main\n"
+      ]
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure_cookbook_ag_news-0.1.0rc2.tar.gz",
+      "sha256": "c0b48c5dce43ff898f8f8ea716aa383317fd3313da877079407b63965f017d49",
+      "bytes": 4344,
+      "matched_current_source_files": 5,
+      "entry_points": []
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure_cookbook_boolq-0.1.0rc2-py3-none-any.whl",
+      "sha256": "1eff598b240b234cf4676ccd2cb55e8a3f93f1124a8e35b1afef4c6ba261f82a",
+      "bytes": 5727,
+      "matched_current_source_files": 5,
+      "entry_points": [
+        "[console_scripts]\ndspy-cookbook-boolq = dspy_structure_cookbook_boolq.__main__:main\n"
+      ]
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure_cookbook_boolq-0.1.0rc2.tar.gz",
+      "sha256": "900eb83d4cf7df9c30c34dc6f87a253380889ab3c74ca5ed166541ea24cc4116",
+      "bytes": 4207,
+      "matched_current_source_files": 5,
+      "entry_points": []
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure_cookbook_decision-0.1.0rc2-py3-none-any.whl",
+      "sha256": "a558336885a97f03f984df6b7c3cbd17f49cc0f54a0583517cba4beafb27e414",
+      "bytes": 16731,
+      "matched_current_source_files": 7,
+      "entry_points": [
+        "[console_scripts]\ndspy-cookbook-decision = dspy_structure_cookbook_decision.run:cli\n"
+      ]
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure_cookbook_decision-0.1.0rc2.tar.gz",
+      "sha256": "be39df3d83a2ef89eb96e90557268ad83bc836f1630360c2e41e38dedbfcbe50",
+      "bytes": 15578,
+      "matched_current_source_files": 7,
+      "entry_points": []
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure_cookbook_gsm8k-0.1.0rc2-py3-none-any.whl",
+      "sha256": "fc2e3c550d12e1e2137692e1b470bbb2e3229643208217993a2ee61f4fd64347",
+      "bytes": 6043,
+      "matched_current_source_files": 5,
+      "entry_points": [
+        "[console_scripts]\ndspy-cookbook-gsm8k = dspy_structure_cookbook_gsm8k.__main__:main\n"
+      ]
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure_cookbook_gsm8k-0.1.0rc2.tar.gz",
+      "sha256": "3306f302f9774ab92a86084c9ff481a4cc5b421cc8a4cce2648d9034407e5a5c",
+      "bytes": 4458,
+      "matched_current_source_files": 5,
+      "entry_points": []
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure_cookbook_squad-0.1.0rc2-py3-none-any.whl",
+      "sha256": "6df73e9848a80f111ca20dd50e0ece48f600fe5a161ef33ab1ef7a91d74f8f8f",
+      "bytes": 6460,
+      "matched_current_source_files": 5,
+      "entry_points": [
+        "[console_scripts]\ndspy-cookbook-squad = dspy_structure_cookbook_squad.__main__:main\n"
+      ]
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure_cookbook_squad-0.1.0rc2.tar.gz",
+      "sha256": "e76008e5f5273e23b9055594419127413222b8e200e5aa1caa44ee124f518cac",
+      "bytes": 5013,
+      "matched_current_source_files": 5,
+      "entry_points": []
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure_cookbook_sst2-0.1.0rc2-py3-none-any.whl",
+      "sha256": "8e73939b09d045a2fda1414210937340200b8e6172f05a927c94ce9605faff30",
+      "bytes": 5737,
+      "matched_current_source_files": 5,
+      "entry_points": [
+        "[console_scripts]\ndspy-cookbook-sst2 = dspy_structure_cookbook_sst2.__main__:main\n"
+      ]
+    },
+    {
+      "artifact": "dist/cookbook-refactor/dspy_structure_cookbook_sst2-0.1.0rc2.tar.gz",
+      "sha256": "ea3e8d8e9604d6becd37cdb228556874a47db3e50ce30da0bd1c83483d7efdd2",
+      "bytes": 4212,
+      "matched_current_source_files": 5,
+      "entry_points": []
+    }
+  ],
+  "current_source_matches": true,
+  "credential_and_cache_files_absent": true
+}

@@ -1,5 +1,85 @@
 # Implementation evidence and acceptance report
 
+## 2026-11-29: combined cookbook/API learning checkpoint readiness
+
+The user authorized committing and pushing the completed cookbook refactor and
+ordinary-example/learning-guide changes as a recoverable checkpoint before any
+constructor-configuration review. Both implementation chats are completed/idle.
+No core source or constructor behavior changed. Initial staging was empty;
+reviewed task files only are included, with no unrelated changes identified.
+
+Current combined-state checks pass: **1,187 offline tests** on Python 3.12,
+**98.9145% statement / 96.6011% branch coverage**, all per-module floors, strict
+HTML and **362 executable documentation tests**, six canonical CLI examples,
+24-export/102-parameter API checks, Ruff/formatting/types/lock checks and all eight
+pre-commit hooks. The valid earlier Python 3.13, package-build and clean installed
+evidence is retained for unchanged core/cookbook source.
+
+Readiness fixed a portability defect in the new historical preservation check:
+36 existing text artifacts have original Windows CRLF checkout bytes but LF Git
+blobs. Both exact fingerprints are now retained and verified; all original
+hashes, historical files and 35 source snapshots are unchanged. The 23 targeted
+independence tests pass. No threshold, exclusion or runtime behavior changed.
+
+An independent credential audit of all 156 initially staged files found no real
+credentials. Final readiness records are also scanned before commit. The real
+dotenv file remains ignored and untracked, and its contents were not read.
+Executed tests/examples use deterministic or intercepted provider boundaries;
+no live/paid model calls were run. Existing historical paid/local reports are
+preserved, not rerun. See [checkpoint readiness and safeguards](evidence/checkpoint-2026-11-29/README.md)
+for current reports and the distinction between pre-commit readiness and the
+subsequent actual Git commit/push verification.
+
+## 2026-11-29: independent cookbook libraries and explicit experiment driver
+
+Completed F01–F07 from GOAL.md. Each of the five task libraries now owns its
+pinned dataset, strict Pydantic row schemas, conversion/metrics and native
+CliApp settings/entry point. Shared code retains generic partitioning/provenance,
+native evaluation, coherent Pydantic Settings configuration and OpenAI-compatible
+DSPy LM construction. Task and selector model/endpoint/credentials/generation
+are independent; environment and noninterpolating dotenv loading require explicit
+opt-in and stay disabled on inspection/help/list paths.
+
+The small ExperimentDriver exposes configure/select/finalize/assess/replay phases,
+native sampler strategies, detached lifecycle callbacks, typed schema-1
+progress/failure/complete reports and standard logging. Native Optuna/DSPy retain
+scheduling, sampling, metric budgeting, evaluation and execution. Artifact locks,
+atomic JSON/CSV replacement, explicit overwrite, fresh studies, frozen portfolio
+reconstruction and scoped cache/context cleanup define repeated-run behavior.
+No core optimizer source, portfolios, sample-size defaults, objective or reference
+ordering changed. Optional Ollama weight verification remains explicit; the new
+generic LM15 route is not claimed equivalent to historical LiteLLM generations.
+
+Both Python 3.12.14 and 3.13.18 pass **1,187 offline tests** with legacy warnings
+as errors (also ResourceWarning errors on 3.13). Coverage now measures the core
+and all seven cookbook packages: **98.9145% statements / 96.6011% branches**,
+with all 62 nonempty modules above **91.7808% statement coverage**. The mandatory
+90/85/85 floors and zero exclusions are unchanged. DSPy's pinned Ruff settings
+were compared directly; lint, formatting, expanded scoped typing and all eight
+pre-commit hooks pass. Both strict HTML builds and **293 documentation tests per
+interpreter** pass, as do the 24-export/102-parameter API audit, six canonical CLI
+examples and existing 14-run/11-architecture offline benchmark smoke.
+
+All eight distributions build as sdists and rebuilt wheels; sixteen archives
+match current package source bytes. A fresh noneditable install passes dependency
+checks and six module/console help/default-inspection paths outside the checkout,
+plus all five list CLIs and fifteen reference graphs, under guards denying
+network/dotenv reads and global environment mutation. Native provider-boundary
+tests verify custom task/selector endpoints and credentials without live calls.
+
+Preserved 35 pre-refactor source blobs and verified 66 historical evidence files,
+including all prior cookbook/decision reports. Exact historical dataset
+partition/provenance parity has executable regressions. No live/paid calls,
+dataset/model downloads, commit, push or deployment occurred. MLflow is documented
+as optional ecosystem tracking; custom optimizer autologging was not tested.
+
+Intermediate integration/test and Windows hook-environment failures are retained
+and explained alongside the successful final runs. The hook workaround scoped
+Git environment settings and a temporary index, restored process settings and
+verified that the real staging index was unchanged. No unresolved blockers remain
+for this offline refactor. See [the complete evidence and gate matrix](evidence/cookbook-refactor/README.md)
+for actual commands, reports, preservation hashes and live-validation limits.
+
 ## 2026-11-29: 0.1.0rc2 and GitHub Pages Python documentation
 
 Added `.github/workflows/docs.yml` to check API documentation coverage, execute

@@ -1,11 +1,14 @@
 Use a decision model as Optuna's sampler
 ========================================
 
-This recipe selects the structure of a DSPy program around a fixed Hugging Face
-model. It does not train weights or tune generation settings. The local task LM
-answers BoolQ questions; a separate OpenRouter LM supplies probability evidence
-for native ``DecisionSampler``. Optuna owns the study, categorical suggestions,
-trials, scores and winner selection.
+This recipe selects a BoolQ program's structure with an independently configured
+task LM and decision LM. It does not train weights or optimize generation
+settings. A native ``DecisionSampler`` receives probability evidence from the
+decision model; Optuna owns study, categorical suggestions, trials, scores and
+winner selection. The historical demonstration used a fixed Hugging Face task
+model served by Ollama and an OpenRouter selector. Current settings support
+independent OpenAI-compatible endpoints without requiring either provider's
+administration API.
 
 The installable project is ``cookbook/decision/pyproject.toml``. It depends on
 ``dspy-structure``, the shared cookbook library and the independent BoolQ recipe
@@ -16,14 +19,15 @@ there is no source-directory insertion into ``sys.path`` in their entry points.
 Two models with separate jobs
 -----------------------------
 
-The task model is `Qwen's official Qwen2.5-3B-Instruct GGUF
+The historical task model is `Qwen's official Qwen2.5-3B-Instruct GGUF
 <https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/tree/7dabda4d13d513e3e842b20f0d435c732f172cbe>`_,
-using Q4_K_M quantization through local Docker Ollama. The runner verifies the
-GGUF file's SHA256 against that pinned Hugging Face revision before inference.
-Ollama's model tag and manifest digest are also recorded. This uses Hugging
-Face's documented `Ollama integration <https://huggingface.co/docs/hub/en/ollama>`_.
+using Q4_K_M quantization through local Docker Ollama. The explicit
+``--verify-pinned-ollama`` option verifies the GGUF SHA256 against that pinned
+revision and records Ollama identity; it requires that exact historical task
+tag. Ordinary endpoint execution needs no model-digest API. This setup uses
+Hugging Face's documented `Ollama integration <https://huggingface.co/docs/hub/en/ollama>`_.
 
-The decision model defaults to ``openai/gpt-4.1-mini`` through OpenRouter's
+The independently configured decision model defaults to ``openai/gpt-4.1-mini`` through OpenRouter's
 `OpenAI-compatible API <https://openrouter.ai/docs/quickstart>`_. DSPy's native
 LM15 transport and JSONAdapter request rich ``Choice`` output using the provider's
 `structured-output support <https://openrouter.ai/docs/guides/features/structured-outputs>`_.
@@ -31,11 +35,15 @@ These are elicited probabilities, not calibrated confidence or token logprobs.
 The sampler validates and normalizes them, then performs its usual weighted draw;
 it does not simply choose the largest probability.
 
-``OPENAI_API_KEY`` is read from the explicitly selected dotenv file, falling back
-to the process environment. It is passed directly to the fixed OpenRouter origin.
-The task LM receives only the local Ollama placeholder key. Imports and the
-default CLI do not load dotenv files, contact providers or mutate environment
-variables. No key is a command-line argument or report field.
+Recipe-owned Pydantic ``DecisionSettings`` contains separate ``task`` and
+``decision`` LM settings: model ID, API base, secret/credential-variable reference,
+generation bounds, timeout, retries and cache policy. Use ``--env-file PATH``
+and/or ``--use-env`` to enable those sources explicitly for ``--run``; the selector
+can reference ``OPENAI_API_KEY`` with ``--decision.api-key-env OPENAI_API_KEY``.
+Neither LM inherits the other's credentials. Imports, help and default inspection
+load no dotenv, call no providers and mutate no environment variables. Secrets
+are excluded from public settings and reports. See :doc:`configuration` for
+precedence and validated options.
 
 What can change
 ---------------
@@ -113,22 +121,29 @@ Prepare the model in the separate GPU service from :doc:`index`:
    docker exec dspy-cookbook-ollama ollama pull hf.co/Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M
 
 Create an ignored ``.env`` containing your OpenRouter ``OPENAI_API_KEY``. The
-following command explicitly makes local task calls and paid OpenRouter calls:
+following command explicitly makes local task calls and paid OpenRouter calls;
+it is a fresh generic-endpoint run, not an exact repeat of the historical
+LiteLLM/Ollama generation path:
 
 .. code-block:: powershell
 
    uv run --locked --project cookbook/decision python -m dspy_structure_cookbook_decision `
-     --run --env-file .env `
-     --base-url http://127.0.0.1:11435 `
-     --decision-model openai/gpt-4.1-mini `
-     --policies random tpe decision decision-no-history `
+     --run --env-file .env --decision.api-key-env OPENAI_API_KEY `
+     --task.base-url http://127.0.0.1:11435/v1 `
+     --decision.base-url https://openrouter.ai/api/v1 `
+     --decision.model openai/gpt-4.1-mini `
+     --verify-pinned-ollama --openrouter-catalog `
+     --policies random,tpe,decision,decision-no-history `
      --selection-size 8 --test-size 16 --trials 8 --seed 7 `
      --call-penalty 0 `
      --output evidence/cookbook-decision-reproduction
 
 The console entry point is ``dspy-cookbook-decision``. Absolute project, env-file
 and output paths also work when launching outside the checkout. Use a fresh
-output directory when changing settings; a repeated report path is overwritten.
+output directory when changing settings; existing artifacts are rejected unless
+``--overwrite`` is explicit. Default invocation stays offline. Defaults preserve
+8/16 rows, 8 trials, seed 7 and all four policies; the fresh default output root
+is ``evidence/cookbook-decision-runs``.
 
 Each policy evaluates three enqueued reference configurations and five sampled
 trials on eight selection rows, with at most 64 selection metric calls. The
@@ -138,24 +153,24 @@ for this finite portfolio. Held-out assessments run after selection and cannot
 select another winner. The selector is not called during final assessment or
 architecture reconstruction.
 
-The local task LM uses temperature 0, seed 7, 256 output tokens, 4096 context and
-no HTTP retries. The separate selector uses temperature 0, 384 output tokens,
-no HTTP retries, a 90-second timeout and no response cache. Context is bounded to
+Current task defaults use temperature 0, provider seed 7 and 256 output tokens;
+the selector defaults use temperature 0, 384 output tokens, no generation seed,
+no HTTP retries, a 90-second timeout and no response cache. Model settings are
+explicit configuration, not dimensions of structural search. Server context
+configuration is provider-specific. Selection context is bounded to
 24,000 serialized characters, including mandatory fields. Oversize or invalid
 evidence fails explicitly; there is no silent random fallback.
 
-For this pinned DSPy/LiteLLM pair, capability lookup for an unknown Hugging Face
-tag does not receive the LM's ``api_base``. The CLI scopes the provider's standard
-``OLLAMA_API_BASE`` setting to the same explicit origin, then restores its prior
-value on exit. It also scopes ``LITELLM_MODE=PRODUCTION`` so native lazy import
-does not auto-load an unrelated dotenv file; only the explicit credential loader
-reads the requested file. Both previous settings are restored, including errors.
-These settings are not credentials. Without the origin setting, an initial
-incomplete control attempt waited on the unused default port 11434. That attempt
-was archived under ignored ``.cookbook-cache/capability-origin-spike`` and is
-excluded from the final comparison. The correction changes endpoint configuration,
-not the model, dataset, prompts or search objective. No held-out assessment or
-decision-model sampling had begun in that attempt.
+The historical task route used ``litellm``/``ollama_chat`` with a 4096-token
+context. Its pinned capability lookup needed scoped ``OLLAMA_API_BASE`` and
+``LITELLM_MODE=PRODUCTION`` settings; the original provider helper and evidence
+retain that history. An incomplete earlier control waited on port 11434 before
+the endpoint correction, without beginning held-out assessment or decision
+sampling. Current common execution uses native ``lm15``/OpenAI-compatible Chat
+Completions and does not use that environment workaround. Its offline tests do
+not establish live generation equivalence or repeat the historical measurements.
+The explicit GGUF verification pins weights only; use archived historical
+sources for the exact recorded provider protocol.
 
 Build the sampler through the public API
 ----------------------------------------
@@ -181,7 +196,6 @@ and independently configured ``task_lm`` / ``decision_lm`` from the runner:
        CompactHistoryMiddleware,
        TaskContextMiddleware,
    )
-   from dspy_structure_cookbook_decision.provider import ollama_capability_origin
 
    recipe = build()
 
@@ -218,7 +232,7 @@ and independently configured ``task_lm`` / ``decision_lm`` from the runner:
        track_stats=True,
    )
 
-   with ollama_capability_origin("http://127.0.0.1:11435"), dspy.context(
+   with dspy.context(
        lm=task_lm,
        adapter=dspy.JSONAdapter(),
    ):
@@ -238,7 +252,8 @@ separately so a cost-weighted objective cannot be mistaken for accuracy.
 Read the measured evidence
 --------------------------
 
-The live experiment writes a separate report under each policy directory:
+Fresh execution writes a report under each policy directory of its chosen
+output root. The retained historical evidence lives at:
 
 .. code-block:: text
 
@@ -264,12 +279,15 @@ cached input billing. Task calls and selection metric calls remain separately
 reported. A failed study retains captured context and observed selector usage
 before propagating the error.
 
-All four final policies completed on 27 November 2026 with the pinned Hugging Face
+All four historical final policies completed on 27 November 2026 with the pinned Hugging Face
 artifact and ``openai/gpt-4.1-mini``. Each used eight selection rows, sixteen
 held-out rows and eight trials including the three references. All selected the
 direct program, scoring **75% held-out accuracy at one task call per example**.
 There was no held-out gain over the direct baseline in this small experiment.
 Direct was enqueued first; retaining it on a tie is not a learned cost preference.
+This portfolio has seven complete configurations over two choice levels. With
+the winner supplied as the first reference, these runs do not measure how
+efficiently any sampler discovers an initially unknown winner.
 
 .. list-table:: Real selector work, separate from task-model calls
    :header-rows: 1
@@ -359,7 +377,8 @@ independent statistical replication or a discarded unfavorable result.
 Across both completed comparisons and the compatibility spike, the combined
 published-rate estimate is approximately **US$0.0395**, before unreported usage
 or fees. Only the final run used for the table matches the current guarded
-configuration/source fingerprints. The :download:`capability-origin spike
+historical configuration/source fingerprints. The refactor makes no new live
+measurement. The :download:`capability-origin spike
 <../../evidence/cookbook-decision/capability-origin-spike.json>` checks the standard
 local endpoint setting and is not a quality measurement.
 

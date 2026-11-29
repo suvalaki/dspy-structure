@@ -1,11 +1,13 @@
-"""Run the gsm8k project with the shared native cookbook runner."""
+"""Run the independently installable gsm8k recipe through Pydantic's CLI."""
 
-from dspy_structure_cookbook.run import main as run
+from pydantic_settings import CliApp
+
+from dspy_structure_cookbook_gsm8k.settings import Settings
 
 
 def main():
-    """Run this project's task unless an explicit --tasks argument is supplied."""
-    run(default_tasks=("gsm8k",))
+    """Parse this recipe's typed settings; inspection and help stay offline."""
+    CliApp.run(Settings)
 
 
 if __name__ == "__main__":

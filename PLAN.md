@@ -1,5 +1,22 @@
 # Implementation plan — DSPy Structural Optimizer
 
+2026-11-29 cookbook independence follow-up: inspect current source/evidence and
+verify pinned Pydantic Settings CliApp and native DSPy endpoint construction APIs
+first. Move each task's specifications, conversions, metrics and settings into
+its buildable recipe library; retain generic sampling/evaluation/reporting in
+shared support. Replace scattered CLI plumbing with typed settings, explicit
+source precedence and independent OpenAI-compatible task/decision endpoints.
+Keep Ollama provisioning/content verification explicit and preserve exact
+historical reports and protocols. Validate offline imports/help, isolated repeat
+builds, artifact behavior, failure restoration, installed execution and all
+existing quality gates. Follow the existing validation/integration ownership
+boundaries; do not change core structural semantics or run live/paid calls.
+The user's later OO clarification adds a small single-use ExperimentDriver with
+visible phases, native sampler strategies, observational callbacks, typed report
+variants and standard logging. Verify native callback order, detached snapshots,
+failure-phase checkpoints and library/CLI logging ownership. Keep tracking
+integration optional and application-owned; add no scheduler or framework.
+
 2026-11-27 OpenRouter/dependent-library follow-up: preserve exact historical
 recipe sources/reports, package shared utilities and all recipes as buildable
 workspace libraries, verify installed execution outside the checkout, then add

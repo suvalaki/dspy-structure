@@ -8,9 +8,10 @@ implementations. Intermediate predictions are passed to later stages; the
 programs do not look up dataset rows or execute generated code.
 
 The examples use native DSPy modules, signatures, prediction, evaluation and
-copying, with native Optuna TPE or Random search. Importing a recipe or
-materializing its reference architecture does not call a model. Dataset
-downloads and local inference occur only when the runner is explicitly invoked.
+copying, with native Optuna TPE or Random search. Each library owns its dataset
+contract, conversions, metrics, settings and portfolio. Importing a recipe,
+inspecting settings or materializing a reference architecture does not call a
+model. Dataset downloads and inference require an explicit ``--run``.
 
 .. toctree::
    :maxdepth: 1
@@ -21,17 +22,19 @@ downloads and local inference occur only when the runner is explicitly invoked.
    gsm8k
    squad
    decision
+   configuration
    methodology
    results
 
 Choose a task
 -------------
 
-For a separate OpenRouter model acting as Optuna's sampler, see
-:doc:`decision`. That sixth installable project uses the BoolQ hierarchy around
-a pinned Hugging Face GGUF and demonstrates context middleware, adaptive history,
-recorded probability evidence and a no-history ablation. Its default CLI is
-offline; ``--run`` explicitly enables paid decision-model calls.
+For an independently configured decision model acting as Optuna's sampler, see
+:doc:`decision`. That sixth installable project reuses the BoolQ library and
+demonstrates context middleware, adaptive history, probability evidence and a
+no-history ablation. The retained historical run used a pinned Hugging Face GGUF
+and OpenRouter selector. Current task and decision endpoints are independently
+configurable; :doc:`configuration` documents settings and explicit source loading.
 
 .. list-table::
    :header-rows: 1
@@ -71,9 +74,8 @@ Install the optional dependencies
 ---------------------------------
 
 Run commands from the repository root. Python 3.12 and 3.13 are supported.
-The optional cookbook dependencies are pinned to ``datasets==5.2.0`` and
-``litellm==1.111.0``. They are not required for the core package or its offline
-examples.
+Optional dataset/provider dependencies and Pydantic Settings are pinned in the
+workspace lock. They do not enlarge the core library's runtime dependencies.
 
 .. code-block:: powershell
 
@@ -93,11 +95,14 @@ example module. The workspace contains:
      boolq/    pyproject.toml -> dspy_structure_cookbook_boolq
      gsm8k/    pyproject.toml -> dspy_structure_cookbook_gsm8k
      squad/    pyproject.toml -> dspy_structure_cookbook_squad
+     decision/ pyproject.toml -> dspy_structure_cookbook_decision
 
 Every task project depends on ``dspy-structure`` and the shared cookbook
-library's ``local`` extra. The shared library contains data conversion, the
-``Recipe`` record, runner and report summarizer. Each task's ``recipe.py``
-contains its actual signatures, modules and ``build()``. Core library runtime
+library's ``local`` extra. Each task owns ``data.py`` (pinned specification,
+conversion and metrics), ``recipe.py`` (signatures/modules/``build()``) and
+``settings.py`` (typed CLI application). Shared support contains the generic
+``DatasetSpec`` and sampling/provenance utilities, ``Recipe`` record, native
+runner, validated LM settings and report summarizer. Core library runtime
 dependencies are unchanged. The uv workspace intentionally uses one root
 ``uv.lock`` and environment, with a separate project manifest and entry point
 for every recipe.
@@ -129,40 +134,44 @@ The old ``examples.cookbook.*`` modules remain thin compatibility imports and
 CLI wrappers after the cookbook projects have been installed. New application
 code should import the installed libraries directly.
 
-``--list`` only lists the five supported tasks. Actual runs download the pinned
+Each recipe's ``--list`` prints only that recipe; the shared compatibility CLI
+lists the five task names. Default invocations print an offline description;
+``--help`` uses native Pydantic CLI support. Actual runs download the pinned
 public datasets through Hugging Face's standard cache. A project-local dataset
 cache was avoided because its long paths caused Windows extraction failures.
 The loader records repository revisions, split names, row indices and content
 hashes in each experiment report.
 
-Use an existing Ollama service
-------------------------------
+Use an existing compatible endpoint
+-----------------------------------
 
-If Ollama is already running on port 11434, pull the chosen model and point the
-runner at that service. CPU execution is supported and may be substantially
-slower than GPU execution. These commands perform real downloads and inference;
-they are not documentation tests.
+The common runner uses native DSPy ``LM`` with an OpenAI-compatible endpoint.
+Model, API base, credential reference and generation settings are explicit nested
+``task`` settings. It does not require Ollama administration/model-digest APIs.
+These commands perform real downloads and inference, so they are not run by the
+documentation tests. If Ollama already serves port 11434, one optional setup is:
 
 .. code-block:: powershell
 
    docker exec ollama ollama pull qwen2.5:3b
 
-   uv run --locked --extra cookbook python -m dspy_structure_cookbook.run `
-     --tasks sst2 `
-     --base-url http://localhost:11434 --model qwen2.5:3b `
+   uv run --locked --project cookbook/sst2 python -m dspy_structure_cookbook_sst2 `
+     --run --task.base-url http://localhost:11434/v1 --task.model qwen2.5:3b `
      --selection-size 8 --test-size 16 --trials 8 --seed 7 `
-     --sampler tpe --max-tokens 256 `
-     --output evidence/cookbook-reproduction
+     --sampler tpe --task.max-tokens 256 `
+     --output evidence/cookbook-reproduction-tpe
 
 Replace ``ollama`` in the Docker command with your existing container's name.
 For a host installation, use ``ollama pull qwen2.5:3b`` instead.
 
-The runner requires the exact installed model tag and rejects tags identified
-as cloud-backed by Ollama. No cloud model or paid decision provider is needed.
-Model loading, download time and cache state can strongly affect elapsed time.
+Use another compatible API base and its model ID for a different service. CPU
+execution may be substantially slower than GPU execution. Model loading,
+download time and cache state strongly affect elapsed time. The generic route
+has offline provider-boundary validation; it is not a new live reproduction of
+the historical ``ollama_chat`` measurements.
 
-Use a separate GPU container
-----------------------------
+Optional Ollama GPU provisioning
+--------------------------------
 
 The recorded GPU setup uses Docker with NVIDIA GPU support, an NVIDIA GeForce
 RTX 2070 SUPER with 8 GB VRAM, and Ollama server 0.40.18. The following command
@@ -188,36 +197,38 @@ stores model downloads.
 If that named container already exists, inspect it and use ``docker start
 dspy-cookbook-ollama`` when appropriate instead of issuing another ``docker
 run``. The setup does not require stopping or replacing an existing Ollama
-container. The configured request context is 4096 tokens and inference is
-sequential; the runner also passes ``num_ctx=4096`` to the standard provider.
+container. This server setup selects a 4096-token context and sequential
+inference. The generic OpenAI-compatible request does not pass Ollama-only
+``num_ctx`` fields; generation limits must be supported by the chosen endpoint.
 
 Run the same comparison with both samplers
 ------------------------------------------
 
-Use the dedicated service's port for the following commands. The explicit
-sample sizes reproduce the planned final protocol; the runner's general CLI
-defaults may differ. The fresh output directory keeps reproduction separate
-from the retained reports in ``evidence/cookbook``.
+Use the dedicated service's compatible API base for the following commands.
+These explicit sample sizes match the historical selection/assessment protocol;
+regular CLI defaults are 12 selection rows and 24 held-out rows. The current
+generic transport is a fresh execution path. The output directory keeps new
+measurements separate from retained reports in ``evidence/cookbook``.
 
 .. code-block:: powershell
 
-   uv run --locked --extra cookbook python -m dspy_structure_cookbook.run `
-     --tasks sst2 ag_news boolq gsm8k squad `
-     --base-url http://127.0.0.1:11435 --model qwen2.5:3b `
+   uv run --locked --project cookbook/sst2 python -m dspy_structure_cookbook_sst2 `
+     --run --task.base-url http://127.0.0.1:11435/v1 --task.model qwen2.5:3b `
      --selection-size 8 --test-size 16 --trials 8 --seed 7 `
-     --sampler tpe --max-tokens 256 `
-     --output evidence/cookbook-reproduction
+     --sampler tpe --task.max-tokens 256 `
+     --output evidence/cookbook-reproduction-tpe
 
-   uv run --locked --extra cookbook python -m dspy_structure_cookbook.run `
-     --tasks sst2 ag_news boolq gsm8k squad `
-     --base-url http://127.0.0.1:11435 --model qwen2.5:3b `
+   uv run --locked --project cookbook/sst2 python -m dspy_structure_cookbook_sst2 `
+     --run --task.base-url http://127.0.0.1:11435/v1 --task.model qwen2.5:3b `
      --selection-size 8 --test-size 16 --trials 8 --seed 7 `
-     --sampler random --max-tokens 256 `
-     --output evidence/cookbook-reproduction
+     --sampler random --task.max-tokens 256 `
+     --output evidence/cookbook-reproduction-random
 
-Each report is written as ``<output>/<task>/<sampler>-seed<seed>.json``. Reusing
-that path overwrites its previous report. Use a new output directory when
-changing the model, prompts, portfolio, sample sizes or cost objective.
+Repeat with the other recipe project/module names and a fresh task-specific
+output root for their own tasks.
+Each report is written as ``<output>/<task>/<sampler>-seed<seed>.json``. Existing
+artifacts are rejected unless ``--overwrite`` is explicit. Use a new output
+directory when changing model, prompts, portfolio, samples or objective.
 Reports are complete only when their ``status`` is ``complete``.
 
 Historical reports predate this packaging change. Their exact ten Python
@@ -232,7 +243,8 @@ Inspect the ordinary module API offline
 
 Each recipe's ``build()`` returns a small ``Recipe`` record: its isolated
 ``registry``, native ``student``, deterministic ``metric``, complete
-``references`` and human-readable ``topology``. This example materializes a
+``references``, recipe-owned ``dataset`` contract and human-readable ``topology``.
+This example materializes a
 two-stage program without loading a dataset or calling an LM:
 
 .. testcode::
@@ -297,12 +309,11 @@ local model; use the runner above when producing comparable experiment records.
    import optuna
 
    from dspy_structure import StructuralOptimizer
-   from dspy_structure_cookbook.data import load_splits
+   from dspy_structure_cookbook.settings import LMSettings, build_lm
    from dspy_structure_cookbook_sst2 import build
 
    recipe = build()
-   selection, heldout, provenance = load_splits(
-       "sst2",
+   selection, heldout, provenance = recipe.load_splits(
        selection_size=8,
        test_size=16,
        seed=7,
@@ -316,16 +327,8 @@ local model; use the runner above when producing comparable experiment records.
    for params in recipe.references.values():
        study.enqueue_trial(params)
 
-   lm = dspy.LM(
-       "ollama_chat/qwen2.5:3b",
-       engine="litellm",
-       api_base="http://127.0.0.1:11435",
-       temperature=0,
-       seed=7,
-       max_tokens=256,
-       num_ctx=4096,
-       num_retries=0,
-       timeout=120,
+   lm = build_lm(
+       LMSettings(model="qwen2.5:3b", base_url="http://127.0.0.1:11435/v1")
    )
 
    try:
@@ -374,10 +377,12 @@ For a new task, follow the existing conventional files:
 3. Write ``build()`` to create an isolated registry and return a ``Recipe`` with
    the metric, three complete references and a readable topology description.
    Keep dataset loading and model binding outside module constructors.
-4. Add explicit dataset conversion, a pinned revision and a deterministic
-   metric in ``data.py``. Add the task to the runner's explicit task list;
-   there is no recipe scanner or separate optimization engine.
-5. Test native copying, reference materialization, conditional parameters and
+4. Own explicit dataset conversion, its pinned ``DatasetSpec`` and deterministic
+   metrics in the recipe's ``data.py``; attach that contract to ``Recipe``.
+5. Add recipe-owned Pydantic ``Settings`` and a ``CliApp.run(Settings)`` entry
+   point. The finite shared catalog is an optional compatibility convenience,
+   not a requirement for using a recipe; no scanning enrolls a new library.
+6. Test native copying, reference materialization, conditional parameters and
    intermediate dataflow with ``DummyLM`` before opting into real inference.
 
 Choose models, prompts, sample sizes and any call penalty before inspecting

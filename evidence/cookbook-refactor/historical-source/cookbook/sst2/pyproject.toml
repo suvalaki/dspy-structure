@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=77.0.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dspy-structure-cookbook-sst2"
+version = "0.1.0rc2"
+description = "Standalone sst2 recipe using DSPy Structure as a library"
+requires-python = ">=3.12,<3.14"
+dependencies = ["dspy-structure==0.1.0rc2", "dspy-structure-cookbook[local]==0.1.0rc2"]
+
+[project.scripts]
+dspy-cookbook-sst2 = "dspy_structure_cookbook_sst2.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

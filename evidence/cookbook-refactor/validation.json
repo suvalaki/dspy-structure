@@ -1,0 +1,31 @@
+{
+  "status": "complete",
+  "date": "2026-11-29",
+  "offline_tests": {
+    "3.12.14": 1187,
+    "3.13.18": 1187
+  },
+  "coverage": {
+    "statements": 98.91448239343394,
+    "branches": 96.6010733452594,
+    "minimum_module_statements": 91.78082191780823,
+    "modules": 62,
+    "exclusions": 0
+  },
+  "documentation_tests": {
+    "3.12": 293,
+    "3.13": 293
+  },
+  "ruff": "passed",
+  "typing": "passed",
+  "pre_commit": "all eight passed",
+  "archives": 16,
+  "installed_module_console_checks": 6,
+  "installed_reference_graphs": 15,
+  "historical_sources_preserved": 35,
+  "historical_evidence_files_unchanged": 66,
+  "core_source_changes": false,
+  "new_live_or_paid_model_calls": "not run",
+  "unresolved_blockers": [],
+  "commit_push_deploy": "not performed"
+}

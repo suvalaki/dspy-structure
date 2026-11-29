@@ -9,6 +9,13 @@ DSPy programs sharing the ``MathAnswer`` root contract.
 Data and metric
 ---------------
 
+This library owns its pinned ``DATASET``, row conversion and numeric metric in
+``dspy_structure_cookbook_gsm8k.data`` and its Pydantic ``Settings`` in
+``dspy_structure_cookbook_gsm8k.settings``. Use it independently of the other
+task libraries; shared support supplies only reusable infrastructure. See
+:doc:`configuration` for nested endpoint settings, source precedence and repeat
+run behavior.
+
 The source is `OpenAI's GSM8K dataset card at the pinned revision
 <https://huggingface.co/datasets/openai/gsm8k/blob/740312add88f781978c0658806c59bc2815b9866/README.md>`_,
 using configuration ``main``. The loader samples selection rows from ``train``
@@ -127,9 +134,9 @@ in PowerShell:
 .. code-block:: powershell
 
    uv run --locked --project cookbook/gsm8k python -m dspy_structure_cookbook_gsm8k `
-     --base-url http://localhost:11434 --model qwen2.5:3b `
+     --run --task.base-url http://localhost:11434/v1 --task.model qwen2.5:3b `
      --selection-size 8 --test-size 16 `
-     --trials 8 --seed 7 --sampler tpe --max-tokens 256 `
+     --trials 8 --seed 7 --sampler tpe --task.max-tokens 256 `
      --output evidence/cookbook-reproduction
 
 This command makes real local model calls. The three complete references are

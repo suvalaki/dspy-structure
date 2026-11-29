@@ -1,0 +1,8 @@
+cookbook\ag_news\src\dspy_structure_cookbook_ag_news\__main__.py: statements 83.33% < 85%
+cookbook\boolq\src\dspy_structure_cookbook_boolq\__main__.py: statements 83.33% < 85%
+cookbook\decision\src\dspy_structure_cookbook_decision\__main__.py: statements 0.00% < 85%
+cookbook\decision\src\dspy_structure_cookbook_decision\settings.py: statements 82.86% < 85%
+cookbook\gsm8k\src\dspy_structure_cookbook_gsm8k\__main__.py: statements 83.33% < 85%
+cookbook\shared\src\dspy_structure_cookbook\summarize.py: statements 81.13% < 85%
+cookbook\squad\src\dspy_structure_cookbook_squad\__main__.py: statements 83.33% < 85%
+cookbook\sst2\src\dspy_structure_cookbook_sst2\__main__.py: statements 83.33% < 85%

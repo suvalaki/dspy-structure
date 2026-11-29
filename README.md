@@ -13,17 +13,20 @@ identity only. It does not change prompts, demos, weights, code or portfolios.
 
 ## Install and run
 
-For five public-dataset recipes with real local Ollama measurements, see the
+For five independent public-dataset libraries with retained local Ollama measurements, see the
 [optimization cookbook](docs/cookbook/index.rst). It covers SST-2, AG News, BoolQ,
 GSM8K and SQuAD, including flat and hierarchical portfolios, native Random/TPE,
 held-out evaluation and quality-versus-model-call costs. Install the optional
 dependencies with `uv sync --locked --extra cookbook`; imports and normal tests
 do not download data or invoke models. Each task is now an installable project
 under `cookbook/<task>/` with its own `pyproject.toml`, depending on this library
-and shared cookbook support. For example:
+and shared cookbook support. Dataset specifications, conversions, metrics and
+Pydantic settings live with each recipe; reusable partitioning and native
+execution remain shared. For example:
 
 ```sh
 uv run --locked --project cookbook/sst2 python -m dspy_structure_cookbook_sst2 --list
+uv run --locked --project cookbook/sst2 python -m dspy_structure_cookbook_sst2 --help
 ```
 
 Use an absolute `--project` path to run from another working directory. The uv
@@ -34,10 +37,19 @@ raw measured reports are unchanged. Legacy `examples.cookbook.*` commands remain
 compatibility wrappers.
 
 An additional [`cookbook/decision`](cookbook/decision/pyproject.toml) project
-uses the real `DecisionSampler` with an opt-in OpenRouter selector and a fixed
-local task model. Its default CLI describes the experiment offline; real
-inference requires `--run`. See the [decision-model recipe](docs/cookbook/decision.rst).
-This new project is separate from the five historical local-model comparisons.
+uses the real `DecisionSampler` with separate task and selector LMs. All recipe
+CLIs use Pydantic Settings `CliApp`, describe their configuration offline by
+default, and require `--run` for inference. Nested `--task.*` and `--decision.*`
+settings configure independent OpenAI-compatible endpoints. Environment/dotenv
+loading and overwriting existing artifacts are explicit. See the
+[configuration guide](docs/cookbook/configuration.rst) and
+[decision-model recipe](docs/cookbook/decision.rst). Optional Ollama provisioning
+and pinned GGUF verification remain provider-specific. The refactor made no live
+model calls; historical reports retain their exact measured provider protocol.
+The small `ExperimentDriver` library object exposes configure, select, finalize,
+assess and replay phases, native sampler strategies, ordinary observational
+callbacks and typed JSON reports. Standard Python logging supplies diagnostics;
+see the same configuration guide for direct library use.
 
 From this repository:
 
@@ -379,8 +391,9 @@ Conditioning changes context, not model weights. No semantic superiority is clai
 The original provider/benchmark examples require configured credentials and
 `--allow-live`; see [examples and benchmark instructions](docs/EXAMPLES.md).
 Their original core acceptance used mocked provider boundaries. The separate
-[decision cookbook](docs/cookbook/decision.rst) uses explicit `--run`, a local
-Hugging Face task model and the supplied OpenRouter key for its live evidence.
+[decision cookbook](docs/cookbook/decision.rst) retains separate historical
+live evidence with a pinned Hugging Face task model and OpenRouter selector;
+fresh runs require explicit `--run` and independently configured endpoints.
 
 ## Evaluation and budgets
 
@@ -437,8 +450,9 @@ uv run --locked --extra dev python -m benchmarks.run --seeds 0 1 --budget 20 --o
 
 Coverage starts before pytest imports the warning category, so package imports
 are measured too. CI uses the same quality commands and pinned tools. Ruff mirrors the pinned DSPy
-release settings; typing covers registry, budget and scoring boundaries, not
-dynamic DSPy signatures. Coverage has no exclusions and enforces separate 90%
+release settings; typing covers registry, budget, scoring and cookbook
+settings/driver/report boundaries, not dynamic DSPy signatures. Coverage includes
+the core and all cookbook libraries, has no exclusions, and enforces separate 90%
 statement, 85% branch and 85% per-module floors.
 
 See [implementation status and acceptance report](IMPLEMENTATION_STATUS.md),

@@ -1,14 +1,17 @@
 """Generate cookbook comparison tables from complete recorded experiments only."""
 
-import argparse
 import csv
+import io
 import json
 from pathlib import Path
 
-from dspy_structure_cookbook.data import TASKS
+from pydantic_settings import BaseSettings, CliApp, SettingsConfigDict
+
+from dspy_structure_cookbook.catalog import TASK_NAMES
+from dspy_structure_cookbook.run import write_text_atomic
 
 
-def summarize(source: Path, destination: Path) -> list[dict]:
+def summarize(source: Path, destination: Path) -> list[dict[str, str | int]]:
     """Validate all five task reports and write native-measurement CSV tables.
 
     Args:
@@ -19,7 +22,7 @@ def summarize(source: Path, destination: Path) -> list[dict]:
         One comparison row for every complete task/policy report.
     """
     reports = []
-    for name in TASKS:
+    for name in TASK_NAMES:
         paths = sorted((source / name).glob("*-seed*.json"))
         if not paths:
             raise ValueError(f"Missing measured results for {name}")
@@ -34,7 +37,8 @@ def summarize(source: Path, destination: Path) -> list[dict]:
             if set(report["heldout_references"]) != {"direct", "decomposed", "reviewed"}:
                 raise ValueError(f"Missing reference evaluation: {path}")
             reports.append(report)
-    comparisons, strategies = [], []
+    comparisons: list[dict[str, str | int]] = []
+    strategies: list[dict[str, str | int]] = []
     for report in reports:
         selected = report["heldout_selected"]
         direct = report["heldout_references"]["direct"]
@@ -69,19 +73,36 @@ def summarize(source: Path, destination: Path) -> list[dict]:
             )
     destination.mkdir(parents=True, exist_ok=True)
     for filename, rows in (("comparison.csv", comparisons), ("strategies.csv", strategies)):
-        with (destination / filename).open("w", encoding="utf-8", newline="") as handle:
+        with io.StringIO(newline="") as handle:
             writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
             writer.writeheader()
             writer.writerows(rows)
+            write_text_atomic(handle.getvalue(), destination / filename)
     return comparisons
 
 
+class Settings(BaseSettings):
+    """Summarize explicitly selected saved reports; no ambient configuration is loaded."""
+
+    model_config = SettingsConfigDict(cli_kebab_case=True, extra="forbid")
+
+    source: Path = Path("evidence/cookbook")
+    output: Path = Path("evidence/cookbook-summary")
+
+    @classmethod
+    def settings_customise_sources(
+        cls, settings_cls, init_settings, env_settings, dotenv_settings, file_secret_settings
+    ):
+        return (init_settings,)
+
+    def cli_cmd(self):
+        """Validate all reports before emitting a comparison table."""
+        print(json.dumps(summarize(self.source, self.output), indent=2))
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("evidence/cookbook"))
-    parser.add_argument("--output", type=Path, default=Path("evidence/cookbook"))
-    args = parser.parse_args()
-    print(json.dumps(summarize(args.source, args.output), indent=2))
+    """Run Pydantic's native CLI parser with validated settings."""
+    CliApp.run(Settings)
 
 
 if __name__ == "__main__":

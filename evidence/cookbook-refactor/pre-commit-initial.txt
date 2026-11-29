@@ -1,0 +1,690 @@
+ruff (lint)..............................................................Failed
+- hook id: ruff
+- files were modified by this hook
+ruff format..............................................................Passed
+ty (internal types)......................................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+check for added large files..............................................Failed
+- hook id: check-added-large-files
+- exit code: 1
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-added-large-files.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 73, in main
+    return find_large_added_files(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 43, in find_large_added_files
+    filter_lfs_files(filenames_filtered)
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_added_large_files.py", line 18, in filter_lfs_files
+    check_attr = subprocess.run(
+                 ^^^^^^^^^^^^^^^
+  File "C:\Users\david\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('git', 'check-attr', 'filter', '-z', '--stdin')' returned non-zero exit status 128.
+
+check for merge conflicts................................................Failed
+- hook id: check-merge-conflict
+- exit code: 1
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Scripts\check-merge-conflict.EXE\__main__.py", line 5, in <module>
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 37, in main
+    if not is_in_merge() and not args.assume_in_merge:
+           ^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\check_merge_conflict.py", line 20, in is_in_merge
+    git_dir = cmd_output('git', 'rev-parse', '--git-dir').rstrip()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\.pre-commit-cache\repojhsh0lk8\py_env-python3\Lib\site-packages\pre_commit_hooks\util.py", line 23, in cmd_output
+    raise CalledProcessError(cmd, retcode, proc.returncode, stdout, stderr)
+pre_commit_hooks.util.CalledProcessError: (('git', 'rev-parse', '--git-dir'), 0, 128, '', b'error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config\n')
+
+debug statements (python)................................................Passed

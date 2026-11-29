@@ -9,6 +9,13 @@ same ``Sentiment`` contract, so changing the root changes the whole strategy.
 Data and metric
 ---------------
 
+This library owns its pinned ``DATASET``, row conversion and accuracy metric in
+``dspy_structure_cookbook_sst2.data`` and its Pydantic ``Settings`` in
+``dspy_structure_cookbook_sst2.settings``. Use it independently of the other
+task libraries; shared support supplies only reusable infrastructure. See
+:doc:`configuration` for nested endpoint settings, source precedence and repeat
+run behavior.
+
 The loader uses `Stanford's SST-2 dataset card at the pinned revision
 <https://huggingface.co/datasets/stanfordnlp/sst2/blob/8d51e7e4887a4caaa95b3fbebbf53c0490b58bbb/README.md>`_.
 Its labeled examples pair review text with binary sentiment. The cookbook draws
@@ -102,9 +109,9 @@ does not execute this command.
 .. code-block:: powershell
 
    uv run --locked --project cookbook/sst2 python -m dspy_structure_cookbook_sst2 `
-     --base-url http://localhost:11434 --model qwen2.5:3b `
+     --run --task.base-url http://localhost:11434/v1 --task.model qwen2.5:3b `
      --selection-size 8 --test-size 16 `
-     --trials 8 --seed 7 --sampler tpe --max-tokens 256 `
+     --trials 8 --seed 7 --sampler tpe --task.max-tokens 256 `
      --output evidence/cookbook-reproduction
 
 The three references are enqueued first. Later trials can vary the active

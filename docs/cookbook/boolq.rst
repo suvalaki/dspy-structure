@@ -9,6 +9,14 @@ selected evidence strategies before judging. The implementation is
 Data and metric
 ---------------
 
+This library owns its pinned ``DATASET``, row conversion and accuracy metric in
+``dspy_structure_cookbook_boolq.data`` and its Pydantic ``Settings`` in
+``dspy_structure_cookbook_boolq.settings``. Use it independently of the other
+task libraries; shared support supplies only reusable infrastructure. The
+decision recipe explicitly imports this library's contract and portfolio. See
+:doc:`configuration` for nested endpoint settings, source precedence and repeat
+run behavior.
+
 The source is `Google's BoolQ dataset card at the pinned revision
 <https://huggingface.co/datasets/google/boolq/blob/35b264d03638db9f4ce671b711558bf7ff0f80d5/README.md>`_.
 Examples contain a passage, a question and a boolean answer. The cookbook draws
@@ -100,9 +108,9 @@ in PowerShell:
 .. code-block:: powershell
 
    uv run --locked --project cookbook/boolq python -m dspy_structure_cookbook_boolq `
-     --base-url http://localhost:11434 --model qwen2.5:3b `
+     --run --task.base-url http://localhost:11434/v1 --task.model qwen2.5:3b `
      --selection-size 8 --test-size 16 `
-     --trials 8 --seed 7 --sampler tpe --max-tokens 256 `
+     --trials 8 --seed 7 --sampler tpe --task.max-tokens 256 `
      --output evidence/cookbook-reproduction
 
 This command performs real local inference. Search uses only the eight selection

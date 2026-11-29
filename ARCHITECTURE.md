@@ -2,15 +2,41 @@
 
 Version 1.0 · Current architecture · Implemented
 
+2026-11-29 cookbook refactor: each installable task library owns its dataset
+revision, row contract, conversion, metrics, portfolio and typed settings.
+Shared support owns generic disjoint sampling/provenance, native evaluation,
+reporting and validated OpenAI-compatible LM settings. Recipe entry points use
+Pydantic Settings CliApp; configuration is separate from structural registration
+and selection. Imports, help, inspection and repeated build calls stay offline;
+build calls create fresh explicit registries. Live execution requires --run,
+environment/dotenv loading is explicit, and existing output artifacts require an
+explicit overwrite choice. Scoped native cache/settings changes restore prior
+state even on errors. Task and decision LMs have independent endpoint, model,
+credential and generation settings, using native DSPy execution. Ollama model
+administration and pinned GGUF verification remain explicit provider-specific
+operations, not requirements on compatible endpoints. Historical sources,
+reports and protocol remain unchanged; the refactor adds no live measurement or
+claim of search-efficiency superiority.
+
+The cookbook's small ExperimentDriver application object exposes configuration,
+selection, finalization, held-out assessment and scorer-free replay phases.
+An explicit strategy supplies a native sampler; ordinary lifecycle callbacks
+observe detached events without changing Optuna state. TypedDict report variants
+describe schema-1 progress, failure and completion JSON. Named standard-library
+loggers supply diagnostics; CLIs configure handlers explicitly. Tracking adapters
+may consume the callbacks, but no tracker/server dependency, custom execution
+loop or core optimizer behavior is added.
+
 Cookbook recipes are independently buildable dependent libraries under cookbook/,
 with a shared application package and a common uv workspace lock. The OpenRouter
 recipe uses an independent native DSPy decision LM and the existing DecisionSampler
 as Optuna's actual sampler. Middleware projects task semantics and bounded
 selection-only evidence/history; context recording is observational. The task
-LM serves a content-pinned Hugging Face GGUF locally through Ollama. None of this
+LM in the historical run served a content-pinned Hugging Face GGUF locally through Ollama. None of this
 changes the core optimizer, creates a new search runtime or trains model weights.
 
-The real-data cookbook is an application layer under examples/cookbook. Dataset
+The real-data cookbook is an application layer under cookbook/; examples/cookbook
+contains compatibility wrappers. Dataset
 conversion/metrics, isolated registered portfolios and the opt-in experiment
 runner are separate conventional Python modules. Optional Hugging Face/LiteLLM
 dependencies do not enlarge the core package requirements. The runner delegates

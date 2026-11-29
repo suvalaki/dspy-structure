@@ -9,6 +9,13 @@ same ``NewsTopic`` contract.
 Data and metric
 ---------------
 
+This library owns its pinned ``DATASET``, row conversion and accuracy metric in
+``dspy_structure_cookbook_ag_news.data`` and its Pydantic ``Settings`` in
+``dspy_structure_cookbook_ag_news.settings``. Use it independently of the other
+task libraries; shared support supplies only reusable infrastructure. See
+:doc:`configuration` for nested endpoint settings, source precedence and repeat
+run behavior.
+
 The source is the `AG News dataset card at the pinned revision
 <https://huggingface.co/datasets/fancyzhx/ag_news/blob/eb185aade064a813bc0b7f42de02595523103ca4/README.md>`_.
 The task is four-way news classification. This loader samples selection examples
@@ -99,9 +106,9 @@ root in PowerShell:
 .. code-block:: powershell
 
    uv run --locked --project cookbook/ag_news python -m dspy_structure_cookbook_ag_news `
-     --base-url http://localhost:11434 --model qwen2.5:3b `
+     --run --task.base-url http://localhost:11434/v1 --task.model qwen2.5:3b `
      --selection-size 8 --test-size 16 `
-     --trials 8 --seed 7 --sampler tpe --max-tokens 256 `
+     --trials 8 --seed 7 --sampler tpe --task.max-tokens 256 `
      --output evidence/cookbook-reproduction
 
 This is a live model command, not a documentation test. The runner enqueues all

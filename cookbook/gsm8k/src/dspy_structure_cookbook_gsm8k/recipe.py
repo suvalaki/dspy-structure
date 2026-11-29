@@ -4,7 +4,7 @@ import dspy
 
 from dspy_structure import ComponentRegistry, TypedModule, fixed, register
 from dspy_structure_cookbook.common import Recipe
-from dspy_structure_cookbook.data import metric_for
+from dspy_structure_cookbook_gsm8k.data import DATASET, metric
 
 
 class MathAnswer(dspy.Signature):
@@ -206,7 +206,8 @@ def build() -> Recipe:
         title="GSM8K arithmetic word problems",
         registry=registry,
         student=dspy.Predict(MathAnswer),
-        metric=metric_for("gsm8k"),
+        metric=metric,
+        dataset=DATASET,
         metric_name="numeric exact match",
         references=references,
         topology={

@@ -40,14 +40,14 @@ pythonpath = ["src", "."]
 
 [tool.coverage.run]
 branch = true
-source = ["dspy_structure"]
+source = ["dspy_structure", "dspy_structure_cookbook", "dspy_structure_cookbook_sst2", "dspy_structure_cookbook_ag_news", "dspy_structure_cookbook_boolq", "dspy_structure_cookbook_gsm8k", "dspy_structure_cookbook_squad", "dspy_structure_cookbook_decision"]
 
 [tool.coverage.report]
 show_missing = true
 exclude_lines = []
 
 [tool.ty.src]
-include = ["src/dspy_structure/budget.py", "src/dspy_structure/scoring.py", "src/dspy_structure/registry.py", "src/dspy_structure/discovery.py", "src/dspy_structure/static_inference.py", "src/dspy_structure/typed_module.py", "src/dspy_structure/module_state.py", "src/dspy_structure/annotations.py", "src/dspy_structure/policy.py", "src/dspy_structure/configuration.py", "src/dspy_structure/decisions.py", "src/dspy_structure/errors.py", "src/dspy_structure/legacy_contracts.py"]
+include = ["src/dspy_structure/budget.py", "src/dspy_structure/scoring.py", "src/dspy_structure/registry.py", "src/dspy_structure/discovery.py", "src/dspy_structure/static_inference.py", "src/dspy_structure/typed_module.py", "src/dspy_structure/module_state.py", "src/dspy_structure/annotations.py", "src/dspy_structure/policy.py", "src/dspy_structure/configuration.py", "src/dspy_structure/decisions.py", "src/dspy_structure/errors.py", "src/dspy_structure/legacy_contracts.py", "cookbook/shared/src/**/*.py", "cookbook/decision/src/**/*.py"]
 
 [tool.ty.rules]
 missing-type-argument = "error"

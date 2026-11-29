@@ -1,0 +1,47 @@
+{
+  "python": "C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\.venv-clean\\cookbook-refactor\\Scripts\\python.exe",
+  "outside_checkout": true,
+  "network_and_dotenv": "blocked",
+  "records": [
+    {
+      "recipe": "sst2",
+      "module_and_console": "passed",
+      "help_sha256": "cd9c25b67df0f2b3452079d01cb3a2e531f18da5a711db1bfcc3d1df355bbc08",
+      "references": 3,
+      "source": "C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\.venv-clean\\cookbook-refactor\\Lib\\site-packages\\dspy_structure_cookbook_sst2\\__init__.py"
+    },
+    {
+      "recipe": "ag_news",
+      "module_and_console": "passed",
+      "help_sha256": "a799598bf79b835b561bc85778a9952e9a1d9c0f3f6de8df6e5b575be3e98272",
+      "references": 3,
+      "source": "C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\.venv-clean\\cookbook-refactor\\Lib\\site-packages\\dspy_structure_cookbook_ag_news\\__init__.py"
+    },
+    {
+      "recipe": "boolq",
+      "module_and_console": "passed",
+      "help_sha256": "846da6ecb19a6bf50e340c432bb0aa8734b31f18fcfebd43607f8a27717e7f80",
+      "references": 3,
+      "source": "C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\.venv-clean\\cookbook-refactor\\Lib\\site-packages\\dspy_structure_cookbook_boolq\\__init__.py"
+    },
+    {
+      "recipe": "gsm8k",
+      "module_and_console": "passed",
+      "help_sha256": "746f0bc2d95d528a481ed1b69a1bbd32bff8ff95877c78cb07b44a0607725856",
+      "references": 3,
+      "source": "C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\.venv-clean\\cookbook-refactor\\Lib\\site-packages\\dspy_structure_cookbook_gsm8k\\__init__.py"
+    },
+    {
+      "recipe": "squad",
+      "module_and_console": "passed",
+      "help_sha256": "6683823d377b79c093261bd9944f3711659b409b13673b2f6a03e3c53badf50a",
+      "references": 3,
+      "source": "C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\.venv-clean\\cookbook-refactor\\Lib\\site-packages\\dspy_structure_cookbook_squad\\__init__.py"
+    },
+    {
+      "recipe": "decision",
+      "module_and_console": "passed",
+      "help_sha256": "585d82d2059a8c15f024229dd8859aa81357cb9c6b76f2bf1dbceb0c40d4cbc2"
+    }
+  ]
+}

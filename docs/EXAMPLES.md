@@ -1,20 +1,46 @@
 # Examples and synthetic benchmark
 
-The [dataset-backed cookbook](cookbook/index.rst) adds five opt-in local-Ollama
-recipes with real measured results and disjoint selection/held-out samples. Run
+## Start with the API lessons
+
+Read the [arithmetic quickstart](quickstart.rst), then the
+[purpose-based learning route](guides/workflow.rst). The route separates defining
+the program/candidate menu, objective, and bounds from running and rerunning
+optimization, using the selected native program, and inspecting its study records.
+Basic examples are small runnable teaching companions; cookbook libraries assemble
+those concepts into complete experiments.
+
+Run `uv run python -m examples.automatic` offline to inspect flat-root, child and
+whole-wrapper replacement, then a real compilation between arithmetic alternatives.
+Fixed-selection materialization is labeled separately from optimization. Use
+`examples.conditional` afterward for arithmetic shared selections and sampler
+switching. The typed-nested, decorated, occurrence-configuration and document-review
+examples below are optional focused extensions, not prerequisites for the basic loop.
+
+## Cookbook applications
+
+The [dataset-backed cookbook](cookbook/index.rst) adds five independent libraries
+with retained local-Ollama measurements and disjoint selection/held-out samples. Run
 `uv run --locked --project cookbook/sst2 python -m dspy_structure_cookbook_sst2 --list` to inspect one standalone recipe project
 without dataset or model calls. Each task has its own `pyproject.toml` and
-installed `dspy_structure_cookbook_<task>` package; shared execution lives in
-`dspy_structure_cookbook`. All projects depend on `dspy-structure` as a library.
+installed `dspy_structure_cookbook_<task>` package owning its dataset contract,
+conversion, metrics, portfolio and Pydantic settings. Generic native execution
+lives in `dspy_structure_cookbook`. All projects depend on `dspy-structure` as a library.
 The uv workspace shares one lockfile and environment. The old
 `examples.cookbook.*` modules remain compatibility wrappers. See its methodology
 before running live examples.
 
 The additional [decision-model recipe](cookbook/decision.rst) is its own project
 under `cookbook/decision`. Its default `dspy-cookbook-decision` CLI describes the
-experiment offline; `--run` explicitly enables local task inference and real
-OpenRouter selector calls. It is separate from the five historical measured
-local-model recipes.
+experiment offline. All recipe entry points use native Pydantic Settings
+`CliApp`, with explicit `--run`, independent OpenAI-compatible task/decision
+endpoint settings, opt-in environment/dotenv sources and explicit artifact
+replacement. The small `ExperimentDriver` provides visible phases, native sampler
+strategies, observational callbacks, standard logging and typed reports. See
+[configuration and library use](cookbook/configuration.rst). Ollama provisioning
+and pinned GGUF verification remain optional provider-specific setup. This
+refactor made no live calls and preserves the historical measured evidence.
+
+## Additional API lessons
 
 For different constructor settings at automatically discovered occurrences, run
 `uv run python -m examples.occurrence_config --budget 4`. Two ordinary native

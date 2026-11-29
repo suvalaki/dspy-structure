@@ -1,0 +1,680 @@
+{
+  "source_commit": "a571fa95a010fdde8970d21fa3f7d8315aff3997",
+  "note": "Pre-refactor sources reconstructed byte-for-byte from Git blobs. Historical evidence retains original checkout byte hashes plus canonical Git-blob hashes at source_commit. Where those differ, only existing Git CRLF-to-LF text normalization differs; historical files were not modified. No live measurements were run for the refactor.",
+  "sources": [
+    {
+      "source": "cookbook/ag_news/pyproject.toml",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/ag_news/pyproject.toml",
+      "sha256": "67e870e48446dc255f02d8399286982c3a8c587f2cc19d99e079ca7ded5e0408",
+      "bytes": 499
+    },
+    {
+      "source": "cookbook/ag_news/src/dspy_structure_cookbook_ag_news/__init__.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/ag_news/src/dspy_structure_cookbook_ag_news/__init__.py",
+      "sha256": "99d6db1890b5bc5e54f37881916753082ad976a7c29dceeaae2ab40fc53958ab",
+      "bytes": 107
+    },
+    {
+      "source": "cookbook/ag_news/src/dspy_structure_cookbook_ag_news/__main__.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/ag_news/src/dspy_structure_cookbook_ag_news/__main__.py",
+      "sha256": "e65d8509bdd9ffbc53c9f428b05850b237ad15fd23ef338b9156f108abc6e03e",
+      "bytes": 296
+    },
+    {
+      "source": "cookbook/ag_news/src/dspy_structure_cookbook_ag_news/recipe.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/ag_news/src/dspy_structure_cookbook_ag_news/recipe.py",
+      "sha256": "8b37aa24a38a41be50a8a904911409abf3e8bb69036e568a77dd467044d6f4b8",
+      "bytes": 7313
+    },
+    {
+      "source": "cookbook/boolq/pyproject.toml",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/boolq/pyproject.toml",
+      "sha256": "fa339a1bc89a438abb8be2afe82b06ff3ba15c0ca3d2134bbf5faf1df4f51335",
+      "bytes": 491
+    },
+    {
+      "source": "cookbook/boolq/src/dspy_structure_cookbook_boolq/__init__.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/boolq/src/dspy_structure_cookbook_boolq/__init__.py",
+      "sha256": "947f6bcd0d6787bd5fa89e69fb998015d66c9887f9f518694cc989350a8f6e12",
+      "bytes": 103
+    },
+    {
+      "source": "cookbook/boolq/src/dspy_structure_cookbook_boolq/__main__.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/boolq/src/dspy_structure_cookbook_boolq/__main__.py",
+      "sha256": "4a1182471bdcebca7b6271c29eae5d85cf08baf591ba212cee74bd2af0602ff7",
+      "bytes": 292
+    },
+    {
+      "source": "cookbook/boolq/src/dspy_structure_cookbook_boolq/recipe.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/boolq/src/dspy_structure_cookbook_boolq/recipe.py",
+      "sha256": "86dab64a4a5d0184ce41123fa9151b5f88f8ada171fa0ea36d82e4cdd1a76695",
+      "bytes": 7266
+    },
+    {
+      "source": "cookbook/decision/README.md",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/decision/README.md",
+      "sha256": "d0ccba2315c1f30cd05d9320e9c2e0d4a3ffe2e18735a72e7bec9eb58d669a5a",
+      "bytes": 2843
+    },
+    {
+      "source": "cookbook/decision/pyproject.toml",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/decision/pyproject.toml",
+      "sha256": "20b1cd96ff3f0e12179a75f218e8e2476405f1ba82f60b789da662ecc71f95cf",
+      "bytes": 620
+    },
+    {
+      "source": "cookbook/decision/src/dspy_structure_cookbook_decision/__init__.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/decision/src/dspy_structure_cookbook_decision/__init__.py",
+      "sha256": "a1da0b524579e2327c5ec18becbd47662a2101310d310e4391cbf0a811c96946",
+      "bytes": 82
+    },
+    {
+      "source": "cookbook/decision/src/dspy_structure_cookbook_decision/__main__.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/decision/src/dspy_structure_cookbook_decision/__main__.py",
+      "sha256": "7856ab5bb61f45319a2c77b42878ff97c6cb89d156a8ead38e97c22e05df8eb6",
+      "bytes": 149
+    },
+    {
+      "source": "cookbook/decision/src/dspy_structure_cookbook_decision/context.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/decision/src/dspy_structure_cookbook_decision/context.py",
+      "sha256": "c27c1ed54fe1100280ef95256cf4012f6dc39ba00c22dda0ccf306f4972bc1e4",
+      "bytes": 14037
+    },
+    {
+      "source": "cookbook/decision/src/dspy_structure_cookbook_decision/provider.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/decision/src/dspy_structure_cookbook_decision/provider.py",
+      "sha256": "f4a7358eed10c86df0f9078bdaedd4e0a342e3f19d4863a533ab51253de05c83",
+      "bytes": 3867
+    },
+    {
+      "source": "cookbook/decision/src/dspy_structure_cookbook_decision/run.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/decision/src/dspy_structure_cookbook_decision/run.py",
+      "sha256": "3c4b518c0ef66d05e10932e1fcc8178783dc6a06fdc923be51df892df37de49d",
+      "bytes": 14693
+    },
+    {
+      "source": "cookbook/gsm8k/pyproject.toml",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/gsm8k/pyproject.toml",
+      "sha256": "faa161997b262b4448a7b631076415c0256e9f050cc92238a7e14168418699c5",
+      "bytes": 491
+    },
+    {
+      "source": "cookbook/gsm8k/src/dspy_structure_cookbook_gsm8k/__init__.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/gsm8k/src/dspy_structure_cookbook_gsm8k/__init__.py",
+      "sha256": "cd30d3796fb989fab9550375f004d0e58e4eae8ad03b6d6d180e1ab4622c650c",
+      "bytes": 103
+    },
+    {
+      "source": "cookbook/gsm8k/src/dspy_structure_cookbook_gsm8k/__main__.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/gsm8k/src/dspy_structure_cookbook_gsm8k/__main__.py",
+      "sha256": "149d0a8da21bb9b96606cfcf926520e45b16b9cfa59dec652c52e4c91593ba4b",
+      "bytes": 292
+    },
+    {
+      "source": "cookbook/gsm8k/src/dspy_structure_cookbook_gsm8k/recipe.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/gsm8k/src/dspy_structure_cookbook_gsm8k/recipe.py",
+      "sha256": "4161468b6881f6a949ba5316c32551eeb8308020882e11f28e5a773f65f0c6d7",
+      "bytes": 8456
+    },
+    {
+      "source": "cookbook/shared/pyproject.toml",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/shared/pyproject.toml",
+      "sha256": "9a724e0ae930caf79e2ac7801edefdbc739d42520b193cee0c4bc5053013df87",
+      "bytes": 584
+    },
+    {
+      "source": "cookbook/shared/src/dspy_structure_cookbook/__init__.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/shared/src/dspy_structure_cookbook/__init__.py",
+      "sha256": "c7193fbe005c2b6d68e44d1ddfa0287bef901f8ef2ee9d5f554b4ddb6b159eab",
+      "bytes": 138
+    },
+    {
+      "source": "cookbook/shared/src/dspy_structure_cookbook/common.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/shared/src/dspy_structure_cookbook/common.py",
+      "sha256": "3ef19cf49af94613b4bbd2fe683e820f39d423dd2c0220d85c5fb411622792a9",
+      "bytes": 1102
+    },
+    {
+      "source": "cookbook/shared/src/dspy_structure_cookbook/data.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/shared/src/dspy_structure_cookbook/data.py",
+      "sha256": "5c90a57fcd8be1c744467d54ccca485d84fc087aeee701b48a3c0f4571d3239e",
+      "bytes": 11933
+    },
+    {
+      "source": "cookbook/shared/src/dspy_structure_cookbook/run.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/shared/src/dspy_structure_cookbook/run.py",
+      "sha256": "89491b314d99db5710a78c47e38f586f96cca3a418adbfbc87a0620ac526168c",
+      "bytes": 15768
+    },
+    {
+      "source": "cookbook/shared/src/dspy_structure_cookbook/summarize.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/shared/src/dspy_structure_cookbook/summarize.py",
+      "sha256": "85147fb565dbd73c23ee9713f02c385394591dce519528dcb6490bb673f7274a",
+      "bytes": 3940
+    },
+    {
+      "source": "cookbook/squad/pyproject.toml",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/squad/pyproject.toml",
+      "sha256": "77d21e6ddc48ea6c1933e75bc3876a963332ed706a143231dc10e1fc09c5b0bb",
+      "bytes": 491
+    },
+    {
+      "source": "cookbook/squad/src/dspy_structure_cookbook_squad/__init__.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/squad/src/dspy_structure_cookbook_squad/__init__.py",
+      "sha256": "59da74c65f165ba226adc59ed8eff698a907a6019895982662b5c7f555fcf2f0",
+      "bytes": 103
+    },
+    {
+      "source": "cookbook/squad/src/dspy_structure_cookbook_squad/__main__.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/squad/src/dspy_structure_cookbook_squad/__main__.py",
+      "sha256": "4588093fa876c13ddc2002ba09849f46a21995cc46486afa27579595e76b2e99",
+      "bytes": 292
+    },
+    {
+      "source": "cookbook/squad/src/dspy_structure_cookbook_squad/recipe.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/squad/src/dspy_structure_cookbook_squad/recipe.py",
+      "sha256": "a06df0bdf8c0c3f1bd508aeb9e5da3dc6314f27d7c81669805f066a5a8bf6862",
+      "bytes": 8916
+    },
+    {
+      "source": "cookbook/sst2/pyproject.toml",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/sst2/pyproject.toml",
+      "sha256": "ba7e7516edb48e390b778553c06c39fec0d7f4dd7a6a62ee66777a5bc09afa78",
+      "bytes": 487
+    },
+    {
+      "source": "cookbook/sst2/src/dspy_structure_cookbook_sst2/__init__.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/sst2/src/dspy_structure_cookbook_sst2/__init__.py",
+      "sha256": "51e07e8072ed4f07e388da7835c79b3789b9e9bfc17c92a059c73b7a91245c28",
+      "bytes": 101
+    },
+    {
+      "source": "cookbook/sst2/src/dspy_structure_cookbook_sst2/__main__.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/sst2/src/dspy_structure_cookbook_sst2/__main__.py",
+      "sha256": "d3c198a748f07f1c7dd34f631f678f6b677fede0a657b3ed1d2fae5f8830fcfa",
+      "bytes": 290
+    },
+    {
+      "source": "cookbook/sst2/src/dspy_structure_cookbook_sst2/recipe.py",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/cookbook/sst2/src/dspy_structure_cookbook_sst2/recipe.py",
+      "sha256": "a59280906f7fd088357a8e163e732837014a14dff528818d456716c04e4748aa",
+      "bytes": 7101
+    },
+    {
+      "source": "pyproject.toml",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/pyproject.toml",
+      "sha256": "82f2fe53102af3baff45fb799bbc7b3b9aa74886f7d96119c15e91203b367502",
+      "bytes": 3951
+    },
+    {
+      "source": "uv.lock",
+      "snapshot_path": "evidence/cookbook-refactor/historical-source/uv.lock",
+      "sha256": "f90ff31f9796add5a6516120d1d8bc7c3d409f7424cda04b1716e3d8c24a3c81",
+      "bytes": 337272
+    }
+  ],
+  "historical_evidence": [
+    {
+      "path": "evidence/cookbook-decision/acceptance-audit.json",
+      "sha256": "9700fbb3dfcfbafb66cd37f66658ec090d6fe89f0182d866cd71099f16fa973a",
+      "bytes": 2465,
+      "git_bytes": 2382,
+      "git_sha256": "a3edd5286ebdb38a7ad5db536be51d2f3dca8cc9ba7b243e146b91da7fd26f03"
+    },
+    {
+      "path": "evidence/cookbook-decision/capability-origin-spike.json",
+      "sha256": "22e8d84f1421cd0f01528b46018766c922d2791b0d9ed5bb73df20d531669e64",
+      "bytes": 306,
+      "git_bytes": 294,
+      "git_sha256": "f2716590edb4d45850ecb0e910a9acf90153b3fa2d96bfcdec43e8a2ad10159f"
+    },
+    {
+      "path": "evidence/cookbook-decision/comparison.csv",
+      "sha256": "7067a6e57282d7b3506ecef033653b633d3fcff2bcec450728422ef0084a7c16",
+      "bytes": 396,
+      "git_bytes": 391,
+      "git_sha256": "de57923f792f3424bfff9f7ff092533bd5404b690ba7f352148ad0bc598caf3b"
+    },
+    {
+      "path": "evidence/cookbook-decision/decision-no-history/boolq/decision-no-history-seed7.json",
+      "sha256": "3261b02d1058c72f7b6b59615d421451df329e50c9b492f79511ea75fc0af98c",
+      "bytes": 123996,
+      "git_bytes": 121294,
+      "git_sha256": "79b1305370159d88578c8e3633da697fa0da49cf7dfbe43cbf5c6ef47d2b3c97"
+    },
+    {
+      "path": "evidence/cookbook-decision/decision/boolq/decision-seed7.json",
+      "sha256": "f1394dd7f0705d8df0ba94e92435a50eb5fd36aae1bcbea85b3d6e0e56b172ac",
+      "bytes": 159075,
+      "git_bytes": 155495,
+      "git_sha256": "701b835f97ec27ead5f96235a9446b011b605ad793086ff970c2104d7a2ffc15"
+    },
+    {
+      "path": "evidence/cookbook-decision/delivery-audit.json",
+      "sha256": "3963fbe01f60853a60bd07a7a29ef07db121f9954adb57375cdd297e167f4e6e",
+      "bytes": 856,
+      "git_bytes": 834,
+      "git_sha256": "0993ae7695b8edea8eb04dddeb541d73a436e2b8b98ba85ac5d028174040e042"
+    },
+    {
+      "path": "evidence/cookbook-decision/environment.json",
+      "sha256": "f12524615339db15499b6ef6df4d281318594c261e1388a0124b178a74b329f4",
+      "bytes": 3332,
+      "git_bytes": 3232,
+      "git_sha256": "e32da19d5b141f4c6323c402ab38c40f9bb0cdf5bb20a7bc005a5258a5b07258"
+    },
+    {
+      "path": "evidence/cookbook-decision/pre-env-isolation/acceptance-audit.json",
+      "sha256": "ee88b609fd4681642312fdf1771c9ffd6a5d6b4d1334844801d440f25b1466c3",
+      "bytes": 1810,
+      "git_bytes": 1745,
+      "git_sha256": "ac3409cd6a1748a8635d6253b22cbfc55eee7184c4ff8ead89c985c86a99662e"
+    },
+    {
+      "path": "evidence/cookbook-decision/pre-env-isolation/comparison.csv",
+      "sha256": "83f7103644271e490c31ca8bfdcb7c146e413471ab378136174856228660a03b",
+      "bytes": 394,
+      "git_bytes": 389,
+      "git_sha256": "a3ad947466e10060e1396c4af3fdc8820c9f033135da8212d80e81db6cf82e76"
+    },
+    {
+      "path": "evidence/cookbook-decision/pre-env-isolation/decision-no-history/boolq/decision-no-history-seed7.json",
+      "sha256": "e05f1a7e3c8d30ae56b19fc9a3c9702348ec2877919ca53d837a7570c2e64793",
+      "bytes": 133752,
+      "git_bytes": 130882,
+      "git_sha256": "28edd26f9ab480508ce3f12802f806200051a18ab7162098612d67495d099634"
+    },
+    {
+      "path": "evidence/cookbook-decision/pre-env-isolation/decision/boolq/decision-seed7.json",
+      "sha256": "6710fc20255e57974e4ed073d816dbebd806e1df13a50b624e430f6079b351df",
+      "bytes": 147236,
+      "git_bytes": 143876,
+      "git_sha256": "c5b0228df82769ee9c176cbf238c6e6bcc9d325c0c0ef41d7befa08dd2085f71"
+    },
+    {
+      "path": "evidence/cookbook-decision/pre-env-isolation/environment.json",
+      "sha256": "6aa569b6790cf18aa488a68e84e4e95685186075f388c5f1e3c16190dc26b9aa",
+      "bytes": 3264,
+      "git_bytes": 3165,
+      "git_sha256": "e0534edc46e494227b794f4a4defe96eb7bb90c96122ca201037350530607e6d"
+    },
+    {
+      "path": "evidence/cookbook-decision/pre-env-isolation/manifest.json",
+      "sha256": "8feb1299c41aad19a23a7592690ad9b70e7e530dc5fbb833c46ee932666b9350",
+      "bytes": 1511,
+      "git_bytes": 1492,
+      "git_sha256": "be9d4d40307bc8777cf3b15feed99b7ccfae58fce62da8a5a5b7f993c3af86b8"
+    },
+    {
+      "path": "evidence/cookbook-decision/pre-env-isolation/random/boolq/random-seed7.json",
+      "sha256": "c1b9754f03765ba78f4fd2b94aca170c4896c4e3288b07b514128fa4434907d7",
+      "bytes": 37564,
+      "git_bytes": 36324,
+      "git_sha256": "cbd55ebe27192fb1252f510f2bd90fbde0dbf3a0e8c9a837b639c16563e38392"
+    },
+    {
+      "path": "evidence/cookbook-decision/pre-env-isolation/run.log",
+      "sha256": "83da3644a83c67e13dff980c42b9699d2091fece8a19a5f8efc0b679d762608c",
+      "bytes": 7210,
+      "git_bytes": 7153,
+      "git_sha256": "99871bf5bfad16d9314c988c7d7fbaa2e723e8f716451475d6fa26513225aaf1"
+    },
+    {
+      "path": "evidence/cookbook-decision/pre-env-isolation/source/__init__.py",
+      "sha256": "a1da0b524579e2327c5ec18becbd47662a2101310d310e4391cbf0a811c96946",
+      "bytes": 82,
+      "git_bytes": 82,
+      "git_sha256": "a1da0b524579e2327c5ec18becbd47662a2101310d310e4391cbf0a811c96946"
+    },
+    {
+      "path": "evidence/cookbook-decision/pre-env-isolation/source/__main__.py",
+      "sha256": "7856ab5bb61f45319a2c77b42878ff97c6cb89d156a8ead38e97c22e05df8eb6",
+      "bytes": 149,
+      "git_bytes": 149,
+      "git_sha256": "7856ab5bb61f45319a2c77b42878ff97c6cb89d156a8ead38e97c22e05df8eb6"
+    },
+    {
+      "path": "evidence/cookbook-decision/pre-env-isolation/source/context.py",
+      "sha256": "c27c1ed54fe1100280ef95256cf4012f6dc39ba00c22dda0ccf306f4972bc1e4",
+      "bytes": 14037,
+      "git_bytes": 14037,
+      "git_sha256": "c27c1ed54fe1100280ef95256cf4012f6dc39ba00c22dda0ccf306f4972bc1e4"
+    },
+    {
+      "path": "evidence/cookbook-decision/pre-env-isolation/source/provider.py",
+      "sha256": "941e4636dd3e680ef6649158b9f534ad0a89cca9012d629fd34d6bb6e848660b",
+      "bytes": 3603,
+      "git_bytes": 3603,
+      "git_sha256": "941e4636dd3e680ef6649158b9f534ad0a89cca9012d629fd34d6bb6e848660b"
+    },
+    {
+      "path": "evidence/cookbook-decision/pre-env-isolation/source/run.py",
+      "sha256": "b669b86e9883e1e5b6b58b20db75bde435aae1fb08dda75845c1b5cf6d51c28d",
+      "bytes": 14620,
+      "git_bytes": 14620,
+      "git_sha256": "b669b86e9883e1e5b6b58b20db75bde435aae1fb08dda75845c1b5cf6d51c28d"
+    },
+    {
+      "path": "evidence/cookbook-decision/pre-env-isolation/tpe/boolq/tpe-seed7.json",
+      "sha256": "1168447af7823b2465138b1ed4314ddcd3c122ef86617d8bcc3c90bb08a91733",
+      "bytes": 37546,
+      "git_bytes": 36306,
+      "git_sha256": "0064a15a0c59c695606b5bbce664d7d8a51ce203ee454a40a2b2469de0b22e9e"
+    },
+    {
+      "path": "evidence/cookbook-decision/provider-spike.json",
+      "sha256": "594344f47a173dd936d10204926fe7c62097d171a5065cbeb03df1969839fafb",
+      "bytes": 705,
+      "git_bytes": 681,
+      "git_sha256": "47c2125cbc09c673eb96aa83f8969e6cde58eaaf6300c859ec6f48c82c85d2ec"
+    },
+    {
+      "path": "evidence/cookbook-decision/random/boolq/random-seed7.json",
+      "sha256": "5c1079758e383dd959493214a0590df47b2bad09d714f841c9a2171555b265c8",
+      "bytes": 37611,
+      "git_bytes": 36370,
+      "git_sha256": "5b619c444d55dc103914e8bcbab214bef442a02aa240784697c1d34a62190ecf"
+    },
+    {
+      "path": "evidence/cookbook-decision/run.log",
+      "sha256": "70683511e47c05480a1cd87fd06f521019ba1fe8f39507d5f816f797d474f523",
+      "bytes": 7246,
+      "git_bytes": 7189,
+      "git_sha256": "116d2f9c00754e20bbe6e001408992ace0fcf0246e51f7d9f39c1af64dbaa3b2"
+    },
+    {
+      "path": "evidence/cookbook-decision/tpe/boolq/tpe-seed7.json",
+      "sha256": "ca2954ec1fdd41edfa8256396bb09d8099f880f083ef53f8d77ea6d179a7ea33",
+      "bytes": 37611,
+      "git_bytes": 36370,
+      "git_sha256": "46e9c757c7fd9876e1ab7143814db797d5148996eb78b6a599bc271621338b18"
+    },
+    {
+      "path": "evidence/cookbook/acceptance-audit.json",
+      "sha256": "82daa9251ac038b7bfed7f86a88a3a2f1e8dd1a4c50ed92a1482b044e96f6cb7",
+      "bytes": 3343,
+      "git_bytes": 3215,
+      "git_sha256": "19e0936b7fe56ee4e5517408e10a1003dc049b3f8e09b80426dd032c68ca1292"
+    },
+    {
+      "path": "evidence/cookbook/ag_news/random-seed7.json",
+      "sha256": "d01f49b8f46ac78d378fb72422e21509ed4e92683ef68a3c193e1bacaa805f5d",
+      "bytes": 36794,
+      "git_bytes": 36794,
+      "git_sha256": "d01f49b8f46ac78d378fb72422e21509ed4e92683ef68a3c193e1bacaa805f5d"
+    },
+    {
+      "path": "evidence/cookbook/ag_news/tpe-seed7.json",
+      "sha256": "3c3cdaa3cde7651381eee9829c53932fa66e70f0e3e6a2733b0a26983839f2db",
+      "bytes": 36761,
+      "git_bytes": 36761,
+      "git_sha256": "3c3cdaa3cde7651381eee9829c53932fa66e70f0e3e6a2733b0a26983839f2db"
+    },
+    {
+      "path": "evidence/cookbook/boolq/random-seed7.json",
+      "sha256": "d7b54b6f15e9ca67f8a308cc458bebccf497ade8ce93172fd2cf68546e79dda3",
+      "bytes": 36579,
+      "git_bytes": 36579,
+      "git_sha256": "d7b54b6f15e9ca67f8a308cc458bebccf497ade8ce93172fd2cf68546e79dda3"
+    },
+    {
+      "path": "evidence/cookbook/boolq/tpe-seed7.json",
+      "sha256": "7a1a02fcf0c4e861bf96bb19bc424325320fef68fbd75506c73c16b5c3cdfb7f",
+      "bytes": 36609,
+      "git_bytes": 36609,
+      "git_sha256": "7a1a02fcf0c4e861bf96bb19bc424325320fef68fbd75506c73c16b5c3cdfb7f"
+    },
+    {
+      "path": "evidence/cookbook/comparison.csv",
+      "sha256": "031c8a3e4eff21951fece47e1690392eb6b660988364bd048b0231435e186b79",
+      "bytes": 639,
+      "git_bytes": 628,
+      "git_sha256": "42ebf63e1fd765db35d4a7d7f6d44bd17802d127404fbf98fa751b654dd8efe3"
+    },
+    {
+      "path": "evidence/cookbook/datasets/ag_news.json",
+      "sha256": "f9a3c24cbb9a0beda0c304edd9f1180fadff41d1a0dc0e2bcb9703c29de773e8",
+      "bytes": 8567,
+      "git_bytes": 8345,
+      "git_sha256": "586026e36b086672cc4fd2d462c907f02761f3784ea7bd1c7aa23368ac00f742"
+    },
+    {
+      "path": "evidence/cookbook/datasets/boolq.json",
+      "sha256": "a8bc724307772cc66d40f33168ae14b308efd4a1d69569a78ebf69f280545ec1",
+      "bytes": 8657,
+      "git_bytes": 8435,
+      "git_sha256": "a9cab2bf985b16bc628148f9c5facd7a571c2716891fc1506c1efe926d4ab644"
+    },
+    {
+      "path": "evidence/cookbook/datasets/gsm8k.json",
+      "sha256": "8244ccf3dbb93e6dc68279fe01bf2740e3f5829da4dc4e7d2d3c04b5c98148af",
+      "bytes": 8363,
+      "git_bytes": 8141,
+      "git_sha256": "02dd93548f01d4f67615467fcf4a78dbda4959f6f49aaf74ea1d809c9d046ab2"
+    },
+    {
+      "path": "evidence/cookbook/datasets/squad.json",
+      "sha256": "8bcceb27e643dabbe18f440eee23a5106f21a30745d7b741d3fe2f9c05025ea4",
+      "bytes": 8719,
+      "git_bytes": 8497,
+      "git_sha256": "291df2f9f2faa23a02b9e323f4058654ef6c3a5bd27a87408f73016a3456607c"
+    },
+    {
+      "path": "evidence/cookbook/datasets/sst2.json",
+      "sha256": "ec66b3e498a343aa5eed09e16fa85114ab159de8ffcf6e2ea2db0dce7b993b9e",
+      "bytes": 8555,
+      "git_bytes": 8333,
+      "git_sha256": "e1ff89c90f407c1140ae46347c7a3d6ca2558b6c51f149c03a70f239dfc818cd"
+    },
+    {
+      "path": "evidence/cookbook/delivery-audit.json",
+      "sha256": "c22b2af70428fdbbb71f452e6f03e6d760d52ec6a217b5de800eb684ec2c3088",
+      "bytes": 700,
+      "git_bytes": 681,
+      "git_sha256": "c68b27381b12a3a04d9aaa10caf6ba279a5747531abc12f8a9c18650e84a060f"
+    },
+    {
+      "path": "evidence/cookbook/environment.json",
+      "sha256": "06ab83f0aa06293bd83f33e486c35ab1450833340d802a566bfb03305588078b",
+      "bytes": 3186,
+      "git_bytes": 3095,
+      "git_sha256": "889f6c0d112f23101c32d8a96d37d366ae985f29ad731118e39881640000af66"
+    },
+    {
+      "path": "evidence/cookbook/gsm8k/random-seed7.json",
+      "sha256": "0fcf662f617be1a728e301f68d79519bdda7c46271f4d62595079b56975b97e6",
+      "bytes": 37048,
+      "git_bytes": 37048,
+      "git_sha256": "0fcf662f617be1a728e301f68d79519bdda7c46271f4d62595079b56975b97e6"
+    },
+    {
+      "path": "evidence/cookbook/gsm8k/tpe-seed7.json",
+      "sha256": "c5c9004f8b7c32a05c4ac876bbf6148222d4686fbeaac8bbb4f6f0993e461458",
+      "bytes": 36883,
+      "git_bytes": 36883,
+      "git_sha256": "c5c9004f8b7c32a05c4ac876bbf6148222d4686fbeaac8bbb4f6f0993e461458"
+    },
+    {
+      "path": "evidence/cookbook/package-smoke.json",
+      "sha256": "2dc1cf4a56a4d1a1f94e178c4e98ab7e0ea7e9bcb4c775a7e144ee870e51505e",
+      "bytes": 1268,
+      "git_bytes": 1208,
+      "git_sha256": "5500c067c0ad0791499b9330c310be232569801706f60efeacb0ed004d8034f2"
+    },
+    {
+      "path": "evidence/cookbook/random-run.log",
+      "sha256": "3007e7294ff0ebd685fa0c4c1415f74dac0c536efbb9083bd73b22f40ec8e43c",
+      "bytes": 15725,
+      "git_bytes": 15598,
+      "git_sha256": "e2ad7bb947d2638359ca90d7fc9dd7cee594beaba536472c64819251cd5f6fec"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/environment/fingerprint.json",
+      "sha256": "1c53dd936dba6f454edcae26557a26a8bbb1b3967c17e32c3fda1cf7bc438357",
+      "bytes": 548,
+      "git_bytes": 548,
+      "git_sha256": "1c53dd936dba6f454edcae26557a26a8bbb1b3967c17e32c3fda1cf7bc438357"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/environment/measured-environment.json",
+      "sha256": "06ab83f0aa06293bd83f33e486c35ab1450833340d802a566bfb03305588078b",
+      "bytes": 3186,
+      "git_bytes": 3186,
+      "git_sha256": "06ab83f0aa06293bd83f33e486c35ab1450833340d802a566bfb03305588078b"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/environment/pyproject.toml",
+      "sha256": "af6ec6f18e3a632a57cef5652ea0df7f540c4f23fb2ccf384a92f6fc059b7634",
+      "bytes": 2323,
+      "git_bytes": 2323,
+      "git_sha256": "af6ec6f18e3a632a57cef5652ea0df7f540c4f23fb2ccf384a92f6fc059b7634"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/environment/uv.lock",
+      "sha256": "be8a2d026ee76439bb560436f34f1cde11f1230f494b75f2b7a6500621f89890",
+      "bytes": 331171,
+      "git_bytes": 331171,
+      "git_sha256": "be8a2d026ee76439bb560436f34f1cde11f1230f494b75f2b7a6500621f89890"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/examples/cookbook/__init__.py",
+      "sha256": "fe5f7867d7b2de6ac26230064a207d9d771b440ba5e7fa5c61b445af6a52b260",
+      "bytes": 74,
+      "git_bytes": 74,
+      "git_sha256": "fe5f7867d7b2de6ac26230064a207d9d771b440ba5e7fa5c61b445af6a52b260"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/examples/cookbook/ag_news.py",
+      "sha256": "86dacaa05af7491e63cc6f7f417bc9c8e3f7d1085a2cd7fba0b8120d05e2ad3a",
+      "bytes": 7301,
+      "git_bytes": 7301,
+      "git_sha256": "86dacaa05af7491e63cc6f7f417bc9c8e3f7d1085a2cd7fba0b8120d05e2ad3a"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/examples/cookbook/boolq.py",
+      "sha256": "f2080325411d821b1f2882f8636f3c157336bfaf8ae38c94e7418b0ddc58c28a",
+      "bytes": 7254,
+      "git_bytes": 7254,
+      "git_sha256": "f2080325411d821b1f2882f8636f3c157336bfaf8ae38c94e7418b0ddc58c28a"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/examples/cookbook/common.py",
+      "sha256": "3ef19cf49af94613b4bbd2fe683e820f39d423dd2c0220d85c5fb411622792a9",
+      "bytes": 1102,
+      "git_bytes": 1102,
+      "git_sha256": "3ef19cf49af94613b4bbd2fe683e820f39d423dd2c0220d85c5fb411622792a9"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/examples/cookbook/data.py",
+      "sha256": "5c90a57fcd8be1c744467d54ccca485d84fc087aeee701b48a3c0f4571d3239e",
+      "bytes": 11933,
+      "git_bytes": 11933,
+      "git_sha256": "5c90a57fcd8be1c744467d54ccca485d84fc087aeee701b48a3c0f4571d3239e"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/examples/cookbook/gsm8k.py",
+      "sha256": "e4970a31bef58ce19e757556ae9db643794b24cbf240bedb141b99ef4ea37308",
+      "bytes": 8444,
+      "git_bytes": 8444,
+      "git_sha256": "e4970a31bef58ce19e757556ae9db643794b24cbf240bedb141b99ef4ea37308"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/examples/cookbook/run.py",
+      "sha256": "d605c68ca89f9ec0511c8e4515dd5fb5cdebf2bea27eaa00a8162a3b7ba7fc55",
+      "bytes": 14544,
+      "git_bytes": 14544,
+      "git_sha256": "d605c68ca89f9ec0511c8e4515dd5fb5cdebf2bea27eaa00a8162a3b7ba7fc55"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/examples/cookbook/squad.py",
+      "sha256": "3790cdc3e43a87d3c2716bfe89efe7b3944573b20d6d60138350ffb8f851f8a4",
+      "bytes": 8904,
+      "git_bytes": 8904,
+      "git_sha256": "3790cdc3e43a87d3c2716bfe89efe7b3944573b20d6d60138350ffb8f851f8a4"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/examples/cookbook/sst2.py",
+      "sha256": "27f276999f74f4749961776f59eedcb757ac375750fd2b1ce28638b9c66d60c9",
+      "bytes": 7089,
+      "git_bytes": 7089,
+      "git_sha256": "27f276999f74f4749961776f59eedcb757ac375750fd2b1ce28638b9c66d60c9"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/examples/cookbook/summarize.py",
+      "sha256": "d9bee1484c1a6a394c731bac5ab3cbe5b38e7a28377290bea314b18f81ba4b7b",
+      "bytes": 3934,
+      "git_bytes": 3934,
+      "git_sha256": "d9bee1484c1a6a394c731bac5ab3cbe5b38e7a28377290bea314b18f81ba4b7b"
+    },
+    {
+      "path": "evidence/cookbook/source-snapshot/manifest.json",
+      "sha256": "ef2dbf58d5ef5dbdf78c58e238d159a90d3eac935fcdeaf8a9a0f53486e19c92",
+      "bytes": 6972,
+      "git_bytes": 6972,
+      "git_sha256": "ef2dbf58d5ef5dbdf78c58e238d159a90d3eac935fcdeaf8a9a0f53486e19c92"
+    },
+    {
+      "path": "evidence/cookbook/squad/random-seed7.json",
+      "sha256": "9dd0011ab3bb6680bb9b9f13da640a8afc3cf5e3aac7ac312a97181c18966587",
+      "bytes": 43843,
+      "git_bytes": 43843,
+      "git_sha256": "9dd0011ab3bb6680bb9b9f13da640a8afc3cf5e3aac7ac312a97181c18966587"
+    },
+    {
+      "path": "evidence/cookbook/squad/tpe-seed7.json",
+      "sha256": "9ab270704328cbc89dc92eb1e43c4ca765948879ba1466674fa7797d929910a5",
+      "bytes": 43342,
+      "git_bytes": 43342,
+      "git_sha256": "9ab270704328cbc89dc92eb1e43c4ca765948879ba1466674fa7797d929910a5"
+    },
+    {
+      "path": "evidence/cookbook/sst2/random-seed7.json",
+      "sha256": "c609e426742752ab96c28366835d5b4f9ad3a3f48f0b796adb54a1c0c61054b3",
+      "bytes": 36972,
+      "git_bytes": 36972,
+      "git_sha256": "c609e426742752ab96c28366835d5b4f9ad3a3f48f0b796adb54a1c0c61054b3"
+    },
+    {
+      "path": "evidence/cookbook/sst2/tpe-seed7.json",
+      "sha256": "c3125f135caea42206b8100853806d0468ad86189f36471617a144f7b9f9a6c2",
+      "bytes": 37004,
+      "git_bytes": 37004,
+      "git_sha256": "c3125f135caea42206b8100853806d0468ad86189f36471617a144f7b9f9a6c2"
+    },
+    {
+      "path": "evidence/cookbook/strategies.csv",
+      "sha256": "b864c5790194f5788ca7c43baf4444eb39f4cedee2fa65ddb4d9fc3eb9150470",
+      "bytes": 1959,
+      "git_bytes": 1918,
+      "git_sha256": "62049053d0d4da36ad40f3424c65846d2c0f95511bd02a89240a5b019ca81796"
+    },
+    {
+      "path": "evidence/cookbook/summary.txt",
+      "sha256": "534e31ecfb31a2adad972df60f8a2f8770726d790868923cdc7042979b364574",
+      "bytes": 2862,
+      "git_bytes": 2730,
+      "git_sha256": "8e76fb0691f0a0b8969b6e869f36436912c376a52361198e9599b7b0d815a62e"
+    },
+    {
+      "path": "evidence/cookbook/token-bound-spike.json",
+      "sha256": "e558d76aee84a4bf9ad57a8c712eed967b0cf3055d5eeec4a65a4c9c57a44d59",
+      "bytes": 309,
+      "git_bytes": 295,
+      "git_sha256": "90c10ee7ce5070b5177b791de9f8a9e1d11b4a79e30f3965542a2755c6068540"
+    },
+    {
+      "path": "evidence/cookbook/tpe-run.log",
+      "sha256": "225a0ba2fc4d2f15b66f214e5f0174e6fa13cc35df39b923ba476a47cfb661f9",
+      "bytes": 15223,
+      "git_bytes": 15091,
+      "git_sha256": "3d4c5b51f77aa3b8a08ae4c0dd90adbbeaad32d83e769484d0c68a37858dd8b0"
+    },
+    {
+      "path": "evidence/cookbook/wheel-smoke.json",
+      "sha256": "432fca90e6f718765296c020fd891d7bdd9ef5e8353f404f94d669021124dd0f",
+      "bytes": 5353,
+      "git_bytes": 5193,
+      "git_sha256": "7ee5a8cbaac45f9c3cddb92147c4bc3a8a46d93ae920547e7b07cbd63fd7163d"
+    }
+  ]
+}

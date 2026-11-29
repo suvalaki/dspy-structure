@@ -9,6 +9,13 @@ draft verification followed by refinement. The alternatives in
 Data and metric
 ---------------
 
+This library owns its pinned ``DATASET``, row conversion, token F1 and auxiliary
+exact-match metric in ``dspy_structure_cookbook_squad.data`` and its Pydantic
+``Settings`` in ``dspy_structure_cookbook_squad.settings``. Use it independently
+of the other task libraries; shared support supplies reusable infrastructure.
+See :doc:`configuration` for nested endpoint settings, source precedence and
+repeat run behavior.
+
 The source is the `SQuAD dataset card at the pinned revision
 <https://huggingface.co/datasets/rajpurkar/squad/blob/7b6d24c440a36b6815f21b70d25016731768db1f/README.md>`_,
 using configuration ``plain_text``. This is passage-based extractive question
@@ -127,9 +134,9 @@ PowerShell:
 .. code-block:: powershell
 
    uv run --locked --project cookbook/squad python -m dspy_structure_cookbook_squad `
-     --base-url http://localhost:11434 --model qwen2.5:3b `
+     --run --task.base-url http://localhost:11434/v1 --task.model qwen2.5:3b `
      --selection-size 8 --test-size 16 `
-     --trials 8 --seed 7 --sampler tpe --max-tokens 256 `
+     --trials 8 --seed 7 --sampler tpe --task.max-tokens 256 `
      --output evidence/cookbook-reproduction
 
 This is an opt-in live inference command. The three complete references enter

@@ -1,0 +1,1624 @@
+{
+  "conditions": {
+    "task": "deterministic synthetic integer transformations",
+    "semantic_evidence": "mocked uniform Jev HTTP responses; semantic content ignored",
+    "claim": "mechanics only; no live model or semantic quality comparison",
+    "seeds": [
+      0,
+      1
+    ],
+    "budget_full_evals": 6,
+    "validation_examples": 5,
+    "python": "3.12.14",
+    "dspy": "3.5.0",
+    "optuna": "5.1.0",
+    "lm_usage": "unavailable: mocked HTTP evidence reports no token usage",
+    "tpe_startup_trials": 10,
+    "note": "Budgets below ten trials primarily exercise native TPE startup sampling."
+  },
+  "exhaustive_reference": [
+    {
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "metric_calls": 5
+    },
+    {
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "metric_calls": 5
+    },
+    {
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "zero",
+        "root.a:second::staged.a:adjuster": "zero"
+      },
+      "score": 50.0,
+      "metric_calls": 5
+    },
+    {
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "zero",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 100.0,
+      "metric_calls": 5
+    },
+    {
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "zero",
+        "root.a:second::staged.a:adjuster": "minus_one"
+      },
+      "score": 33.33,
+      "metric_calls": 5
+    },
+    {
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "plus_one",
+        "root.a:second::staged.a:adjuster": "zero"
+      },
+      "score": 100.0,
+      "metric_calls": 5
+    },
+    {
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "plus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "metric_calls": 5
+    },
+    {
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "plus_one",
+        "root.a:second::staged.a:adjuster": "minus_one"
+      },
+      "score": 50.0,
+      "metric_calls": 5
+    },
+    {
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "zero"
+      },
+      "score": 33.33,
+      "metric_calls": 5
+    },
+    {
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "metric_calls": 5
+    },
+    {
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "minus_one"
+      },
+      "score": 25.0,
+      "metric_calls": 5
+    }
+  ],
+  "runs": [
+    {
+      "policy": "random",
+      "seed": 0,
+      "best_score": 50.0,
+      "exhaustive_optimum": 100.0,
+      "trials": 6,
+      "metric_calls": 30,
+      "metric_call_limit": 30,
+      "unique_architectures": 4,
+      "decision_calls": 0,
+      "mock_http_requests": 0,
+      "elapsed_seconds": 0.02983429999949294
+    },
+    {
+      "policy": "random",
+      "seed": 1,
+      "best_score": 100.0,
+      "exhaustive_optimum": 100.0,
+      "trials": 6,
+      "metric_calls": 30,
+      "metric_call_limit": 30,
+      "unique_architectures": 4,
+      "decision_calls": 0,
+      "mock_http_requests": 0,
+      "elapsed_seconds": 0.030939100000978215
+    },
+    {
+      "policy": "tpe",
+      "seed": 0,
+      "best_score": 50.0,
+      "exhaustive_optimum": 100.0,
+      "trials": 6,
+      "metric_calls": 30,
+      "metric_call_limit": 30,
+      "unique_architectures": 4,
+      "decision_calls": 0,
+      "mock_http_requests": 0,
+      "elapsed_seconds": 0.031960300000719144
+    },
+    {
+      "policy": "tpe",
+      "seed": 1,
+      "best_score": 100.0,
+      "exhaustive_optimum": 100.0,
+      "trials": 6,
+      "metric_calls": 30,
+      "metric_call_limit": 30,
+      "unique_architectures": 4,
+      "decision_calls": 0,
+      "mock_http_requests": 0,
+      "elapsed_seconds": 0.0312448000004224
+    },
+    {
+      "policy": "tpe_multivariate_group",
+      "seed": 0,
+      "best_score": 50.0,
+      "exhaustive_optimum": 100.0,
+      "trials": 6,
+      "metric_calls": 30,
+      "metric_call_limit": 30,
+      "unique_architectures": 4,
+      "decision_calls": 0,
+      "mock_http_requests": 0,
+      "elapsed_seconds": 0.031132500000239816
+    },
+    {
+      "policy": "tpe_multivariate_group",
+      "seed": 1,
+      "best_score": 100.0,
+      "exhaustive_optimum": 100.0,
+      "trials": 6,
+      "metric_calls": 30,
+      "metric_call_limit": 30,
+      "unique_architectures": 4,
+      "decision_calls": 0,
+      "mock_http_requests": 0,
+      "elapsed_seconds": 0.03470019999986107
+    },
+    {
+      "policy": "semantic_mock_prior",
+      "seed": 0,
+      "best_score": 50.0,
+      "exhaustive_optimum": 100.0,
+      "trials": 6,
+      "metric_calls": 30,
+      "metric_call_limit": 30,
+      "unique_architectures": 4,
+      "decision_calls": 10,
+      "mock_http_requests": 10,
+      "elapsed_seconds": 1.8468044999990525
+    },
+    {
+      "policy": "semantic_mock_prior",
+      "seed": 1,
+      "best_score": 50.0,
+      "exhaustive_optimum": 100.0,
+      "trials": 6,
+      "metric_calls": 30,
+      "metric_call_limit": 30,
+      "unique_architectures": 4,
+      "decision_calls": 10,
+      "mock_http_requests": 10,
+      "elapsed_seconds": 0.06774210000003222
+    },
+    {
+      "policy": "semantic_mock_history",
+      "seed": 0,
+      "best_score": 50.0,
+      "exhaustive_optimum": 100.0,
+      "trials": 6,
+      "metric_calls": 30,
+      "metric_call_limit": 30,
+      "unique_architectures": 4,
+      "decision_calls": 10,
+      "mock_http_requests": 10,
+      "elapsed_seconds": 0.07444829999985814
+    },
+    {
+      "policy": "semantic_mock_history",
+      "seed": 1,
+      "best_score": 50.0,
+      "exhaustive_optimum": 100.0,
+      "trials": 6,
+      "metric_calls": 30,
+      "metric_call_limit": 30,
+      "unique_architectures": 4,
+      "decision_calls": 10,
+      "mock_http_requests": 10,
+      "elapsed_seconds": 0.13798510000015085
+    },
+    {
+      "policy": "semantic_mock_descriptions",
+      "seed": 0,
+      "best_score": 50.0,
+      "exhaustive_optimum": 100.0,
+      "trials": 6,
+      "metric_calls": 30,
+      "metric_call_limit": 30,
+      "unique_architectures": 4,
+      "decision_calls": 10,
+      "mock_http_requests": 10,
+      "elapsed_seconds": 0.07138299999860465
+    },
+    {
+      "policy": "semantic_mock_descriptions",
+      "seed": 1,
+      "best_score": 50.0,
+      "exhaustive_optimum": 100.0,
+      "trials": 6,
+      "metric_calls": 30,
+      "metric_call_limit": 30,
+      "unique_architectures": 4,
+      "decision_calls": 10,
+      "mock_http_requests": 10,
+      "elapsed_seconds": 0.06731530000070052
+    },
+    {
+      "policy": "semantic_mock_source",
+      "seed": 0,
+      "best_score": 50.0,
+      "exhaustive_optimum": 100.0,
+      "trials": 6,
+      "metric_calls": 30,
+      "metric_call_limit": 30,
+      "unique_architectures": 4,
+      "decision_calls": 10,
+      "mock_http_requests": 10,
+      "elapsed_seconds": 0.12016919999950915
+    },
+    {
+      "policy": "semantic_mock_source",
+      "seed": 1,
+      "best_score": 50.0,
+      "exhaustive_optimum": 100.0,
+      "trials": 6,
+      "metric_calls": 30,
+      "metric_call_limit": 30,
+      "unique_architectures": 4,
+      "decision_calls": 10,
+      "mock_http_requests": 10,
+      "elapsed_seconds": 0.13324869999996736
+    }
+  ],
+  "trials": [
+    {
+      "policy": "random",
+      "seed": 0,
+      "trial": 0,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 5,
+      "decision_calls": 0,
+      "unique_architectures": 1,
+      "elapsed_seconds": 0.005141
+    },
+    {
+      "policy": "random",
+      "seed": 0,
+      "trial": 1,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 10,
+      "decision_calls": 0,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.010657
+    },
+    {
+      "policy": "random",
+      "seed": 0,
+      "trial": 2,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 15,
+      "decision_calls": 0,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.01518
+    },
+    {
+      "policy": "random",
+      "seed": 0,
+      "trial": 3,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "zero"
+      },
+      "score": 33.33,
+      "best_score": 50.0,
+      "metric_calls": 20,
+      "decision_calls": 0,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.02118
+    },
+    {
+      "policy": "random",
+      "seed": 0,
+      "trial": 4,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 25,
+      "decision_calls": 0,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.024698
+    },
+    {
+      "policy": "random",
+      "seed": 0,
+      "trial": 5,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 30,
+      "decision_calls": 0,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.028752
+    },
+    {
+      "policy": "random",
+      "seed": 1,
+      "trial": 0,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 5,
+      "decision_calls": 0,
+      "unique_architectures": 1,
+      "elapsed_seconds": 0.005184
+    },
+    {
+      "policy": "random",
+      "seed": 1,
+      "trial": 1,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 10,
+      "decision_calls": 0,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.00824
+    },
+    {
+      "policy": "random",
+      "seed": 1,
+      "trial": 2,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 15,
+      "decision_calls": 0,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.013918
+    },
+    {
+      "policy": "random",
+      "seed": 1,
+      "trial": 3,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 20,
+      "decision_calls": 0,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.01792
+    },
+    {
+      "policy": "random",
+      "seed": 1,
+      "trial": 4,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "zero",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 100.0,
+      "best_score": 100.0,
+      "metric_calls": 25,
+      "decision_calls": 0,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.02344
+    },
+    {
+      "policy": "random",
+      "seed": 1,
+      "trial": 5,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 100.0,
+      "metric_calls": 30,
+      "decision_calls": 0,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.029961
+    },
+    {
+      "policy": "tpe",
+      "seed": 0,
+      "trial": 0,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 5,
+      "decision_calls": 0,
+      "unique_architectures": 1,
+      "elapsed_seconds": 0.004528
+    },
+    {
+      "policy": "tpe",
+      "seed": 0,
+      "trial": 1,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 10,
+      "decision_calls": 0,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.010201
+    },
+    {
+      "policy": "tpe",
+      "seed": 0,
+      "trial": 2,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 15,
+      "decision_calls": 0,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.014757
+    },
+    {
+      "policy": "tpe",
+      "seed": 0,
+      "trial": 3,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "zero"
+      },
+      "score": 33.33,
+      "best_score": 50.0,
+      "metric_calls": 20,
+      "decision_calls": 0,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.021948
+    },
+    {
+      "policy": "tpe",
+      "seed": 0,
+      "trial": 4,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 25,
+      "decision_calls": 0,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.026468
+    },
+    {
+      "policy": "tpe",
+      "seed": 0,
+      "trial": 5,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 30,
+      "decision_calls": 0,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.030616
+    },
+    {
+      "policy": "tpe",
+      "seed": 1,
+      "trial": 0,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 5,
+      "decision_calls": 0,
+      "unique_architectures": 1,
+      "elapsed_seconds": 0.004001
+    },
+    {
+      "policy": "tpe",
+      "seed": 1,
+      "trial": 1,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 10,
+      "decision_calls": 0,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.008038
+    },
+    {
+      "policy": "tpe",
+      "seed": 1,
+      "trial": 2,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 15,
+      "decision_calls": 0,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.013567
+    },
+    {
+      "policy": "tpe",
+      "seed": 1,
+      "trial": 3,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 20,
+      "decision_calls": 0,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.018201
+    },
+    {
+      "policy": "tpe",
+      "seed": 1,
+      "trial": 4,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "zero",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 100.0,
+      "best_score": 100.0,
+      "metric_calls": 25,
+      "decision_calls": 0,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.024269
+    },
+    {
+      "policy": "tpe",
+      "seed": 1,
+      "trial": 5,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 100.0,
+      "metric_calls": 30,
+      "decision_calls": 0,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.030306
+    },
+    {
+      "policy": "tpe_multivariate_group",
+      "seed": 0,
+      "trial": 0,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 5,
+      "decision_calls": 0,
+      "unique_architectures": 1,
+      "elapsed_seconds": 0.003649
+    },
+    {
+      "policy": "tpe_multivariate_group",
+      "seed": 0,
+      "trial": 1,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 10,
+      "decision_calls": 0,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.009184
+    },
+    {
+      "policy": "tpe_multivariate_group",
+      "seed": 0,
+      "trial": 2,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 15,
+      "decision_calls": 0,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.014432
+    },
+    {
+      "policy": "tpe_multivariate_group",
+      "seed": 0,
+      "trial": 3,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "zero"
+      },
+      "score": 33.33,
+      "best_score": 50.0,
+      "metric_calls": 20,
+      "decision_calls": 0,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.020464
+    },
+    {
+      "policy": "tpe_multivariate_group",
+      "seed": 0,
+      "trial": 4,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 25,
+      "decision_calls": 0,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.025108
+    },
+    {
+      "policy": "tpe_multivariate_group",
+      "seed": 0,
+      "trial": 5,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 30,
+      "decision_calls": 0,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.03012
+    },
+    {
+      "policy": "tpe_multivariate_group",
+      "seed": 1,
+      "trial": 0,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 5,
+      "decision_calls": 0,
+      "unique_architectures": 1,
+      "elapsed_seconds": 0.005782
+    },
+    {
+      "policy": "tpe_multivariate_group",
+      "seed": 1,
+      "trial": 1,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 10,
+      "decision_calls": 0,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.010204
+    },
+    {
+      "policy": "tpe_multivariate_group",
+      "seed": 1,
+      "trial": 2,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 15,
+      "decision_calls": 0,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.018081
+    },
+    {
+      "policy": "tpe_multivariate_group",
+      "seed": 1,
+      "trial": 3,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 20,
+      "decision_calls": 0,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.02278
+    },
+    {
+      "policy": "tpe_multivariate_group",
+      "seed": 1,
+      "trial": 4,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "zero",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 100.0,
+      "best_score": 100.0,
+      "metric_calls": 25,
+      "decision_calls": 0,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.028315
+    },
+    {
+      "policy": "tpe_multivariate_group",
+      "seed": 1,
+      "trial": 5,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 100.0,
+      "metric_calls": 30,
+      "decision_calls": 0,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.034345
+    },
+    {
+      "policy": "semantic_mock_prior",
+      "seed": 0,
+      "trial": 0,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 5,
+      "decision_calls": 1,
+      "unique_architectures": 1,
+      "elapsed_seconds": 1.784496
+    },
+    {
+      "policy": "semantic_mock_prior",
+      "seed": 0,
+      "trial": 1,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 10,
+      "decision_calls": 2,
+      "unique_architectures": 2,
+      "elapsed_seconds": 1.794063
+    },
+    {
+      "policy": "semantic_mock_prior",
+      "seed": 0,
+      "trial": 2,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 15,
+      "decision_calls": 3,
+      "unique_architectures": 2,
+      "elapsed_seconds": 1.803273
+    },
+    {
+      "policy": "semantic_mock_prior",
+      "seed": 0,
+      "trial": 3,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 20,
+      "decision_calls": 4,
+      "unique_architectures": 2,
+      "elapsed_seconds": 1.812417
+    },
+    {
+      "policy": "semantic_mock_prior",
+      "seed": 0,
+      "trial": 4,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 25,
+      "decision_calls": 7,
+      "unique_architectures": 3,
+      "elapsed_seconds": 1.829275
+    },
+    {
+      "policy": "semantic_mock_prior",
+      "seed": 0,
+      "trial": 5,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "plus_one",
+        "root.a:second::staged.a:adjuster": "minus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 30,
+      "decision_calls": 10,
+      "unique_architectures": 4,
+      "elapsed_seconds": 1.845349
+    },
+    {
+      "policy": "semantic_mock_prior",
+      "seed": 1,
+      "trial": 0,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 5,
+      "decision_calls": 1,
+      "unique_architectures": 1,
+      "elapsed_seconds": 0.01307
+    },
+    {
+      "policy": "semantic_mock_prior",
+      "seed": 1,
+      "trial": 1,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "zero",
+        "root.a:second::staged.a:adjuster": "minus_one"
+      },
+      "score": 33.33,
+      "best_score": 50.0,
+      "metric_calls": 10,
+      "decision_calls": 4,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.02666
+    },
+    {
+      "policy": "semantic_mock_prior",
+      "seed": 1,
+      "trial": 2,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 15,
+      "decision_calls": 5,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.036403
+    },
+    {
+      "policy": "semantic_mock_prior",
+      "seed": 1,
+      "trial": 3,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 20,
+      "decision_calls": 6,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.044936
+    },
+    {
+      "policy": "semantic_mock_prior",
+      "seed": 1,
+      "trial": 4,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "plus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 25,
+      "decision_calls": 9,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.058676
+    },
+    {
+      "policy": "semantic_mock_prior",
+      "seed": 1,
+      "trial": 5,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 30,
+      "decision_calls": 10,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.066834
+    },
+    {
+      "policy": "semantic_mock_history",
+      "seed": 0,
+      "trial": 0,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 5,
+      "decision_calls": 1,
+      "unique_architectures": 1,
+      "elapsed_seconds": 0.009199
+    },
+    {
+      "policy": "semantic_mock_history",
+      "seed": 0,
+      "trial": 1,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 10,
+      "decision_calls": 2,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.018248
+    },
+    {
+      "policy": "semantic_mock_history",
+      "seed": 0,
+      "trial": 2,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 15,
+      "decision_calls": 3,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.026965
+    },
+    {
+      "policy": "semantic_mock_history",
+      "seed": 0,
+      "trial": 3,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 20,
+      "decision_calls": 4,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.035045
+    },
+    {
+      "policy": "semantic_mock_history",
+      "seed": 0,
+      "trial": 4,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 25,
+      "decision_calls": 7,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.053017
+    },
+    {
+      "policy": "semantic_mock_history",
+      "seed": 0,
+      "trial": 5,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "plus_one",
+        "root.a:second::staged.a:adjuster": "minus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 30,
+      "decision_calls": 10,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.073202
+    },
+    {
+      "policy": "semantic_mock_history",
+      "seed": 1,
+      "trial": 0,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 5,
+      "decision_calls": 1,
+      "unique_architectures": 1,
+      "elapsed_seconds": 0.010245
+    },
+    {
+      "policy": "semantic_mock_history",
+      "seed": 1,
+      "trial": 1,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "zero",
+        "root.a:second::staged.a:adjuster": "minus_one"
+      },
+      "score": 33.33,
+      "best_score": 50.0,
+      "metric_calls": 10,
+      "decision_calls": 4,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.088414
+    },
+    {
+      "policy": "semantic_mock_history",
+      "seed": 1,
+      "trial": 2,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 15,
+      "decision_calls": 5,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.0975
+    },
+    {
+      "policy": "semantic_mock_history",
+      "seed": 1,
+      "trial": 3,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 20,
+      "decision_calls": 6,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.108446
+    },
+    {
+      "policy": "semantic_mock_history",
+      "seed": 1,
+      "trial": 4,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "plus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 25,
+      "decision_calls": 9,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.126987
+    },
+    {
+      "policy": "semantic_mock_history",
+      "seed": 1,
+      "trial": 5,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 30,
+      "decision_calls": 10,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.136422
+    },
+    {
+      "policy": "semantic_mock_descriptions",
+      "seed": 0,
+      "trial": 0,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 5,
+      "decision_calls": 1,
+      "unique_architectures": 1,
+      "elapsed_seconds": 0.006531
+    },
+    {
+      "policy": "semantic_mock_descriptions",
+      "seed": 0,
+      "trial": 1,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 10,
+      "decision_calls": 2,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.015135
+    },
+    {
+      "policy": "semantic_mock_descriptions",
+      "seed": 0,
+      "trial": 2,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 15,
+      "decision_calls": 3,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.024914
+    },
+    {
+      "policy": "semantic_mock_descriptions",
+      "seed": 0,
+      "trial": 3,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 20,
+      "decision_calls": 4,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.033614
+    },
+    {
+      "policy": "semantic_mock_descriptions",
+      "seed": 0,
+      "trial": 4,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 25,
+      "decision_calls": 7,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.053372
+    },
+    {
+      "policy": "semantic_mock_descriptions",
+      "seed": 0,
+      "trial": 5,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "plus_one",
+        "root.a:second::staged.a:adjuster": "minus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 30,
+      "decision_calls": 10,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.069538
+    },
+    {
+      "policy": "semantic_mock_descriptions",
+      "seed": 1,
+      "trial": 0,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 5,
+      "decision_calls": 1,
+      "unique_architectures": 1,
+      "elapsed_seconds": 0.007126
+    },
+    {
+      "policy": "semantic_mock_descriptions",
+      "seed": 1,
+      "trial": 1,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "zero",
+        "root.a:second::staged.a:adjuster": "minus_one"
+      },
+      "score": 33.33,
+      "best_score": 50.0,
+      "metric_calls": 10,
+      "decision_calls": 4,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.024027
+    },
+    {
+      "policy": "semantic_mock_descriptions",
+      "seed": 1,
+      "trial": 2,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 15,
+      "decision_calls": 5,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.031283
+    },
+    {
+      "policy": "semantic_mock_descriptions",
+      "seed": 1,
+      "trial": 3,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 20,
+      "decision_calls": 6,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.041459
+    },
+    {
+      "policy": "semantic_mock_descriptions",
+      "seed": 1,
+      "trial": 4,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "plus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 25,
+      "decision_calls": 9,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.057289
+    },
+    {
+      "policy": "semantic_mock_descriptions",
+      "seed": 1,
+      "trial": 5,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 30,
+      "decision_calls": 10,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.066541
+    },
+    {
+      "policy": "semantic_mock_source",
+      "seed": 0,
+      "trial": 0,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 5,
+      "decision_calls": 1,
+      "unique_architectures": 1,
+      "elapsed_seconds": 0.016726
+    },
+    {
+      "policy": "semantic_mock_source",
+      "seed": 0,
+      "trial": 1,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 10,
+      "decision_calls": 2,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.028936
+    },
+    {
+      "policy": "semantic_mock_source",
+      "seed": 0,
+      "trial": 2,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 15,
+      "decision_calls": 3,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.04489
+    },
+    {
+      "policy": "semantic_mock_source",
+      "seed": 0,
+      "trial": 3,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 20,
+      "decision_calls": 4,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.061314
+    },
+    {
+      "policy": "semantic_mock_source",
+      "seed": 0,
+      "trial": 4,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "minus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 25,
+      "decision_calls": 7,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.090092
+    },
+    {
+      "policy": "semantic_mock_source",
+      "seed": 0,
+      "trial": 5,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "plus_one",
+        "root.a:second::staged.a:adjuster": "minus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 30,
+      "decision_calls": 10,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.119248
+    },
+    {
+      "policy": "semantic_mock_source",
+      "seed": 1,
+      "trial": 0,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 5,
+      "decision_calls": 1,
+      "unique_architectures": 1,
+      "elapsed_seconds": 0.011955
+    },
+    {
+      "policy": "semantic_mock_source",
+      "seed": 1,
+      "trial": 1,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "zero",
+        "root.a:second::staged.a:adjuster": "minus_one"
+      },
+      "score": 33.33,
+      "best_score": 50.0,
+      "metric_calls": 10,
+      "decision_calls": 4,
+      "unique_architectures": 2,
+      "elapsed_seconds": 0.042692
+    },
+    {
+      "policy": "semantic_mock_source",
+      "seed": 1,
+      "trial": 2,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 15,
+      "decision_calls": 5,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.062966
+    },
+    {
+      "policy": "semantic_mock_source",
+      "seed": 1,
+      "trial": 3,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "double"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 20,
+      "decision_calls": 6,
+      "unique_architectures": 3,
+      "elapsed_seconds": 0.083464
+    },
+    {
+      "policy": "semantic_mock_source",
+      "seed": 1,
+      "trial": 4,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "staged",
+        "root.a:first::staged.a:adjuster": "plus_one",
+        "root.a:second::staged.a:adjuster": "plus_one"
+      },
+      "score": 50.0,
+      "best_score": 50.0,
+      "metric_calls": 25,
+      "decision_calls": 9,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.115308
+    },
+    {
+      "policy": "semantic_mock_source",
+      "seed": 1,
+      "trial": 5,
+      "state": "COMPLETE",
+      "params": {
+        "shared::strategy": "identity"
+      },
+      "score": 14.5,
+      "best_score": 50.0,
+      "metric_calls": 30,
+      "decision_calls": 10,
+      "unique_architectures": 4,
+      "elapsed_seconds": 0.131618
+    }
+  ]
+}

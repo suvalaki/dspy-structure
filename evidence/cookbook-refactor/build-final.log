@@ -1,0 +1,1089 @@
+Building source distribution...
+running egg_info
+writing src\dspy_structure.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure.egg-info\dependency_links.txt
+writing requirements to src\dspy_structure.egg-info\requires.txt
+writing top-level names to src\dspy_structure.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+running sdist
+running egg_info
+writing src\dspy_structure.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure.egg-info\dependency_links.txt
+writing requirements to src\dspy_structure.egg-info\requires.txt
+writing top-level names to src\dspy_structure.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+running check
+creating dspy_structure-0.1.0rc2
+creating dspy_structure-0.1.0rc2\src\dspy_structure
+creating dspy_structure-0.1.0rc2\src\dspy_structure.egg-info
+creating dspy_structure-0.1.0rc2\tests
+copying files to dspy_structure-0.1.0rc2...
+copying README.md -> dspy_structure-0.1.0rc2
+copying pyproject.toml -> dspy_structure-0.1.0rc2
+copying src\dspy_structure\__init__.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\annotations.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\budget.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\choice.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\configuration.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\decisions.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\discovery.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\errors.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\legacy_contracts.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\middleware.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\module_state.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\optimizer.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\policy.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\registry.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\resolver.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\sampler.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\scoring.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\static_inference.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\typed_module.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure.egg-info\PKG-INFO -> dspy_structure-0.1.0rc2\src\dspy_structure.egg-info
+copying src\dspy_structure.egg-info\SOURCES.txt -> dspy_structure-0.1.0rc2\src\dspy_structure.egg-info
+copying src\dspy_structure.egg-info\dependency_links.txt -> dspy_structure-0.1.0rc2\src\dspy_structure.egg-info
+copying src\dspy_structure.egg-info\requires.txt -> dspy_structure-0.1.0rc2\src\dspy_structure.egg-info
+copying src\dspy_structure.egg-info\top_level.txt -> dspy_structure-0.1.0rc2\src\dspy_structure.egg-info
+copying tests\test_annotations.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_api_layers.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_automatic_choices.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_automatic_integration.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_budget.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_canonical_examples.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_configured_integration.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_constructor_defaults.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_contract_analysis.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_contract_inference.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_classification.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_data.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_decision_context.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_decision_runtime.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_driver.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_independence.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_reasoning.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_runtime.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_settings.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_summary.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_default_registry.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_deprecations_contracts.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_deprecations_sessions.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_discovery.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_document_review.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_documentation.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_examples.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_legacy_registry_helpers.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_middleware.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_module_state.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_occurrence_configuration.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_occurrence_optimizer.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_occurrence_resolution.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_optimizer.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_optimizer_sessions.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_persistence.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_public_api.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_registration.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_registration_config.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_registry.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_registry_scope.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_resolution_policy.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_resolver.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_resume.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_sampler.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_scoped_configuration.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_scoring.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_semantic_session.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_static_inference.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_static_optimizer.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_typed_integration.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_typed_module.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_upstream_composition.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_upstream_decision.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_upstream_evaluation.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_upstream_optuna.py -> dspy_structure-0.1.0rc2\tests
+Writing dspy_structure-0.1.0rc2\setup.cfg
+Creating tar archive
+removing 'dspy_structure-0.1.0rc2' (and everything under it)
+Building wheel from source distribution...
+running egg_info
+writing src\dspy_structure.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure.egg-info\dependency_links.txt
+writing requirements to src\dspy_structure.egg-info\requires.txt
+writing top-level names to src\dspy_structure.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build\lib\dspy_structure
+copying src\dspy_structure\annotations.py -> build\lib\dspy_structure
+copying src\dspy_structure\budget.py -> build\lib\dspy_structure
+copying src\dspy_structure\choice.py -> build\lib\dspy_structure
+copying src\dspy_structure\configuration.py -> build\lib\dspy_structure
+copying src\dspy_structure\decisions.py -> build\lib\dspy_structure
+copying src\dspy_structure\discovery.py -> build\lib\dspy_structure
+copying src\dspy_structure\errors.py -> build\lib\dspy_structure
+copying src\dspy_structure\legacy_contracts.py -> build\lib\dspy_structure
+copying src\dspy_structure\middleware.py -> build\lib\dspy_structure
+copying src\dspy_structure\module_state.py -> build\lib\dspy_structure
+copying src\dspy_structure\optimizer.py -> build\lib\dspy_structure
+copying src\dspy_structure\policy.py -> build\lib\dspy_structure
+copying src\dspy_structure\registry.py -> build\lib\dspy_structure
+copying src\dspy_structure\resolver.py -> build\lib\dspy_structure
+copying src\dspy_structure\sampler.py -> build\lib\dspy_structure
+copying src\dspy_structure\scoring.py -> build\lib\dspy_structure
+copying src\dspy_structure\static_inference.py -> build\lib\dspy_structure
+copying src\dspy_structure\typed_module.py -> build\lib\dspy_structure
+copying src\dspy_structure\__init__.py -> build\lib\dspy_structure
+running egg_info
+writing src\dspy_structure.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure.egg-info\dependency_links.txt
+writing requirements to src\dspy_structure.egg-info\requires.txt
+writing top-level names to src\dspy_structure.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+installing to build\bdist.win-amd64\wheel
+running install
+running install_lib
+creating build\bdist.win-amd64\wheel
+creating build\bdist.win-amd64\wheel\dspy_structure
+copying build\lib\dspy_structure\annotations.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\budget.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\choice.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\configuration.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\decisions.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\discovery.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\errors.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\legacy_contracts.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\middleware.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\module_state.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\optimizer.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\policy.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\registry.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\resolver.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\sampler.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\scoring.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\static_inference.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\typed_module.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\__init__.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+running install_egg_info
+Copying src\dspy_structure.egg-info to build\bdist.win-amd64\wheel\.\dspy_structure-0.1.0rc2-py3.12.egg-info
+running install_scripts
+creating build\bdist.win-amd64\wheel\dspy_structure-0.1.0rc2.dist-info\WHEEL
+creating 'C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\dist\\cookbook-refactor\\.tmp-hl78m1v0\\dspy_structure-0.1.0rc2-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+adding 'dspy_structure/__init__.py'
+adding 'dspy_structure/annotations.py'
+adding 'dspy_structure/budget.py'
+adding 'dspy_structure/choice.py'
+adding 'dspy_structure/configuration.py'
+adding 'dspy_structure/decisions.py'
+adding 'dspy_structure/discovery.py'
+adding 'dspy_structure/errors.py'
+adding 'dspy_structure/legacy_contracts.py'
+adding 'dspy_structure/middleware.py'
+adding 'dspy_structure/module_state.py'
+adding 'dspy_structure/optimizer.py'
+adding 'dspy_structure/policy.py'
+adding 'dspy_structure/registry.py'
+adding 'dspy_structure/resolver.py'
+adding 'dspy_structure/sampler.py'
+adding 'dspy_structure/scoring.py'
+adding 'dspy_structure/static_inference.py'
+adding 'dspy_structure/typed_module.py'
+adding 'dspy_structure-0.1.0rc2.dist-info/METADATA'
+adding 'dspy_structure-0.1.0rc2.dist-info/WHEEL'
+adding 'dspy_structure-0.1.0rc2.dist-info/top_level.txt'
+adding 'dspy_structure-0.1.0rc2.dist-info/RECORD'
+removing build\bdist.win-amd64\wheel
+Successfully built dist\cookbook-refactor\dspy_structure-0.1.0rc2.tar.gz
+Successfully built dist\cookbook-refactor\dspy_structure-0.1.0rc2-py3-none-any.whl
+Building source distribution...
+running egg_info
+writing src\dspy_structure_cookbook.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook.egg-info\SOURCES.txt'
+running sdist
+running egg_info
+writing src\dspy_structure_cookbook.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook.egg-info\SOURCES.txt'
+warning: sdist: standard file not found: should have one of README, README.rst, README.txt, README.md
+
+running check
+creating dspy_structure_cookbook-0.1.0rc2
+creating dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook
+creating dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook.egg-info
+copying files to dspy_structure_cookbook-0.1.0rc2...
+copying pyproject.toml -> dspy_structure_cookbook-0.1.0rc2
+copying src\dspy_structure_cookbook\__init__.py -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\catalog.py -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\common.py -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\data.py -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\driver.py -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\ollama.py -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\reporting.py -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\run.py -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\settings.py -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\strategies.py -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\summarize.py -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook
+copying src\dspy_structure_cookbook.egg-info\PKG-INFO -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook.egg-info
+copying src\dspy_structure_cookbook.egg-info\SOURCES.txt -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook.egg-info
+copying src\dspy_structure_cookbook.egg-info\dependency_links.txt -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook.egg-info
+copying src\dspy_structure_cookbook.egg-info\entry_points.txt -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook.egg-info
+copying src\dspy_structure_cookbook.egg-info\requires.txt -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook.egg-info
+copying src\dspy_structure_cookbook.egg-info\top_level.txt -> dspy_structure_cookbook-0.1.0rc2\src\dspy_structure_cookbook.egg-info
+Writing dspy_structure_cookbook-0.1.0rc2\setup.cfg
+Creating tar archive
+removing 'dspy_structure_cookbook-0.1.0rc2' (and everything under it)
+Building wheel from source distribution...
+running egg_info
+writing src\dspy_structure_cookbook.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook.egg-info\SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build\lib\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\catalog.py -> build\lib\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\common.py -> build\lib\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\data.py -> build\lib\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\driver.py -> build\lib\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\ollama.py -> build\lib\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\reporting.py -> build\lib\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\run.py -> build\lib\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\settings.py -> build\lib\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\strategies.py -> build\lib\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\summarize.py -> build\lib\dspy_structure_cookbook
+copying src\dspy_structure_cookbook\__init__.py -> build\lib\dspy_structure_cookbook
+running egg_info
+writing src\dspy_structure_cookbook.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook.egg-info\SOURCES.txt'
+installing to build\bdist.win-amd64\wheel
+running install
+running install_lib
+creating build\bdist.win-amd64\wheel
+creating build\bdist.win-amd64\wheel\dspy_structure_cookbook
+copying build\lib\dspy_structure_cookbook\catalog.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook
+copying build\lib\dspy_structure_cookbook\common.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook
+copying build\lib\dspy_structure_cookbook\data.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook
+copying build\lib\dspy_structure_cookbook\driver.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook
+copying build\lib\dspy_structure_cookbook\ollama.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook
+copying build\lib\dspy_structure_cookbook\reporting.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook
+copying build\lib\dspy_structure_cookbook\run.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook
+copying build\lib\dspy_structure_cookbook\settings.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook
+copying build\lib\dspy_structure_cookbook\strategies.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook
+copying build\lib\dspy_structure_cookbook\summarize.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook
+copying build\lib\dspy_structure_cookbook\__init__.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook
+running install_egg_info
+Copying src\dspy_structure_cookbook.egg-info to build\bdist.win-amd64\wheel\.\dspy_structure_cookbook-0.1.0rc2-py3.12.egg-info
+running install_scripts
+creating build\bdist.win-amd64\wheel\dspy_structure_cookbook-0.1.0rc2.dist-info\WHEEL
+creating 'C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\dist\\cookbook-refactor\\.tmp-e82ex56w\\dspy_structure_cookbook-0.1.0rc2-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+adding 'dspy_structure_cookbook/__init__.py'
+adding 'dspy_structure_cookbook/catalog.py'
+adding 'dspy_structure_cookbook/common.py'
+adding 'dspy_structure_cookbook/data.py'
+adding 'dspy_structure_cookbook/driver.py'
+adding 'dspy_structure_cookbook/ollama.py'
+adding 'dspy_structure_cookbook/reporting.py'
+adding 'dspy_structure_cookbook/run.py'
+adding 'dspy_structure_cookbook/settings.py'
+adding 'dspy_structure_cookbook/strategies.py'
+adding 'dspy_structure_cookbook/summarize.py'
+adding 'dspy_structure_cookbook-0.1.0rc2.dist-info/METADATA'
+adding 'dspy_structure_cookbook-0.1.0rc2.dist-info/WHEEL'
+adding 'dspy_structure_cookbook-0.1.0rc2.dist-info/entry_points.txt'
+adding 'dspy_structure_cookbook-0.1.0rc2.dist-info/top_level.txt'
+adding 'dspy_structure_cookbook-0.1.0rc2.dist-info/RECORD'
+removing build\bdist.win-amd64\wheel
+Successfully built dist\cookbook-refactor\dspy_structure_cookbook-0.1.0rc2.tar.gz
+Successfully built dist\cookbook-refactor\dspy_structure_cookbook-0.1.0rc2-py3-none-any.whl
+Building source distribution...
+running egg_info
+writing src\dspy_structure_cookbook_sst2.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_sst2.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_sst2.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_sst2.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_sst2.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_sst2.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_sst2.egg-info\SOURCES.txt'
+running sdist
+running egg_info
+writing src\dspy_structure_cookbook_sst2.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_sst2.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_sst2.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_sst2.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_sst2.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_sst2.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_sst2.egg-info\SOURCES.txt'
+warning: sdist: standard file not found: should have one of README, README.rst, README.txt, README.md
+
+running check
+creating dspy_structure_cookbook_sst2-0.1.0rc2
+creating dspy_structure_cookbook_sst2-0.1.0rc2\src\dspy_structure_cookbook_sst2
+creating dspy_structure_cookbook_sst2-0.1.0rc2\src\dspy_structure_cookbook_sst2.egg-info
+copying files to dspy_structure_cookbook_sst2-0.1.0rc2...
+copying pyproject.toml -> dspy_structure_cookbook_sst2-0.1.0rc2
+copying src\dspy_structure_cookbook_sst2\__init__.py -> dspy_structure_cookbook_sst2-0.1.0rc2\src\dspy_structure_cookbook_sst2
+copying src\dspy_structure_cookbook_sst2\__main__.py -> dspy_structure_cookbook_sst2-0.1.0rc2\src\dspy_structure_cookbook_sst2
+copying src\dspy_structure_cookbook_sst2\data.py -> dspy_structure_cookbook_sst2-0.1.0rc2\src\dspy_structure_cookbook_sst2
+copying src\dspy_structure_cookbook_sst2\recipe.py -> dspy_structure_cookbook_sst2-0.1.0rc2\src\dspy_structure_cookbook_sst2
+copying src\dspy_structure_cookbook_sst2\settings.py -> dspy_structure_cookbook_sst2-0.1.0rc2\src\dspy_structure_cookbook_sst2
+copying src\dspy_structure_cookbook_sst2.egg-info\PKG-INFO -> dspy_structure_cookbook_sst2-0.1.0rc2\src\dspy_structure_cookbook_sst2.egg-info
+copying src\dspy_structure_cookbook_sst2.egg-info\SOURCES.txt -> dspy_structure_cookbook_sst2-0.1.0rc2\src\dspy_structure_cookbook_sst2.egg-info
+copying src\dspy_structure_cookbook_sst2.egg-info\dependency_links.txt -> dspy_structure_cookbook_sst2-0.1.0rc2\src\dspy_structure_cookbook_sst2.egg-info
+copying src\dspy_structure_cookbook_sst2.egg-info\entry_points.txt -> dspy_structure_cookbook_sst2-0.1.0rc2\src\dspy_structure_cookbook_sst2.egg-info
+copying src\dspy_structure_cookbook_sst2.egg-info\requires.txt -> dspy_structure_cookbook_sst2-0.1.0rc2\src\dspy_structure_cookbook_sst2.egg-info
+copying src\dspy_structure_cookbook_sst2.egg-info\top_level.txt -> dspy_structure_cookbook_sst2-0.1.0rc2\src\dspy_structure_cookbook_sst2.egg-info
+Writing dspy_structure_cookbook_sst2-0.1.0rc2\setup.cfg
+Creating tar archive
+removing 'dspy_structure_cookbook_sst2-0.1.0rc2' (and everything under it)
+Building wheel from source distribution...
+running egg_info
+writing src\dspy_structure_cookbook_sst2.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_sst2.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_sst2.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_sst2.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_sst2.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_sst2.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_sst2.egg-info\SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build\lib\dspy_structure_cookbook_sst2
+copying src\dspy_structure_cookbook_sst2\data.py -> build\lib\dspy_structure_cookbook_sst2
+copying src\dspy_structure_cookbook_sst2\recipe.py -> build\lib\dspy_structure_cookbook_sst2
+copying src\dspy_structure_cookbook_sst2\settings.py -> build\lib\dspy_structure_cookbook_sst2
+copying src\dspy_structure_cookbook_sst2\__init__.py -> build\lib\dspy_structure_cookbook_sst2
+copying src\dspy_structure_cookbook_sst2\__main__.py -> build\lib\dspy_structure_cookbook_sst2
+running egg_info
+writing src\dspy_structure_cookbook_sst2.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_sst2.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_sst2.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_sst2.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_sst2.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_sst2.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_sst2.egg-info\SOURCES.txt'
+installing to build\bdist.win-amd64\wheel
+running install
+running install_lib
+creating build\bdist.win-amd64\wheel
+creating build\bdist.win-amd64\wheel\dspy_structure_cookbook_sst2
+copying build\lib\dspy_structure_cookbook_sst2\data.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_sst2
+copying build\lib\dspy_structure_cookbook_sst2\recipe.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_sst2
+copying build\lib\dspy_structure_cookbook_sst2\settings.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_sst2
+copying build\lib\dspy_structure_cookbook_sst2\__init__.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_sst2
+copying build\lib\dspy_structure_cookbook_sst2\__main__.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_sst2
+running install_egg_info
+Copying src\dspy_structure_cookbook_sst2.egg-info to build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_sst2-0.1.0rc2-py3.12.egg-info
+running install_scripts
+creating build\bdist.win-amd64\wheel\dspy_structure_cookbook_sst2-0.1.0rc2.dist-info\WHEEL
+creating 'C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\dist\\cookbook-refactor\\.tmp-0jeguj2p\\dspy_structure_cookbook_sst2-0.1.0rc2-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+adding 'dspy_structure_cookbook_sst2/__init__.py'
+adding 'dspy_structure_cookbook_sst2/__main__.py'
+adding 'dspy_structure_cookbook_sst2/data.py'
+adding 'dspy_structure_cookbook_sst2/recipe.py'
+adding 'dspy_structure_cookbook_sst2/settings.py'
+adding 'dspy_structure_cookbook_sst2-0.1.0rc2.dist-info/METADATA'
+adding 'dspy_structure_cookbook_sst2-0.1.0rc2.dist-info/WHEEL'
+adding 'dspy_structure_cookbook_sst2-0.1.0rc2.dist-info/entry_points.txt'
+adding 'dspy_structure_cookbook_sst2-0.1.0rc2.dist-info/top_level.txt'
+adding 'dspy_structure_cookbook_sst2-0.1.0rc2.dist-info/RECORD'
+removing build\bdist.win-amd64\wheel
+Successfully built dist\cookbook-refactor\dspy_structure_cookbook_sst2-0.1.0rc2.tar.gz
+Successfully built dist\cookbook-refactor\dspy_structure_cookbook_sst2-0.1.0rc2-py3-none-any.whl
+Building source distribution...
+running egg_info
+writing src\dspy_structure_cookbook_ag_news.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_ag_news.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_ag_news.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_ag_news.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_ag_news.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_ag_news.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_ag_news.egg-info\SOURCES.txt'
+running sdist
+running egg_info
+writing src\dspy_structure_cookbook_ag_news.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_ag_news.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_ag_news.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_ag_news.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_ag_news.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_ag_news.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_ag_news.egg-info\SOURCES.txt'
+warning: sdist: standard file not found: should have one of README, README.rst, README.txt, README.md
+
+running check
+creating dspy_structure_cookbook_ag_news-0.1.0rc2
+creating dspy_structure_cookbook_ag_news-0.1.0rc2\src\dspy_structure_cookbook_ag_news
+creating dspy_structure_cookbook_ag_news-0.1.0rc2\src\dspy_structure_cookbook_ag_news.egg-info
+copying files to dspy_structure_cookbook_ag_news-0.1.0rc2...
+copying pyproject.toml -> dspy_structure_cookbook_ag_news-0.1.0rc2
+copying src\dspy_structure_cookbook_ag_news\__init__.py -> dspy_structure_cookbook_ag_news-0.1.0rc2\src\dspy_structure_cookbook_ag_news
+copying src\dspy_structure_cookbook_ag_news\__main__.py -> dspy_structure_cookbook_ag_news-0.1.0rc2\src\dspy_structure_cookbook_ag_news
+copying src\dspy_structure_cookbook_ag_news\data.py -> dspy_structure_cookbook_ag_news-0.1.0rc2\src\dspy_structure_cookbook_ag_news
+copying src\dspy_structure_cookbook_ag_news\recipe.py -> dspy_structure_cookbook_ag_news-0.1.0rc2\src\dspy_structure_cookbook_ag_news
+copying src\dspy_structure_cookbook_ag_news\settings.py -> dspy_structure_cookbook_ag_news-0.1.0rc2\src\dspy_structure_cookbook_ag_news
+copying src\dspy_structure_cookbook_ag_news.egg-info\PKG-INFO -> dspy_structure_cookbook_ag_news-0.1.0rc2\src\dspy_structure_cookbook_ag_news.egg-info
+copying src\dspy_structure_cookbook_ag_news.egg-info\SOURCES.txt -> dspy_structure_cookbook_ag_news-0.1.0rc2\src\dspy_structure_cookbook_ag_news.egg-info
+copying src\dspy_structure_cookbook_ag_news.egg-info\dependency_links.txt -> dspy_structure_cookbook_ag_news-0.1.0rc2\src\dspy_structure_cookbook_ag_news.egg-info
+copying src\dspy_structure_cookbook_ag_news.egg-info\entry_points.txt -> dspy_structure_cookbook_ag_news-0.1.0rc2\src\dspy_structure_cookbook_ag_news.egg-info
+copying src\dspy_structure_cookbook_ag_news.egg-info\requires.txt -> dspy_structure_cookbook_ag_news-0.1.0rc2\src\dspy_structure_cookbook_ag_news.egg-info
+copying src\dspy_structure_cookbook_ag_news.egg-info\top_level.txt -> dspy_structure_cookbook_ag_news-0.1.0rc2\src\dspy_structure_cookbook_ag_news.egg-info
+Writing dspy_structure_cookbook_ag_news-0.1.0rc2\setup.cfg
+Creating tar archive
+removing 'dspy_structure_cookbook_ag_news-0.1.0rc2' (and everything under it)
+Building wheel from source distribution...
+running egg_info
+writing src\dspy_structure_cookbook_ag_news.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_ag_news.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_ag_news.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_ag_news.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_ag_news.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_ag_news.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_ag_news.egg-info\SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build\lib\dspy_structure_cookbook_ag_news
+copying src\dspy_structure_cookbook_ag_news\data.py -> build\lib\dspy_structure_cookbook_ag_news
+copying src\dspy_structure_cookbook_ag_news\recipe.py -> build\lib\dspy_structure_cookbook_ag_news
+copying src\dspy_structure_cookbook_ag_news\settings.py -> build\lib\dspy_structure_cookbook_ag_news
+copying src\dspy_structure_cookbook_ag_news\__init__.py -> build\lib\dspy_structure_cookbook_ag_news
+copying src\dspy_structure_cookbook_ag_news\__main__.py -> build\lib\dspy_structure_cookbook_ag_news
+running egg_info
+writing src\dspy_structure_cookbook_ag_news.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_ag_news.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_ag_news.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_ag_news.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_ag_news.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_ag_news.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_ag_news.egg-info\SOURCES.txt'
+installing to build\bdist.win-amd64\wheel
+running install
+running install_lib
+creating build\bdist.win-amd64\wheel
+creating build\bdist.win-amd64\wheel\dspy_structure_cookbook_ag_news
+copying build\lib\dspy_structure_cookbook_ag_news\data.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_ag_news
+copying build\lib\dspy_structure_cookbook_ag_news\recipe.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_ag_news
+copying build\lib\dspy_structure_cookbook_ag_news\settings.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_ag_news
+copying build\lib\dspy_structure_cookbook_ag_news\__init__.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_ag_news
+copying build\lib\dspy_structure_cookbook_ag_news\__main__.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_ag_news
+running install_egg_info
+Copying src\dspy_structure_cookbook_ag_news.egg-info to build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_ag_news-0.1.0rc2-py3.12.egg-info
+running install_scripts
+creating build\bdist.win-amd64\wheel\dspy_structure_cookbook_ag_news-0.1.0rc2.dist-info\WHEEL
+creating 'C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\dist\\cookbook-refactor\\.tmp-hszu8l85\\dspy_structure_cookbook_ag_news-0.1.0rc2-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+adding 'dspy_structure_cookbook_ag_news/__init__.py'
+adding 'dspy_structure_cookbook_ag_news/__main__.py'
+adding 'dspy_structure_cookbook_ag_news/data.py'
+adding 'dspy_structure_cookbook_ag_news/recipe.py'
+adding 'dspy_structure_cookbook_ag_news/settings.py'
+adding 'dspy_structure_cookbook_ag_news-0.1.0rc2.dist-info/METADATA'
+adding 'dspy_structure_cookbook_ag_news-0.1.0rc2.dist-info/WHEEL'
+adding 'dspy_structure_cookbook_ag_news-0.1.0rc2.dist-info/entry_points.txt'
+adding 'dspy_structure_cookbook_ag_news-0.1.0rc2.dist-info/top_level.txt'
+adding 'dspy_structure_cookbook_ag_news-0.1.0rc2.dist-info/RECORD'
+removing build\bdist.win-amd64\wheel
+Successfully built dist\cookbook-refactor\dspy_structure_cookbook_ag_news-0.1.0rc2.tar.gz
+Successfully built dist\cookbook-refactor\dspy_structure_cookbook_ag_news-0.1.0rc2-py3-none-any.whl
+Building source distribution...
+running egg_info
+writing src\dspy_structure_cookbook_boolq.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_boolq.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_boolq.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_boolq.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_boolq.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_boolq.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_boolq.egg-info\SOURCES.txt'
+running sdist
+running egg_info
+writing src\dspy_structure_cookbook_boolq.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_boolq.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_boolq.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_boolq.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_boolq.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_boolq.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_boolq.egg-info\SOURCES.txt'
+warning: sdist: standard file not found: should have one of README, README.rst, README.txt, README.md
+
+running check
+creating dspy_structure_cookbook_boolq-0.1.0rc2
+creating dspy_structure_cookbook_boolq-0.1.0rc2\src\dspy_structure_cookbook_boolq
+creating dspy_structure_cookbook_boolq-0.1.0rc2\src\dspy_structure_cookbook_boolq.egg-info
+copying files to dspy_structure_cookbook_boolq-0.1.0rc2...
+copying pyproject.toml -> dspy_structure_cookbook_boolq-0.1.0rc2
+copying src\dspy_structure_cookbook_boolq\__init__.py -> dspy_structure_cookbook_boolq-0.1.0rc2\src\dspy_structure_cookbook_boolq
+copying src\dspy_structure_cookbook_boolq\__main__.py -> dspy_structure_cookbook_boolq-0.1.0rc2\src\dspy_structure_cookbook_boolq
+copying src\dspy_structure_cookbook_boolq\data.py -> dspy_structure_cookbook_boolq-0.1.0rc2\src\dspy_structure_cookbook_boolq
+copying src\dspy_structure_cookbook_boolq\recipe.py -> dspy_structure_cookbook_boolq-0.1.0rc2\src\dspy_structure_cookbook_boolq
+copying src\dspy_structure_cookbook_boolq\settings.py -> dspy_structure_cookbook_boolq-0.1.0rc2\src\dspy_structure_cookbook_boolq
+copying src\dspy_structure_cookbook_boolq.egg-info\PKG-INFO -> dspy_structure_cookbook_boolq-0.1.0rc2\src\dspy_structure_cookbook_boolq.egg-info
+copying src\dspy_structure_cookbook_boolq.egg-info\SOURCES.txt -> dspy_structure_cookbook_boolq-0.1.0rc2\src\dspy_structure_cookbook_boolq.egg-info
+copying src\dspy_structure_cookbook_boolq.egg-info\dependency_links.txt -> dspy_structure_cookbook_boolq-0.1.0rc2\src\dspy_structure_cookbook_boolq.egg-info
+copying src\dspy_structure_cookbook_boolq.egg-info\entry_points.txt -> dspy_structure_cookbook_boolq-0.1.0rc2\src\dspy_structure_cookbook_boolq.egg-info
+copying src\dspy_structure_cookbook_boolq.egg-info\requires.txt -> dspy_structure_cookbook_boolq-0.1.0rc2\src\dspy_structure_cookbook_boolq.egg-info
+copying src\dspy_structure_cookbook_boolq.egg-info\top_level.txt -> dspy_structure_cookbook_boolq-0.1.0rc2\src\dspy_structure_cookbook_boolq.egg-info
+Writing dspy_structure_cookbook_boolq-0.1.0rc2\setup.cfg
+Creating tar archive
+removing 'dspy_structure_cookbook_boolq-0.1.0rc2' (and everything under it)
+Building wheel from source distribution...
+running egg_info
+writing src\dspy_structure_cookbook_boolq.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_boolq.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_boolq.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_boolq.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_boolq.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_boolq.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_boolq.egg-info\SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build\lib\dspy_structure_cookbook_boolq
+copying src\dspy_structure_cookbook_boolq\data.py -> build\lib\dspy_structure_cookbook_boolq
+copying src\dspy_structure_cookbook_boolq\recipe.py -> build\lib\dspy_structure_cookbook_boolq
+copying src\dspy_structure_cookbook_boolq\settings.py -> build\lib\dspy_structure_cookbook_boolq
+copying src\dspy_structure_cookbook_boolq\__init__.py -> build\lib\dspy_structure_cookbook_boolq
+copying src\dspy_structure_cookbook_boolq\__main__.py -> build\lib\dspy_structure_cookbook_boolq
+running egg_info
+writing src\dspy_structure_cookbook_boolq.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_boolq.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_boolq.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_boolq.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_boolq.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_boolq.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_boolq.egg-info\SOURCES.txt'
+installing to build\bdist.win-amd64\wheel
+running install
+running install_lib
+creating build\bdist.win-amd64\wheel
+creating build\bdist.win-amd64\wheel\dspy_structure_cookbook_boolq
+copying build\lib\dspy_structure_cookbook_boolq\data.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_boolq
+copying build\lib\dspy_structure_cookbook_boolq\recipe.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_boolq
+copying build\lib\dspy_structure_cookbook_boolq\settings.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_boolq
+copying build\lib\dspy_structure_cookbook_boolq\__init__.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_boolq
+copying build\lib\dspy_structure_cookbook_boolq\__main__.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_boolq
+running install_egg_info
+Copying src\dspy_structure_cookbook_boolq.egg-info to build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_boolq-0.1.0rc2-py3.12.egg-info
+running install_scripts
+creating build\bdist.win-amd64\wheel\dspy_structure_cookbook_boolq-0.1.0rc2.dist-info\WHEEL
+creating 'C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\dist\\cookbook-refactor\\.tmp-fitufur5\\dspy_structure_cookbook_boolq-0.1.0rc2-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+adding 'dspy_structure_cookbook_boolq/__init__.py'
+adding 'dspy_structure_cookbook_boolq/__main__.py'
+adding 'dspy_structure_cookbook_boolq/data.py'
+adding 'dspy_structure_cookbook_boolq/recipe.py'
+adding 'dspy_structure_cookbook_boolq/settings.py'
+adding 'dspy_structure_cookbook_boolq-0.1.0rc2.dist-info/METADATA'
+adding 'dspy_structure_cookbook_boolq-0.1.0rc2.dist-info/WHEEL'
+adding 'dspy_structure_cookbook_boolq-0.1.0rc2.dist-info/entry_points.txt'
+adding 'dspy_structure_cookbook_boolq-0.1.0rc2.dist-info/top_level.txt'
+adding 'dspy_structure_cookbook_boolq-0.1.0rc2.dist-info/RECORD'
+removing build\bdist.win-amd64\wheel
+Successfully built dist\cookbook-refactor\dspy_structure_cookbook_boolq-0.1.0rc2.tar.gz
+Successfully built dist\cookbook-refactor\dspy_structure_cookbook_boolq-0.1.0rc2-py3-none-any.whl
+Building source distribution...
+running egg_info
+writing src\dspy_structure_cookbook_gsm8k.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_gsm8k.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_gsm8k.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_gsm8k.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_gsm8k.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_gsm8k.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_gsm8k.egg-info\SOURCES.txt'
+running sdist
+running egg_info
+writing src\dspy_structure_cookbook_gsm8k.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_gsm8k.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_gsm8k.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_gsm8k.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_gsm8k.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_gsm8k.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_gsm8k.egg-info\SOURCES.txt'
+warning: sdist: standard file not found: should have one of README, README.rst, README.txt, README.md
+
+running check
+creating dspy_structure_cookbook_gsm8k-0.1.0rc2
+creating dspy_structure_cookbook_gsm8k-0.1.0rc2\src\dspy_structure_cookbook_gsm8k
+creating dspy_structure_cookbook_gsm8k-0.1.0rc2\src\dspy_structure_cookbook_gsm8k.egg-info
+copying files to dspy_structure_cookbook_gsm8k-0.1.0rc2...
+copying pyproject.toml -> dspy_structure_cookbook_gsm8k-0.1.0rc2
+copying src\dspy_structure_cookbook_gsm8k\__init__.py -> dspy_structure_cookbook_gsm8k-0.1.0rc2\src\dspy_structure_cookbook_gsm8k
+copying src\dspy_structure_cookbook_gsm8k\__main__.py -> dspy_structure_cookbook_gsm8k-0.1.0rc2\src\dspy_structure_cookbook_gsm8k
+copying src\dspy_structure_cookbook_gsm8k\data.py -> dspy_structure_cookbook_gsm8k-0.1.0rc2\src\dspy_structure_cookbook_gsm8k
+copying src\dspy_structure_cookbook_gsm8k\recipe.py -> dspy_structure_cookbook_gsm8k-0.1.0rc2\src\dspy_structure_cookbook_gsm8k
+copying src\dspy_structure_cookbook_gsm8k\settings.py -> dspy_structure_cookbook_gsm8k-0.1.0rc2\src\dspy_structure_cookbook_gsm8k
+copying src\dspy_structure_cookbook_gsm8k.egg-info\PKG-INFO -> dspy_structure_cookbook_gsm8k-0.1.0rc2\src\dspy_structure_cookbook_gsm8k.egg-info
+copying src\dspy_structure_cookbook_gsm8k.egg-info\SOURCES.txt -> dspy_structure_cookbook_gsm8k-0.1.0rc2\src\dspy_structure_cookbook_gsm8k.egg-info
+copying src\dspy_structure_cookbook_gsm8k.egg-info\dependency_links.txt -> dspy_structure_cookbook_gsm8k-0.1.0rc2\src\dspy_structure_cookbook_gsm8k.egg-info
+copying src\dspy_structure_cookbook_gsm8k.egg-info\entry_points.txt -> dspy_structure_cookbook_gsm8k-0.1.0rc2\src\dspy_structure_cookbook_gsm8k.egg-info
+copying src\dspy_structure_cookbook_gsm8k.egg-info\requires.txt -> dspy_structure_cookbook_gsm8k-0.1.0rc2\src\dspy_structure_cookbook_gsm8k.egg-info
+copying src\dspy_structure_cookbook_gsm8k.egg-info\top_level.txt -> dspy_structure_cookbook_gsm8k-0.1.0rc2\src\dspy_structure_cookbook_gsm8k.egg-info
+Writing dspy_structure_cookbook_gsm8k-0.1.0rc2\setup.cfg
+Creating tar archive
+removing 'dspy_structure_cookbook_gsm8k-0.1.0rc2' (and everything under it)
+Building wheel from source distribution...
+running egg_info
+writing src\dspy_structure_cookbook_gsm8k.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_gsm8k.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_gsm8k.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_gsm8k.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_gsm8k.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_gsm8k.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_gsm8k.egg-info\SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build\lib\dspy_structure_cookbook_gsm8k
+copying src\dspy_structure_cookbook_gsm8k\data.py -> build\lib\dspy_structure_cookbook_gsm8k
+copying src\dspy_structure_cookbook_gsm8k\recipe.py -> build\lib\dspy_structure_cookbook_gsm8k
+copying src\dspy_structure_cookbook_gsm8k\settings.py -> build\lib\dspy_structure_cookbook_gsm8k
+copying src\dspy_structure_cookbook_gsm8k\__init__.py -> build\lib\dspy_structure_cookbook_gsm8k
+copying src\dspy_structure_cookbook_gsm8k\__main__.py -> build\lib\dspy_structure_cookbook_gsm8k
+running egg_info
+writing src\dspy_structure_cookbook_gsm8k.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_gsm8k.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_gsm8k.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_gsm8k.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_gsm8k.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_gsm8k.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_gsm8k.egg-info\SOURCES.txt'
+installing to build\bdist.win-amd64\wheel
+running install
+running install_lib
+creating build\bdist.win-amd64\wheel
+creating build\bdist.win-amd64\wheel\dspy_structure_cookbook_gsm8k
+copying build\lib\dspy_structure_cookbook_gsm8k\data.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_gsm8k
+copying build\lib\dspy_structure_cookbook_gsm8k\recipe.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_gsm8k
+copying build\lib\dspy_structure_cookbook_gsm8k\settings.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_gsm8k
+copying build\lib\dspy_structure_cookbook_gsm8k\__init__.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_gsm8k
+copying build\lib\dspy_structure_cookbook_gsm8k\__main__.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_gsm8k
+running install_egg_info
+Copying src\dspy_structure_cookbook_gsm8k.egg-info to build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_gsm8k-0.1.0rc2-py3.12.egg-info
+running install_scripts
+creating build\bdist.win-amd64\wheel\dspy_structure_cookbook_gsm8k-0.1.0rc2.dist-info\WHEEL
+creating 'C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\dist\\cookbook-refactor\\.tmp-i8bpak82\\dspy_structure_cookbook_gsm8k-0.1.0rc2-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+adding 'dspy_structure_cookbook_gsm8k/__init__.py'
+adding 'dspy_structure_cookbook_gsm8k/__main__.py'
+adding 'dspy_structure_cookbook_gsm8k/data.py'
+adding 'dspy_structure_cookbook_gsm8k/recipe.py'
+adding 'dspy_structure_cookbook_gsm8k/settings.py'
+adding 'dspy_structure_cookbook_gsm8k-0.1.0rc2.dist-info/METADATA'
+adding 'dspy_structure_cookbook_gsm8k-0.1.0rc2.dist-info/WHEEL'
+adding 'dspy_structure_cookbook_gsm8k-0.1.0rc2.dist-info/entry_points.txt'
+adding 'dspy_structure_cookbook_gsm8k-0.1.0rc2.dist-info/top_level.txt'
+adding 'dspy_structure_cookbook_gsm8k-0.1.0rc2.dist-info/RECORD'
+removing build\bdist.win-amd64\wheel
+Successfully built dist\cookbook-refactor\dspy_structure_cookbook_gsm8k-0.1.0rc2.tar.gz
+Successfully built dist\cookbook-refactor\dspy_structure_cookbook_gsm8k-0.1.0rc2-py3-none-any.whl
+Building source distribution...
+running egg_info
+writing src\dspy_structure_cookbook_squad.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_squad.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_squad.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_squad.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_squad.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_squad.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_squad.egg-info\SOURCES.txt'
+running sdist
+running egg_info
+writing src\dspy_structure_cookbook_squad.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_squad.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_squad.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_squad.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_squad.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_squad.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_squad.egg-info\SOURCES.txt'
+warning: sdist: standard file not found: should have one of README, README.rst, README.txt, README.md
+
+running check
+creating dspy_structure_cookbook_squad-0.1.0rc2
+creating dspy_structure_cookbook_squad-0.1.0rc2\src\dspy_structure_cookbook_squad
+creating dspy_structure_cookbook_squad-0.1.0rc2\src\dspy_structure_cookbook_squad.egg-info
+copying files to dspy_structure_cookbook_squad-0.1.0rc2...
+copying pyproject.toml -> dspy_structure_cookbook_squad-0.1.0rc2
+copying src\dspy_structure_cookbook_squad\__init__.py -> dspy_structure_cookbook_squad-0.1.0rc2\src\dspy_structure_cookbook_squad
+copying src\dspy_structure_cookbook_squad\__main__.py -> dspy_structure_cookbook_squad-0.1.0rc2\src\dspy_structure_cookbook_squad
+copying src\dspy_structure_cookbook_squad\data.py -> dspy_structure_cookbook_squad-0.1.0rc2\src\dspy_structure_cookbook_squad
+copying src\dspy_structure_cookbook_squad\recipe.py -> dspy_structure_cookbook_squad-0.1.0rc2\src\dspy_structure_cookbook_squad
+copying src\dspy_structure_cookbook_squad\settings.py -> dspy_structure_cookbook_squad-0.1.0rc2\src\dspy_structure_cookbook_squad
+copying src\dspy_structure_cookbook_squad.egg-info\PKG-INFO -> dspy_structure_cookbook_squad-0.1.0rc2\src\dspy_structure_cookbook_squad.egg-info
+copying src\dspy_structure_cookbook_squad.egg-info\SOURCES.txt -> dspy_structure_cookbook_squad-0.1.0rc2\src\dspy_structure_cookbook_squad.egg-info
+copying src\dspy_structure_cookbook_squad.egg-info\dependency_links.txt -> dspy_structure_cookbook_squad-0.1.0rc2\src\dspy_structure_cookbook_squad.egg-info
+copying src\dspy_structure_cookbook_squad.egg-info\entry_points.txt -> dspy_structure_cookbook_squad-0.1.0rc2\src\dspy_structure_cookbook_squad.egg-info
+copying src\dspy_structure_cookbook_squad.egg-info\requires.txt -> dspy_structure_cookbook_squad-0.1.0rc2\src\dspy_structure_cookbook_squad.egg-info
+copying src\dspy_structure_cookbook_squad.egg-info\top_level.txt -> dspy_structure_cookbook_squad-0.1.0rc2\src\dspy_structure_cookbook_squad.egg-info
+Writing dspy_structure_cookbook_squad-0.1.0rc2\setup.cfg
+Creating tar archive
+removing 'dspy_structure_cookbook_squad-0.1.0rc2' (and everything under it)
+Building wheel from source distribution...
+running egg_info
+writing src\dspy_structure_cookbook_squad.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_squad.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_squad.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_squad.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_squad.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_squad.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_squad.egg-info\SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build\lib\dspy_structure_cookbook_squad
+copying src\dspy_structure_cookbook_squad\data.py -> build\lib\dspy_structure_cookbook_squad
+copying src\dspy_structure_cookbook_squad\recipe.py -> build\lib\dspy_structure_cookbook_squad
+copying src\dspy_structure_cookbook_squad\settings.py -> build\lib\dspy_structure_cookbook_squad
+copying src\dspy_structure_cookbook_squad\__init__.py -> build\lib\dspy_structure_cookbook_squad
+copying src\dspy_structure_cookbook_squad\__main__.py -> build\lib\dspy_structure_cookbook_squad
+running egg_info
+writing src\dspy_structure_cookbook_squad.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_squad.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_squad.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_squad.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_squad.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_squad.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_squad.egg-info\SOURCES.txt'
+installing to build\bdist.win-amd64\wheel
+running install
+running install_lib
+creating build\bdist.win-amd64\wheel
+creating build\bdist.win-amd64\wheel\dspy_structure_cookbook_squad
+copying build\lib\dspy_structure_cookbook_squad\data.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_squad
+copying build\lib\dspy_structure_cookbook_squad\recipe.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_squad
+copying build\lib\dspy_structure_cookbook_squad\settings.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_squad
+copying build\lib\dspy_structure_cookbook_squad\__init__.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_squad
+copying build\lib\dspy_structure_cookbook_squad\__main__.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_squad
+running install_egg_info
+Copying src\dspy_structure_cookbook_squad.egg-info to build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_squad-0.1.0rc2-py3.12.egg-info
+running install_scripts
+creating build\bdist.win-amd64\wheel\dspy_structure_cookbook_squad-0.1.0rc2.dist-info\WHEEL
+creating 'C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\dist\\cookbook-refactor\\.tmp-gw54pc_9\\dspy_structure_cookbook_squad-0.1.0rc2-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+adding 'dspy_structure_cookbook_squad/__init__.py'
+adding 'dspy_structure_cookbook_squad/__main__.py'
+adding 'dspy_structure_cookbook_squad/data.py'
+adding 'dspy_structure_cookbook_squad/recipe.py'
+adding 'dspy_structure_cookbook_squad/settings.py'
+adding 'dspy_structure_cookbook_squad-0.1.0rc2.dist-info/METADATA'
+adding 'dspy_structure_cookbook_squad-0.1.0rc2.dist-info/WHEEL'
+adding 'dspy_structure_cookbook_squad-0.1.0rc2.dist-info/entry_points.txt'
+adding 'dspy_structure_cookbook_squad-0.1.0rc2.dist-info/top_level.txt'
+adding 'dspy_structure_cookbook_squad-0.1.0rc2.dist-info/RECORD'
+removing build\bdist.win-amd64\wheel
+Successfully built dist\cookbook-refactor\dspy_structure_cookbook_squad-0.1.0rc2.tar.gz
+Successfully built dist\cookbook-refactor\dspy_structure_cookbook_squad-0.1.0rc2-py3-none-any.whl
+Building source distribution...
+running egg_info
+writing src\dspy_structure_cookbook_decision.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_decision.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_decision.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_decision.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_decision.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_decision.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_decision.egg-info\SOURCES.txt'
+running sdist
+running egg_info
+writing src\dspy_structure_cookbook_decision.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_decision.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_decision.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_decision.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_decision.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_decision.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_decision.egg-info\SOURCES.txt'
+running check
+creating dspy_structure_cookbook_decision-0.1.0rc2
+creating dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision
+creating dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision.egg-info
+copying files to dspy_structure_cookbook_decision-0.1.0rc2...
+copying README.md -> dspy_structure_cookbook_decision-0.1.0rc2
+copying pyproject.toml -> dspy_structure_cookbook_decision-0.1.0rc2
+copying src\dspy_structure_cookbook_decision\__init__.py -> dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision
+copying src\dspy_structure_cookbook_decision\__main__.py -> dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision
+copying src\dspy_structure_cookbook_decision\context.py -> dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision
+copying src\dspy_structure_cookbook_decision\provider.py -> dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision
+copying src\dspy_structure_cookbook_decision\reporting.py -> dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision
+copying src\dspy_structure_cookbook_decision\run.py -> dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision
+copying src\dspy_structure_cookbook_decision\settings.py -> dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision
+copying src\dspy_structure_cookbook_decision.egg-info\PKG-INFO -> dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision.egg-info
+copying src\dspy_structure_cookbook_decision.egg-info\SOURCES.txt -> dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision.egg-info
+copying src\dspy_structure_cookbook_decision.egg-info\dependency_links.txt -> dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision.egg-info
+copying src\dspy_structure_cookbook_decision.egg-info\entry_points.txt -> dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision.egg-info
+copying src\dspy_structure_cookbook_decision.egg-info\requires.txt -> dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision.egg-info
+copying src\dspy_structure_cookbook_decision.egg-info\top_level.txt -> dspy_structure_cookbook_decision-0.1.0rc2\src\dspy_structure_cookbook_decision.egg-info
+Writing dspy_structure_cookbook_decision-0.1.0rc2\setup.cfg
+Creating tar archive
+removing 'dspy_structure_cookbook_decision-0.1.0rc2' (and everything under it)
+Building wheel from source distribution...
+running egg_info
+writing src\dspy_structure_cookbook_decision.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_decision.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_decision.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_decision.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_decision.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_decision.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_decision.egg-info\SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build\lib\dspy_structure_cookbook_decision
+copying src\dspy_structure_cookbook_decision\context.py -> build\lib\dspy_structure_cookbook_decision
+copying src\dspy_structure_cookbook_decision\provider.py -> build\lib\dspy_structure_cookbook_decision
+copying src\dspy_structure_cookbook_decision\reporting.py -> build\lib\dspy_structure_cookbook_decision
+copying src\dspy_structure_cookbook_decision\run.py -> build\lib\dspy_structure_cookbook_decision
+copying src\dspy_structure_cookbook_decision\settings.py -> build\lib\dspy_structure_cookbook_decision
+copying src\dspy_structure_cookbook_decision\__init__.py -> build\lib\dspy_structure_cookbook_decision
+copying src\dspy_structure_cookbook_decision\__main__.py -> build\lib\dspy_structure_cookbook_decision
+running egg_info
+writing src\dspy_structure_cookbook_decision.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure_cookbook_decision.egg-info\dependency_links.txt
+writing entry points to src\dspy_structure_cookbook_decision.egg-info\entry_points.txt
+writing requirements to src\dspy_structure_cookbook_decision.egg-info\requires.txt
+writing top-level names to src\dspy_structure_cookbook_decision.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure_cookbook_decision.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure_cookbook_decision.egg-info\SOURCES.txt'
+installing to build\bdist.win-amd64\wheel
+running install
+running install_lib
+creating build\bdist.win-amd64\wheel
+creating build\bdist.win-amd64\wheel\dspy_structure_cookbook_decision
+copying build\lib\dspy_structure_cookbook_decision\context.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_decision
+copying build\lib\dspy_structure_cookbook_decision\provider.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_decision
+copying build\lib\dspy_structure_cookbook_decision\reporting.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_decision
+copying build\lib\dspy_structure_cookbook_decision\run.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_decision
+copying build\lib\dspy_structure_cookbook_decision\settings.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_decision
+copying build\lib\dspy_structure_cookbook_decision\__init__.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_decision
+copying build\lib\dspy_structure_cookbook_decision\__main__.py -> build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_decision
+running install_egg_info
+Copying src\dspy_structure_cookbook_decision.egg-info to build\bdist.win-amd64\wheel\.\dspy_structure_cookbook_decision-0.1.0rc2-py3.12.egg-info
+running install_scripts
+creating build\bdist.win-amd64\wheel\dspy_structure_cookbook_decision-0.1.0rc2.dist-info\WHEEL
+creating 'C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\dist\\cookbook-refactor\\.tmp-laaodyhe\\dspy_structure_cookbook_decision-0.1.0rc2-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+adding 'dspy_structure_cookbook_decision/__init__.py'
+adding 'dspy_structure_cookbook_decision/__main__.py'
+adding 'dspy_structure_cookbook_decision/context.py'
+adding 'dspy_structure_cookbook_decision/provider.py'
+adding 'dspy_structure_cookbook_decision/reporting.py'
+adding 'dspy_structure_cookbook_decision/run.py'
+adding 'dspy_structure_cookbook_decision/settings.py'
+adding 'dspy_structure_cookbook_decision-0.1.0rc2.dist-info/METADATA'
+adding 'dspy_structure_cookbook_decision-0.1.0rc2.dist-info/WHEEL'
+adding 'dspy_structure_cookbook_decision-0.1.0rc2.dist-info/entry_points.txt'
+adding 'dspy_structure_cookbook_decision-0.1.0rc2.dist-info/top_level.txt'
+adding 'dspy_structure_cookbook_decision-0.1.0rc2.dist-info/RECORD'
+removing build\bdist.win-amd64\wheel
+Successfully built dist\cookbook-refactor\dspy_structure_cookbook_decision-0.1.0rc2.tar.gz
+Successfully built dist\cookbook-refactor\dspy_structure_cookbook_decision-0.1.0rc2-py3-none-any.whl
+Building source distribution...
+running egg_info
+writing src\dspy_structure.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure.egg-info\dependency_links.txt
+writing requirements to src\dspy_structure.egg-info\requires.txt
+writing top-level names to src\dspy_structure.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+running sdist
+running egg_info
+writing src\dspy_structure.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure.egg-info\dependency_links.txt
+writing requirements to src\dspy_structure.egg-info\requires.txt
+writing top-level names to src\dspy_structure.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+running check
+creating dspy_structure-0.1.0rc2
+creating dspy_structure-0.1.0rc2\src\dspy_structure
+creating dspy_structure-0.1.0rc2\src\dspy_structure.egg-info
+creating dspy_structure-0.1.0rc2\tests
+copying files to dspy_structure-0.1.0rc2...
+copying README.md -> dspy_structure-0.1.0rc2
+copying pyproject.toml -> dspy_structure-0.1.0rc2
+copying src\dspy_structure\__init__.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\annotations.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\budget.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\choice.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\configuration.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\decisions.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\discovery.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\errors.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\legacy_contracts.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\middleware.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\module_state.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\optimizer.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\policy.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\registry.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\resolver.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\sampler.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\scoring.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\static_inference.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure\typed_module.py -> dspy_structure-0.1.0rc2\src\dspy_structure
+copying src\dspy_structure.egg-info\PKG-INFO -> dspy_structure-0.1.0rc2\src\dspy_structure.egg-info
+copying src\dspy_structure.egg-info\SOURCES.txt -> dspy_structure-0.1.0rc2\src\dspy_structure.egg-info
+copying src\dspy_structure.egg-info\dependency_links.txt -> dspy_structure-0.1.0rc2\src\dspy_structure.egg-info
+copying src\dspy_structure.egg-info\requires.txt -> dspy_structure-0.1.0rc2\src\dspy_structure.egg-info
+copying src\dspy_structure.egg-info\top_level.txt -> dspy_structure-0.1.0rc2\src\dspy_structure.egg-info
+copying tests\test_annotations.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_api_layers.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_automatic_choices.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_automatic_integration.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_budget.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_canonical_examples.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_configured_integration.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_constructor_defaults.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_contract_analysis.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_contract_inference.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_classification.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_data.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_decision_context.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_decision_runtime.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_driver.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_independence.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_reasoning.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_runtime.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_settings.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_cookbook_summary.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_default_registry.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_deprecations_contracts.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_deprecations_sessions.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_discovery.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_document_review.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_documentation.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_examples.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_legacy_registry_helpers.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_middleware.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_module_state.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_occurrence_configuration.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_occurrence_optimizer.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_occurrence_resolution.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_optimizer.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_optimizer_sessions.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_persistence.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_public_api.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_registration.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_registration_config.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_registry.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_registry_scope.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_resolution_policy.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_resolver.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_resume.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_sampler.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_scoped_configuration.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_scoring.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_semantic_session.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_static_inference.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_static_optimizer.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_typed_integration.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_typed_module.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_upstream_composition.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_upstream_decision.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_upstream_evaluation.py -> dspy_structure-0.1.0rc2\tests
+copying tests\test_upstream_optuna.py -> dspy_structure-0.1.0rc2\tests
+Writing dspy_structure-0.1.0rc2\setup.cfg
+Creating tar archive
+removing 'dspy_structure-0.1.0rc2' (and everything under it)
+Building wheel from source distribution...
+running egg_info
+writing src\dspy_structure.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure.egg-info\dependency_links.txt
+writing requirements to src\dspy_structure.egg-info\requires.txt
+writing top-level names to src\dspy_structure.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+running bdist_wheel
+running build
+running build_py
+creating build\lib\dspy_structure
+copying src\dspy_structure\annotations.py -> build\lib\dspy_structure
+copying src\dspy_structure\budget.py -> build\lib\dspy_structure
+copying src\dspy_structure\choice.py -> build\lib\dspy_structure
+copying src\dspy_structure\configuration.py -> build\lib\dspy_structure
+copying src\dspy_structure\decisions.py -> build\lib\dspy_structure
+copying src\dspy_structure\discovery.py -> build\lib\dspy_structure
+copying src\dspy_structure\errors.py -> build\lib\dspy_structure
+copying src\dspy_structure\legacy_contracts.py -> build\lib\dspy_structure
+copying src\dspy_structure\middleware.py -> build\lib\dspy_structure
+copying src\dspy_structure\module_state.py -> build\lib\dspy_structure
+copying src\dspy_structure\optimizer.py -> build\lib\dspy_structure
+copying src\dspy_structure\policy.py -> build\lib\dspy_structure
+copying src\dspy_structure\registry.py -> build\lib\dspy_structure
+copying src\dspy_structure\resolver.py -> build\lib\dspy_structure
+copying src\dspy_structure\sampler.py -> build\lib\dspy_structure
+copying src\dspy_structure\scoring.py -> build\lib\dspy_structure
+copying src\dspy_structure\static_inference.py -> build\lib\dspy_structure
+copying src\dspy_structure\typed_module.py -> build\lib\dspy_structure
+copying src\dspy_structure\__init__.py -> build\lib\dspy_structure
+running egg_info
+writing src\dspy_structure.egg-info\PKG-INFO
+writing dependency_links to src\dspy_structure.egg-info\dependency_links.txt
+writing requirements to src\dspy_structure.egg-info\requires.txt
+writing top-level names to src\dspy_structure.egg-info\top_level.txt
+reading manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+writing manifest file 'src\dspy_structure.egg-info\SOURCES.txt'
+installing to build\bdist.win-amd64\wheel
+running install
+running install_lib
+creating build\bdist.win-amd64\wheel
+creating build\bdist.win-amd64\wheel\dspy_structure
+copying build\lib\dspy_structure\annotations.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\budget.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\choice.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\configuration.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\decisions.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\discovery.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\errors.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\legacy_contracts.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\middleware.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\module_state.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\optimizer.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\policy.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\registry.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\resolver.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\sampler.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\scoring.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\static_inference.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\typed_module.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+copying build\lib\dspy_structure\__init__.py -> build\bdist.win-amd64\wheel\.\dspy_structure
+running install_egg_info
+Copying src\dspy_structure.egg-info to build\bdist.win-amd64\wheel\.\dspy_structure-0.1.0rc2-py3.12.egg-info
+running install_scripts
+creating build\bdist.win-amd64\wheel\dspy_structure-0.1.0rc2.dist-info\WHEEL
+creating 'C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\dist\\cookbook-refactor\\.tmp-75t_mop9\\dspy_structure-0.1.0rc2-py3-none-any.whl' and adding 'build\\bdist.win-amd64\\wheel' to it
+adding 'dspy_structure/__init__.py'
+adding 'dspy_structure/annotations.py'
+adding 'dspy_structure/budget.py'
+adding 'dspy_structure/choice.py'
+adding 'dspy_structure/configuration.py'
+adding 'dspy_structure/decisions.py'
+adding 'dspy_structure/discovery.py'
+adding 'dspy_structure/errors.py'
+adding 'dspy_structure/legacy_contracts.py'
+adding 'dspy_structure/middleware.py'
+adding 'dspy_structure/module_state.py'
+adding 'dspy_structure/optimizer.py'
+adding 'dspy_structure/policy.py'
+adding 'dspy_structure/registry.py'
+adding 'dspy_structure/resolver.py'
+adding 'dspy_structure/sampler.py'
+adding 'dspy_structure/scoring.py'
+adding 'dspy_structure/static_inference.py'
+adding 'dspy_structure/typed_module.py'
+adding 'dspy_structure-0.1.0rc2.dist-info/METADATA'
+adding 'dspy_structure-0.1.0rc2.dist-info/WHEEL'
+adding 'dspy_structure-0.1.0rc2.dist-info/top_level.txt'
+adding 'dspy_structure-0.1.0rc2.dist-info/RECORD'
+removing build\bdist.win-amd64\wheel
+Successfully built dist\cookbook-refactor\dspy_structure-0.1.0rc2.tar.gz
+Successfully built dist\cookbook-refactor\dspy_structure-0.1.0rc2-py3-none-any.whl

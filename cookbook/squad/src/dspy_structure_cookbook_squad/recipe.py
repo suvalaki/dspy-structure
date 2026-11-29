@@ -4,7 +4,7 @@ import dspy
 
 from dspy_structure import ComponentRegistry, TypedModule, fixed, register
 from dspy_structure_cookbook.common import Recipe
-from dspy_structure_cookbook.data import metric_for
+from dspy_structure_cookbook_squad.data import DATASET, exact_match, metric
 
 
 class ReadingAnswer(dspy.Signature):
@@ -206,7 +206,9 @@ def build() -> Recipe:
         title="SQuAD passage-grounded question answering",
         registry=registry,
         student=dspy.Predict(ReadingAnswer),
-        metric=metric_for("squad"),
+        metric=metric,
+        dataset=DATASET,
+        extra_metrics={"exact_match": exact_match},
         metric_name="token F1",
         references=references,
         topology={

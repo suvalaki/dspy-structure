@@ -1,0 +1,97 @@
+[build-system]
+requires = ["setuptools>=77.0.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dspy-structure"
+version = "0.1.0rc2"
+description = "Structural implementation selection for native DSPy programs using Optuna"
+requires-python = ">=3.12,<3.14"
+dependencies = ["dspy==3.5.0", "optuna==5.1.0", "numpy==2.5.5"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "coverage==7.17.5", "ruff==0.15.0", "pre-commit==4.7.0", "ty==0.0.89", "virtualenv==21.15.13", "dspy-structure-cookbook-sst2==0.1.0rc2", "dspy-structure-cookbook-ag_news==0.1.0rc2", "dspy-structure-cookbook-boolq==0.1.0rc2", "dspy-structure-cookbook-gsm8k==0.1.0rc2", "dspy-structure-cookbook-squad==0.1.0rc2", "dspy-structure-cookbook-decision==0.1.0rc2"]
+docs = [
+    "furo==2025.12.19",
+    "myst-parser==5.2.0",
+    "sphinx==9.1.1",
+    "dspy-structure-cookbook-decision==0.1.0rc2",
+    "dspy-structure-cookbook-sst2==0.1.0rc2",
+    "dspy-structure-cookbook-ag_news==0.1.0rc2",
+    "dspy-structure-cookbook-boolq==0.1.0rc2",
+    "dspy-structure-cookbook-gsm8k==0.1.0rc2",
+    "dspy-structure-cookbook-squad==0.1.0rc2",
+]
+cookbook = [
+    "dspy-structure-cookbook-decision==0.1.0rc2",
+    "dspy-structure-cookbook-sst2==0.1.0rc2",
+    "dspy-structure-cookbook-ag_news==0.1.0rc2",
+    "dspy-structure-cookbook-boolq==0.1.0rc2",
+    "dspy-structure-cookbook-gsm8k==0.1.0rc2",
+    "dspy-structure-cookbook-squad==0.1.0rc2",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+
+[tool.coverage.run]
+branch = true
+source = ["dspy_structure"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = []
+
+[tool.ty.src]
+include = ["src/dspy_structure/budget.py", "src/dspy_structure/scoring.py", "src/dspy_structure/registry.py", "src/dspy_structure/discovery.py", "src/dspy_structure/static_inference.py", "src/dspy_structure/typed_module.py", "src/dspy_structure/module_state.py", "src/dspy_structure/annotations.py", "src/dspy_structure/policy.py", "src/dspy_structure/configuration.py", "src/dspy_structure/decisions.py", "src/dspy_structure/errors.py", "src/dspy_structure/legacy_contracts.py"]
+
+[tool.ty.rules]
+missing-type-argument = "error"
+unsound-return-statement = "error"
+unused-ignore-comment = "error"
+
+[tool.ruff]
+include = ["src/dspy_structure/**/*.py", "tests/**/*.py", "examples/**/*.py", "benchmarks/**/*.py", "scripts/**/*.py", "docs/**/*.py", "cookbook/**/*.py"]
+line-length = 120
+indent-width = 4
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "C", "B", "UP", "N", "RUF", "Q"]
+ignore = ["B027", "FBT003", "C901", "E501", "UP035", "RUF005", "B904", "F403", "E721", "UP031", "RUF022"]
+fixable = ["ALL"]
+unfixable = []
+
+[tool.ruff.format]
+docstring-code-format = false
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.ruff.lint.isort]
+known-first-party = ["dspy_structure", "dspy_structure_cookbook", "dspy_structure_cookbook_sst2", "dspy_structure_cookbook_ag_news", "dspy_structure_cookbook_boolq", "dspy_structure_cookbook_gsm8k", "dspy_structure_cookbook_squad", "dspy_structure_cookbook_decision"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "TID252", "ARG001"]
+"__init__.py" = ["F401"]
+
+[tool.uv.workspace]
+members = ["cookbook/shared", "cookbook/sst2", "cookbook/ag_news", "cookbook/boolq", "cookbook/gsm8k", "cookbook/squad", "cookbook/decision"]
+
+[tool.uv.sources]
+dspy-structure = { workspace = true }
+dspy-structure-cookbook = { workspace = true }
+dspy-structure-cookbook-decision = { workspace = true }
+dspy-structure-cookbook-sst2 = { workspace = true }
+dspy-structure-cookbook-ag_news = { workspace = true }
+dspy-structure-cookbook-boolq = { workspace = true }
+dspy-structure-cookbook-gsm8k = { workspace = true }
+dspy-structure-cookbook-squad = { workspace = true }

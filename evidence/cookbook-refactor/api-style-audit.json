@@ -1,0 +1,36 @@
+{
+  "versions": {
+    "dspy": "3.5.0",
+    "optuna": "5.1.0",
+    "pydantic": "2.14.4",
+    "pydantic-settings": "2.16.3",
+    "python-dotenv": "1.2.4",
+    "ruff": "0.15.0",
+    "coverage": "7.17.5"
+  },
+  "cli_app_run": "(model_cls: 'type[T]', cli_args: 'list[str] | Namespace | SimpleNamespace | dict[str, Any] | None' = None, cli_settings_source: 'CliSettingsSource[Any] | None' = None, cli_exit_on_error: 'bool | None' = None, cli_show_env_vars: 'bool | None' = None, cli_cmd_method_name: 'str' = 'cli_cmd', **model_init_data: 'Any') -> 'T'",
+  "cli_settings_source": "(settings_cls: 'type[BaseSettings]', cli_prog_name: 'str | None' = None, cli_parse_args: 'bool | list[str] | tuple[str, ...] | None' = None, cli_parse_none_str: 'str | None' = None, cli_hide_none_type: 'bool | None' = None, cli_avoid_json: 'bool | None' = None, cli_enforce_required: 'bool | None' = None, cli_use_class_docs_for_groups: 'bool | None' = None, cli_show_env_vars: 'bool | None' = None, cli_exit_on_error: 'bool | None' = None, cli_prefix: 'str | None' = None, cli_flag_prefix_char: 'str | None' = None, cli_implicit_flags: \"bool | Literal['dual', 'toggle'] | None\" = None, cli_ignore_unknown_args: 'bool | None' = None, cli_kebab_case: \"bool | Literal['all', 'no_enums'] | None\" = None, cli_shortcuts: 'Mapping[str, str | list[str]] | None' = None, case_sensitive: 'bool | None' = True, root_parser: 'Any' = None, parse_args_method: 'Callable[..., Any] | None' = None, add_argument_method: 'Callable[..., Any] | None' = <function _ActionsContainer.add_argument at 0x0000024F03E3BEC0>, add_argument_group_method: 'Callable[..., Any] | None' = <function _ActionsContainer.add_argument_group at 0x0000024F03E3BF60>, add_parser_method: 'Callable[..., Any] | None' = <function _SubParsersAction.add_parser at 0x0000024F03E3B420>, add_subparsers_method: 'Callable[..., Any] | None' = <function ArgumentParser.add_subparsers at 0x0000024F03E3CEA0>, format_help_method: 'Callable[..., Any] | None' = <function ArgumentParser.format_help at 0x0000024F03E3DBC0>, formatter_class: 'Any' = <class 'argparse.RawDescriptionHelpFormatter'>, _env_settings_source: 'EnvSettingsSource | None' = None, _init_state: 'InitState | None' = None) -> 'None'",
+  "cli_app_run_source_sha256": "fb55038160cd6ca174a7177d4e01f8808d598b39c942b0b75132db3e4c6d4d22",
+  "verified_api_facts": [
+    "Native CliApp handles nested kebab flags and explicit constructor values",
+    "Pydantic nested_model_default_partial_update needs nested value defaults for retained endpoint defaults",
+    "Native EnvSettingsSource and DotEnvSettingsSource preserve CLI>init>explicit env>explicit dotenv>defaults",
+    "Explicit dotenv interpolation is disabled",
+    "DSPy LM15 OpenAI chat uses raw API model after transport prefix and max_completion_tokens on wire",
+    "Optuna public Study subclass forwards optimize with standard callbacks; uncaught failed trials are observed after native storage commits"
+  ],
+  "upstream_style_revision": "644e1a93d52805fe19b796750e63e6590e2ae905",
+  "unchanged_upstream_style_settings": {
+    "line-length": true,
+    "indent-width": true,
+    "target-version": true,
+    "format": true,
+    "lint.select": true,
+    "lint.ignore": true,
+    "lint.fixable": true,
+    "lint.unfixable": true
+  },
+  "adaptations": "Only existing extension paths/import identities/hooks plus expanded cookbook coverage and shared/decision scoped typing; no upstream lint/format rules or coverage thresholds relaxed.",
+  "live_provider_calls": "Not run or authorized for this refactor",
+  "mlflow": "Optional native ecosystem integration documented; no MLflow dependency/server or custom optimizer autologging compatibility claim."
+}

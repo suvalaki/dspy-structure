@@ -1,5 +1,23 @@
 # Codex goal — deliver a working DSPy structural optimizer
 
+## Current follow-up — independent cookbook libraries (2026-11-29)
+
+Refactor all cookbook examples into independently useful task libraries, retaining
+shared infrastructure where behavior is genuinely common. The original G01–G14
+gates remain mandatory. This follow-up authorizes offline engineering validation,
+not fresh live or paid model calls; earlier measured demonstrations remain
+historical evidence.
+
+| ID | Refactor acceptance | Required evidence |
+|---|---|---|
+| F01 | Recipe-owned data contracts, pinned datasets, conversions, metrics, portfolios and settings | Independent imports/builds and preserved provenance/partition/portfolio tests |
+| F02 | Typed Pydantic settings and native CliApp entry points | Executable pinned API/CLI tests, validation, documented explicit source precedence and credential secrecy |
+| F03 | Independent generic task/decision model endpoints | Native DSPy provider-boundary tests; no required Ollama administration/catalog calls; explicit pinned-provider option |
+| F04 | Understandable repeated inspection/build/setup/run behavior | Offline imports/help/default inspection, fresh isolated registries, explicit artifact replacement, scoped state restoration |
+| F05 | Packaging, documentation and unchanged quality gates | Installed external-CWD commands, strict docs, lint/types/pre-commit, both supported interpreter suites and retained coverage reports |
+| F06 | Historical evidence preserved | Original source/report hashes unchanged; no fresh performance claim or silent methodology change |
+| F07 | Small explicit experiment application interface | Visible driver phases, native sampler strategy, ordinary observational callbacks, typed progress/failure/complete reports and standard logging with offline lifecycle/failure tests |
+
 ## User follow-up — OpenRouter decision sampling and recipe libraries
 
 The user supplies an OpenRouter key through OPENAI_API_KEY in an ignored .env

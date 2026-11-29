@@ -1,6 +1,7 @@
 """Decision briefings disclose bounded selection data without evaluating programs."""
 
 import copy
+import json
 from dataclasses import replace
 
 import dspy
@@ -120,6 +121,23 @@ def test_demonstrations_are_bounded_and_truncation_is_explicit():
     assert records[1]["context_truncated"] is False and records[1]["question_truncated"] is False
     assert len(enrich(context, env).to_json()) < 8000
     assert middleware(max_examples=0)(context, env).extensions["task_brief"]["selection_demonstrations"] == []
+
+
+def test_generic_model_identity_does_not_claim_huggingface_or_expose_endpoint_credentials():
+    selection, provenance, _ = selection_fixture()
+    model = {
+        "model": "application/model",
+        "configuration_sha256": "f" * 64,
+        "provider": "OpenAI API compatible; configuration identity only",
+        "api_key": "private-generic-key",
+        "base_url": "https://private-endpoint.example/v1",
+    }
+    enrich = TaskContextMiddleware(selection, provenance, task_model=model)
+    context, env, _, _ = environment()
+    identity = enrich(context, env).extensions["task_brief"]["task_model"]
+    assert identity == {key: model[key] for key in ("model", "configuration_sha256", "provider")}
+    assert "huggingface_repository" not in identity and "weights_sha256" not in identity
+    assert "private-" not in json.dumps(identity)
 
 
 @pytest.mark.parametrize(

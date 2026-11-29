@@ -41,6 +41,7 @@ runpy.run_module(module, run_name="__main__")
     )
     result = json.loads(completed.stdout)
     assert isinstance(result, dict)
-    assert result.get("best_score", result.get("score")) > 0
+    optimization = result.get("optimization", result)
+    assert optimization.get("best_score", optimization.get("score")) > 0
     assert "LegacyAPIWarning" not in completed.stderr
     assert "Invalid -W option ignored" not in completed.stderr

@@ -4,6 +4,7 @@ import dspy
 
 from dspy_structure import ComponentRegistry, TypedModule, fixed, register
 from dspy_structure_cookbook.common import Recipe
+from dspy_structure_cookbook_boolq.data import DATASET, metric
 
 
 class BooleanAnswer(dspy.Signature):
@@ -132,8 +133,6 @@ class CompareEvidence(TypedModule[BooleanAnswer]):
 
 def build() -> Recipe:
     """Build a fresh isolated portfolio without loading datasets or calling a model."""
-    from dspy_structure_cookbook.data import metric_for
-
     registry = ComponentRegistry()
     for component_id, implementation in (
         ("direct", Direct),
@@ -148,7 +147,8 @@ def build() -> Recipe:
         title="BoolQ passage-grounded yes/no questions",
         registry=registry,
         student=dspy.Predict(BooleanAnswer),
-        metric=metric_for("boolq"),
+        metric=metric,
+        dataset=DATASET,
         metric_name="accuracy",
         references={
             "direct": {"root": "direct"},

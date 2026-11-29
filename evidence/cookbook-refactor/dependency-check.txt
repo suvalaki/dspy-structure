@@ -1,0 +1,3 @@
+Using Python 3.12.14 environment at: .venv-clean\cookbook-refactor
+Checked 89 packages in 13ms
+All installed packages are compatible

@@ -4,6 +4,7 @@ import dspy
 
 from dspy_structure import ComponentRegistry, TypedModule, fixed, register
 from dspy_structure_cookbook.common import Recipe
+from dspy_structure_cookbook_ag_news.data import DATASET, metric
 
 
 class NewsTopic(dspy.Signature):
@@ -134,8 +135,6 @@ class DraftThenVerify(TypedModule[NewsTopic]):
 
 def build() -> Recipe:
     """Build a fresh isolated portfolio without loading datasets or calling a model."""
-    from dspy_structure_cookbook.data import metric_for
-
     registry = ComponentRegistry()
     for component_id, implementation in (
         ("direct", Direct),
@@ -150,7 +149,8 @@ def build() -> Recipe:
         title="AG News four-way topic classification",
         registry=registry,
         student=dspy.Predict(NewsTopic),
-        metric=metric_for("ag_news"),
+        metric=metric,
+        dataset=DATASET,
         metric_name="accuracy",
         references={
             "direct": {"root": "direct"},

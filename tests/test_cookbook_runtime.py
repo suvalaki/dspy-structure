@@ -17,7 +17,7 @@ from dspy.utils.dummies import DummyLM
 from dspy_structure import ComponentRegistry, TypedModule
 from dspy_structure.budget import MetricBudget
 from dspy_structure.scoring import EvaluationContext
-from dspy_structure_cookbook import run
+from dspy_structure_cookbook import ollama, run
 from dspy_structure_cookbook.common import Recipe
 
 
@@ -104,14 +104,14 @@ def fake_ollama(monkeypatch):
         route = "/api/tags" if url.endswith("/api/tags") else "/api/version"
         return io.BytesIO(json.dumps(responses[route]).encode())
 
-    monkeypatch.setattr(run.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(ollama.urllib.request, "urlopen", urlopen)
     return model, responses, calls
 
 
 @pytest.mark.parametrize("base", ["http://localhost:11434", "http://localhost:11434/v1/", "https://localhost:11434/"])
 def test_ollama_metadata_checks_installed_local_identity_and_server_version(base, fake_ollama):
     model, _, calls = fake_ollama
-    metadata = run.ollama_metadata(base, "fixture:3b")
+    metadata = ollama.ollama_metadata(base, "fixture:3b")
     origin = base.rstrip("/").removesuffix("/v1")
     assert metadata == {"origin": origin, "server_version": "fixture-version", "model": model}
     assert calls == [(origin + "/api/tags", 15), (origin + "/api/version", 15)]
@@ -122,7 +122,7 @@ def test_ollama_remote_backed_records_are_rejected_without_version_request(remot
     model, _, calls = fake_ollama
     model.update(remote)
     with pytest.raises(ValueError, match="downloaded local model"):
-        run.ollama_metadata("http://localhost:11434", "fixture:3b")
+        ollama.ollama_metadata("http://localhost:11434", "fixture:3b")
     assert len(calls) == 1
 
 
@@ -130,14 +130,14 @@ def test_ollama_cloud_tag_is_rejected_even_if_tag_record_has_no_remote_fields(fa
     model, _, calls = fake_ollama
     model["name"] = "fixture:cloud"
     with pytest.raises(ValueError, match="not a cloud tag"):
-        run.ollama_metadata("http://localhost:11434", "fixture:cloud")
+        ollama.ollama_metadata("http://localhost:11434", "fixture:cloud")
     assert len(calls) == 1
 
 
 def test_missing_local_model_is_rejected_without_silent_pull_or_version_request(fake_ollama):
     _, _, calls = fake_ollama
     with pytest.raises(ValueError, match="not installed; pull it with Ollama first"):
-        run.ollama_metadata("http://localhost:11434", "missing:3b")
+        ollama.ollama_metadata("http://localhost:11434", "missing:3b")
     assert len(calls) == 1
 
 
@@ -155,7 +155,7 @@ def test_missing_local_model_is_rejected_without_silent_pull_or_version_request(
 def test_invalid_ollama_urls_fail_before_any_request(url, fake_ollama):
     _, _, calls = fake_ollama
     with pytest.raises(ValueError, match="HTTP"):
-        run.ollama_metadata(url, "fixture:3b")
+        ollama.ollama_metadata(url, "fixture:3b")
     assert calls == []
 
 
@@ -189,7 +189,8 @@ def test_usage_summary_separates_logical_failures_cached_or_unreported_history_a
     }
 
 
-def test_native_callback_counter_counts_attempts_failures_and_periodic_progress(capsys):
+def test_native_callback_counter_counts_attempts_failures_and_periodic_progress(caplog):
+    caplog.set_level("INFO")
     counter = run.CallCounter(report_every=2)
 
     def attempt(index):
@@ -200,7 +201,7 @@ def test_native_callback_counter_counts_attempts_failures_and_periodic_progress(
         list(executor.map(attempt, range(6)))
     assert counter.calls == 6
     assert counter.failures == 3
-    assert "Local LM logical calls: 6" in capsys.readouterr().out
+    assert "Task LM logical calls: 6" in caplog.text
 
 
 def test_native_dummy_lm_evaluation_counts_real_callbacks_metrics_and_per_row_predictions():
@@ -292,7 +293,9 @@ def test_squad_evaluation_records_secondary_exact_match_separately_from_token_f1
         ).with_inputs("context", "question")
         for question, gold in (("partial", "red blue"), ("exact", "New York"))
     ]
-    recipe = SimpleNamespace(name="squad", metric=metric_for("squad"))
+    from dspy_structure_cookbook_squad.data import exact_match
+
+    recipe = SimpleNamespace(name="squad", metric=metric_for("squad"), extra_metrics={"exact_match": exact_match})
     measured = run.evaluate(Answer(), rows, recipe, SimpleNamespace(history=[]), run.CallCounter())
     assert measured["quality_percent"] == 90.0
     assert measured["exact_match_percent"] == 50.0
@@ -309,7 +312,9 @@ def test_squad_failed_prediction_receives_no_empty_normalization_exact_match_cre
     row = dspy.Example(
         context="Fixture passage", question="Question?", answer="the", gold_answers=["the"], example_id="failed"
     ).with_inputs("context", "question")
-    recipe = SimpleNamespace(name="squad", metric=metric_for("squad"))
+    from dspy_structure_cookbook_squad.data import exact_match
+
+    recipe = SimpleNamespace(name="squad", metric=metric_for("squad"), extra_metrics={"exact_match": exact_match})
     measured = run.evaluate(Failure(), [row], recipe, SimpleNamespace(history=[]), run.CallCounter())
     assert measured["quality_percent"] == measured["exact_match_percent"] == 0.0
     assert measured["prediction_failures"] == 1
@@ -433,7 +438,7 @@ import urllib.request
 def forbidden(*args, **kwargs):
     raise AssertionError("Offline import/list must not access a provider")
 urllib.request.urlopen = forbidden
-from dspy_structure_cookbook import run
+from dspy_structure_cookbook import ollama, run
 assert "datasets" not in sys.modules
 run.load_splits = forbidden
 run.build_recipe = forbidden

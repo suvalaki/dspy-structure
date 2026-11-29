@@ -2,6 +2,36 @@
 
 Version: 1.0 | Status: implementation baseline | Working package: `dspy_structure`
 
+**2026-11-29 user amendment — independent cookbook configuration:** each
+installable recipe owns its task-specific dataset specifications, row contracts,
+conversions, metrics and typed Pydantic settings alongside its portfolio. Shared
+support contains genuinely reusable sampling, validation, native execution and
+reporting. Use the compatible Pydantic Settings CliApp API rather than a separate
+argument parser. Keep explicit registries isolated across imports/builds, preserve
+the fixed portfolios, samples, objectives and evaluation protocol, and make
+repeated runs' artifact replacement explicit. Import/help/inspection paths must
+remain offline and must not load dotenv or mutate global environment settings.
+Enable environment and chosen dotenv settings only explicitly, with documented
+precedence and secret credential handling. Task and decision model settings are
+independent, configurable OpenAI-compatible endpoints constructed with native
+DSPy LM/adapter conventions. Provider-specific Ollama provisioning and pinned
+GGUF verification remain opt-in; generic endpoints need no administration or
+digest API. Preserve historical sources/reports and distinguish prior evidence
+from fresh measurements. No live/paid calls are authorized by this refactor,
+and it adds no benchmark, execution engine or optimizer behavior.
+
+The subsequent user clarification requests an explicit small OO experiment
+driver, native sampler strategies, ordinary lifecycle callbacks, typed report
+shapes and standard logging. Expose configure/select/finalize/assess/replay phases
+and a single-use run method. Optuna continues to own trial scheduling, state and
+winner selection; DSPy owns inference/evaluation. Callbacks receive detached
+observational events, with ordinary callback exceptions logged by type and
+isolated from selection. Report schema 1 distinguishes progress/failure/complete
+states and retains phase/trial checkpoints without provider exception text or
+credentials. Library imports install no logging handlers. Optional ecosystem
+tracking can be application-owned; do not add an experiment framework, tracker
+dependency/server, scheduler or new optimization engine.
+
 **2026-11-27 user amendment — dependent recipe libraries and live decisions:**
 each cookbook recipe has its own buildable pyproject and depends on the core and
 shared application library through a locked uv workspace. Add an OpenRouter

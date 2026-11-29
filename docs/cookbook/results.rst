@@ -13,6 +13,9 @@ raw reports remain unchanged; the :download:`source-snapshot manifest
 <../../evidence/cookbook/source-snapshot/manifest.json>` identifies the exact
 original sources and dependency environment. The later OpenRouter experiment
 has its own model artifact, matched controls and results in :doc:`decision`.
+The subsequent independent-library/settings refactor ran offline validation
+only. Current generic endpoint commands are new runs, not additional measured
+evidence or assertions of identical provider behavior.
 
 The selected programs did **not improve held-out quality over the direct
 baseline** in this small experiment. Some hierarchical reference programs did

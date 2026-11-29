@@ -1,14 +1,24 @@
 """Offline fixture data validates real-loader boundaries, partitioning and metrics."""
 
 import hashlib
+import importlib
+import importlib.util
 import json
 import subprocess
 import sys
+from pathlib import Path
 
 import dspy
 import pytest
 
 from dspy_structure_cookbook import data
+from dspy_structure_cookbook.catalog import TASK_NAMES, dataset_for
+
+TASKS = {name: dataset_for(name) for name in TASK_NAMES}
+
+
+def load(name, **kwargs):
+    return data.load_splits(TASKS[name], **kwargs)
 
 
 def fixture_rows(name, split, size=60):
@@ -37,7 +47,7 @@ def fixture_rows(name, split, size=60):
 def fake_loader(monkeypatch):
     datasets = {}
     calls = []
-    for name, task in data.TASKS.items():
+    for name, task in TASKS.items():
         for split in (task.selection_split, task.test_split):
             datasets[task.repository, split] = fixture_rows(name, split)
 
@@ -49,11 +59,11 @@ def fake_loader(monkeypatch):
     return datasets, calls
 
 
-@pytest.mark.parametrize("name", data.TASKS)
+@pytest.mark.parametrize("name", TASKS)
 def test_loading_uses_pinned_upstream_splits_configuration_and_native_cache_defaults(name, fake_loader):
     _, calls = fake_loader
-    selection, heldout, provenance = data.load_splits(name, selection_size=3, test_size=4)
-    task = data.TASKS[name]
+    selection, heldout, provenance = load(name, selection_size=3, test_size=4)
+    task = TASKS[name]
     assert len(selection) == 3
     assert len(heldout) == 4
     assert len(calls) == len({task.selection_split, task.test_split})
@@ -72,9 +82,9 @@ def test_loading_uses_pinned_upstream_splits_configuration_and_native_cache_defa
     json.dumps(provenance, allow_nan=False)
 
 
-@pytest.mark.parametrize("name", data.TASKS)
+@pytest.mark.parametrize("name", TASKS)
 def test_examples_expose_only_context_and_question_as_inputs_with_valid_gold_outputs(name, fake_loader):
-    selection, heldout, _ = data.load_splits(name, selection_size=3, test_size=4)
+    selection, heldout, _ = load(name, selection_size=3, test_size=4)
     for example in selection + heldout:
         assert set(example.inputs().keys()) == {"context", "question"}
         assert all(isinstance(value, str) for value in example.inputs().values())
@@ -82,28 +92,28 @@ def test_examples_expose_only_context_and_question_as_inputs_with_valid_gold_out
         assert isinstance(example.answer, str)
         assert example.gold_answers[0] == example.answer
         assert isinstance(example.example_id, str)
-        assert example.source_split in {data.TASKS[name].selection_split, data.TASKS[name].test_split}
+        assert example.source_split in {TASKS[name].selection_split, TASKS[name].test_split}
         assert data.metric_for(name)(example, dspy.Prediction(answer=example.answer)) == 1.0
     if name == "gsm8k":
         assert all(example.context == "" for example in selection + heldout)
         assert all("Reasoning" not in example.question for example in selection + heldout)
 
 
-@pytest.mark.parametrize("name", data.TASKS)
+@pytest.mark.parametrize("name", TASKS)
 def test_sampling_is_deterministic_seeded_and_records_exact_indices_and_hashes(name, fake_loader):
     datasets, _ = fake_loader
-    selection, heldout, provenance = data.load_splits(name, selection_size=3, test_size=4, seed=17)
-    again_selection, again_heldout, again_provenance = data.load_splits(name, selection_size=3, test_size=4, seed=17)
+    selection, heldout, provenance = load(name, selection_size=3, test_size=4, seed=17)
+    again_selection, again_heldout, again_provenance = load(name, selection_size=3, test_size=4, seed=17)
     assert [example.toDict() for example in selection] == [example.toDict() for example in again_selection]
     assert [example.toDict() for example in heldout] == [example.toDict() for example in again_heldout]
     assert provenance == again_provenance
-    assert provenance != data.load_splits(name, selection_size=3, test_size=4, seed=18)[2]
+    assert provenance != load(name, selection_size=3, test_size=4, seed=18)[2]
     for partition, examples in (("selection", selection), ("test", heldout)):
         record = provenance[partition]
         assert record["row_indices"] == [row["row_index"] for row in record["rows"]]
         assert record["example_ids"] == [example.example_id for example in examples]
         for example, row in zip(examples, record["rows"], strict=True):
-            raw = datasets[data.TASKS[name].repository, record["source_split"]][row["row_index"]]
+            raw = datasets[TASKS[name].repository, record["source_split"]][row["row_index"]]
             assert example.example_id == f"{name}:{record['source_split']}:{row['row_index']}"
             assert raw is not None
             content = {
@@ -121,17 +131,17 @@ def test_sampling_is_deterministic_seeded_and_records_exact_indices_and_hashes(n
 
 def test_content_changes_keep_row_identity_but_change_content_provenance(fake_loader):
     datasets, _ = fake_loader
-    _, _, before = data.load_splits("sst2", selection_size=2, test_size=2)
+    _, _, before = load("sst2", selection_size=2, test_size=2)
     index = before["selection"]["row_indices"][0]
-    datasets[data.TASKS["sst2"].repository, "validation"][index]["sentence"] += " Changed content."
-    _, _, after = data.load_splits("sst2", selection_size=2, test_size=2)
+    datasets[TASKS["sst2"].repository, "validation"][index]["sentence"] += " Changed content."
+    _, _, after = load("sst2", selection_size=2, test_size=2)
     assert before["selection"]["example_ids"] == after["selection"]["example_ids"]
     assert before["selection"]["sha256"] != after["selection"]["sha256"]
 
 
-@pytest.mark.parametrize("name", data.TASKS)
+@pytest.mark.parametrize("name", TASKS)
 def test_partitions_are_disjoint_in_ids_and_normalized_input_content(name, fake_loader):
-    selection, heldout, _ = data.load_splits(name, selection_size=10, test_size=12)
+    selection, heldout, _ = load(name, selection_size=10, test_size=12)
 
     def inputs(examples):
         return {
@@ -148,10 +158,10 @@ def test_partitions_are_disjoint_in_ids_and_normalized_input_content(name, fake_
 
 def test_duplicate_inputs_are_excluded_across_official_train_and_test_even_when_labels_differ(fake_loader):
     datasets, _ = fake_loader
-    repository = data.TASKS["ag_news"].repository
+    repository = TASKS["ag_news"].repository
     datasets[repository, "train"] = [{"text": " SAME    content ", "label": 0}]
     datasets[repository, "test"] = [{"text": "same content", "label": 3}, {"text": "Distinct news", "label": 1}]
-    selection, heldout, _ = data.load_splits("ag_news", selection_size=1, test_size=1)
+    selection, heldout, _ = load("ag_news", selection_size=1, test_size=1)
     assert selection[0].answer == "world"
     assert heldout[0].context == "Distinct news"
     assert heldout[0].answer == "sports"
@@ -159,14 +169,14 @@ def test_duplicate_inputs_are_excluded_across_official_train_and_test_even_when_
 
 def test_duplicate_rows_within_a_partition_are_not_repeated(fake_loader):
     datasets, _ = fake_loader
-    repository = data.TASKS["sst2"].repository
+    repository = TASKS["sst2"].repository
     datasets[repository, "validation"] = [
         {"sentence": "Review one", "label": 1},
         {"sentence": "  REVIEW  ONE ", "label": 0},
         {"sentence": "Review two", "label": 1},
         {"sentence": "Review three", "label": 0},
     ]
-    selection, heldout, _ = data.load_splits("sst2", selection_size=2, test_size=1)
+    selection, heldout, _ = load("sst2", selection_size=2, test_size=1)
     content = {" ".join(row.context.casefold().split()) for row in selection + heldout}
     assert len(content) == 3
 
@@ -174,11 +184,11 @@ def test_duplicate_rows_within_a_partition_are_not_repeated(fake_loader):
 @pytest.mark.parametrize("name", ["sst2", "squad"])
 def test_insufficient_disjoint_rows_or_context_groups_fail_explicitly(name, fake_loader):
     datasets, _ = fake_loader
-    task = data.TASKS[name]
+    task = TASKS[name]
     rows = fixture_rows(name, task.selection_split, size=2)
     datasets[task.repository, task.selection_split] = rows
     with pytest.raises(ValueError, match="Not enough distinct eligible"):
-        data.load_splits(name, selection_size=1, test_size=2)
+        load(name, selection_size=1, test_size=2)
 
 
 @pytest.mark.parametrize(
@@ -196,7 +206,7 @@ def test_insufficient_disjoint_rows_or_context_groups_fail_explicitly(name, fake
 def test_invalid_sampling_options_fail_before_loading(options, fake_loader):
     _, calls = fake_loader
     with pytest.raises(ValueError):
-        data.load_splits("sst2", **options)
+        load("sst2", **options)
     assert calls == []
 
 
@@ -232,10 +242,10 @@ def test_unknown_tasks_fail_before_data_loading_and_metric_construction(fake_loa
 )
 def test_bad_source_schemas_and_labels_fail_without_silent_coercion(name, row, fake_loader):
     datasets, _ = fake_loader
-    task = data.TASKS[name]
+    task = TASKS[name]
     datasets[task.repository, task.selection_split] = [row]
     with pytest.raises(ValueError):
-        data.load_splits(name, selection_size=1, test_size=1)
+        load(name, selection_size=1, test_size=1)
 
 
 @pytest.mark.parametrize(
@@ -274,9 +284,9 @@ def test_label_and_numeric_metrics_are_normalized_deterministic_and_bounded(name
 
 def test_gsm8k_gold_decimal_is_normalized_without_solution_leakage(fake_loader):
     datasets, _ = fake_loader
-    task = data.TASKS["gsm8k"]
+    task = TASKS["gsm8k"]
     datasets[task.repository, "train"] = [{"question": "How much?", "answer": "Private solution #### -1,250.5000"}]
-    selection, _, _ = data.load_splits("gsm8k", selection_size=1, test_size=1)
+    selection, _, _ = load("gsm8k", selection_size=1, test_size=1)
     assert selection[0].answer == "-1250.5"
     assert selection[0].inputs().toDict() == {"context": "", "question": "How much?"}
 
@@ -319,3 +329,52 @@ assert callable(metric_for("sst2"))
 assert "datasets" not in sys.modules
 """
     subprocess.run([sys.executable, "-c", script], check=True, capture_output=True, text=True, timeout=30)
+
+
+@pytest.mark.parametrize("name", TASK_NAMES)
+def test_recipe_owned_data_and_library_loader_use_the_same_explicit_contract(name, fake_loader):
+    module = importlib.import_module(f"dspy_structure_cookbook_{name}.data")
+    recipe = importlib.import_module(f"dspy_structure_cookbook_{name}.recipe").build()
+    assert recipe.dataset is module.DATASET
+    assert recipe.dataset.convert_row.__module__ == module.__name__
+    assert recipe.metric is module.metric
+    expected = module.load_splits(selection_size=2, test_size=3, seed=11)
+    actual = recipe.load_splits(selection_size=2, test_size=3, seed=11)
+    assert actual[2] == expected[2]
+    assert [row.toDict() for row in actual[0] + actual[1]] == [row.toDict() for row in expected[0] + expected[1]]
+
+
+@pytest.mark.parametrize("name", TASK_NAMES)
+def test_refactor_preserves_exact_historical_row_partition_and_provenance(name, fake_loader, monkeypatch):
+    source = Path(__file__).resolve().parents[1] / "evidence/cookbook/source-snapshot/examples/cookbook/data.py"
+    spec = importlib.util.spec_from_file_location("historical_cookbook_data", source)
+    historical = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, historical)
+    spec.loader.exec_module(historical)
+    monkeypatch.setattr(historical, "_load_dataset", data._load_dataset)
+    old_selection, old_test, old_provenance = historical.load_splits(name, selection_size=4, test_size=5, seed=19)
+    selection, heldout, provenance = load(name, selection_size=4, test_size=5, seed=19)
+    assert provenance == old_provenance
+    assert [row.toDict() for row in selection + heldout] == [row.toDict() for row in old_selection + old_test]
+
+
+@pytest.mark.parametrize("name", TASK_NAMES)
+def test_recipe_pydantic_row_contracts_reject_whitespace_only_source_inputs(name):
+    row = fixture_rows(name, "validation", 1)[0]
+    key = {"sst2": "sentence", "ag_news": "text", "boolq": "passage", "gsm8k": "question", "squad": "context"}[name]
+    row[key] = "   \t\n"
+    with pytest.raises(ValueError, match="non-whitespace"):
+        TASKS[name].convert_row("validation", 0, row)
+
+
+def test_gsm8k_oversized_decimal_exponent_is_rejected_as_a_number():
+    from dspy_structure_cookbook_gsm8k.data import numeric_answer
+
+    assert numeric_answer("1e99999999999999999999") is None
+
+
+def test_shared_data_module_has_no_task_catalog_or_recipe_specific_gold_parsers():
+    assert "TASKS" not in vars(data)
+    assert "_numeric_answer" not in vars(data)
+    assert "_normalize_squad" not in vars(data)
+    assert "_example" not in vars(data)

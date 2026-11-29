@@ -12,6 +12,12 @@ superiority or a compute-matched benchmark. Refer to :doc:`results` for the
 actual completion state and measured values. Commands and planned conditions
 are not substitutes for completed reports.
 
+The current independent libraries use typed Pydantic CLI settings and generic
+OpenAI-compatible endpoints. The refactor ran offline checks only. Historical
+provider routes and measurements below remain labeled as historical; a new
+configuration or transport requires its own live validation before its results
+can be called a reproduction. See :doc:`configuration` for current settings.
+
 Historical sources and the workspace migration
 ----------------------------------------------
 
@@ -38,8 +44,10 @@ scores or establish an additional experiment.
 Data separation and task metrics
 --------------------------------
 
-``cookbook/shared/src/dspy_structure_cookbook/data.py`` specifies public dataset repositories and exact
-Hugging Face commit revisions. Sampling is seeded, and reports retain the
+Each ``dspy_structure_cookbook_<task>.data`` module owns its public dataset
+repository, exact Hugging Face revision, row conversion and deterministic metric.
+Shared ``data.py`` applies the recipe's explicit ``DatasetSpec`` to generic
+sampling/provenance behavior. Sampling is seeded, and reports retain the
 source split, selected row indices, example identifiers, input hashes and
 content hashes. Dataset dependencies are imported only when loading data;
 metrics, recipe imports and offline materialization do not require them.
@@ -181,9 +189,9 @@ output directory:
 .. code-block:: powershell
 
    uv run --locked --project cookbook/boolq python -m dspy_structure_cookbook_boolq `
-     --base-url http://127.0.0.1:11435 --model qwen2.5:3b `
+     --run --task.base-url http://127.0.0.1:11435/v1 --task.model qwen2.5:3b `
      --selection-size 8 --test-size 16 --trials 8 --seed 7 `
-     --sampler tpe --max-tokens 256 --call-penalty 0.5 `
+     --sampler tpe --task.max-tokens 256 --call-penalty 0.5 `
      --output evidence/cookbook-cost
 
 This is an opt-in live command. Reusing a held-out partition to tune the
@@ -193,16 +201,16 @@ directory alone does not restore its independence.
 Native model route and output bounds
 ------------------------------------
 
-The final runner uses the standard DSPy ``LM`` interface with
+The historical final runner used the standard DSPy ``LM`` interface with
 ``ollama_chat/qwen2.5:3b`` through the standard LiteLLM engine. It supplies the
 Ollama origin as ``api_base``, ``temperature=0``, seed 7,
 ``max_tokens=256``, ``num_ctx=4096``, ``num_retries=0`` and a 120-second
 request timeout. Native ``JSONAdapter`` handles task signatures. There is no
 custom model client, sampler or optimization engine.
 
-The optional provider dependency is pinned to LiteLLM 1.111.0. The separate
-GPU service described in :doc:`index` uses Ollama 0.40.18, the pinned container
-image and an RTX 2070 SUPER with 8 GB VRAM. Each report records the actual
+The historical provider dependency was LiteLLM 1.111.0. The recorded separate
+GPU service used Ollama 0.40.18, the pinned container
+image and an RTX 2070 SUPER with 8 GB VRAM. Each historical report records the actual
 model tag and digest, server version, generation settings and Python/DSPy/
 Optuna versions. A seed and zero temperature do not guarantee bit-for-bit
 provider reproducibility across different hardware or server versions.
@@ -222,6 +230,15 @@ comparison evidence. The final route, generation conditions and separate cache
 namespace are recorded explicitly so preliminary output cannot be presented
 as a completed final experiment.
 
+The refactored common runner deliberately uses native ``lm15`` with a
+configurable OpenAI-compatible Chat Completions endpoint and ``JSONAdapter``.
+It does not make Ollama capability/digest calls or set provider environment
+variables. Its provider-boundary tests are offline; they do not re-establish the
+historical live token-limit spike, prove that every compatible server honors
+generation settings, or replace the archived final measurements. For exact
+historical source/protocol reproduction use the preserved snapshot; for a fresh
+endpoint, verify its actual behavior in a separately authorized live check.
+
 Calls, cache, tokens and elapsed time
 -------------------------------------
 
@@ -229,8 +246,8 @@ The runner uses a native DSPy callback to count logical LM starts and failures.
 This counter includes native cache hits. It avoids treating cached inference
 as a zero-call architecture when applying the optional call penalty.
 
-Native DSPy request caching is shared within
-``.cookbook-cache/<model-digest-prefix>-ollama-chat``. Cache keys retain the
+Historical native DSPy request caching was shared within
+``.cookbook-cache/<model-digest-prefix>-ollama-chat``. Cache keys retained the
 native request semantics; references, trials and policies may reuse identical
 requests. A final selected architecture can therefore benefit from cache
 entries created while assessing a reference or another policy.
@@ -249,7 +266,8 @@ The report distinguishes:
 * ``elapsed_seconds``: observed wall time for that assessment, including its
   actual cache and model-loading state.
 
-HTTP requests are not separately instrumented, and HTTP retries are disabled.
+HTTP requests are not separately instrumented. Historical HTTP retries were
+disabled; fresh runs expose the native retry count as an explicit LM setting.
 Token totals do not include invented estimates for missing usage. Warm-cache
 elapsed time and token totals must not be interpreted as an unbiased cold-run
 latency or compute comparison. The logical-call count describes program cost

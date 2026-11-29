@@ -60,7 +60,7 @@ Native task failures can consume zero metric calls. A default finite attempt cap
 prevents endlessly evaluating zero-call failures.
 
 Canonical contracts and compatibility
---------------------------------------
+-------------------------------------
 
 Native ``dspy.Predict(Signature)`` and explicit ``ModuleChoice(Signature)`` retain
 upstream/placeholder signature metadata. Custom composites use
@@ -220,3 +220,15 @@ the storage boundary. ``EvaluationContext`` contains ``trainset``, ``valset``,
 ``selections``, ``occurrences`` and ``budget``. Budget is None during estimation,
 then the active reservation during scoring. Custom scorers must route each metric
 invocation through it and declare a conservative positive bound first.
+
+Cookbook application settings and reports
+-----------------------------------------
+
+The cookbook libraries have a separate application interface. Recipe-owned
+Pydantic settings and native ``CliApp`` entry points configure data sizes,
+independent task/decision endpoints, explicit environment/dotenv sources,
+artifacts and logging. ``ExperimentDriver`` supplies visible lifecycle phases,
+ordinary observational callbacks and typed JSON reports around the same core
+optimizer. These settings do not change registry contracts or enlarge the
+structural search space. See :doc:`../cookbook/configuration` for defaults,
+precedence, a complete library example and the report schema.

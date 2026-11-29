@@ -3,3 +3,4 @@
 # Historical evidence is content-addressed; preserve its original bytes.
 evidence/cookbook/source-snapshot/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 evidence/cookbook/*/*-seed7.json -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+evidence/cookbook-refactor/historical-source/** -text

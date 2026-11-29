@@ -6,6 +6,8 @@ explicitly typed composite contracts. Implementations may introduce further choi
 best evaluated ordinary DSPy module; inference needs no registry or sampler.
 
 Tested pins: DSPy **3.5.0**, Optuna **5.1.0**, NumPy **2.5.5**. Python 3.12–3.13.
+[Read the Python documentation](https://suvalaki.github.io/dspy-structure/),
+including the API reference, parameter guide and optimization cookbook.
 The exact environment is recorded in `uv.lock`. This package selects implementation
 identity only. It does not change prompts, demos, weights, code or portfolios.
 
@@ -259,8 +261,11 @@ uv run --locked --extra docs sphinx-build -W --keep-going -b doctest docs docs/_
 uv run --locked --extra dev --extra docs python scripts/check_docs.py
 ```
 
-Open `docs/_build/html/index.html` for the generated site. Documentation output
-is local/CI-only; this private repository has no public documentation deployment.
+Open `docs/_build/html/index.html` for the local site, or use the
+[published Python documentation](https://suvalaki.github.io/dspy-structure/).
+The [Python docs workflow](.github/workflows/docs.yml) validates and deploys
+Sphinx HTML to GitHub Pages on relevant `main` changes, published releases
+(including prereleases), and manual runs. Release builds use the released tag.
 
 Applications may register native `Predict`, `ChainOfThought`, composite modules,
 or preoptimized prototypes using `register_module`. Registration asserts the

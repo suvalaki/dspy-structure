@@ -22,8 +22,38 @@ has an API directive and that documented public parameter names agree with the
 actual signatures. CI runs all three checks and retains the HTML and doctest
 artifacts. Docs and canonical examples treat ``LegacyAPIWarning`` as an error;
 the :doc:`guides/migration` guide captures expected warnings explicitly.
-No automatic public documentation deployment is configured for this
-private repository.
+
+Publish the Python documentation
+--------------------------------
+
+The public site is `DSPy Structure documentation
+<https://suvalaki.github.io/dspy-structure/>`_. The ``Python docs`` workflow in
+``.github/workflows/docs.yml`` builds and deploys the Sphinx API reference,
+parameter guide, examples and cookbook through GitHub Pages. It runs on
+relevant ``main`` changes, published releases (including prereleases), and
+manual dispatch. A release event checks out its tag; other runs use their
+selected ref. The site serves the most recently completed deployment.
+
+The build uses Python 3.12 and the locked ``dev``/``docs`` dependencies. It checks
+API coverage, executes offline documentation examples, and builds HTML with
+warnings treated as errors before uploading only the generated HTML directory.
+Doctree caches stay outside that directory. It does not use model credentials
+or download datasets or model weights. Deployment runs in a separate job with
+``pages: write`` and ``id-token: write`` permissions and the ``github-pages``
+environment. No personal access token or publishing branch is needed.
+
+For a fork, enable **Settings → Pages → Source → GitHub Actions** and allow
+``main`` branches plus ``v*`` tags in the ``github-pages`` environment's deployment
+policies. GitHub Pages hosting must be available under the repository's plan.
+The original repository is public, following the owner's visibility change.
+Manual deployment from the CLI is:
+
+.. code-block:: console
+
+   gh workflow run docs.yml --ref main
+
+Local documentation tools
+-------------------------
 
 Documentation uses Sphinx autodoc, Napoleon for Google Python docstrings, MyST
 for existing Markdown, and the Furo theme. These are pinned in the ``docs`` extra

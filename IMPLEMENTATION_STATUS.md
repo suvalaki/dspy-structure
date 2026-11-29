@@ -1,5 +1,38 @@
 # Implementation evidence and acceptance report
 
+## 2026-11-29: 0.1.0rc2 and GitHub Pages Python documentation
+
+Added `.github/workflows/docs.yml` to check API documentation coverage, execute
+offline examples, build strict Sphinx HTML and publish it with native GitHub
+Pages actions. Relevant main-branch pushes, published releases (including
+prereleases) and manual dispatch trigger the workflow. Release builds check out
+the released tag. Immutable action pins, separate build/deploy jobs, minimal
+deployment permissions and an HTML-only artifact were independently reviewed.
+No personal publishing token or live model credentials are required.
+
+GitHub initially rejected Pages setup for the private repository under its
+account plan. The owner then made the repository public. Verified that change,
+enabled workflow-based Pages with HTTPS, and configured the `github-pages`
+environment to allow main branches and v* tags. The documentation address is
+<https://suvalaki.github.io/dspy-structure/>. README and maintenance instructions
+describe automatic publication and manual deployment.
+
+All eight versions/internal pins are `0.1.0rc2`; runtime dependencies, core source
+and historical experiment evidence remain unchanged. Serial sdist-to-wheel
+builds, a fresh noneditable cookbook-extra install, all fifteen reference graphs
+and installed module/console dry runs pass. A separate audit verified all sixteen
+archives, including source bytes, entry points, portable metadata and absence
+of credential/cache payloads.
+
+Both supported interpreters pass **1,034 tests**, mandatory coverage gates and
+**275 documentation tests**, with strict HTML builds, API checks, canonical CLI
+examples, Ruff, formatting and types passing. The first concurrent Python 3.13
+run hit one existing 30-second example subprocess timeout (1,033 passed); its
+transcript/JUnit are preserved. A full standalone rerun passed without changing
+timeouts, tests, implementation or exclusions. See
+[RC2 evidence](evidence/releases/v0.1.0rc2/README.md) for commands and results;
+the release validation asset also records the actual remote workflow checks.
+
 ## 2026-11-28: 0.1.0rc1 release candidate
 
 Aligned all eight distribution versions and exact internal dependency pins at

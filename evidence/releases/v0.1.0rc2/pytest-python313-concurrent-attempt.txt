@@ -1,0 +1,121 @@
+............................................................F........... [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 41%]
+........................................................................ [ 48%]
+........................................................................ [ 55%]
+........................................................................ [ 62%]
+........................................................................ [ 69%]
+........................................................................ [ 76%]
+........................................................................ [ 83%]
+........................................................................ [ 90%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+================================== FAILURES ===================================
+_ test_canonical_example_cli_treats_legacy_api_warnings_as_errors[examples.conditional-arguments1] _
+
+module = 'examples.conditional'
+arguments = ['--budget', '2', '--sampler', 'semantic-mock']
+
+    @pytest.mark.parametrize(
+        "module,arguments",
+        [
+            ("examples.automatic", []),
+            ("examples.conditional", ["--budget", "2", "--sampler", "semantic-mock"]),
+            ("examples.typed_nested", ["--budget", "2"]),
+            ("examples.decorated", ["--budget", "2"]),
+            ("examples.document_review", ["--budget", "2"]),
+            ("examples.occurrence_config", ["--budget", "2"]),
+        ],
+    )
+    def test_canonical_example_cli_treats_legacy_api_warnings_as_errors(module, arguments):
+        script = """
+    import runpy
+    import sys
+    import warnings
+    from dspy_structure.errors import LegacyAPIWarning
+
+    warnings.simplefilter("error", LegacyAPIWarning)
+    module = sys.argv[1]
+    sys.argv = [module, *sys.argv[2:]]
+    runpy.run_module(module, run_name="__main__")
+    """
+>       completed = subprocess.run(
+            [sys.executable, "-c", script, module, *arguments],
+            cwd=Path(__file__).resolve().parents[1],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=30,
+        )
+
+tests\test_canonical_examples.py:34:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.python\cpython-3.13.18-windows-x86_64-none\Lib\subprocess.py:557: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.python\cpython-3.13.18-windows-x86_64-none\Lib\subprocess.py:1223: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: 1 args: ['C:\\Users\\david\\Documents\\Codex\\2026-11-26...>
+input = None, endtime = 13250.0057192, orig_timeout = 30
+
+    def _communicate(self, input, endtime, orig_timeout):
+        # Start reader threads feeding into a list hanging off of this
+        # object, unless they've already been started.
+        if self.stdout and not hasattr(self, "_stdout_buff"):
+            self._stdout_buff = []
+            self.stdout_thread = \
+                    threading.Thread(target=self._readerthread,
+                                     args=(self.stdout, self._stdout_buff))
+            self.stdout_thread.daemon = True
+            self.stdout_thread.start()
+        if self.stderr and not hasattr(self, "_stderr_buff"):
+            self._stderr_buff = []
+            self.stderr_thread = \
+                    threading.Thread(target=self._readerthread,
+                                     args=(self.stderr, self._stderr_buff))
+            self.stderr_thread.daemon = True
+            self.stderr_thread.start()
+
+        # Start writer thread to send input to stdin, unless already
+        # started.  The thread writes input and closes stdin when done,
+        # or continues in the background on timeout.
+        if self.stdin and not hasattr(self, "_stdin_thread"):
+            self._stdin_thread = \
+                    threading.Thread(target=self._writerthread,
+                                     args=(input,))
+            self._stdin_thread.daemon = True
+            self._stdin_thread.start()
+
+        # Wait for the writer thread, or time out.  If we time out, the
+        # thread remains writing and the fd left open in case the user
+        # calls communicate again.
+        if hasattr(self, "_stdin_thread"):
+            self._stdin_thread.join(self._remaining_time(endtime))
+            if self._stdin_thread.is_alive():
+                raise TimeoutExpired(self.args, orig_timeout)
+
+        # Wait for the reader threads, or time out.  If we time out, the
+        # threads remain reading and the fds left open in case the user
+        # calls communicate again.
+        if self.stdout is not None:
+            self.stdout_thread.join(self._remaining_time(endtime))
+            if self.stdout_thread.is_alive():
+>               raise TimeoutExpired(self.args, orig_timeout)
+E               subprocess.TimeoutExpired: Command '['C:\\Users\\david\\Documents\\Codex\\2026-11-26\\create-a-new-codex-project-git\\dspy-structure\\.venv-313\\Scripts\\python.exe', '-c', '\nimport runpy\nimport sys\nimport warnings\nfrom dspy_structure.errors import LegacyAPIWarning\n\nwarnings.simplefilter("error", LegacyAPIWarning)\nmodule = sys.argv[1]\nsys.argv = [module, *sys.argv[2:]]\nrunpy.run_module(module, run_name="__main__")\n', 'examples.conditional', '--budget', '2', '--sampler', 'semantic-mock']' timed out after 30 seconds
+
+.python\cpython-3.13.18-windows-x86_64-none\Lib\subprocess.py:1666: TimeoutExpired
+============================== warnings summary ===============================
+tests/test_examples.py::test_exhaustive_reference_and_measured_benchmark
+  C:\Users\david\Documents\Codex\2026-11-26\create-a-new-codex-project-git\dspy-structure\benchmarks\run.py:69: ExperimentalWarning: Argument ``group`` is an experimental feature. The interface can change in the future.
+    return optuna.samplers.TPESampler(seed=seed, multivariate=True, group=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_canonical_examples.py::test_canonical_example_cli_treats_legacy_api_warnings_as_errors[examples.conditional-arguments1]
+1 failed, 1033 passed, 1 warning in 159.70s (0:02:39)

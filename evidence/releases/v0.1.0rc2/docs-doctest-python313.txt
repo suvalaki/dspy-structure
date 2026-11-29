@@ -1,0 +1,277 @@
+Running Sphinx v9.1.1
+loading translations [en]... done
+making output directory... done
+myst v5.2.0: MdParserConfig(commonmark_only=False, gfm_only=False, enable_extensions=set(), disable_syntax=[], all_links_external=False, links_external_new_tab=False, url_schemes=('http', 'https', 'mailto', 'ftp'), ref_domains=None, fence_as_directive=set(), number_code_blocks=[], title_to_header=False, heading_anchors=0, heading_slug_func=None, heading_anchors_html_ids=True, html_meta={}, footnote_sort=True, footnote_transition=True, words_per_minute=200, substitutions={}, linkify_fuzzy_links=True, dmath_allow_labels=True, dmath_allow_space=True, dmath_allow_digits=True, dmath_double_inline=False, update_mathjax=True, mathjax_classes='tex2jax_process|mathjax_process|math|output_area', enable_checkboxes=False, strikethrough_single_tilde=False, colon_fence_exact_match=False, suppress_warnings=[], highlight_code_blocks=True)
+building [mo]: targets for 0 po files that are out of date
+writing output...
+building [doctest]: targets for 30 source files that are out of date
+updating environment: [new config] 30 added, 0 changed, 0 removed
+reading sources... [  3%] EXAMPLES
+reading sources... [  7%] cookbook/ag_news
+reading sources... [ 10%] cookbook/boolq
+reading sources... [ 13%] cookbook/decision
+reading sources... [ 17%] cookbook/gsm8k
+reading sources... [ 20%] cookbook/index
+reading sources... [ 23%] cookbook/methodology
+reading sources... [ 27%] cookbook/results
+reading sources... [ 30%] cookbook/squad
+reading sources... [ 33%] cookbook/sst2
+reading sources... [ 37%] development
+reading sources... [ 40%] guides/api_layers
+reading sources... [ 43%] guides/composition
+reading sources... [ 47%] guides/document_review
+reading sources... [ 50%] guides/migration
+reading sources... [ 53%] guides/persistence
+reading sources... [ 57%] guides/scoring
+reading sources... [ 60%] guides/search
+reading sources... [ 63%] guides/semantic
+reading sources... [ 67%] guides/troubleshooting
+reading sources... [ 70%] index
+reading sources... [ 73%] quickstart
+reading sources... [ 77%] reference/composition
+reading sources... [ 80%] reference/index
+reading sources... [ 83%] reference/optimization
+reading sources... [ 87%] reference/parameters
+reading sources... [ 90%] reference/scoring
+reading sources... [ 93%] reference/semantic
+reading sources... [ 97%] releases/0.1.0rc1
+reading sources... [100%] releases/0.1.0rc2
+
+looking for now-outdated files... none found
+pickling environment... done
+checking consistency... done
+preparing documents... done
+copying assets...
+copying assets: done
+running tests...
+
+Document: cookbook/ag_news
+--------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+1 item passed all tests:
+   1 test in default (cleanup code)
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/boolq
+------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+1 item passed all tests:
+   1 test in default (cleanup code)
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/gsm8k
+------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+1 item passed all tests:
+   1 test in default (cleanup code)
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/index
+------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+1 item passed all tests:
+   1 test in default (cleanup code)
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/methodology
+------------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+1 item passed all tests:
+   1 test in default (cleanup code)
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/squad
+------------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+1 item passed all tests:
+   1 test in default (cleanup code)
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: cookbook/sst2
+-----------------------
+1 item passed all tests:
+   1 test in default
+1 test in 1 item.
+1 passed.
+Test passed.
+1 item passed all tests:
+   1 test in default (cleanup code)
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: guides/api_layers
+---------------------------
+1 item passed all tests:
+  24 tests in default
+24 tests in 1 item.
+24 passed.
+Test passed.
+1 item passed all tests:
+   1 test in default (cleanup code)
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: guides/composition
+----------------------------
+1 item passed all tests:
+  94 tests in default
+94 tests in 1 item.
+94 passed.
+Test passed.
+1 item passed all tests:
+   1 test in default (cleanup code)
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: guides/migration
+--------------------------
+1 item passed all tests:
+  10 tests in default
+10 tests in 1 item.
+10 passed.
+Test passed.
+1 item passed all tests:
+   1 test in default (cleanup code)
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: guides/persistence
+----------------------------
+2026/11/29 16:19:22 WARNING dspy.primitives.base_module: Loading untrusted .pkl files can run arbitrary code, which may be dangerous. To avoid this, prefer saving using json format using module.save("module.json").
+1 item passed all tests:
+  29 tests in default
+29 tests in 1 item.
+29 passed.
+Test passed.
+1 item passed all tests:
+   1 test in default (cleanup code)
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: guides/scoring
+------------------------
+1 item passed all tests:
+  25 tests in default
+25 tests in 1 item.
+25 passed.
+Test passed.
+1 item passed all tests:
+   1 test in default (cleanup code)
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: guides/search
+-----------------------
+3 items passed all tests:
+  10 tests in search_random
+  10 tests in search_study
+   6 tests in search_tpe
+26 tests in 3 items.
+26 passed.
+Test passed.
+3 items passed all tests:
+   1 test in search_random (cleanup code)
+   1 test in search_study (cleanup code)
+   1 test in search_tpe (cleanup code)
+3 tests in 3 items.
+3 passed.
+Test passed.
+
+Document: guides/semantic
+-------------------------
+5 items passed all tests:
+   9 tests in semantic_compile
+   7 tests in semantic_custom
+   6 tests in semantic_disclosure
+   4 tests in semantic_history
+   5 tests in semantic_lm_configuration
+31 tests in 5 items.
+31 passed.
+Test passed.
+5 items passed all tests:
+   1 test in semantic_compile (cleanup code)
+   1 test in semantic_custom (cleanup code)
+   1 test in semantic_disclosure (cleanup code)
+   1 test in semantic_history (cleanup code)
+   1 test in semantic_lm_configuration (cleanup code)
+5 tests in 5 items.
+5 passed.
+Test passed.
+
+Document: guides/troubleshooting
+--------------------------------
+1 item passed all tests:
+  13 tests in default
+13 tests in 1 item.
+13 passed.
+Test passed.
+1 item passed all tests:
+   1 test in default (cleanup code)
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Document: quickstart
+--------------------
+1 item passed all tests:
+  16 tests in default
+16 tests in 1 item.
+16 passed.
+Test passed.
+1 item passed all tests:
+   1 test in default (cleanup code)
+1 test in 1 item.
+1 passed.
+Test passed.
+
+Doctest summary
+===============
+  275 tests
+    0 failures in tests
+    0 failures in setup code
+    0 failures in cleanup code
+build succeeded.
+
+Testing of doctests in the sources finished, look at the results in docs\_build\rc2-doctest-313/output.txt.

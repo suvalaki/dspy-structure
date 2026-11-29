@@ -1,5 +1,24 @@
 # Implementation evidence and acceptance report
 
+## 2026-11-29: remote CI exposed a cache-dependent test fixture
+
+For commit `b3ca2f9`, the remote Python docs workflow succeeded, but Quality failed
+two decision-context tests on Python 3.13 (1,190 passed); fail-fast cancelled 3.12.
+Both jobs passed package-local collection first. The tests patched
+`Recipe.load_splits` but called the legacy runner with a task-name string, which
+bypassed the patch and reached the real Hugging Face loader. A populated local
+dataset cache hid that defect; clean CI's offline guard rejected it.
+
+Corrected the test to pass an explicit recipe and extended the existing autouse
+guard to reject any unmocked dataset load, regardless of cache state. The guard
+reproduced both failures before the call correction. Both supported interpreters
+then passed all 140 decision-package tests. LM provider boundaries remain mocked;
+no runtime/constructor behavior, coverage threshold/exclusion or historical
+artifact changed. No live/paid model calls or real dotenv reads occurred.
+[CI fixture evidence](evidence/ci-offline-fixture-fix/README.md) distinguishes
+the observed remote failure from local correction checks. The fix's automatic
+remote workflows are verified after pushing; no manual deployment is requested.
+
 ## 2026-11-29: canonical cookbook layout follow-up readiness
 
 The baseline checkpoint `ce305d01c2bd3082376b5d97ef7f680a656d411d` was committed,

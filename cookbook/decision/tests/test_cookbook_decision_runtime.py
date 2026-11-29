@@ -25,11 +25,12 @@ from dspy_structure_cookbook_decision.settings import DecisionSettings
 
 
 @pytest.fixture(autouse=True)
-def no_unmocked_url_requests(monkeypatch):
+def no_unmocked_url_or_dataset_requests(monkeypatch):
     def forbidden(*args, **kwargs):
-        raise AssertionError("Runtime tests must mock every direct URL request")
+        raise AssertionError("Runtime tests must mock every URL and dataset-loading boundary")
 
     monkeypatch.setattr(urllib.request, "urlopen", forbidden)
+    monkeypatch.setattr("dspy_structure_cookbook.data._load_dataset", forbidden)
     # Native LiteLLM's development import must never discover the real repository
     # .env during an offline test. The subprocess regression below uses a fake.
     monkeypatch.setenv("LITELLM_MODE", "PRODUCTION")
@@ -576,7 +577,7 @@ def test_native_decision_sampling_has_bounded_real_context_history_callbacks_and
     try:
         with dspy.context(lm=task_lm, adapter=dspy.JSONAdapter()):
             report = shared.run_recipe(
-                "boolq",
+                run.build(),
                 lm=task_lm,
                 counter=task_counter,
                 metadata={"model": {"digest": "fixture-local-digest"}},

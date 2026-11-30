@@ -39,7 +39,7 @@ def test_default_and_list_inspection_never_prepare_data_or_models(capsys):
         assert all(set(block.policies) == set(run.POLICIES) for block in plan.blocks)
         rendered = json.loads(capsys.readouterr().out)
         assert rendered["target_percent"] is None
-        assert rendered["task"]["cache"] is False and rendered["decision"]["cache"] is False
+        assert rendered["task"]["cache"] is True and rendered["decision"]["cache"] is False
         assert "api_key" not in json.dumps(rendered)
 
 
@@ -97,11 +97,12 @@ def test_plan_pairs_and_randomises_order_without_mutating_seeds_or_model_configu
     assert any("feasibility" in note for note in run.make_plan(ComparisonSettings(trials=2)).notes)
 
 
-def test_plan_refuses_post_validation_cache_mutation():
-    configured = ComparisonSettings()
-    configured.decision.cache = True
-    with pytest.raises(ValueError, match="caching"):
-        run.make_plan(configured)
+@pytest.mark.parametrize("task_cache,decision_cache", [(False, False), (True, False), (False, True), (True, True)])
+def test_plan_records_native_cache_flags_without_overrides(task_cache, decision_cache):
+    configured = ComparisonSettings(task={"cache": task_cache}, decision={"cache": decision_cache})
+    plan = run.make_plan(configured)
+    assert plan.task.cache is task_cache and plan.decision.cache is decision_cache
+    assert run.Plan.model_validate_json(plan.model_dump_json()) == plan
 
 
 def test_campaign_native_paired_runs_and_csv_roundtrip(monkeypatch, tmp_path):
@@ -117,7 +118,7 @@ def test_campaign_native_paired_runs_and_csv_roundtrip(monkeypatch, tmp_path):
     assert all(item.attempts == item.completed_evaluations == 1 for item in report.runs)
     assert len({id(client) for client in factory.clients}) == len(factory.clients) == 8
     assert len(factory.closed) == len(factory.clients)
-    assert all(not pair[0] and not pair[1] for pair in factory.cache_states)
+    assert all(pair == (False, True) for pair in factory.cache_states)
     assert report.plan.task.seed == configured.task.seed
     assert all(context["history"] == [] for context in factory.contexts)
     assert all("HELDOUT_PASSAGE" not in json.dumps(context) for context in factory.contexts)
@@ -152,6 +153,25 @@ def test_duplicate_native_configs_are_evaluated_not_replayed_or_deduplicated(mon
     assert all(trace.params == semantic.trials[0].params for trace in semantic.trials)
     assert not semantic.reached_target and semantic.trials_to_target is None
     assert all(summary.n_runs == 1 and summary.n_hits == 0 for summary in report.summaries)
+
+
+def test_budget_only_campaign_keeps_every_attempt_and_null_target_fields(monkeypatch, tmp_path):
+    factory = NativeProviderFactory(monkeypatch)
+    report = run.execute(
+        executing(tmp_path, seeds=[7, 17], target_percent=None, trials=3),
+        data_loader=data_loader,
+        lm_factory=factory,
+        decision_lm_factory=factory,
+    )
+    assert report.status == "complete" and report.observed_runs == 6
+    assert report.plan.schema_version == report.schema_version == 3
+    assert all(item.attempts == 3 and item.termination == "attempt_limit" for item in report.runs)
+    assert all(item.reached_target is item.trials_to_target is None for item in report.runs)
+    assert report.attainment == [] and (tmp_path / "attainment.csv").read_text() == ""
+    assert all(item.n_runs == 2 and item.n_hits is item.attainment_percent is None for item in report.summaries)
+    assert all(item.mean_best_score_percent == item.mean_heldout_score_percent == 100 for item in report.summaries)
+    assert len(list(csv.DictReader(io.StringIO((tmp_path / "trials.csv").read_text())))) == 18
+    assert run.CampaignReport.model_validate_json((tmp_path / "campaign.json").read_text()) == report
 
 
 @pytest.mark.parametrize("defect", ["size", "overlap", "normalised_overlap", "gold_input", "label", "blank"])

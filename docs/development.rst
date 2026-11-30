@@ -52,9 +52,11 @@ probability responses. Ordinary chat models are rejection cases, not alternative
 semantic-sampler fixtures. Keep task chat mocks independent from native decision
 models so a passing test cannot hide a transport mismatch.
 
-Sampler-comparison tests exercise trial-count budgets and first-target accounting,
-including failed/pruned attempts, nonhits, best-score progression and separate
-heldout assessment. Callback tests check lifecycle context and score logging.
+Sampler-comparison tests exercise optional-target/full-budget execution and
+first-target accounting, including repeated/failed/pruned attempts, nonhits,
+null targetless metrics, omitted targetless attainment rows, best-score
+progression and separate heldout assessment. Callback tests check lifecycle
+context and flat score records with sampler/seed identity, without parent links.
 Native MLflow/DSPy integration tests use local tracking storage and mocked model
 transport, including native decision responses. They must not infer sampler
 quality from mocked traces or restore deleted benchmark timing machinery.

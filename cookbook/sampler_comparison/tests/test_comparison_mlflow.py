@@ -1,5 +1,6 @@
 """Real local MLflow records with native DSPy/Optuna and mocked provider bytes."""
 
+import builtins
 import json
 
 import dspy
@@ -85,7 +86,7 @@ def test_callback_records_native_trial_choices_scores_and_separate_assessment(tr
     trial = study.ask()
     trace = successful_trace()
     callback.on_run_start(context())
-    parent_id = mlflow.active_run().info.run_id
+    summary_id = mlflow.active_run().info.run_id
     callback.on_trial_start(context(), trial)
     trial_id = mlflow.active_run().info.run_id
     study.tell(trial, 95)
@@ -100,13 +101,20 @@ def test_callback_records_native_trial_choices_scores_and_separate_assessment(tr
     assert json.loads(recorded.data.params["choices"]) == trace.params
     assert recorded.data.metrics["validation_accuracy"] == 95
     assert recorded.data.tags["optuna_state"] == "COMPLETE"
-    assert recorded.data.tags["mlflow.parentRunId"] == parent_id
-    parent = client.get_run(parent_id)
-    assert parent.data.metrics["best_validation_accuracy"] == 95
-    assert parent.data.metrics["trials_to_target"] == 1
-    assert parent.data.metrics["heldout_accuracy"] == 92
+    assert recorded.data.params == {
+        "sampler": "decision",
+        "seed": "7",
+        "order": "0",
+        "trial_number": "0",
+        "choices": json.dumps(trace.params, sort_keys=True),
+    }
+    summary = client.get_run(summary_id)
+    assert summary.data.metrics["best_validation_accuracy"] == 95
+    assert summary.data.metrics["trials_to_target"] == 1
+    assert summary.data.metrics["heldout_accuracy"] == 92
     assert client.get_run(assessment_id).data.tags["phase"] == "heldout"
     assert client.list_artifacts(trial_id)[0].path == "trial.json"
+    assert all("mlflow.parentRunId" not in record.data.tags for record in client.search_runs([experiment_id]))
 
 
 @pytest.mark.parametrize("state,status", [("FAIL", "FAILED"), ("PRUNED", "KILLED")])
@@ -120,7 +128,9 @@ def test_callback_records_failed_and_pruned_trials_without_scores(tracking, stat
     identifier = mlflow.active_run().info.run_id
     native_state = getattr(optuna.trial.TrialState, state)
     study.tell(trial, state=native_state)
-    trace = TrialTrace(policy="decision", seed=7, order=0, number=0, state=state, error_type="FixtureError")
+    trace = TrialTrace(
+        policy="decision", seed=7, order=0, number=0, state=state, target_qualifying=False, error_type="FixtureError"
+    )
     callback.on_trial_end(context(), study, study.trials[0], trace)
     report = RunReport(
         policy="decision",
@@ -129,6 +139,7 @@ def test_callback_records_failed_and_pruned_trials_without_scores(tracking, stat
         target_percent=90,
         trial_limit=3,
         termination="attempt_limit",
+        reached_target=False,
         attempts=1,
         trials=[trace],
     )
@@ -141,20 +152,31 @@ def test_callback_records_failed_and_pruned_trials_without_scores(tracking, stat
 
 @pytest.mark.parametrize("log_traces", [True, False])
 def test_runner_mlflow_uses_real_native_traces_and_restores_configuration(tracking, monkeypatch, tmp_path, log_traces):
-    uri, _, client = tracking
+    uri, caller_experiment, client = tracking
     factory = NativeProviderFactory(monkeypatch)
     configured = settings(
         run=True,
         selection_size=1,
         test_size=1,
         seeds=[7],
-        trials=1,
+        trials=2,
+        target_percent=None,
         output=tmp_path / "campaign",
         mlflow=MLflowSettings(enabled=True, tracking_uri=uri, experiment_name="native-traces", log_traces=log_traces),
     )
     original_callbacks = list(dspy.settings.callbacks)
+    configured.task.cache = True
     original_usage = dspy.settings.track_usage
     original_disable = get_autologging_config("dspy", "disable", True)
+    if not log_traces:
+        original_import = builtins.__import__
+
+        def importing(name, *args, **kwargs):
+            if name.endswith(".reference_callback"):
+                raise AssertionError("Disabled tracing cannot load the reference callback")
+            return original_import(name, *args, **kwargs)
+
+        monkeypatch.setattr(builtins, "__import__", importing)
 
     class AdditionalMetrics(RunnerCallback):
         def on_trial_end(self, context, study, trial, result):
@@ -166,13 +188,15 @@ def test_runner_mlflow_uses_real_native_traces_and_restores_configuration(tracki
         def on_run_end(self, context, result):
             mlflow.log_metric("custom_run", 31, synchronous=True)
 
-    report = run.execute(
-        configured,
-        data_loader=lambda **kwargs: (rows(), rows("heldout"), {}),
-        lm_factory=factory,
-        decision_lm_factory=factory,
-        callbacks=[AdditionalMetrics()],
-    )
+    with mlflow.start_run(experiment_id=caller_experiment, run_name="caller") as caller:
+        report = run.execute(
+            configured,
+            data_loader=lambda **kwargs: (rows(), rows("heldout"), {}),
+            lm_factory=factory,
+            decision_lm_factory=factory,
+            callbacks=[AdditionalMetrics()],
+        )
+        assert mlflow.active_run().info.run_id == caller.info.run_id
     assert report.status == "complete" and report.observed_runs == 3
     assert mlflow.active_run() is None
     assert mlflow.get_tracking_uri() == uri
@@ -180,9 +204,17 @@ def test_runner_mlflow_uses_real_native_traces_and_restores_configuration(tracki
     assert get_autologging_config("dspy", "disable", True) == original_disable
     experiment = client.get_experiment_by_name("native-traces")
     records = client.search_runs([experiment.experiment_id])
-    assert len(records) == 9
+    assert len(records) == 12
+    assert all("mlflow.parentRunId" not in record.data.tags for record in records)
+    assert all(record.data.params["seed"] == "7" for record in records)
+    assert {record.data.params["sampler"] for record in records} == {"random", "tpe", "decision"}
+    assert all(item.attempts == 2 and item.trials_to_target is None for item in report.runs)
     trials = [record for record in records if record.data.tags.get("phase") == "selection"]
-    assert len(trials) == 3 and all(record.data.metrics["validation_accuracy"] == 100 for record in trials)
+    assert len(trials) == 6 and all(record.data.metrics["validation_accuracy"] == 100 for record in trials)
+    assert {record.data.params["trial_number"] for record in trials} == {"0", "1"}
+    summaries = [record for record in records if record.data.tags["phase"] == "optimization"]
+    assert all("trials_to_target" not in record.data.metrics for record in summaries)
+    assert all("reached_target" not in record.data.tags for record in summaries)
     for record in records:
         phase = record.data.tags["phase"]
         marker, expected = {
@@ -191,10 +223,7 @@ def test_runner_mlflow_uses_real_native_traces_and_restores_configuration(tracki
             "heldout": ("custom_assessment", 23),
         }[phase]
         assert record.data.metrics[marker] == expected
-    decision_parent = next(record for record in records if record.data.tags.get("sampler") == "decision")
-    decision_trial = next(
-        record for record in trials if record.data.tags["mlflow.parentRunId"] == decision_parent.info.run_id
-    )
+    decision_trial = next(record for record in trials if record.data.params["sampler"] == "decision")
     traces = mlflow.search_traces(
         locations=[experiment.experiment_id], run_id=decision_trial.info.run_id, return_type="list"
     )
@@ -203,8 +232,72 @@ def test_runner_mlflow_uses_real_native_traces_and_restores_configuration(tracki
         model_names = {span.attributes.get("model") for trace in traces for span in trace.data.spans}
         assert "typesafe:" + configured.decision.model in model_names
         assert "openai/" + configured.task.model in model_names
+        all_traces = mlflow.search_traces(locations=[experiment.experiment_id], return_type="list")
+        articles = []
+        for trace in all_traces:
+            root = next(span for span in trace.data.spans if span.parent_id is None)
+            references = [assessment for assessment in trace.info.assessments if assessment.name == "expected_answer"]
+            if set(root.inputs) == {"context", "question"}:
+                articles.append(trace)
+                assert len(references) == 1
+                reference = references[0]
+                assert reference.expectation.value == root.outputs["answer"] == "world"
+                assert reference.span_id == root.span_id
+                assert reference.source.source_type == "CODE"
+                assert reference.source.source_id == "dspy.Evaluate.devset"
+                example_id = "heldout-0" if root.inputs["context"].startswith("HELDOUT") else "selection-0"
+                assert reference.metadata == {"example_id": example_id}
+            else:
+                assert references == []  # Decision-model requests have no article gold answer.
+        assert len(articles) == 9  # Six selections and three separate heldout assessments.
+        wire_payloads = json.dumps(factory.requests)
+        assert (
+            "expected_answer" not in wire_payloads
+            and "selection-0" not in wire_payloads
+            and "heldout-0" not in wire_payloads
+        )
     else:
         assert traces == []
+
+
+def test_failed_native_article_retains_reference_and_restores_caller(tracking, monkeypatch, tmp_path):
+    from dspy_structure_cookbook_sampler_comparison import reference_callback
+
+    uri, experiment_id, _ = tracking
+    factory = NativeProviderFactory(monkeypatch, statuses=[503])
+    callback = reference_callback.ReferenceAnswerCallback()
+    monkeypatch.setattr(reference_callback, "ReferenceAnswerCallback", lambda: callback)
+    configured = settings(
+        run=True,
+        selection_size=1,
+        test_size=1,
+        seeds=[7],
+        trials=1,
+        target_percent=None,
+        output=tmp_path / "failed-article",
+        mlflow=MLflowSettings(enabled=True, tracking_uri=uri, experiment_name="callback-tests"),
+    )
+    original_callbacks = list(dspy.settings.callbacks)
+    report = run.execute(
+        configured,
+        data_loader=lambda **kwargs: (rows(), rows("heldout"), {}),
+        lm_factory=factory,
+        decision_lm_factory=factory,
+    )
+    assert report.status == "complete" and any(item.termination == "provider_error" for item in report.runs)
+    assert callback._evaluations == {} and dspy.settings.callbacks == original_callbacks
+    traces = mlflow.search_traces(locations=[experiment_id], return_type="list")
+    failed = next(
+        trace
+        for trace in traces
+        if any(
+            span.parent_id is None and span.status.status_code == mlflow.entities.SpanStatusCode.ERROR
+            for span in trace.data.spans
+        )
+    )
+    assert failed.info.assessments[0].name == "expected_answer"
+    assert failed.info.assessments[0].expectation.value == "world"
+    assert mlflow.active_run() is None
 
 
 @pytest.mark.parametrize("artifact", ["conditions.json", "trial.json", "assessment.json", "optimization.json"])
@@ -255,6 +348,7 @@ def test_logging_failure_stops_campaign_closes_owned_runs_and_restores_caller(
     records = client.search_runs([experiment_id])
     owned = [record for record in records if record.info.run_id != outer.info.run_id]
     assert owned and all(record.info.status in {"FAILED", "FINISHED"} for record in owned)
+    assert all("mlflow.parentRunId" not in record.data.tags for record in owned)
     assert next(record for record in owned if record.data.tags["phase"] == "optimization").info.status == "FAILED"
     assert len(factory.closed) == len(factory.clients)
 
@@ -271,4 +365,21 @@ def test_callback_refuses_to_end_a_run_owned_by_someone_else(tracking):
             callback.on_run_end(context(), successful_report(successful_trace()))
         assert mlflow.active_run().info.run_id == foreign.info.run_id
     callback.on_run_end(context(), successful_report(successful_trace()))
+    assert mlflow.active_run() is None
+
+
+def test_activation_failure_marks_flat_record_failed_without_leaving_an_active_run(tracking, monkeypatch):
+    _, experiment_id, client = tracking
+    callback = MLflowCallback(experiment_id)
+
+    def fail(**kwargs):
+        raise OSError("offline activation failure")
+
+    monkeypatch.setattr(mlflow, "start_run", fail)
+    with pytest.raises(OSError, match="activation failure"):
+        callback.on_run_start(context())
+    callback.on_run_end(context(), successful_report(successful_trace()))
+    records = client.search_runs([experiment_id])
+    assert len(records) == 1 and records[0].info.status == "FAILED"
+    assert "mlflow.parentRunId" not in records[0].data.tags
     assert mlflow.active_run() is None

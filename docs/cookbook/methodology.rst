@@ -9,9 +9,30 @@ are generated/changed during structural selection.
 
 The basic recipes and BoolQ decision application use the shared driver described
 below. The :doc:`sampler_comparison` application has a separate paired native
-study loop: it enqueues no reference winner, counts attempted trials to a fixed
-accuracy target and reports best score by trial. Its lifecycle callbacks carry
-typed logging context, while native tracing supplies durations.
+study loop: it enqueues no reference winner and reports best score by attempted
+trial. Its default budget is 39 native attempts, including repeated choices and
+failed/pruned trials, rather than an exhaustive traversal. An optional
+predeclared accuracy target enables early stopping and trials-to-target; omitting
+it leaves target metrics null. Lifecycle callbacks carry typed logging context
+into flat trial, heldout and summary records; native tracing supplies durations.
+
+The comparison passes native task/decision cache booleans through, defaulting to
+task True and decision False. All policies share fixed task generation settings
+and the caller's native cache backend. The cookbook study script explicitly
+configures that backend once before executing the campaign; generic ``execute``
+and the core do not configure or reset it. In the documented three-seed campaign,
+all nine sampler/seed studies use the same namespace for fixed models.
+Sampler proposal seeds vary independently of the common task-generation
+seed. Repeated trials still execute native evaluation, metrics and enabled
+article/reference trace hooks; only matching LM responses may be reused.
+There is no whole-fitness or subtree cache, and historical uncached receipts
+retain their original conditions.
+
+Study JSON row counts describe sample sizes, not frozen data identities. A
+caller-owned loader can validate and supply the predeclared frozen cohort through
+``study.main(data_loader=...)``. The script's default remains the task's native
+loader. No hidden calibration evaluations or dataset-selection mechanism is
+introduced.
 
 Data separation
 ---------------

@@ -1,4 +1,96 @@
-# Current local MLflow UI backport
+# Explicit cookbook setup and resumed larger local study
+
+Implementation, full offline890tests on both interpreters and independent final
+review pass. The larger study is RUNNING via build/explicit-study/run_local.py
+(session91625, PythonPIDs54972/54912), MLflowexperiment4, source snapshot170files.
+The preflight verifies frozen200/400rows and installed local model digests; all
+requests remain loopback-only. The first article traces carry native references.
+Do not edit the frozen Python files until completion. No result/superiority claim
+has been made;100calibration rows remain unevaluated.
+
+The user resumed the larger local experiment and requires cache setup to be
+visible in the cookbook script, never intrinsic to dspy-structure. Root adds a
+small typed JSON-settings study script with an explicit native configure_cache
+call before execute; generic execute/core keep their caller-owned-cache contract.
+Guides owner documents the entrypoint and its visible setup. Root tests safe
+inspection/explicit execution, integrates full offline G14/package checks and
+independent review, then launches the authorized200/400-row,39-attempt,three-seed
+local study using the frozen data/models and native cache namespace. Preserve
+all prior experiments; no cloud calls/downloads/credentials/upgrades/commit/push.
+
+# Native DSPy cache setting pass-through (completed)
+
+The user chose DSPy's existing cache support. Root removes the comparison-only
+cache prohibition, cache-disabling context and forced client mutations; record
+actual native cache booleans in plans. Default task cache follows DSPy on, native
+decision cache remains off by default, and both explicit settings pass through.
+No custom cache keys, result/module cache, schema compatibility or new cache API.
+Respect the caller's native global cache; never replace/reset it between studies.
+Guides owner updates active cache prose and CLI examples. Root owns sources and
+offline tests, then full G14/package checks and independent final review. Preserve
+historical uncached evidence. All live model runs remain held until explicit
+user instruction to resume; no new execution, dependency change or commit/push.
+
+# Larger-data experiment: held until explicit resume
+
+The user explicitly stopped the next live run until caching is resolved. The
+original20/40-row campaign has been stopped on request;148completed native
+MLflow trials and three full-search checkpoints are preserved, with its two
+active records marked KILLED and a separate interruption receipt. No model
+experiment is running or queued to restart automatically.
+
+Prepared, but not executed:200balanced selection rows,400balanced heldout rows
+and100independent balanced calibration rows from existing pinned local Arrow
+files. All700normalized inputs are distinct, with no overlap with prior72rows.
+Keep39native attempts, the three paired sampler seeds, fixed choices/models and
+no target. Independent preparation review passes. Source remains unchanged.
+
+Task-output reuse now passes through native DSPy caching. Offline
+probe confirms shared evidence can be reused across distinct compositions and
+fresh clients/programs, while changed classifier prompts or task generation
+seeds miss the cache. The forced-uncached policy has been deleted; the refreshed
+profile uses task.cache=True and decision.cache=False. Keep sampler choice/history independent and distinguish its random
+seed from the task generation seed. Any whole-fitness cache must also identify
+the exact program, dataset, model/configuration and metric version. Do not
+silently cache arbitrary stateful module outputs or restart model runs.
+
+# Reference answers on native MLflow traces (completed)
+
+1. Keep the current benchmark's original checkout and source hashes unchanged.
+   This isolated worktree starts from the same current code/config/docs changes.
+2. Callback owner: add a small native DSPy evaluation callback for future runs,
+   installed after native MLflow autologging when tracing is enabled. Annotate
+   article root traces with expected_answer through native log_expectation;
+   never add labels to task/decision inputs or annotate internal notes as gold.
+   Own callback module, runner wiring and focused offline callback/SDK tests.
+3. Root: match existing completed article traces to exact verified pinned dataset
+   inputs and attach missing native expectations, idempotently. Preserve existing
+   annotations, trace spans/inputs/outputs, run metrics/status/params and all trials.
+   No model requests, benchmark interruption or service/SDK/backend changes.
+4. Root integrates docs, full offline G14 and installed/package checks against
+   this worktree with existing pinned third-party dependencies reused read-only.
+   Independent final review and concise evidence before handoff. Do not commit.
+
+# Optional target and flat MLflow amendment (preceding baseline)
+
+1. Root: preserve the interrupted55% campaign separately, make actual execution
+   target-optional with default39 native attempts, nullable target reports/no
+   targetless attainment, schema3, native budgets/repeats and focused offline tests.
+2. Campaign owner: replace parent/child MLflow records with flat trial, assessment
+   and optimization records; sampler/seed/order/trial_number parameters, native
+   trace linkage, active callback scopes, caller restoration and error cleanup.
+3. Guides owner: active docs/examples for budget-only or optional early target,
+  39 attempts not39 unique configurations, flat experiment layout; preserve history.
+4. Root: full offline G14 on both Python versions, style/types/hooks/docs/package
+   and installed checks. Independent final review; record actual results/limits.
+5. Run the user-authorized local comparison with installed Qwen/Tev and existing
+   MLflow after validation:39 attempts, seeds7/17/27, no target, original data/model
+   settings. Freeze a new plan/output/experiment; never overwrite old evidence.
+
+No new dependencies, backend/SDK/UI changes, remote inference, downloads,
+credentials, commit or push. Prior plans below are historical.
+
+# Previous local MLflow UI backport
 
 1. Snapshot the current backend/package identities and all experiment records/
    artifacts; retain a SQLite-safe local backup before replacing the container.

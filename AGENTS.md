@@ -1,5 +1,58 @@
 # Repository instructions for Codex
 
+The user explicitly resumed the larger local study and requires cache setup to
+be visible in the cookbook script, not intrinsic to dspy-structure. study.py owns
+the ordinary native configure_cache call and explicit JSON/cache-directory CLI
+inputs. Generic execute/core never configure or reset caches. Inspect mode must
+create no cache or load data, and ambient environment/JSON run flags cannot
+authorize inference without the script's --run. After offline verification and
+review, run the frozen200selection/400heldout,39attempt,three-seed local comparison
+with installed Qwen/Tev and existing MLflow. Keep the100calibration rows reserved,
+perform no hidden extra evaluations, and preserve prior stopped experiments.
+This supersedes the earlier hold only for that requested study. No cloud calls,
+downloads, credentials, dependency/service changes or commit/push are authorized.
+The larger study is now running from this worktree with170frozen Python source
+hashes. Do not edit those files while it runs; isolate any new code amendment in
+another worktree. Read-only checks and report/governing-doc updates are fine.
+
+The native-cache amendment removes comparison-specific cache prohibitions and
+overrides. Pass task.cache and decision.cache unchanged to their native DSPy LMs;
+default task cache is on and decision cache off. Preserve the caller's native
+global cache object/settings/content across studies. Record actual requested
+booleans in typed plans; no custom keys, result cache, module memoization, cache
+wrapper or new cache configuration API. Delete the old uncached context outright.
+Repeated attempts still count and native evaluation/reference traces still run.
+Use isolated memory-only native caches in offline tests, never the user's disk
+cache. The explicit study-script integration test may configure a native disk
+cache under pytest's temporary directory and must close it afterward. Historical uncached runs retain their original meaning. All live runs
+remain held until explicit user instruction to resume. No upgrades/commit/push.
+
+The current reference-answer amendment adds native MLflow expected_answer
+annotations to article root traces through a small DSPy evaluation callback.
+Register it after native autologging only when tracing is enabled. Keep gold
+labels out of all task/decision inputs; skip intermediate reasoning and selector
+traces. Evaluation callback state expires at evaluation completion/errors.
+Backfill only exact verified dataset matches through native log_expectation,
+preserve existing annotations and all trace payloads/run outcomes, and prove
+idempotency. No model reruns, benchmark interruption or service changes. The
+original checkout is frozen by the live benchmark's source-hash check; implement
+future-run changes only in this isolated worktree. Preserve prior uncommitted
+code/config/docs, existing dependency pins and all experiments. No commit/push.
+
+The current optional-target/flat-MLflow amendment supersedes mandatory target
+stopping and parent/child logging for the sampler comparison. Omit target_percent
+to run the native attempted-trial budget; optional predeclared targets still stop
+early. Default39 attempts may repeat configurations; there is no deduplication or
+exhaustive-coverage guarantee. Targetless reports use null target claims and no
+attainment curve. Log flat trial/assessment/optimization records with sampler,
+seed and order parameters, plus trial_number for trial records; no parentRunId.
+Keep native DSPy autologging, backend/SDK and existing experiments unchanged.
+The user authorized a local comparison with installed Ollama models and local
+MLflow, then replaced the55% protocol with39 native trials per sampler/seed for
+the prepared three seeds. Preserve the interrupted old protocol separately.
+No cloud calls, credentials, new downloads, upgrades or new commit/push are
+authorized. Other historical amendment restrictions below retain their scopes.
+
 The 2026-11-30 local MLflow UI amendment is explicitly authorized by the user:
 apply upstream fix27909 to the local Docker UI, preserving the MLflow3.18.0
 backend, SDK, native DSPy autologging and existing experiments. Build only the

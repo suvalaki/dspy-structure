@@ -72,13 +72,48 @@ Retain pinned DSPy Ruff/format/pre-commit conventions and configured typing. G14
 
 ## Sampler-comparison runner and logging callbacks
 
+The cookbook study.py is an explicit application entrypoint, with typed
+settings_file/cache_dir/run inputs and normal native configure_cache visible in
+main. Load selected JSON into ComparisonSettings and revalidate execution after
+overriding its run flag from the script's --run. Script settings must not accept
+ambient environment/dotenv authorization. Inspection performs no cache or data
+setup. Execution configures native disk+memory caching once for all studies,
+then calls the unchanged execute application function. No cache setup belongs
+in the core or generic execute. Preserve the existing optional data_loader hook
+for exact frozen cohorts rather than adding a second dataset/optimizer API.
+
+Native LM cache flags pass through independently. Comparison defaults use
+task.cache=True, decision.cache=False; explicit booleans are accepted for both.
+Plan conditions store those booleans, without a fixed-False schema or misleading
+uncached notes. Delete the uncached context, prohibition and client flag rewrites.
+The runner never configures/resets/replaces the caller's native global cache.
+Native Evaluate/metrics still execute for every trial and actual-winner assessment,
+including on LM cache hits; repeated trials retain normal budget accounting and
+new article reference annotations. No custom request keys, whole-fitness cache,
+module-output cache or wrapper API is introduced. Cache storage/lifetime/key
+semantics remain DSPy-owned. Use common policies across compared samplers and do
+not treat shared warm-cache wall times as independent sampler speed evidence.
+
+When MLflow tracing is enabled, append a native DSPy evaluation callback after
+native autologging. It records the reference answer from the evaluated example
+as MLflow expected_answer on the article root trace only. Labels never enter
+model inputs or selector evidence; annotations do not create spans or change
+scores. Keep exact input/program association and clear evaluation state on
+completion/errors. Native DSPy callback failures produce native warnings.
+Disabled logging/tracing remains annotation-free and inspection has no clients.
+Backfill existing article traces only from exact verified frozen row matches,
+without overwriting prior annotations, model calls or changing original spans,
+inputs/outputs/run results. Verify repeat application adds no duplicates.
+
 AG News owns a fixed39-configuration portfolio, unchanged across Random,
 multivariate/grouped TPE and DecisionSampler. Trials-to-target counts the first
 qualifying COMPLETE native trial number plus one, including preceding failed and
-pruned attempts. Search stops at that first target or the native trial budget.
+pruned attempts. A supplied target stops search at its first hit or the native
+trial budget. Without a target, all native attempts are used unless errors stop
+the run. The default39 counts repeated choices too; it is not an exhaustive sweep.
 Nonhits remain null; all observed runs remain in attainment denominators.
 Best-score-by-trial and separately assessed actual-winner heldout quality are
-reported with explicit denominators. Target and task settings are fixed before
+reported with explicit denominators. Any target and task settings are fixed before
 comparison. No optimum enqueue, deduplication or test-driven reselection is added.
 
 Remove wall_seconds, clock arguments, setup/deadline/overrun metrics, LMTracker,
@@ -100,9 +135,17 @@ No generic event bus, new loop, runtime engine or core API export is introduced.
 Optional MLflow setup is in the existing runner. Native DSPy autologging supplies
 actual model/module traces, including native decision calls and evaluations.
 The evaluation error helper preserves existing DSPy callbacks. One logging
-callback owns sampler/seed, trial and assessment MLflow scopes, records exact
+callback owns flat optimization, trial and assessment MLflow records, records exact
 choices as JSON plus typed artifacts, and logs objective/winner/heldout scores
 and trial-count summaries. Additional callbacks can log into the active scope.
+Sampler/seed/order are parameters on each record, trial_number on trials. No
+owned record has parentRunId, even with a caller-owned active run. Native active
+scopes remain available through public creation and activation by existing ID.
+Without a target, RunReport target_percent/reached_target/trials_to_target and
+TrialTrace.target_qualifying are null. PolicySummary retains quality/counts but
+its target_percent/n_hits/attainment_percent/target median are null. No targetless
+attainment rows are emitted. A policy summary cannot mix different target settings.
+Plan and campaign use schema3; no conversion/compatibility layer is provided.
 Caller-owned tracking URI, DSPy callbacks/usage settings and autolog configuration
 are restored. No deprecated external Optuna callback is installed. A Compose
 profile supplies an optional persistent local server; it is never automatically

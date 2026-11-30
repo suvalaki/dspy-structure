@@ -28,7 +28,7 @@ Cookbook libraries own datasets, conversions, portfolios, typed settings and pac
 
 The sampler-comparison cookbook composes this core without changing it. AG News
 owns the fixed 39-configuration portfolio. Applications compare attempted trials
-to a predeclared target and best-score progression, with failed/pruned attempts
+to an optional predeclared target and best-score progression, with failed/pruned attempts
 counted and heldout assessment of the actual evaluated winner kept separate.
 Native studies/trials and a completion callback own the lifecycle; no custom
 clocks, sampler timing subclass, latency/usage accumulator or deadline metric is
@@ -43,11 +43,44 @@ all run-end hooks get a cleanup opportunity. No dispatcher, execution engine,
 policy discovery or logging framework is added.
 
 MLflow setup and native DSPy autologging are normal runner configuration. One
-callback records sampler/seed parent runs, trial children with exact choices and
-scores, and separate assessment children; traces are associated with those run
-scopes. Colon-bearing Optuna keys are preserved in a JSON choices parameter and
+callback records flat optimization summaries, trials with exact choices/scores,
+and separate assessments. Sampler, seed and order are parameters, with trial_number
+on trials. Public MLflow create_run followed by activation of that existing ID
+preserves native active scopes for additional callbacks without parentRunId tags.
+Traces are associated with those runs. Colon-bearing Optuna keys are preserved in a JSON choices parameter and
 artifacts, not silently renamed for MLflow's Windows parameter-key restriction.
 The client is a package extra and the server an optional Compose profile. The
 compatible cachetools pin is changed directly in the shared lockfile. Inspection
 never initializes tracking/data/providers. Historical timing reports retain their
 original schemas; the new typed report API has no timing compatibility layer.
+
+With MLflow tracing enabled, a small native DSPy evaluation callback adds the
+example's reference category as an expected_answer expectation on its article
+root trace. It runs after native autologging creates that span, matches the
+evaluated program and exact example inputs, and does not alter any prompt,
+prediction or metric. Selector and intermediate module traces get no gold label.
+State is evaluation-local and discarded on completion/errors. Native DSPy
+callback warnings apply to annotation failures. No custom spans, tracing engine
+or replacement autologger is added. Existing completed article traces can be
+backfilled through the same native MLflow annotation API using verified rows.
+
+Without a target, the native trial budget applies in full unless an error stops
+the run. Repeats consume attempts. Target claims are null, not failed attainment;
+quality summaries remain available and no attainment rows are emitted. Summaries
+reject mixing different target settings within a policy.
+
+LM request caching is DSPy's native behavior. Independent task/decision cache
+flags pass through unchanged (task on and decision off by default). The runner
+does not configure, replace or clear the global native cache between studies.
+Native request keys can reuse expensive shared calls across compositions and
+fresh clients; trials still build fresh programs, call Evaluate and compute
+their metrics/reference traces. There is no module/whole-objective cache here.
+Native configure_cache remains the ordinary backend/storage configuration API.
+
+The cookbook study.py entry script makes that setup explicit: parse typed
+settings-file/cache-directory/--run inputs, load ComparisonSettings from the
+selected JSON, then visibly call native configure_cache once before execute.
+Inspection skips cache/data setup. Script inputs are init/CLI-only, and JSON or
+ambient run flags cannot authorize execution. The normal execute callable and
+core library remain neutral about cache setup. Python callers may supply the
+same existing data_loader argument for an externally frozen cohort.

@@ -98,9 +98,31 @@ Sampler-comparison logging
 --------------------------
 
 The separate :doc:`sampler_comparison` application reports attempted trials to
-an accuracy target, trial scores, the selected winner and separate heldout
-quality. It has no benchmark wall-clock budget or custom timing/usage layer.
+an optional accuracy target, trial scores, the selected winner and separate
+heldout quality. Without a target it runs the native budget, which defaults to
+39 attempts per sampler/seed. Repeated choices and failed/pruned attempts count;
+the budget does not guarantee visiting every distinct configuration. Targetless
+reports leave attainment fields null and omit attainment rows. It has no
+benchmark wall-clock budget or custom timing/usage layer.
 Normal endpoint request timeouts remain in each model's settings.
+
+Its existing ``task.cache`` and ``decision.cache`` fields pass directly to native
+DSPy clients. Task caching defaults on and decision caching off; either can be
+set with ``--task.cache`` / ``--no-task.cache`` and ``--decision.cache`` /
+``--no-decision.cache``. Plans record the selected booleans. The comparison
+runner preserves the caller's native global cache across studies; configure a
+backend/directory through the cookbook's explicit ``study.py`` script. Its typed
+script inputs are ``--settings-file``, ``--cache-dir`` and ``--run``. JSON is
+validated as ``ComparisonSettings`` with both model cache booleans visible;
+``main`` calls native ``dspy.configure_cache`` before ``execute`` only for
+execution. Inspection does not configure the global cache or load rows, and a
+JSON ``run`` value cannot bypass the script's explicit ``--run`` gate. Generic
+``execute`` and the core never configure a cache. No
+``ComparisonSettings.cache_dir``, score cache or subtree cache is added.
+A repeated trial still runs native evaluation and metrics, and enabled
+article-root/reference-answer trace hooks, while matching LM responses can be
+reused. Keep task generation settings common independently of sampler seeds.
+The :doc:`sampler_comparison` guide shows the full JSON and script commands.
 
 Its runner accepts small lifecycle callbacks for run start/end, trial start/end
 and heldout assessment start/end. Callback context identifies the sampler, seed
@@ -111,7 +133,9 @@ MLflow is optional. Its nested settings are ``mlflow.enabled``,
 ``mlflow.tracking_uri``, ``mlflow.experiment_name`` and ``mlflow.log_traces``.
 Default inspection does not import or initialize MLflow. When enabled, normal
 setup in the runner selects an experiment and enables native DSPy autologging.
-Sampler/seed parent runs contain trial runs and a separate winner-assessment run.
+Each trial, winner assessment and optimization summary is a flat MLflow record
+with sampler, seed and order parameters; trial records also identify the native
+trial number. No parent-run hierarchy is created.
 The MLflow callback records Optuna choices, objective accuracy and run outcomes;
 native trace spans provide durations. Exact choice paths are preserved as a
 JSON-valued parameter and trial artifact because MLflow parameter names reject

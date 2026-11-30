@@ -17,7 +17,7 @@ from dspy_structure_cookbook_sampler_comparison.reporting import (
 )
 
 
-def _run(policy="random", seed=0, *, results=None, heldout=None, termination=None):
+def _run(policy="random", seed=0, *, results=None, heldout=None, termination=None, target=85):
     results = [("COMPLETE", 50)] if results is None else results
     traces, completed, best, winner, first_hit = [], 0, None, None, None
     for number, (state, score) in enumerate(results):
@@ -25,7 +25,7 @@ def _run(policy="random", seed=0, *, results=None, heldout=None, termination=Non
         completed += state == "COMPLETE"
         if score is not None and (best is None or score > best):
             best, winner = score, params
-        qualifying = score is not None and score >= 85
+        qualifying = score is not None and score >= target if target is not None else None
         if qualifying and first_hit is None:
             first_hit = number + 1
         traces.append(
@@ -47,10 +47,10 @@ def _run(policy="random", seed=0, *, results=None, heldout=None, termination=Non
         policy=policy,
         seed=seed,
         order=0,
-        target_percent=85,
+        target_percent=target,
         trial_limit=40,
         termination=termination or ("target" if first_hit is not None else "attempt_limit"),
-        reached_target=first_hit is not None,
+        reached_target=first_hit is not None if target is not None else None,
         trials_to_target=first_hit,
         attempts=len(traces),
         completed_evaluations=completed,
@@ -73,6 +73,43 @@ def test_trial_count_includes_failed_and_pruned_attempts_and_preserves_heldout()
     assert run.trials[0].error_type == "TimeoutError" and run.trials[0].score is None
     assert run.heldout.score == 80 and run.best_score == 90
     assert json.loads(run.model_dump_json())["trials_to_target"] == 3
+
+
+def test_targetless_reports_keep_quality_and_budget_without_claiming_failed_attainment():
+    run = _run(target=None, results=[("FAIL", None), ("PRUNED", None), ("COMPLETE", 100)])
+    assert run.target_percent is run.reached_target is run.trials_to_target is None
+    assert all(trial.target_qualifying is None for trial in run.trials)
+    assert run.best_score == 100 and run.attempts == 3 and run.completed_evaluations == 1
+    assert RunReport.model_validate_json(run.model_dump_json()) == run
+    summary = summarise_runs([run])[0]
+    assert summary.target_percent is summary.n_hits is summary.attainment_percent is None
+    assert summary.success_only_median_trials_to_target is None
+    assert summary.n_best_scored == 1 and summary.mean_best_score_percent == 100
+    assert attainment_rows([run]) == []
+    assert PolicySummary.model_validate_json(summary.model_dump_json()) == summary
+
+
+@pytest.mark.parametrize("changes", [{"reached_target": False}, {"reached_target": True}, {"termination": "target"}])
+def test_targetless_runs_reject_target_claims(changes):
+    with pytest.raises(ValidationError):
+        RunReport(**{**_run(target=None).model_dump(), **changes})
+
+
+@pytest.mark.parametrize(
+    "changes", [{"n_hits": 0}, {"attainment_percent": 0}, {"success_only_median_trials_to_target": 1}]
+)
+def test_targetless_summaries_reject_attainment_claims(changes):
+    summary = summarise_runs([_run(target=None)])[0]
+    with pytest.raises(ValidationError):
+        PolicySummary(**{**summary.model_dump(), **changes})
+
+
+@pytest.mark.parametrize("target", [None, 90])
+def test_summaries_and_curves_do_not_mix_different_target_settings(target):
+    runs = [_run(), _run(seed=1, target=target)]
+    for summarize in (summarise_runs, attainment_rows):
+        with pytest.raises(ValueError, match="same target"):
+            summarize(runs)
 
 
 def test_first_qualifying_attempt_remains_the_target_when_later_trials_also_qualify():

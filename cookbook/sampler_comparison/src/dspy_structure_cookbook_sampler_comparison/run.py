@@ -59,7 +59,7 @@ class ModelConditions(_Record):
     seed: int | None
     timeout: float
     retries: int
-    cache: Literal[False]
+    cache: bool
     protocol: Literal["openai-chat"] = "openai-chat"
 
 
@@ -71,7 +71,7 @@ class DecisionModelConditions(_Record):
     configuration_fingerprint: str
     timeout: float
     retries: int
-    cache: Literal[False]
+    cache: bool
     protocol: Literal["systemone"] = "systemone"
 
 
@@ -79,7 +79,7 @@ class Plan(_Record):
     """Frozen configuration evidence, never proof of endpoint weight identity."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
-    schema_version: Literal[2] = 2
+    schema_version: Literal[3] = 3
     task: ModelConditions
     decision: DecisionModelConditions
     target_percent: float | None
@@ -119,7 +119,7 @@ class DataIdentity(_Record):
 
 
 class CampaignReport(_Record):
-    schema_version: Literal[2] = 2
+    schema_version: Literal[3] = 3
     status: Literal["running", "complete", "failed"]
     plan: Plan
     data: DataIdentity | None = None
@@ -155,13 +155,17 @@ def make_plan(settings: ComparisonSettings) -> Plan:
     sources = {path.name: path.read_text(encoding="utf-8") for path in sorted(Path(__file__).parent.glob("*.py"))}
     notes = [
         "No live pilot has validated score spread, target reachability or statistical power.",
-        "Dataset sizes are provisional engineering settings; predeclare the target before comparison.",
+        "Dataset sizes are provisional engineering settings; any optional target must be predeclared before comparison.",
         "Task generation settings/seed and fixed data are common; sampler seeds do not fix remote LM responses.",
         "No reference winner is enqueued; duplicates are evaluated, with fresh studies and per-run model clients.",
-        "Request caching is false; provider-side caching and model weight identity remain unverified.",
+        "The native trial budget counts attempts, not distinct configurations; it is not an exhaustive sweep.",
+        "Native LM cache settings are recorded; the caller owns DSPy cache configuration and invalidation.",
+        "Cache reuse does not remove native trial attempts or evaluation; shared warm caches confound elapsed-time comparisons.",
+        "Provider-side caching and model weight identity remain unverified by plan inspection.",
         "Selector evidence is signatures/descriptions and completed params/scores; observations are empty, no rows/traces.",
-        "Trials-to-target counts every attempted trial, including failures and pruning, from one.",
-        "Attainment includes all observed runs; success-only medians are labelled. No survival correction is applied.",
+        "A supplied target stops early; without a target the full attempted-trial budget applies, unless an error stops it.",
+        "Trials-to-target counts every attempt from one; target claims are null and attainment omitted without a target.",
+        "With a target, attainment includes all observed runs; success-only medians are labelled. No survival correction.",
         "Heldout assessment uses the actual winner after selection and cannot guide later choices.",
         "Latency is available through optional native DSPy tracing; the runner adds no timing layer.",
     ]
@@ -169,8 +173,6 @@ def make_plan(settings: ComparisonSettings) -> Plan:
         notes.append("This budget does not reach adaptive TPE sampling; use it only for feasibility checks.")
 
     def model_conditions(model: LMSettings) -> ModelConditions:
-        if model.cache:
-            raise ValueError("Comparison model request caching must remain false")
         metadata = model.public_metadata()
         return ModelConditions(
             model=model.model,
@@ -181,19 +183,17 @@ def make_plan(settings: ComparisonSettings) -> Plan:
             seed=model.seed,
             timeout=model.timeout,
             retries=model.num_retries,
-            cache=False,
+            cache=model.cache,
         )
 
     def decision_conditions(model: DecisionLMSettings) -> DecisionModelConditions:
-        if model.cache:
-            raise ValueError("Comparison model request caching must remain false")
         return DecisionModelConditions(
             model=model.model,
             endpoint=model.base_url,
             configuration_fingerprint=model.public_metadata()["model"]["digest"],
             timeout=model.timeout,
             retries=model.num_retries,
-            cache=False,
+            cache=model.cache,
         )
 
     return Plan(
@@ -359,6 +359,12 @@ def execute(
                         log_traces=settings.mlflow.log_traces,
                         log_traces_from_eval=settings.mlflow.log_traces,
                     )
+                    if settings.mlflow.log_traces:
+                        from dspy_structure_cookbook_sampler_comparison.reference_callback import (
+                            ReferenceAnswerCallback,
+                        )
+
+                        dspy.configure(callbacks=[*dspy.settings.callbacks, ReferenceAnswerCallback()])
                     cleanup.callback(mlflow.flush_trace_async_logging)
                     active_callbacks = (MLflowCallback(experiment_id),) + active_callbacks
                 selection, heldout, _ = data_loader(

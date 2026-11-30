@@ -1,5 +1,13 @@
 # Repository instructions for Codex
 
+The 2026-11-30 local MLflow UI amendment is explicitly authorized by the user:
+apply upstream fix27909 to the local Docker UI, preserving the MLflow3.18.0
+backend, SDK, native DSPy autologging and existing experiments. Build only the
+release frontend with the exact upstream fix files, retain a SQLite-safe backup,
+verify backend/package and experiment/artifact preservation, and check existing
+traces in the browser. No new logging layer, model calls, dependency upgrades,
+benchmark campaign or commit/push is authorized by this UI-only request.
+
 The native-decision correction requires DecisionSampler to accept only a DSPy
 BaseLM whose supports_decision_requests capability is exactly True. Ordinary
 chat models and chat-elicited probability numbers are not supported sampler

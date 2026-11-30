@@ -1,4 +1,18 @@
-# Current runner lifecycle and trial-count amendment
+# Current local MLflow UI backport
+
+1. Snapshot the current backend/package identities and all experiment records/
+   artifacts; retain a SQLite-safe local backup before replacing the container.
+2. Build only the MLflow3.18 release frontend with exact upstream fix27909 source
+   and tests. Pin build/runtime images and source/checksums; run upstream tests.
+3. Recreate only the MLflow service with its unchanged named volume and settings.
+   Compare backend/package hashes, logical database records and artifact bytes.
+4. Verify existing stored task traces render as chat in the browser, keep native
+   DSPy autologging/SDK unchanged, and record actual checks and limitations.
+
+The user authorized this local UI deployment. No logging layer, model/benchmark
+run, SDK/backend upgrade or new commit/push is included. Earlier plans follow.
+
+# Runner lifecycle and trial-count amendment
 
 1. Root: replace experiment timing machinery with native trial counts and six
    typed callback stages; preserve model isolation, winner identity, native error

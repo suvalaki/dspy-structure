@@ -54,8 +54,19 @@ profile. From the repository root, start it explicitly:
 docker compose -f cookbook/sampler_comparison/compose.yaml --profile mlflow up -d mlflow
 ```
 
-The service uses the [official MLflow image](https://mlflow.org/docs/latest/docker/),
-pinned to [version 3.18.0](https://github.com/mlflow/mlflow/pkgs/container/mlflow/versions).
+The service builds a local UI image on the pinned
+[official MLflow 3.18.0 image](https://mlflow.org/docs/latest/docker/).
+Its [Dockerfile](mlflow_ui/Dockerfile) applies only the upstream
+[DSPy 3.5 chat-rendering fix](https://github.com/mlflow/mlflow/pull/27909) to the
+release's frontend. The backend, Python client and native DSPy autologging stay
+unchanged. First startup downloads the pinned frontend build dependencies and
+runs the upstream rendering tests; later builds reuse Docker's cache.
+
+Existing DSPy task traces render as chat after refreshing the UI. Raw trace
+records are preserved; native decision distributions keep their structured
+representation. No extra tracing callback, span processor or logging layer is
+added.
+
 It exposes the UI only at `http://127.0.0.1:5000` and keeps SQLite metadata and
 artifacts in the named `mlflow-data` volume. Stopping the service preserves that
 volume. It neither starts nor changes model services.

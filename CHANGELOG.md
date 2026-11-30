@@ -1,5 +1,9 @@
 # Changelog
 
+The local MLflow Compose image includes the pinned upstream DSPy3.5 chat UI fix.
+Only frontend assets are rebuilt; the3.18 backend, SDK, native autologging and
+existing trace records remain unchanged.
+
 ## Unreleased trial-count runner replacement
 
 Replace the sampler-comparison application's time-to-target protocol with

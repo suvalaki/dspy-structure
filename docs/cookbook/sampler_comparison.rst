@@ -221,9 +221,20 @@ selected ``mlflow`` profile. From the repository root:
 
    docker compose -f cookbook/sampler_comparison/compose.yaml --profile mlflow up -d mlflow
 
-It uses the `official MLflow Docker image
-<https://mlflow.org/docs/latest/docker/>`_, pinned to the published
-`v3.18.0 tag <https://github.com/mlflow/mlflow/pkgs/container/mlflow/versions>`_.
+The local image uses the exact `official MLflow 3.18.0 backend
+<https://mlflow.org/docs/latest/docker/>`_ with a rebuilt frontend containing the
+upstream `DSPy 3.5 chat-rendering fix
+<https://github.com/mlflow/mlflow/pull/27909>`_. The :download:`Dockerfile
+<../../cookbook/sampler_comparison/mlflow_ui/Dockerfile>` pins the release source,
+the two upstream fix files and the build/runtime images, and runs the upstream
+rendering tests. The first build needs frontend dependency downloads; subsequent
+builds reuse Docker's cache.
+
+The backend, SDK and native DSPy autologging are unchanged. Existing task traces
+render as chat after refreshing the UI, without rewriting raw records or logging
+new model calls. Native decision distributions remain structured data. No extra
+logging callback or span processor is needed.
+
 The UI binds to ``http://127.0.0.1:5000``. SQLite metadata and served artifacts
 live in its named ``mlflow-data`` volume and survive a normal Compose stop/down.
 No model service is included or changed. The health check uses MLflow's

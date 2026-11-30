@@ -1,5 +1,29 @@
 # Delivery goal: named lazy dependencies, 0.2.0rc3
 
+Current future-trace gate: explicitly use native synchronous MLflow trace export
+at cookbook study startup so native DSPy autologging can attach scores to fast
+article traces. No new logger or metric callback. Existing benchmark sources,
+traces and results remain untouched; no backfill or rerun is requested.
+
+Current explicit-study gate: visible native DSPy cache setup in cookbook study.py,
+typed file/directory/--run inputs, no ambient execution authorization, safe
+inspection and preserved generic/core cache neutrality. Validate offline and
+independently review, then run the user-resumed frozen200/400-row local study.
+
+Current cache gate: pass native LM cache settings unchanged and preserve the
+caller's global DSPy cache across studies; prove shared task calls are reused
+across distinct compositions/fresh clients, task-generation seed changes miss,
+and trials/evaluation/heldout/reference annotations continue normally. No custom
+cache API or old uncached context. All live runs stay held during offline work.
+
+Current trace-reference gate: future traced evaluations attach native MLflow
+expected_answer only to the evaluated article root, never to prompts/selectors
+or intermediate outputs; native autologging and callback cleanup remain. Backfill
+existing verified article traces idempotently, preserve payloads/run results,
+perform no inference and leave the current frozen-source benchmark uninterrupted.
+Implement future changes in the isolated worktree and finish full offline G14,
+package/docs checks and independent review, without commit/push.
+
 Extend the rc2 constructor-adapter API with named demand-driven shared dependency construction. Preserve nested structural choices and all factory/legacy removals. Preserve preceding unstaged work; do not reset to HEAD. No commit/push/tag/publication is authorized.
 
 | Gate | Acceptance | Evidence |
@@ -30,6 +54,11 @@ Finish with a coherent reviewable unstaged tree, exact new API/version, meaningf
 - E02: native trial limits and attempted trials-to-first-target, failed/pruned
   attempts counted, exact winner/score progression and separate actual-winner
   heldout; all custom timing APIs/reports deleted without compatibility aliases.
+- E02a: optional target; without one, use the full native attempted-trial budget
+  (default39, repeats count) unless failures stop the run. Nullable target claims,
+  no targetless attainment curve, honest quality summaries and no exhaustive claim.
+- E03a: flat MLflow records with seed/sampler parameters and native task/decision
+  trace association, no parent hierarchy, preserved callback/caller active scopes.
 - E03: six typed lifecycle hooks with detached safe context/results, correct
   stage ordering, surfaced callback errors and terminal cleanup. One MLflow
   backend logs trial/outcome metrics and native task/decision traces in ordinary

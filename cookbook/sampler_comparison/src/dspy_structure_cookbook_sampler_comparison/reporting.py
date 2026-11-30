@@ -2,6 +2,8 @@
 
 Trials-to-target counts attempted Optuna trials, including failures and pruning.
 No-hit runs keep a null target count and remain in attainment denominators.
+Without a declared target, target-related claims are null and no attainment
+curve is produced; quality and attempted-trial summaries remain available.
 Latency and model-call tracing belong to the configured tracing integration.
 """
 
@@ -35,7 +37,7 @@ class TrialTrace(_ReportModel):
     params: dict[str, str] = Field(default_factory=dict)
     score: Percent | None = None
     incumbent: Percent | None = None
-    target_qualifying: bool = False
+    target_qualifying: bool | None = None
     cumulative_completed_evaluations: Count = 0
     error_type: Nonempty | None = None
 
@@ -64,10 +66,10 @@ class RunReport(_ReportModel):
     policy: Nonempty
     seed: Count
     order: Count
-    target_percent: Annotated[float, Field(gt=1, le=100, allow_inf_nan=False)]
+    target_percent: Annotated[float, Field(gt=1, le=100, allow_inf_nan=False)] | None
     trial_limit: PositiveCount
     termination: Literal["target", "attempt_limit", "provider_error", "programmer_error"]
-    reached_target: bool = False
+    reached_target: bool | None = None
     trials_to_target: PositiveCount | None = None
     attempts: Count = 0
     completed_evaluations: Count = 0
@@ -80,7 +82,8 @@ class RunReport(_ReportModel):
     @model_validator(mode="after")
     def valid_attainment(self):
         """Keep target claims consistent with the ordered native trial records."""
-        if self.reached_target != (self.trials_to_target is not None):
+        expected_reached = self.trials_to_target is not None if self.target_percent is not None else None
+        if self.reached_target != expected_reached:
             raise ValueError("reached_target and trials_to_target must agree")
         if self.termination == "target" and not self.reached_target:
             raise ValueError("target termination requires target attainment")
@@ -94,7 +97,11 @@ class RunReport(_ReportModel):
             completed += trial.state == "COMPLETE"
             if trial.cumulative_completed_evaluations != completed:
                 raise ValueError("cumulative completed evaluations must match trial states")
-            qualifying = trial.score is not None and trial.score >= self.target_percent
+            qualifying = (
+                trial.score is not None and trial.score >= self.target_percent
+                if self.target_percent is not None
+                else None
+            )
             if trial.target_qualifying != qualifying:
                 raise ValueError("target_qualifying must match the declared target")
             if qualifying and first_hit is None:
@@ -117,9 +124,10 @@ class PolicySummary(_ReportModel):
     """All-run attainment and explicitly conditional target/quality summaries."""
 
     policy: Nonempty
+    target_percent: Annotated[float, Field(gt=1, le=100, allow_inf_nan=False)] | None
     n_runs: PositiveCount
-    n_hits: Count
-    attainment_percent: Percent
+    n_hits: Count | None
+    attainment_percent: Percent | None
     success_only_median_trials_to_target: MeanCount | None
     mean_attempts: MeanCount
     mean_completed_evaluations: MeanCount
@@ -131,9 +139,13 @@ class PolicySummary(_ReportModel):
     @model_validator(mode="after")
     def valid_denominators(self):
         """Unknown scores and no-hit runs cannot be silently imputed or dropped."""
-        if max(self.n_hits, self.n_best_scored, self.n_heldout_scored) > self.n_runs:
+        if max(self.n_hits or 0, self.n_best_scored, self.n_heldout_scored) > self.n_runs:
             raise ValueError("summary counts cannot exceed n_runs")
-        if self.attainment_percent != 100 * self.n_hits / self.n_runs:
+        if self.target_percent is None and (self.n_hits is not None or self.attainment_percent is not None):
+            raise ValueError("targetless summaries cannot claim target attainment")
+        if self.target_percent is not None and (
+            self.n_hits is None or self.attainment_percent != 100 * self.n_hits / self.n_runs
+        ):
             raise ValueError("attainment_percent must use every run")
         if (self.success_only_median_trials_to_target is not None) != bool(self.n_hits):
             raise ValueError("target median requires successful runs")
@@ -167,6 +179,8 @@ def _group_runs(runs: list[RunReport]) -> dict[str, list[RunReport]]:
     grouped = defaultdict(list)
     for run in runs:
         grouped[run.policy].append(run)
+    if any(len({run.target_percent for run in group}) != 1 for group in grouped.values()):
+        raise ValueError("summary runs must use the same target setting within each policy")
     return dict(sorted(grouped.items()))
 
 
@@ -174,6 +188,7 @@ def summarise_runs(runs: list[RunReport]) -> list[PolicySummary]:
     """Retain failed/no-hit runs and label success-only trial-count medians."""
     summaries = []
     for policy, group in _group_runs(runs).items():
+        target = group[0].target_percent
         hits = [run.trials_to_target for run in group if run.trials_to_target is not None]
         best_scores = [run.best_score for run in group if run.best_score is not None]
         heldout_scores = [
@@ -182,9 +197,10 @@ def summarise_runs(runs: list[RunReport]) -> list[PolicySummary]:
         summaries.append(
             PolicySummary(
                 policy=policy,
+                target_percent=target,
                 n_runs=len(group),
-                n_hits=len(hits),
-                attainment_percent=100 * len(hits) / len(group),
+                n_hits=len(hits) if target is not None else None,
+                attainment_percent=100 * len(hits) / len(group) if target is not None else None,
                 success_only_median_trials_to_target=median(hits) if hits else None,
                 mean_attempts=mean(run.attempts for run in group),
                 mean_completed_evaluations=mean(run.completed_evaluations for run in group),
@@ -201,6 +217,8 @@ def attainment_rows(runs: list[RunReport]) -> list[AttainmentRow]:
     """Return observed event points without turning failed/no-hit runs into hits."""
     rows = []
     for policy, group in _group_runs(runs).items():
+        if group[0].target_percent is None:
+            continue
         hits = [run.trials_to_target for run in group if run.trials_to_target is not None]
         endpoint = max(run.attempts for run in group)
         for trials in sorted({0, endpoint, *hits}):

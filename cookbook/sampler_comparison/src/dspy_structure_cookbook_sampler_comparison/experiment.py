@@ -3,7 +3,6 @@
 import copy
 import math
 from collections.abc import Callable, Sequence
-from contextlib import contextmanager
 
 import dspy
 import optuna
@@ -68,21 +67,6 @@ def _evaluate(evaluator, program, metric_errors):
             raise
 
 
-@contextmanager
-def _uncached():
-    """Disable native caches for the search, restoring the caller's cache."""
-    missing = object()
-    previous = vars(dspy).get("cache", missing)
-    dspy.configure_cache(enable_disk_cache=False, enable_memory_cache=False)
-    try:
-        yield
-    finally:
-        if previous is missing:
-            del dspy.cache
-        else:
-            dspy.cache = previous
-
-
 def run_one(
     settings: ComparisonSettings,
     policy: str,
@@ -99,12 +83,12 @@ def run_one(
     """Run native trials and assess the actual evaluated winner separately.
 
     Trials-to-target counts every attempted native trial, including failed and
-    pruned attempts. The first qualifying completed trial stops the search.
+    pruned attempts. A supplied target stops at the first qualifying completed
+    trial. Without a target, native trials consume the full attempted-trial
+    budget unless an error stops the run; repeated configurations still count.
     Callback errors fail the run; terminal hooks still receive its report for
     cleanup. Callback conditions/results are detached, credential-free snapshots.
     """
-    if settings.target_percent is None:
-        raise ValueError("run_one requires an explicit percentage target")
     callbacks = tuple(callbacks)
     context = RunContext(policy, seed, order, settings.public_settings())
     clients = []
@@ -169,7 +153,7 @@ def run_one(
             assert pending is not None and pending[0] == trial.number
             best_program = pending[1]
         pending = None
-        qualifies = complete and trial.value >= settings.target_percent
+        qualifies = complete and trial.value >= settings.target_percent if settings.target_percent is not None else None
         if qualifies and trials_to_target is None:
             trials_to_target, termination = trial.number + 1, "target"
         error = errors.get(trial.number)
@@ -200,7 +184,7 @@ def run_one(
         )
 
     try:
-        with _uncached(), dspy.context(adapter=dspy.JSONAdapter(), disable_history=False):
+        with dspy.context(adapter=dspy.JSONAdapter(), disable_history=False):
             notify(lambda callback, ctx: callback.on_run_start(ctx))
             if not selection or not heldout:
                 raise ValueError("selection and held-out partitions must both be nonempty")
@@ -208,13 +192,11 @@ def run_one(
                 raise ValueError("unknown comparison policy")
             task = lm_factory(settings.task, callbacks=[])
             clients.append(task)
-            task.cache = False
             if policy == "decision":
                 decision = decision_lm_factory(settings.decision, callbacks=[])
                 if decision is task:
                     raise ValueError("task and decision clients must be separate instances")
                 clients.append(decision)
-                decision.cache = False
                 sampler = DecisionSampler(lm=decision, seed=seed, history=settings.history)
             elif policy == "tpe":
                 sampler = optuna.samplers.TPESampler(
@@ -298,7 +280,7 @@ def run_one(
         target_percent=settings.target_percent,
         trial_limit=settings.trials,
         termination=termination,
-        reached_target=trials_to_target is not None,
+        reached_target=trials_to_target is not None if settings.target_percent is not None else None,
         trials_to_target=trials_to_target,
         attempts=len(traces),
         completed_evaluations=sum(item.state == "COMPLETE" for item in traces),

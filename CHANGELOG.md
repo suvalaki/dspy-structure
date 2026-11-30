@@ -1,15 +1,49 @@
 # Changelog
 
+## Unreleased explicit cookbook study script
+
+Add a small typed script for an explicit JSON settings file, native cache
+directory and execution gate. Its visible `main` calls `dspy.configure_cache`
+before `execute`, once for the campaign; setup stays outside the core and generic
+runner. JSON separately declares task/decision cache flags and is validated as
+`ComparisonSettings`. Inspection configures no cache and loads no data; JSON
+`run=true` cannot bypass the script's `--run`. An application can supply its
+validated frozen loader through Python without adding a dataset API. Document
+the 200/400-row, three-seed, 39-attempt local study, with one native namespace
+across all nine studies and separate unused calibration rows.
+
+## Unreleased native cache setting pass-through
+
+Pass the existing task and decision cache settings directly to native DSPy.
+Task caching now defaults on and decision caching remains off by default; both
+explicit booleans are supported. Remove the comparison-only cache prohibition,
+cache-disabling scope and forced client mutations. Plans record actual settings,
+and the runner preserves the caller's global native cache between studies.
+Native ``dspy.configure_cache`` remains the backend/directory interface. Repeated
+trials still count and run native evaluation, metrics and enabled reference traces;
+only matching LM responses are reused. No score, module-output or subtree cache
+is added. Historical uncached evidence is unchanged.
+
 The local MLflow Compose image includes the pinned upstream DSPy3.5 chat UI fix.
 Only frontend assets are rebuilt; the3.18 backend, SDK, native autologging and
 existing trace records remain unchanged.
 
+For future sampler-comparison runs with tracing enabled, add dataset reference
+answers to article root traces through a native DSPy evaluation callback and
+MLflow expected_answer expectations. Keep native autologging and gold-free model
+inputs. Callback state expires after evaluation/errors; disabled tracing adds
+no annotations. Existing verified article traces can be annotated without new
+inference or changing their spans, predictions, metrics or trial results.
+
 ## Unreleased trial-count runner replacement
 
 Replace the sampler-comparison application's time-to-target protocol with
-trials-to-target and best-score-by-trial reports. Every attempted native trial,
-including failures and pruning, consumes the budget; nonhits remain null and
-attainment includes all observed runs. Delete custom clocks, latency/usage
+best-score-by-trial reports and an optional accuracy target for early stopping
+and trials-to-target. The default budget is 39 native attempts per sampler/seed;
+repeats, failures and pruning consume it, without exhaustive-coverage guarantees.
+Targetless execution uses the full budget, keeps target metrics null and omits
+attainment rows. With a target, nonhits retain null counts and attainment includes
+all observed runs. Delete custom clocks, latency/usage
 counters, deadline settings and timing report fields without aliases or a
 deprecation path. Endpoint request timeouts remain transport configuration.
 
@@ -17,10 +51,13 @@ Add small typed runner lifecycle callbacks and an MLflow logging callback.
 Runner setup uses normal MLflow experiment/run configuration and native DSPy
 autologging. Callback stages expose optimization-run, trial, assessment and final
 outcomes; no Optuna autolog function or deprecated integration is introduced.
+MLflow trials, heldout assessments and optimization summaries are flat records
+with sampler/seed/order parameters, without a parent-run hierarchy.
 Native tracing supplies durations. MLflow remains an optional Python extra;
 an opt-in Compose profile provides a local tracking UI with the official 3.18.0
 image, loopback binding and persistent SQLite/artifact storage. Historical
-timing-based artifacts and their original measured meaning remain unchanged.
+timing-based artifacts and prior 55% target runs keep their original measured
+meaning and grouping; they are not rewritten to the new protocol.
 The fixed 39-configuration AG News portfolio and four-export core API are
 unchanged.
 

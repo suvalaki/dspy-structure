@@ -1,5 +1,548 @@
 # Implementation evidence and acceptance report
 
+## 2026-11-30: future native MLflow trace metric startup fix
+
+Implemented only in the isolated native-trace-metrics worktree. The live
+reference-answer-traces study's 170 frozen Python hashes remain unchanged.
+The user declined backfill: no existing trace, assessment or run was changed,
+and no model was rerun or service restarted.
+
+The explicit cookbook study script sets native
+MLFLOW_ENABLE_ASYNC_TRACE_LOGGING=false before the first trace, only for an
+explicitly executed run with MLflow tracing enabled. Native DSPy autologging
+still records article feedback; no additional logger/metric callback or SDK,
+backend, dependency, Compose or core change was added. This is startup setup:
+MLflow caches the flag when its exporter initializes. Use a fresh script process;
+custom Python callers set the native flag before their first trace. Inspection
+and MLflow-disabled/tracing-disabled runs leave the environment setting alone.
+
+Regression: a fresh offline subprocess runs the actual script against native
+Evaluate/autolog/SQLite with all sockets blocked and ambient async=true. All 60
+fast article traces receive exactly one correct metric; aggregate accuracy stays
+100%. Eight focused tests pass. Independent source and final evidence review
+found no issues; all 170 live Python hashes were independently rechecked.
+
+Final checks, using existing pinned third-party environments read-only:
+
+- Python 3.12 and 3.13: 893 tests each; 99.40755% statements, 96.63462% branches,
+  minimum substantive-module statements 91.66667%, zero excluded lines.
+- Ruff/format/types/lock and all eight hooks pass; the real Git index is unchanged.
+  The initial whitespace gate caught an extra blank line at PLAN.md EOF; after
+  correcting that document, only the affected static gates were rerun and passed.
+- Strict API/docs, 21 doctests, five canonical lessons and native offline benchmark
+  pass on both interpreters. Each rendered site has 33 pages and 2330 verified
+  local links/anchors, no broken links, and exact downloadable source payloads.
+- Nine sdists/wheels match runtime sources; own-wheel cookbook checks and native
+  decision-only guards pass outside the checkout. No new dependency bootstrap.
+- Concise records: evidence/native-trace-metrics/{quality,isolation,artifacts,docs}.json;
+  commands/logs: build/native-trace-metrics/. External link checking was not run.
+
+No backfill, live inference, dataset request, credential read, experiment mutation,
+upgrade, staging of the real index, commit or push was performed for this fix.
+
+## 2026-11-30: explicit cookbook cache setup and larger local study started
+
+Added the ordinary cookbook study.py application script. Its typed script
+settings select a JSON ComparisonSettings file and native cache directory, with
+an explicit --run required regardless of JSON run=true or ambient RUN values.
+Inspection/list/help configure no cache and load no task data. Execution visibly
+calls native dspy.configure_cache(memory=True,disk=True,disk_cache_dir=...) once,
+then the unchanged execute function. Generic execute and the four-export core
+remain cache-neutral. No custom cache/key/module/score layer or optimizer facade
+was introduced. Public docs show both LM cache booleans, the script source and
+its native setup, plus frozen data_loader injection for the exact cohort.
+
+Five meaningful offline tests cover inspection gating, ambient/JSON execution
+isolation, validation-before-resources, real native disk+memory setup under
+pytest's temporary directory with explicit close, full mocked-provider campaign
+execution and CLI help. Focused typing/style passed. An initial full check caught
+one signature formatting issue; formatting was corrected and the complete final
+gates rerun against the final source, without relaxing any rule. Final G14 passes
+on Python3.12/3.13:890tests each,242comparison-local cases,99.43820%statement and
+96.78457%branch, minmodule91.66667%, zero exclusions. Ruff/format/typing/lock/eight
+hooks (real index unchanged), API/strict HTML/21doctests, five canonical lessons/
+native offline benchmark,33pages/2330local links+anchors per version with no
+broken targets, source/Compose/Dockerfile downloads all pass. Nine sdists/wheels
+match final runtime source; installed module/CLI/guard checks and installed
+study--help outside checkout with sockets blocked pass. Existing pinned native
+third-party dependencies were reused read-only, not freshly bootstrapped;
+external link checking was intentionally offline. Independent final source,
+launcher, G14/artifact and frozen-preparation review passes without findings.
+
+On the user's explicit resume instruction, launched the larger study at19:51
+Sydney time through that same cookbook main with an application-owned frozen
+data_loader. Protocol:200balanced selection articles,400balanced heldout articles,
+39native attempted trials per sampler/seed, seeds7/17/27, Random/TPE/DecisionSampler,
+no target and no deduplication. Task cache on, decision cache off, one fresh
+campaign-specific native disk/memory namespace shared across all nine searches.
+The100independent calibration rows remain reserved and were not evaluated; prior
+trace analysis established behavioral variety but is not a power calculation.
+All700frozen row hashes remain unchanged, and170Pythonfiles are snapshotted.
+
+Preflight verified the same installed local qwen2.5:3b/tev1:0.8b weight digests,
+exact task/decision origins, frozen plan/data/source hashes and healthy local
+MLflow. The controller permits only loopback5000/11434 sockets (connect and
+connect_ex) and exact native inference paths/model IDs, with no dataset/price/
+catalog requests or credential/dotenv sources. It asserts the imported script
+comes from this worktree. An initial preparation shell lacked PYTHONPATH and
+resolved the old editable package; validation rejected it before any resource or
+model call. Preparation and launch were rerun with explicit worktree imports and
+the source assertion, using the tested implementation.
+
+Active process session91625, PythonPIDs54972/54912, MLflowexperiment4:
+AG News sampler comparison -200 selection -400 heldout -native cache.
+Output evidence/local-ag-news-deeper-cached-budget39; frozen settings/plan/data
+reference/source snapshot evidence/explicit-study-preparation; launch logs and
+request guard receipt build/explicit-study. At initial inspection25article traces
+had25expected_answer references, all native provider responses were HTTP200,
+and no failed trial was present. This is an active first trial, not a completed
+comparison or performance advantage. Previous experiment run/status/params/
+metrics/tags are snapshotted for preservation. No service/image change, cloud
+inference, downloads, dependency upgrade, staging, commit or push performed.
+
+## 2026-11-30: native DSPy cache settings pass through; model runs remain held
+
+Completed the user's choice to use DSPy's provided request cache with ordinary
+LM settings. ComparisonSettings defaults task.cache=True/decision.cache=False
+and accepts either boolean independently. The existing native LM builders receive
+the values unchanged. Typed plan conditions record the actual requested flags.
+Deleted the cache prohibition, fixed-False plan schema, `_uncached` context and
+import, and forced task/decision client flag mutations outright, without aliases.
+The runner never configures, clears or replaces the caller's native global cache;
+ordinary dspy.configure_cache remains the backend/directory configuration API.
+No custom keys, module/subtree cache, stored-objective cache or new API was added.
+
+Native evaluation, metrics, fresh program construction, actual-winner heldout,
+trial counting and root reference annotations continue on cached responses.
+Offline tests cover every native CLI/plan/client boolean combination, preservation
+of caller-disabled cache and sentinel entries, shared evidence reuse across two
+different native trial compositions, reuse across fresh studies/clients/programs
+when only the proposal seed changes, and cache misses when the task-generation
+seed changes. Real local MLflow integration retains root references on cached
+calls. Tests use isolated native memory-only caches and blocked real provider/
+dataset/dotenv I/O; the user's disk cache is not used by those tests.
+
+Full offline G14 passes on Python3.12/3.13:885tests each,237comparison-local cases.
+Coverage99.46507%statement/96.92557%branch on both, minimum substantive module
+91.66667%, zero excluded lines and unchanged thresholds. Ruff/format/typing/lock,
+all eight hooks (real index unchanged), strict docs/API/21doctests per version,
+five lessons/native offline benchmark and rendered local-link/source downloads
+pass. All nine sdists/wheels match current runtime source; installed module/CLI
+and native guard checks pass outside checkout with existing pinned third-party
+dependencies reused read-only, not fresh bootstrap. External links were not
+checked offline. Full quality orchestration exits0 for this amendment. Evidence:
+evidence/native-cache-pass and build/native-cache-pass.
+
+Refreshed the prepared larger-data configuration under
+evidence/deeper-sampler-native-cache-preparation with task cache on/decision off,
+new destination names and the tested168Pythonsource hashes. The same immutable
+700balanced/disjoint rows are referenced by verified hashes; no resampling or
+outcomes informed this update. Earlier uncached preparations/results remain
+unchanged and honestly labeled. The new execution state is still on_hold_by_user,
+requires explicit resume, records zero live model calls and no queued restart.
+Original stopped benchmark/source/experiments are preserved. No model/service
+request, dependency upgrade, credential/dotenv read, staging, commit or push was
+performed for this implementation. Independent final source/G14/profile review
+passes with no actionable findings. Reviewer reconciled both raw coverage totals,
+package hashes,168tested source hashes, original166source hashes and all three
+unchanged partition hashes. The held execution state was verified explicitly.
+
+## 2026-11-30: larger data prepared; live execution held for cache design
+
+On explicit user request, stopped the original20/40-row benchmark. Its original
+Python process IDs are no longer running. Preserved148completed MLflow trials,
+their choices/scores, and the three completed first-seed searches. Closed only
+its two still-running owned records as KILLED with an explanatory tag. Separate
+interruption.json in its original output records the stop; completed runs and
+the historical campaign checkpoint were not rewritten. The user subsequently
+explicitly requested no further model run start until caching is sorted.
+
+Prepared the new profile offline under evidence/deeper-sampler-preparation:
+200selection articles(50/class),400heldout(100/class),100independent calibration
+articles(25/class). All700rows match the existing pinned Arrow source, all
+normalized inputs/IDs are distinct across partitions, and prior72pilot/selection/
+heldout inputs are excluded. Settings retain39native attempts, seeds7/17/27,
+TPEstartup5/history20/no target, the fixed39portfolio and identical task/decision
+fingerprints. Class balance, IDs, row digests, source snapshot and six predeclared
+calibration anchors are frozen. No dataset download, model call or new MLflow
+experiment was made during preparation. Independent review passes. Larger data
+improves score resolution to0.5pp/0.25pp, without a statistical-power guarantee.
+Full volume would be70200selection+3600heldout article evaluations, each1–3task
+calls; three sampler seeds remain exploratory.
+
+A read-only audit of existing first-seed MLflow traces found31distinct visited
+configurations,10prediction vectors and5/20articles with disagreement across
+2340article traces/117trials. No repeat-response variation was observed for the
+same configuration on those20articles. Thus tied scores did not imply identical
+behavior. This audit made zero model requests.
+
+An offline native DSPy cache probe, with all live sockets blocked and native
+transport replaced only by the existing trusted provider fixture, shows mocked
+provider calls2(first evidence/classifier),1(different classifier/shared evidence),
+0(repeat original composition with fresh client/program),2(changed task seed).
+Native request caching therefore already supports the expensive partial reuse.
+Prepared data, existing audit and probe receipts are in the new evidence folder.
+No production source/API/cache policy was changed; all168Pythonsource hashes still
+match the preceding874-test G14 validation. Future execution stays ON HOLD until
+the cache policy is agreed and implemented; no automatic restart is scheduled.
+
+## 2026-11-30: native reference answers and verified backfill
+
+Future-run implementation lives in the isolated managed worktree
+C:/Users/david/.codex/worktrees/reference-answer-traces/dspy-structure on
+codex/reference-answer-traces. The active benchmark's original checkout was not
+edited: all166frozenPythonhashes remain exact, and the same process IDs48672/50648
+continue receiving local HTTP200responses. The worktree copied the prior pending
+code/config/docs changes; no preceding work was reset or discarded.
+
+Added ReferenceAnswerCallback through native DSPy evaluation hooks, registered
+only after native MLflow autologging when tracing is enabled. Exact evaluation
+parent callID/program identity and context/question associate a bounded devset
+queue with each article root span. Native expected_answer annotations carry the
+reference category, CODE devset source and optional exact exampleID. Gold labels
+never become task/selector inputs or intermediate notes targets. State clears on
+evaluation completion/errors, and annotation failures follow native DSPy callback
+warnings. Native autologging, flat trial layout, scores, core APIs, dependency
+pins, SDK/backend and the deployed UI remain unchanged.
+
+Backfill used only native MLflow expectation APIs, exact article inputs and72
+rows read directly from existing pinned local Arrow files. Frozen20selection/
+40heldout hashes and12pilot-row fingerprint were verified. Only terminal article
+root traces from the three intended experiments were eligible; selector traces
+were excluded and unknown/mismatched articles would fail. The first finite plan
+added3262annotations (72pilot,387oldtarget,2803currentbudget). A catch-up plan
+through2026-11-30 18:13:01 Sydney time verified all3262existing annotations were
+skipped and added123new current-budget traces, exactly3385total. Journals have
+unique assessment/trace IDs; refreshed IDs are disjoint from the original set.
+All3385original trace payload hashes and completed-run snapshots were preserved.
+Network guard allowed only local MLflow port5000; model ports were blocked, with
+zero backfill model requests. No model rerun, benchmark interruption, experiment
+restart or service/container change occurred. Later traces created by the still
+running original process retain its original callback setup and are outside this
+finite backfill cutoff. New processes in this worktree use the added callback.
+
+Full offline validation:874tests pass on each Python3.12/3.13 interpreter;
+226comparison-local cases collect independently. Coverage is99.40569%statement,
+96.64537%branch, minimum substantive module91.66667%, zeroexcludedlines; the new
+callback module has100%statement coverage. API/strict HTML/21doctests per version,
+five canonical lessons/native offline benchmark,33rendered pages/2326local links
+per version, downloaded callback/source/Compose/Dockerfile byte checks all pass.
+Nine sdists/wheels match source and installed-wheel checks pass outside checkout
+using existing pinned third-party dependencies read-only, not fresh bootstrap.
+External link checking was intentionally not run offline.
+
+The initial static orchestration attempt used a temporary index that included a
+growing operational journal and uv selected an empty isolated environment. It
+failed; it is not reported as a successful process. Static checks were rerun with
+outputs excluded and the existing pinned environment selected explicitly. All
+Ruff/format/typing/lock/eight hooks pass; real index unchanged. Both full interpreter
+futures completed their own gates successfully; quality.json reconciles them
+with the corrected static rerun. No product test/style/config thresholds changed.
+
+Independent final source/G14/ops review passes with no actionable findings.
+Reviewer independently reconciled both coverage totals, artifact hashes, all
+journals/set differences, idempotency/preservation receipts, and both the new168
+and original166source snapshots. Evidence is under evidence/reference-answers;
+operational scripts, logs and the code-only integration patch are under
+build/reference-answers. Source/data/output reports are uncommitted; no staging,
+commit, push, cloud inference, downloads, credentials/dotenv reads or dependency
+upgrades were performed for this task.
+
+## 2026-11-30: optional target and flat MLflow amendment
+
+Implemented the user's forward-only replacement of mandatory target stopping and
+hierarchical MLflow records. Execution accepts target_percent=None and consumes
+the native attempted-trial budget (default39) unless the configured error policy
+stops it. Repeated configurations, failures and pruning still count. A supplied
+target retains first-hit early stopping. Targetless run/trial claims are null,
+quality summaries remain available, attainment rows are omitted, and policy
+summaries reject mixed target settings. Plan/campaign schema is3, with no fallback.
+
+MLflow records for trials, assessments and optimization summaries are flat.
+Sampler/seed/order are parameters, plus trial_number for trial records. Public
+create_run followed by activation of the existing ID preserves native active
+scopes for traces and additional callbacks without adding parentRunId tags.
+Caller-owned runs and error cleanup are preserved. Core APIs, dependencies,
+lockfile, backend, SDK and the deployed upstream UI backport are unchanged.
+
+Validation in evidence/optional-target-flat-mlflow and its scratch build folder:
+865 offline tests pass on Python3.12 and3.13;217 comparison-local cases collect
+independently. Both interpreters measure99.39854% statement and96.59091% branch
+coverage, minimum substantive-module statement91.66667%, with zero excluded lines
+and unchanged thresholds. Ruff/format/ty/lock/eight hooks pass; real index unchanged.
+API docs, strict HTML,21doctests, five canonical lessons and native offline
+benchmark checks pass. Rendered checks cover33pages and2323local links/anchors
+per interpreter plus matching source/Compose/Dockerfile downloads. Nine sdists
+and wheels match current source; installed module/console/native-only guard
+checks pass outside the checkout with network/dotenv blocked. These installed
+checks reuse existing pinned third-party dependencies read-only, not a fresh
+dependency bootstrap. Compose config validates with an explicit empty env file.
+Independent source review and17 targeted checks found no actionable issues.
+Final independent G14 reconciliation also passes: coverage was recalculated,
+all nine wheel/sdist hashes checked, and the frozen166source hashes verified.
+
+Preserved the old55% campaign without relabelling it: six searches completed
+and hit70% on their first trial; the seventh search was interrupted during
+heldout. Its two still-running owned MLflow records were marked KILLED with the
+protocol-change reason. Completed records, historical campaign/plan and outputs
+were not rewritten; interruption.json records the changed protocol separately.
+
+The newly authorized local campaign was launched at14:42 Sydney time, with
+39 native attempts per sampler and seeds7/17/27 (351 planned trials), no target,
+20selection/40heldout rows and the prepared fixed models/settings. New frozen
+settings/plan/source hashes: evidence/local-ag-news-budget39-preparation.
+New output: evidence/local-ag-news-budget39. MLflow experiment3 is separate from
+the preserved earlier experiments and uses flat records. Preflight verifies the
+same cached dataset hashes/revision and installed local Qwen/Tev weight digests;
+request guards allow only loopback Ollama/MLflow and exact native endpoints.
+This campaign is RUNNING, not completed or evidence of sampler superiority.
+The healthy existing MLflow container/volume were left unchanged. No cloud
+inference, downloads, credentials/dotenv reads, staging, commit or push performed.
+All outputs remain uncommitted as requested.
+
+## 2026-11-30: authorized upstream MLflow chat UI fix deployed
+
+Applied the explicitly requested UI-only fix27909 to the local Docker service.
+The image builds the pinned MLflow3.18 release frontend with only the two exact
+upstream parser/test files overlaid, runs all36 upstream rendering tests, and
+copies only the successful production static build into the exact previous
+official runtime image. No Python/backend install, SDK change, custom logging
+callback or span processor was added; native DSPy autologging is unchanged.
+
+The original service stayed live until its replacement was tested. A SQLite-safe
+database/artifact backup is retained locally. Reusing the same Compose project/
+named volume preserves all71 table contents,2 experiments,10 runs and16 artifact
+hashes. All1,315 backend Python hashes and91 package versions match; all146
+validated application Python sources are unchanged. The host SDK remains3.18.0.
+The local service is healthy and remains available on its previous loopback port.
+
+Verified in the user's existing Edge window: after hard-refreshing the original
+recorded trace, its model span renders System/User/Assistant in Pretty mode and
+shows the original assistant JSON. Stored records are unchanged; no re-logging,
+model call or benchmark execution was needed. A cropped proof is retained.
+
+Both Python3.12/3.13 again pass all849 offline cases and unchanged coverage gates
+(99.3620% statements/96.3934% branches/minimum91.6667%, zero exclusions). All eight
+hooks, Ruff/format/types/lock, strict HTML,21doctests, API/examples/discovery and
+the synthetic CI smoke pass. Source/Compose/Dockerfile download links validate.
+Independent source review found no actionable issue. The container's36 upstream
+tests and successful production build cover the changed frontend. Build-only
+dependencies were downloaded in isolation; Python dependency pins/versions and
+the backend/SDK were not upgraded. No credentials/dotenv, dataset, model call,
+new commit/push or publication was involved. See
+[UI backport evidence](evidence/mlflow-ui-fix/README.md).
+
+## 2026-11-30: authorized MLflow service and independent local pilot
+
+The user explicitly requested a local MLflow Docker service and approved an
+independent local pilot before the full sampler comparison. Pulled the pinned
+MLflow3.18.0 image and started the existing opt-in Compose service. Health/UI
+return successfully; the UI binds127.0.0.1:5000 and metadata/artifacts persist in
+the named volume. The service remains running for viewing experiments.
+
+Installed qwen2.5:3b task and tev1:0.8b native decision models completed six fixed
+configurations on twelve balanced cached AG News train articles, independent
+from the candidate twenty selection/forty heldout comparison rows. Both direct
+recipes scored7/12; both evidence and both reviewed recipes scored6/12. All144
+task and3 native decision requests in the successful attempt returned HTTP200.
+The native decision check selected/built a program without an evaluated trial
+or scored history. MLflow stores exact choices, all six scores and native task/
+decision traces; seven current child runs finished. All inference stayed local.
+
+The recorded calibration rule yields55% as a candidate engineering target. One
+answer is8.33points on this pilot; six of39 configurations and only two observed
+scores provide limited variation. This establishes no sampler advantage or
+statistical power, and target reachability on the separate comparison rows is
+unverified. A typed three-seed/20-trial/20-selection/40-heldout comparison plan is
+prepared, with five TPE startup trials and fresh samplers. It has not been run.
+
+The initial attempt failed before classification because MLflow printed Unicode
+to redirected Windows cp1252 output. Its three native requests and failed owned
+runs are preserved; Python UTF-8 mode resolved the environment issue on rerun.
+Across attempts,150 local inference requests occurred. All146 validated Python
+sources remain unchanged. No model/dataset download, dependency/version/API
+change, credential/dotenv read, cloud inference, commit or push occurred. The
+explicitly authorized new Docker image pull/start and live local pilot supersede
+earlier offline-only limits for these actions alone. See
+[pilot evidence](evidence/local-ag-news-pilot-utf8/README.md).
+
+## 2026-11-30: trial-count runner and MLflow lifecycle logging
+
+Replaced the active sampler-comparison timing protocol outright. Custom clocks,
+wall-time limits, latency/usage/cost accounting and timing report fields are
+deleted, without aliases, deprecation or compatibility readers. Reports count
+all native attempted trials through the first target, retain null nonhits and
+best scores by trial, and assess the actual selected winner separately. AG News's
+39 configurations, identical native sampler choices and initialization remain.
+
+Six typed runner hooks support one ordinary MLflow callback. Starts run in order;
+ends unwind in reverse so extra application metrics stay in their logging scope.
+Native DSPy autologging captures task and decision traces under trial runs, while
+the callback records objective scores, exact choices and winner/heldout outcomes.
+Evaluation preserves existing tracing callbacks. Callback failures stop the run,
+cleanup preserves primary errors, and pending traces flush before restoring the
+caller's logging configuration. No optimizer or tracking framework was added.
+
+MLflow3.18.0 is the cookbook's optional SDK extra; the required compatible
+cachetools7.3.5 lock pin is unconditional. No alternate old pin is retained.
+DSPy3.5.0/Optuna5.1.0/NumPy2.5.5 and all nine rc3 package versions are unchanged.
+The opt-in Compose profile uses a pinned official image, persistent SQLite/
+artifacts and a loopback-only UI port. Config validation used an explicit empty
+environment file; no image pull or service start was performed.
+
+Both Python3.12.14 and3.13.18 pass all **849 offline tests**, including201
+sampler-comparison cases. Python3.13 treats ResourceWarning as an error. Coverage
+is **3,115/3,135 statements (99.3620%)**, **588/610 branches (96.3934%)**,
+minimum substantive module **91.6667%**, with zero excluded lines and unchanged
+thresholds. Package-local collections total621 plus228 root cases. Real local
+MLflow tests verify scores, choices, task/native-decision trace linkage, extra
+callback metric scopes, caller restoration and error cleanup with mocked models.
+
+Ruff/format, configured typing, offline lock check and all eight hooks pass.
+Strict HTML,21 doctests, API checks, five canonical lessons and the synthetic CI
+benchmark smoke pass on both interpreters. Each site has33 pages,2,322 checked
+local links, nine source-matching Python downloads and matching Compose content.
+Nine source/wheel pairs match runtime source; guarded installed cookbook checks,
+all39 comparison constructions and the native-only client guard pass. Installed
+checks reuse the locked third-party environment read-only, not fresh bootstrapping.
+Independent final review found no remaining actionable issues after fixing two
+callback-error cases. Expected upstream warnings remain visible.
+
+Historical evidence and preceding core source are preserved; the real Git index
+is unchanged. No new live model/dataset/credential/remote-tracking request, cloud
+inference, container startup, commit/push/tag/publication or remote CI occurred.
+Compose runtime and real sampler efficiency remain untested by this amendment.
+See [runner-callback evidence](evidence/runner-callbacks/README.md).
+
+## 2026-11-30: explicitly authorized live local smoke passed
+
+After the native-only correction, the user explicitly authorized local Ollama
+inspection and a bounded live execution smoke, then explicitly requested pulling
+tev1:0.8b. Earlier offline-only restrictions remain historical for the preceding
+amendment; this authorization covers these completed local actions, not a full
+benchmark, additional downloads, cloud inference, upgrades or commit/push.
+
+Ollama0.40.18 required no image update for the native API. The existing local
+qwen2.5:3b task model and downloaded tev1:0.8b native decision model completed one
+trial each for Random, TPE and DecisionSampler, with two authored selection
+snippets and one distinct assessment snippet. All21 local inference requests
+returned HTTP200:18 task requests and3 native System One requests. All9 final
+categories were valid. The decision sampler selected and constructed a root and
+two nested children from actual native probability evidence.
+
+The smoke took69.37seconds after the download. Decision selector work8.60seconds
+was included in its21.53seconds of search time; these uncontrolled single-run
+timings establish no comparative advantage. TPE remained in startup, semantic
+history was empty, and only the sampled evidence/classification branch was
+exercised. No dataset download or real benchmark campaign occurred.
+
+The driver restricted inference endpoints/model IDs and rejected nonlocal socket
+connections. An incidental SDK public-metadata refresh was blocked and used the
+bundled snapshot; no remote inference occurred. No cloud model, real credential/
+dotenv read, source/version/dependency/image change, commit/push or remote CI was
+used. Active runtime/test/example/script files match the preceding835-test
+offline snapshot. See [live smoke evidence](evidence/live-local-smoke/README.md)
+for exact reports, identities, request counts, controls and limits.
+
+## 2026-11-30: native decision-model contract correction
+
+Corrected the core contract and active cookbook configuration after the user
+identified that chat-generated probability numbers had been accepted alongside
+native decision distributions. Earlier tests explicitly allowed that chat route;
+their passing results did not establish the intended native-only contract.
+Historical artifacts/outcomes below remain unchanged and are labelled in active
+guides. No native decision-model efficiency result is claimed from those runs.
+
+DecisionSampler now requires a DSPy BaseLM whose supports_decision_requests is
+exactly True, rejects chat/non-True capabilities before requests, and uses native
+DSPy Choice translation without a local chat-adapter context. Malformed native
+evidence fails without fallback. Separate DecisionLMSettings/build_decision_lm
+use the pinned System One dialect with explicit service origins and raw model
+IDs; task settings/builders remain chat. Generation controls, chat-selector
+configuration/catalog helpers and corresponding acceptance tests were removed.
+Decision execution requires an explicit nonplaceholder model. Native HTTP
+408/504 follow the declared provider-failure policy; malformed response errors
+propagate. Active examples, reports and docs describe this separation.
+
+Both Python 3.12.14 and 3.13.18 pass **835 offline tests**; 3.13 treats
+ResourceWarning as an error. Coverage is **3,099/3,114 statements (99.5183%)**,
+**567/584 branches (97.0890%)**, minimum substantive module **91.6667%**,
+with zero excluded lines and unchanged thresholds. Root collection is 228 and
+eight cookbook-local collections total 607, matching aggregate execution.
+The seven expected native Optuna experimental warnings remain visible.
+
+Ruff lint/format, configured typing, offline lock validation and all eight hooks
+pass. Strict HTML, all 21 doctests, API documentation checks, five canonical
+lessons and the synthetic benchmark smoke pass on both interpreters. Each site
+has 33 pages, 1,486 checked local links and nine source-matching Python downloads.
+Nine rc3 source/wheel pairs were rebuilt and matched against runtime source;
+guarded installed cookbook checks, all 39 comparison constructions and the
+installed native-only sampler guard pass outside the checkout. Installed checks
+reuse unchanged pinned third-party packages read-only, not a fresh bootstrap.
+
+Independent integrated review found and resolved timeout classification, stale
+package metadata and stale recipe README commands; final review found no
+remaining actionable issues. One initial large-file hook exited without a
+diagnostic; its identical isolated rerun and the full hook rerun passed without
+changing limits. An initial sdist-to-wheel build hit Windows path length; shorter
+scratch extraction paths resolved it without application/source changes.
+See [native-decision evidence](evidence/native-decision-only/README.md).
+
+All preceding unstaged sampler-comparison work is preserved. Versions remain
+0.2.0rc3; no dependency upgrade, live model/service call, credential/real dotenv
+read, dataset/catalog/pricing request, commit/push/tag/publication or remote CI
+run occurred. Local Ollama installation compatibility and real sampler
+performance remain untested. The user's real Git index was preserved.
+
+## 2026-11-30: AG News sampler-comparison cookbook — offline verified
+
+The new additive application is implemented on clean committed base16f802e.
+Existing core APIs/eight versions remain0.2.0rc3; one new workspace distribution
+uses the same prerelease. AG News owns a separate fixed39-configuration portfolio
+without changing its basic five-configuration recipe. Native Random/grouped
+multivariate TPE/DecisionSampler share fixed data/task settings and paired seed
+blocks. Typed plans/reports include decision/setup overhead through native
+completion, nullable unknown usage/cost, failed work/late targets/overruns,
+all-run attainment and separate actual-winner heldout assessment.
+
+Default inspection creates no clients or external data. Both Python3.12.14 and
+Python3.13.18 pass 869 offline tests, including 183 local experiment tests and
+46 new task-portfolio tests. Coverage is 99.6193% statements /97.5% branches,
+minimum substantive module91.6667%, with zero excluded lines across 54 measured
+runtime files. Native HTTP-boundary tests cover setup/selector/evaluation timing,
+inclusive and late targets, callback bookkeeping overruns, native failures/retries,
+nullable usage/cost, paired initialization/caches and heldout isolation. Offline
+accounting tests establish no semantic search-efficiency or wall-clock advantage.
+
+Strict fresh HTML builds and 21 doctest blocks pass on both interpreters; each
+site passes 2,312 local target/anchor checks across 33 HTML pages, with eight
+downloadable sources matching. All five progressive lessons and the matching
+offline benchmark smoke command pass on both. Cookbook-local collection totals
+645 tests in eight packages, plus 224 root cases. Ruff/format (146 files),
+configured typing and unchanged coverage thresholds pass. All eight pre-commit
+hooks use a temporary index; the real index remains empty. Final independent
+review and artifact reconciliation found no remaining required work; its earlier
+deadline-label finding was fixed and directly tested before the full suite.
+
+Four affected distributions were rebuilt through sdists; five unchanged rc3
+archive pairs were reused and rechecked against current source bytes. All nine
+runtime payloads match source and versions remain 0.2.0rc3. Installed module/console
+help and inspection plus all 39 FixedTrial constructions pass outside the checkout
+with network/dotenv/model-client creation blocked. Installed checks reuse the
+unchanged pinned third-party installation read-only; they are not a fresh
+third-party bootstrap. The reusable installed-cookbook checker also includes the
+new application; all seven runnable cookbook module/console/default inspections
+and task-reference/39-comparison constructions pass outside the checkout.
+See [sampler-comparison evidence](evidence/sampler-comparison/README.md)
+for commands, reports, hashes, review and scope qualifications.
+
+No live pilot/model call, credential/dotenv read, dataset/catalog/pricing request,
+paid experiment, dependency upgrade or remote CI run occurred. Target reachability,
+score spread, sample sizes and real provider costs/response stability remain for
+a future separately authorized pilot. This new work is intentionally unstaged and
+uncommitted on main at16f802e; commit/push/tag/publication is not authorized.
+Earlier checkpoint and delivery evidence below remains historical and unchanged.
+
 ## Subsequent delivery authorization
 
 After completing the rc3 implementation and learning-route checks, the user

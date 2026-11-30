@@ -28,8 +28,11 @@ native evaluation, endpoint settings and reports. The decision application
 explicitly depends on BoolQ to reuse its exact task/portfolio.
 The separate sampler-comparison application reuses AG News's fixed 39-configuration
 portfolio to compare Random, TPE and DecisionSampler by attempted trials to a
-predeclared accuracy target. It reports trial scores, winners and separate
-heldout quality. Runner callbacks support MLflow logging, with durations in native
+predeclared accuracy target when one is configured, or by best-score progression
+over a fixed trial budget. The default is 39 native attempts per sampler/seed;
+repeated configurations count, rather than forming an exhaustive sweep. It
+reports trial scores, winners and separate heldout quality. Runner callbacks
+support flat MLflow records with sampler/seed parameters, with durations in native
 DSPy traces. Inspection remains offline; the prior local smoke proves execution
 only and establishes no sampler-efficiency result.
 
@@ -59,7 +62,7 @@ only and establishes no sampler-efficiency result.
      - Same BoolQ quality/call objective
    * - ``cookbook/sampler_comparison``
      - AG News paired Random/TPE/DecisionSampler experiment
-     - Trials-to-accuracy-target and best score by trial
+     - Best score by trial; optional trials-to-accuracy-target
 
 .. code-block:: powershell
 

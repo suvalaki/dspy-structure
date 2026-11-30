@@ -4,7 +4,23 @@ import socket
 
 import dotenv
 import dotenv.main
+import dspy
 import pytest
+
+
+@pytest.fixture(autouse=True)
+def native_cache_isolation():
+    """Use a native memory cache without opening the user's disk cache."""
+    missing = object()
+    previous = vars(dspy).get("cache", missing)
+    dspy.configure_cache(enable_disk_cache=False, enable_memory_cache=True)
+    try:
+        yield
+    finally:
+        if previous is missing:
+            del dspy.cache
+        else:
+            dspy.cache = previous
 
 
 @pytest.fixture(autouse=True)

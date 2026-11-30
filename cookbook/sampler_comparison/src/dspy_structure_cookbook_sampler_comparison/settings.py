@@ -65,9 +65,11 @@ class ComparisonSettings(BaseSettings):
     """Configure independent task/decision endpoints and one sequential campaign.
 
     Evaluation uses one thread and native trials execute sequentially. Caching
-    must remain disabled for both models so trials execute the selected program.
-    Defaults are safe to inspect; execution requires real model IDs and a target
-    expressed in percentage points, for example 85 rather than 0.85.
+    uses each LM's native cache setting. The caller owns DSPy's global cache
+    configuration; trials still build/evaluate their selected program normally.
+    Defaults are safe to inspect; execution requires real model IDs. Omit the
+    target to use the full trial budget, or supply percentage points (85 rather
+    than 0.85) to stop early at the first qualifying completed trial.
     """
 
     model_config = SettingsConfigDict(
@@ -86,12 +88,12 @@ class ComparisonSettings(BaseSettings):
     list: bool = False
     use_env: bool = False
     env_file: Path | None = None
-    task: LMSettings = Field(default=LMSettings(model="task-model", base_url="http://127.0.0.1:8000/v1", cache=False))
+    task: LMSettings = Field(default=LMSettings(model="task-model", base_url="http://127.0.0.1:8000/v1"))
     decision: DecisionLMSettings = Field(
         default=DecisionLMSettings(model="decision-model", base_url="http://127.0.0.1:8001", cache=False)
     )
     target_percent: float | None = Field(default=None, gt=1, le=100, allow_inf_nan=False)
-    trials: int = Field(default=40, gt=0)
+    trials: int = Field(default=39, gt=0)
     seeds: Seeds = Field(default_factory=lambda: list(range(10)))
     data_seed: Seed = 7
     order_seed: Seed = 17
@@ -124,12 +126,8 @@ class ComparisonSettings(BaseSettings):
 
     @model_validator(mode="after")
     def explicit_comparison_conditions(self):
-        """Reject cached measurements and incomplete execution requests."""
-        if self.task.cache or self.decision.cache:
-            raise ValueError("task and decision cache must both be false")
+        """Reject incomplete execution requests before constructing any clients."""
         if self.run and not self.list:
-            if self.target_percent is None:
-                raise ValueError("run requires target_percent in percentage points, with 1 < target <= 100")
             if self.task.model in {"task-model", "decision-model"} or self.decision.model in {
                 "task-model",
                 "decision-model",

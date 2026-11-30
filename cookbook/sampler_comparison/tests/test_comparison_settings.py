@@ -29,7 +29,7 @@ def test_defaults_are_inspection_only_provisional_and_do_not_inherit_recipe_driv
     assert not settings.run and not settings.list and not settings.use_env
     assert settings.env_file is None and settings.target_percent is None
     assert settings.seeds == list(range(10))
-    assert (settings.trials, settings.data_seed, settings.order_seed) == (40, 7, 17)
+    assert (settings.trials, settings.data_seed, settings.order_seed) == (39, 7, 17)
     assert (settings.selection_size, settings.test_size, settings.tpe_startup_trials, settings.history) == (
         100,
         200,
@@ -41,7 +41,7 @@ def test_defaults_are_inspection_only_provisional_and_do_not_inherit_recipe_driv
     assert settings.task.model == "task-model" and settings.decision.model == "decision-model"
     assert settings.task.base_url == "http://127.0.0.1:8000/v1"
     assert settings.decision.base_url == "http://127.0.0.1:8001"
-    assert settings.task.cache is settings.decision.cache is False
+    assert settings.task.cache is True and settings.decision.cache is False
     assert settings.mlflow == MLflowSettings()
     assert not settings.mlflow.enabled and settings.mlflow.tracking_uri is None
     assert settings.mlflow.log_traces and settings.mlflow.experiment_name == "AG News sampler comparison"
@@ -76,8 +76,6 @@ def test_defaults_are_inspection_only_provisional_and_do_not_inherit_recipe_driv
         {"tpe_startup_trials": -1},
         {"history": -1},
         {"failure_policy": "ignore_everything"},
-        {"task": {"cache": True}},
-        {"decision": {"cache": True}},
         {"sampler": "random"},
         {"call_penalty": 0.1},
         {"cache_dir": "cache"},
@@ -93,16 +91,40 @@ def test_invalid_or_unfair_conditions_are_rejected_before_dispatch(values):
 @pytest.mark.parametrize(
     "values, message",
     [
-        ({"run": True}, "target_percent"),
+        ({"run": True}, "non-placeholder"),
         ({"run": True, "target_percent": 85}, "non-placeholder"),
         ({"run": True, "target_percent": 85, "task": {"model": "task/real"}}, "non-placeholder"),
         ({"run": True, "target_percent": 85, "decision": {"model": "decision/real"}}, "non-placeholder"),
         ({"run": True, "target_percent": 85, "task": {"model": "decision-model"}}, "non-placeholder"),
     ],
 )
-def test_execution_requires_an_explicit_percent_and_both_model_ids(values, message):
+def test_execution_requires_both_model_ids(values, message):
     with pytest.raises(ValidationError, match=message):
         ComparisonSettings(**values)
+
+
+def test_execution_and_native_cli_allow_the_full_budget_without_a_target(monkeypatch):
+    calls = _capture_execute(monkeypatch)
+    configured = CliApp.run(
+        ComparisonSettings,
+        cli_args=["--run", "--task.model", "task/real", "--decision.model", "decision/real"],
+    )
+    assert calls == [configured] and configured.run
+    assert configured.target_percent is None and configured.trials == 39
+
+
+@pytest.mark.parametrize("task_cache,decision_cache", [(False, False), (True, False), (False, True), (True, True)])
+def test_native_cli_passes_each_lm_cache_setting_independently(monkeypatch, task_cache, decision_cache):
+    calls = _capture_execute(monkeypatch)
+    configured = CliApp.run(
+        ComparisonSettings,
+        cli_args=[
+            "--task.cache" if task_cache else "--no-task.cache",
+            "--decision.cache" if decision_cache else "--no-decision.cache",
+        ],
+    )
+    assert calls == [configured]
+    assert configured.task.cache is task_cache and configured.decision.cache is decision_cache
 
 
 def test_native_cli_preserves_nested_defaults_and_dispatches_only_the_validated_object(monkeypatch):
@@ -128,7 +150,7 @@ def test_native_cli_preserves_nested_defaults_and_dispatches_only_the_validated_
     assert calls == [settings]
     assert settings.seeds == [9, 2] and settings.history == 0
     assert settings.failure_policy == "continue_provider"
-    assert settings.task.cache is settings.decision.cache is False
+    assert settings.task.cache is True and settings.decision.cache is False
     assert settings.decision.public_metadata()["generation"]["protocol"] == "systemone"
 
 
@@ -185,7 +207,7 @@ def test_explicit_sources_use_native_precedence_with_mocked_dotenv_boundary(monk
     assert calls == [settings] and reads == [(selected, False)]
     assert settings.task.model == "constructor-task" and settings.task.timeout == 31
     assert settings.decision.model == "dotenv-decision" and settings.target_percent == 90
-    assert settings.task.cache is settings.decision.cache is False
+    assert settings.task.cache is True and settings.decision.cache is False
 
 
 def test_environment_cannot_authorize_execution_or_enable_itself(monkeypatch):
@@ -195,7 +217,7 @@ def test_environment_cannot_authorize_execution_or_enable_itself(monkeypatch):
     monkeypatch.setenv("DSPY_SAMPLER_COMPARISON_TASK__MODEL", "environment-task")
     settings = ComparisonSettings(use_env=True)
     assert settings.run is False and settings.target_percent is None and settings.task.model == "task-model"
-    with pytest.raises(ValidationError, match="target_percent"):
+    with pytest.raises(ValidationError, match="non-placeholder"):
         ComparisonSettings(run=True)
 
 

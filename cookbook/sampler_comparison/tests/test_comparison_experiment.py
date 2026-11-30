@@ -28,7 +28,7 @@ def test_native_trial_reaches_target_and_assesses_winner_separately(monkeypatch,
     assert report.best_params == report.trials[0].params
     assert report.trials[0].state == "COMPLETE"
     assert len(provider.clients) == len(provider.closed) == (2 if policy == "decision" else 1)
-    assert all(state == (False, False) for state in provider.cache_states)
+    assert all(state == (False, True) for state in provider.cache_states)
     semantic = [request for request in provider.requests if request["semantic"]]
     assert bool(semantic) == (policy == "decision")
     assert all(request["url"].endswith("/v1/systemone") for request in semantic)
@@ -78,6 +78,41 @@ def test_unreached_target_is_null_and_every_trial_is_evaluated(monkeypatch):
     assert report.trials_to_target is None
     assert report.attempts == report.completed_evaluations == 4
     assert report.best_score == report.heldout.score == 0
+
+
+@pytest.mark.parametrize("policy", ["random", "tpe", "decision"])
+def test_targetless_search_uses_all_39_native_attempts_even_at_perfect_accuracy(monkeypatch, policy):
+    provider = NativeProviderFactory(monkeypatch)
+    report = run_one(settings(target_percent=None, trials=39, tpe_startup_trials=5), policy, provider)
+    assert report.termination == "attempt_limit"
+    assert report.attempts == report.completed_evaluations == 39
+    assert report.target_percent is report.reached_target is report.trials_to_target is None
+    assert all(trial.target_qualifying is None and trial.score == 100 for trial in report.trials)
+    assert report.best_score == report.heldout.score == 100
+    assert [trial.number for trial in report.trials] == list(range(39))
+    if policy == "decision":
+        # The native decision fixture always selects the first candidate. The
+        # same configuration is still rebuilt/evaluated on every attempt.
+        assert all(trial.params == report.trials[0].params for trial in report.trials)
+        assert len(provider.contexts) == 78
+
+
+def test_targetless_provider_failures_and_pruning_still_consume_budget(monkeypatch):
+    provider = NativeProviderFactory(monkeypatch, statuses=[503])
+    evaluate, attempts = experiment._evaluate, 0
+
+    def evaluate_or_prune(*args):
+        nonlocal attempts
+        attempts += 1
+        if attempts == 2:
+            raise optuna.TrialPruned()
+        return evaluate(*args)
+
+    monkeypatch.setattr(experiment, "_evaluate", evaluate_or_prune)
+    report = run_one(settings(target_percent=None, trials=4, failure_policy="continue_provider"), "random", provider)
+    assert [trial.state for trial in report.trials] == ["FAIL", "PRUNED", "COMPLETE", "COMPLETE"]
+    assert report.attempts == 4 and report.completed_evaluations == 2
+    assert report.reached_target is report.trials_to_target is None and report.heldout.score == 100
 
 
 def test_pruning_consumes_a_trial_without_a_completed_evaluation(monkeypatch):
@@ -360,18 +395,92 @@ def test_no_clock_api_or_timing_helpers_remain():
     assert not hasattr(experiment, "TimedDecisionSampler")
 
 
-def test_uncached_restores_an_absent_cache_without_initializing_disk_cache():
-    missing = object()
-    previous = vars(dspy).get("cache", missing)
-    if previous is not missing:
-        del dspy.cache
-    try:
-        with experiment._uncached():
-            assert not dspy.cache.enable_memory_cache and not dspy.cache.enable_disk_cache
-        assert "cache" not in vars(dspy)
-    finally:
-        if previous is not missing:
-            dspy.cache = previous
+def test_runner_preserves_the_callers_disabled_native_cache(monkeypatch):
+    provider = NativeProviderFactory(monkeypatch)
+    configured = settings(target_percent=None, trials=2)
+    configured.task.cache = True
+    dspy.configure_cache(enable_disk_cache=False, enable_memory_cache=False)
+    cache = dspy.cache
+    report = run_one(configured, "decision", provider)
+    assert report.attempts == 2 and report.completed_evaluations == 2
+    assert dspy.cache is cache and not cache.enable_memory_cache and not cache.enable_disk_cache
+    assert all(state == (False, False) for state in provider.cache_states)
+    assert not hasattr(experiment, "_uncached")
+
+
+@pytest.mark.parametrize("task_cache,decision_cache", [(False, False), (True, False), (False, True), (True, True)])
+def test_runner_honours_independent_native_client_cache_flags(monkeypatch, task_cache, decision_cache):
+    provider = NativeProviderFactory(monkeypatch)
+    configured = settings()
+    configured.task.cache, configured.decision.cache = task_cache, decision_cache
+    cache = dspy.cache
+    report = run_one(configured, "decision", provider)
+    assert report.best_score == report.heldout.score == 100
+    assert [client.cache for client in provider.clients] == [task_cache, decision_cache]
+    assert dspy.cache is cache
+
+
+def test_native_cache_reuses_task_responses_across_studies_without_skipping_trials(monkeypatch):
+    provider = NativeProviderFactory(monkeypatch)
+    configured = settings(target_percent=None, trials=3)
+    configured.task.cache = True
+    cache = dspy.cache
+    cache.memory_cache["caller-sentinel"] = "preserved"
+    evaluate, evaluations = experiment._evaluate, []
+
+    def observe(evaluator, program, errors):
+        evaluations.append(program)
+        return evaluate(evaluator, program, errors)
+
+    monkeypatch.setattr(experiment, "_evaluate", observe)
+    first = run_one(configured, "decision", provider)
+    first_task_calls = sum(not request["semantic"] for request in provider.requests)
+    second = experiment.run_one(
+        configured, "decision", 17, 0, rows(), rows("heldout"), lm_factory=provider, decision_lm_factory=provider
+    )
+    assert first.attempts == second.attempts == first.completed_evaluations == second.completed_evaluations == 3
+    assert len(evaluations) == 8  # Six trial evaluations and two separate winner assessments.
+    assert first_task_calls == 2 and sum(not request["semantic"] for request in provider.requests) == 2
+    assert dspy.cache is cache and cache.memory_cache["caller-sentinel"] == "preserved"
+    assert first.best_score == second.best_score == first.heldout.score == second.heldout.score == 100
+    assert len({id(program) for program in [*evaluations[:3], *evaluations[4:7]]}) == 6
+    # Proposal-seed changes above reused task responses. An actual task-generation
+    # seed change must produce distinct native request keys and fresh responses.
+    configured.task.seed += 1
+    third = run_one(configured, "decision", provider)
+    assert third.attempts == 3 and third.best_score == 100
+    assert sum(not request["semantic"] for request in provider.requests) == 4
+
+
+def test_native_cache_reuses_a_shared_step_between_distinct_trial_compositions(monkeypatch):
+    from dspy_structure_cookbook_ag_news.comparison import comparison_catalog
+
+    provider = NativeProviderFactory(monkeypatch)
+    candidates = [dict(params) for params in comparison_catalog() if params["root"] == "evidence"]
+    first = candidates[0]
+    second = next(
+        params
+        for params in candidates
+        if params["root::evidence.a:evidence"] == first["root::evidence.a:evidence"]
+        and params["root::evidence.a:decision"] != first["root::evidence.a:decision"]
+    )
+    create = optuna.create_study
+
+    def study_with_two_choices(**kwargs):
+        study = create(**kwargs)
+        study.enqueue_trial(first)
+        study.enqueue_trial(second)
+        return study
+
+    monkeypatch.setattr(experiment.optuna, "create_study", study_with_two_choices)
+    configured = settings(target_percent=None, trials=2)
+    configured.task.cache = True
+    report = run_one(configured, "random", provider)
+    assert [trial.params for trial in report.trials] == [first, second]
+    assert report.attempts == report.completed_evaluations == 2
+    # Two first-pipeline requests, one new classifier request, two heldout requests.
+    assert len(provider.requests) == 5
+    assert report.best_score == report.heldout.score == 100
 
 
 def test_evaluation_failure_before_program_execution_is_preserved():

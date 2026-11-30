@@ -10,8 +10,9 @@ requires-python = ">=3.12,<3.14"
 dependencies = ["dspy==3.5.0", "optuna==5.1.0", "numpy==2.5.5"]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "coverage==7.17.5", "ruff==0.15.0", "pre-commit==4.7.0", "ty==0.0.89", "virtualenv==21.15.13", "dspy-structure-cookbook-sst2==0.2.0rc3", "dspy-structure-cookbook-ag_news==0.2.0rc3", "dspy-structure-cookbook-boolq==0.2.0rc3", "dspy-structure-cookbook-gsm8k==0.2.0rc3", "dspy-structure-cookbook-squad==0.2.0rc3", "dspy-structure-cookbook-decision==0.2.0rc3"]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "coverage==7.17.5", "ruff==0.15.0", "pre-commit==4.7.0", "ty==0.0.89", "virtualenv==21.15.13", "dspy-structure-cookbook-sst2==0.2.0rc3", "dspy-structure-cookbook-ag_news==0.2.0rc3", "dspy-structure-cookbook-boolq==0.2.0rc3", "dspy-structure-cookbook-gsm8k==0.2.0rc3", "dspy-structure-cookbook-squad==0.2.0rc3", "dspy-structure-cookbook-decision==0.2.0rc3", "dspy-structure-cookbook-sampler-comparison[mlflow]==0.2.0rc3"]
 docs = [
+    "dspy-structure-cookbook-sampler-comparison==0.2.0rc3",
     "furo==2025.12.19",
     "myst-parser==5.2.0",
     "sphinx==9.1.1",
@@ -23,6 +24,7 @@ docs = [
     "dspy-structure-cookbook-squad==0.2.0rc3",
 ]
 cookbook = [
+    "dspy-structure-cookbook-sampler-comparison==0.2.0rc3",
     "dspy-structure-cookbook-decision==0.2.0rc3",
     "dspy-structure-cookbook-sst2==0.2.0rc3",
     "dspy-structure-cookbook-ag_news==0.2.0rc3",
@@ -35,19 +37,19 @@ cookbook = [
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "cookbook/shared/tests", "cookbook/sst2/tests", "cookbook/ag_news/tests", "cookbook/boolq/tests", "cookbook/gsm8k/tests", "cookbook/squad/tests", "cookbook/decision/tests"]
-pythonpath = ["src", "."]
+testpaths = ["tests", "cookbook/shared/tests", "cookbook/sst2/tests", "cookbook/ag_news/tests", "cookbook/boolq/tests", "cookbook/gsm8k/tests", "cookbook/squad/tests", "cookbook/decision/tests", "cookbook/sampler_comparison/tests"]
+pythonpath = ["src", ".", "cookbook/sampler_comparison/src"]
 
 [tool.coverage.run]
 branch = true
-source = ["dspy_structure", "dspy_structure_cookbook", "dspy_structure_cookbook_sst2", "dspy_structure_cookbook_ag_news", "dspy_structure_cookbook_boolq", "dspy_structure_cookbook_gsm8k", "dspy_structure_cookbook_squad", "dspy_structure_cookbook_decision"]
+source = ["dspy_structure", "dspy_structure_cookbook", "dspy_structure_cookbook_sst2", "dspy_structure_cookbook_ag_news", "dspy_structure_cookbook_boolq", "dspy_structure_cookbook_gsm8k", "dspy_structure_cookbook_squad", "dspy_structure_cookbook_decision", "dspy_structure_cookbook_sampler_comparison"]
 
 [tool.coverage.report]
 show_missing = true
 exclude_lines = []
 
 [tool.ty.src]
-include = ["src/dspy_structure/**/*.py", "cookbook/shared/src/**/*.py", "cookbook/decision/src/**/*.py"]
+include = ["src/dspy_structure/**/*.py", "cookbook/shared/src/**/*.py", "cookbook/decision/src/**/*.py", "cookbook/sampler_comparison/src/**/*.py", "cookbook/ag_news/src/dspy_structure_cookbook_ag_news/comparison.py"]
 
 [tool.ty.rules]
 missing-type-argument = "error"
@@ -74,7 +76,7 @@ skip-magic-trailing-comma = false
 line-ending = "auto"
 
 [tool.ruff.lint.isort]
-known-first-party = ["dspy_structure", "dspy_structure_cookbook", "dspy_structure_cookbook_sst2", "dspy_structure_cookbook_ag_news", "dspy_structure_cookbook_boolq", "dspy_structure_cookbook_gsm8k", "dspy_structure_cookbook_squad", "dspy_structure_cookbook_decision"]
+known-first-party = ["dspy_structure", "dspy_structure_cookbook", "dspy_structure_cookbook_sst2", "dspy_structure_cookbook_ag_news", "dspy_structure_cookbook_boolq", "dspy_structure_cookbook_gsm8k", "dspy_structure_cookbook_squad", "dspy_structure_cookbook_decision", "dspy_structure_cookbook_sampler_comparison"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
@@ -84,7 +86,7 @@ ban-relative-imports = "all"
 "__init__.py" = ["F401"]
 
 [tool.uv.workspace]
-members = ["cookbook/shared", "cookbook/sst2", "cookbook/ag_news", "cookbook/boolq", "cookbook/gsm8k", "cookbook/squad", "cookbook/decision"]
+members = ["cookbook/shared", "cookbook/sst2", "cookbook/ag_news", "cookbook/boolq", "cookbook/gsm8k", "cookbook/squad", "cookbook/decision", "cookbook/sampler_comparison"]
 
 [tool.uv.sources]
 dspy-structure = { workspace = true }
@@ -95,3 +97,5 @@ dspy-structure-cookbook-ag_news = { workspace = true }
 dspy-structure-cookbook-boolq = { workspace = true }
 dspy-structure-cookbook-gsm8k = { workspace = true }
 dspy-structure-cookbook-squad = { workspace = true }
+
+dspy-structure-cookbook-sampler-comparison = { workspace = true }

@@ -9,7 +9,7 @@ Extend the rc2 constructor-adapter API with named demand-driven shared dependenc
 | G03 | Deterministic direct adapter patterns | Fallback/partial/exact precedence, incomparable ambiguity, duplicates and wrong slots/contracts; no extra optimization variable |
 | G04 | Honest selection/materialisation and lazy sharing | All structural dispatch before construction; nested choice ownership, once-only children, exact module contracts, demand-only providers, ID memoization, chains/cycles/failures, frame expiry and isolated caches |
 | G05 | Native Optuna conditional search | Same domains/paths/initialization for Random/TPE/semantic; native study/Trial/storage/callbacks |
-| G06 | Separate native DSPy probability bridge | Native Jev/generative provider-boundary tests, valid/invalid probability evidence and task/selector isolation |
+| G06 | Separate native DSPy decision-model probability bridge | Native System One provider-boundary tests, construction-time rejection of chat clients/non-True capabilities, valid/invalid probability evidence and task/selector isolation; no generative selector path |
 | G07 | Correct evidence for preselected decisions | Native attributes/history/observations; resources/provider configuration create no params, labels or automatic JSON context; action-contract protection/history ablation |
 | G08 | Native evaluation | Real Evaluate objectives and ordinary native failure behavior |
 | G09 | Honest costs/limits | Bounded selected depth/choice count and native trial/time caps; explicit metric/task/selector counts without hard-cancellation or money promises |
@@ -22,3 +22,22 @@ Extend the rc2 constructor-adapter API with named demand-driven shared dependenc
 Positive quality/search efficiency is not assumed. No live experiment or dependency acquisition is authorized. Current installed-new-wheel checks with read-only pinned native dependencies satisfy the bounded offline package gate; a completely fresh third-party bootstrap remains a separate unverified environment check where caches are incomplete.
 
 Finish with a coherent reviewable unstaged tree, exact new API/version, meaningful remaining limits, actual gate results/commands in IMPLEMENTATION_STATUS.md, preserved historical artifacts and a complete independent review. Do not leave migration/review unfinished or retain factory compatibility shims.
+
+## Current runner callback and trial-count gates
+
+- E01: unchanged fixed AG News39 portfolio, nominal native contracts, identical
+  initialization/data/task settings across Random/TPE/DecisionSampler.
+- E02: native trial limits and attempted trials-to-first-target, failed/pruned
+  attempts counted, exact winner/score progression and separate actual-winner
+  heldout; all custom timing APIs/reports deleted without compatibility aliases.
+- E03: six typed lifecycle hooks with detached safe context/results, correct
+  stage ordering, surfaced callback errors and terminal cleanup. One MLflow
+  backend logs trial/outcome metrics and native task/decision traces in ordinary
+  scopes; additional callbacks log into those scopes. Setup stays in the runner.
+- E04: full offline Python3.12/3.13, unchanged honest G14 coverage floors,
+  style/types/hooks/docs/local package discovery/artifacts, actual local MLflow
+  and mocked native wires, optional Compose configuration and independent review.
+- Keep versionsrc3/native direct pins unchanged. The requested logging dependency
+  and unconditional compatible cachetools pin are recorded in the lockfile.
+  No new live benchmark/model/dataset/credential/remote-tracking call or image
+  pull/start/commit/push is authorized. Historical results are not rewritten.

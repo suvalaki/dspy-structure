@@ -9,7 +9,7 @@ import pytest
 from dspy_structure import DecisionSampler, Registry
 from dspy_structure.sampler import _probabilities
 from tests.test_registry_build import Constant, Task
-from tests.test_upstream_decision import install_provider_response, provider_lm
+from tests.test_upstream_decision import chat_lm, install_provider_response, provider_lm
 
 
 def two_options():
@@ -21,11 +21,10 @@ def two_options():
     return registry
 
 
-@pytest.mark.parametrize("route", ["jev", "generative"])
-def test_real_native_probability_routes_select_and_preserve_task_lm(monkeypatch, route):
+def test_native_decision_probabilities_select_and_preserve_task_lm(monkeypatch):
     requests = install_provider_response(monkeypatch, {"a": 0.0, "b": 1.0})
-    lm = provider_lm(route)
-    task_lm = provider_lm("generative")
+    lm = provider_lm()
+    task_lm = chat_lm()
     sampler = DecisionSampler(lm=lm, seed=4)
     study = optuna.create_study(direction="maximize", sampler=sampler)
     registry = two_options()
@@ -46,7 +45,7 @@ def test_real_native_probability_routes_select_and_preserve_task_lm(monkeypatch,
         assert "First option" in request
         assert "Second option" in request
         assert "Transform an integer" in request
-        assert requests[0][0].endswith("/systemone" if route == "jev" else "/chat/completions")
+        assert requests[0][0].endswith("/v1/systemone")
     finally:
         lm.close()
         task_lm.close()
@@ -54,7 +53,7 @@ def test_real_native_probability_routes_select_and_preserve_task_lm(monkeypatch,
 
 def test_singleton_and_unrelated_native_suggestions_do_not_call_selector(monkeypatch):
     requests = install_provider_response(monkeypatch)
-    lm = provider_lm("generative")
+    lm = provider_lm()
     try:
         sampler = DecisionSampler(lm=lm, seed=5)
         study = optuna.create_study(direction="maximize", sampler=sampler)
@@ -80,7 +79,7 @@ def test_completed_native_history_and_observations_reach_context_without_builder
         seen.append(json.loads(json.dumps(payload)))
         return {**payload, "task_note": "application-supplied objective"}
 
-    lm = provider_lm("generative")
+    lm = provider_lm()
     try:
         sampler = DecisionSampler(lm=lm, history=1, context=context)
         study = optuna.create_study(direction="maximize", sampler=sampler)
@@ -111,7 +110,7 @@ def test_completed_native_history_and_observations_reach_context_without_builder
 def test_zero_history_is_an_explicit_ablation(monkeypatch):
     install_provider_response(monkeypatch, {"a": 1.0, "b": 0.0})
     seen = []
-    lm = provider_lm("generative")
+    lm = provider_lm()
     try:
         sampler = DecisionSampler(lm=lm, history=0, context=lambda payload: (seen.append(payload), payload)[1])
         study = optuna.create_study(direction="maximize", sampler=sampler)
@@ -135,7 +134,7 @@ def test_zero_history_is_an_explicit_ablation(monkeypatch):
     ],
 )
 def test_sampler_rejects_invalid_configuration(options):
-    lm = provider_lm("generative")
+    lm = provider_lm()
     try:
         with pytest.raises((TypeError, ValueError)):
             DecisionSampler(lm=lm, **options)
@@ -149,10 +148,50 @@ def test_sampler_requires_a_native_lm(lm):
         DecisionSampler(lm=lm)
 
 
+def test_sampler_rejects_an_ordinary_chat_client_before_any_request(monkeypatch):
+    requests = install_provider_response(monkeypatch)
+    lm = chat_lm()
+    try:
+        assert lm.supports_decision_requests is False
+        with pytest.raises(TypeError, match="must support native decision requests"):
+            DecisionSampler(lm=lm)
+        assert requests == []
+    finally:
+        lm.close()
+
+
+def test_invalid_native_evidence_fails_without_a_chat_fallback(monkeypatch):
+    requests = install_provider_response(monkeypatch, {"a": 0.0, "b": 0.0})
+    lm = provider_lm()
+    try:
+        sampler = DecisionSampler(lm=lm)
+        study = optuna.create_study(direction="maximize", sampler=sampler)
+        with pytest.raises(ValueError):
+            two_options().build(Task, study.ask())
+        assert len(requests) == 1
+        assert requests[0][0].endswith("/v1/systemone")
+        assert sampler.decisions == {}
+    finally:
+        lm.close()
+
+
+@pytest.mark.parametrize("capability", [False, None, 1, "true"])
+def test_sampler_requires_an_explicit_true_decision_capability(monkeypatch, capability):
+    requests = install_provider_response(monkeypatch)
+    lm = chat_lm()
+    monkeypatch.setattr(type(lm), "supports_decision_requests", capability)
+    try:
+        with pytest.raises(TypeError, match="must support native decision requests"):
+            DecisionSampler(lm=lm)
+        assert requests == []
+    finally:
+        lm.close()
+
+
 @pytest.mark.parametrize("transform", [lambda payload: None, lambda payload: {**payload, "extra": object()}])
 def test_context_must_remain_serializable_json(monkeypatch, transform):
     requests = install_provider_response(monkeypatch)
-    lm = provider_lm("generative")
+    lm = provider_lm()
     try:
         sampler = DecisionSampler(lm=lm, context=transform)
         with pytest.raises((TypeError, ValueError)):
@@ -164,7 +203,7 @@ def test_context_must_remain_serializable_json(monkeypatch, transform):
 
 def test_context_cannot_replace_the_canonical_choice_set(monkeypatch):
     requests = install_provider_response(monkeypatch)
-    lm = provider_lm("generative")
+    lm = provider_lm()
     try:
         sampler = DecisionSampler(lm=lm, context=lambda payload: {**payload, "candidate_ids": ["invented"]})
         with pytest.raises(ValueError):
@@ -176,7 +215,7 @@ def test_context_cannot_replace_the_canonical_choice_set(monkeypatch):
 
 def test_context_size_limit_rejects_before_model_request(monkeypatch):
     requests = install_provider_response(monkeypatch)
-    lm = provider_lm("generative")
+    lm = provider_lm()
     try:
         sampler = DecisionSampler(lm=lm, max_context_chars=10)
         with pytest.raises(ValueError):
@@ -188,7 +227,7 @@ def test_context_size_limit_rejects_before_model_request(monkeypatch):
 
 def test_probability_draw_seed_reproduces_identical_evidence(monkeypatch):
     requests = install_provider_response(monkeypatch, {"a": 0.2, "b": 0.8})
-    lm = provider_lm("generative")
+    lm = provider_lm()
     try:
         selections = []
         for _ in range(2):
@@ -237,7 +276,7 @@ def test_probability_evidence_normalizes_positive_mass():
 
 def test_structural_metadata_requires_the_same_native_categorical_domain(monkeypatch):
     requests = install_provider_response(monkeypatch)
-    lm = provider_lm("generative")
+    lm = provider_lm()
     try:
         sampler = DecisionSampler(lm=lm)
         study = optuna.create_study(direction="maximize", sampler=sampler)
@@ -261,7 +300,7 @@ def test_structural_metadata_requires_the_same_native_categorical_domain(monkeyp
 
 def test_native_sampler_hook_handles_singleton_and_reseeding(monkeypatch):
     requests = install_provider_response(monkeypatch)
-    lm = provider_lm("generative")
+    lm = provider_lm()
     try:
         sampler = DecisionSampler(lm=lm)
         sampler.reseed_rng()
@@ -283,7 +322,7 @@ def test_native_sampler_hook_handles_singleton_and_reseeding(monkeypatch):
 def test_history_includes_older_best_alongside_the_recent_window(monkeypatch):
     install_provider_response(monkeypatch, {"a": 1.0, "b": 0.0})
     seen = []
-    lm = provider_lm("generative")
+    lm = provider_lm()
     try:
         sampler = DecisionSampler(lm=lm, history=1, context=lambda payload: (seen.append(payload), payload)[1])
         study = optuna.create_study(direction="maximize", sampler=sampler)

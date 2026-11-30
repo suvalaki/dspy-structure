@@ -53,6 +53,16 @@ for params in first.references.values():
 print(json.dumps({"recipe": name, "references": len(first.references), "source": module.__file__}))
 """
 
+COMPARISON_REFERENCES = """
+import json
+import optuna
+from dspy_structure_cookbook_ag_news.comparison import build_comparison
+portfolio = build_comparison()
+for params in portfolio.configurations:
+    portfolio.registry.build(portfolio.root_signature, optuna.trial.FixedTrial(dict(params)))
+print(json.dumps({"recipe": "sampler_comparison", "configurations": len(portfolio.configurations)}))
+"""
+
 
 def check(python: Path) -> dict:
     """Run actual installed modules, console scripts and scorer-free references."""
@@ -75,21 +85,27 @@ def check(python: Path) -> dict:
             )
             return completed.stdout
 
-        for name in ("sst2", "ag_news", "boolq", "gsm8k", "squad", "decision"):
+        for name in ("sst2", "ag_news", "boolq", "gsm8k", "squad", "decision", "sampler_comparison"):
             module = "dspy_structure_cookbook_" + name
-            console = python.parent / ("dspy-cookbook-" + name + (".exe" if os.name == "nt" else ""))
+            console_name = name.replace("_", "-") if name == "sampler_comparison" else name
+            console = python.parent / ("dspy-cookbook-" + console_name + (".exe" if os.name == "nt" else ""))
             help_text = run([python, "-m", module, "--help"])
             assert "--task.model" in help_text and "--run" in help_text
             assert "--task.model" in run([console, "--help"])
-            inspection = run([python, "-m", module])
-            assert json.loads(inspection)["settings"]["run"] is False
-            assert json.loads(run([console]))["settings"]["run"] is False
+            for arguments in ([python, "-m", module], [console]):
+                inspection = json.loads(run(arguments))
+                if name == "sampler_comparison":
+                    assert len(inspection["configurations"]) == 39 and inspection["target_percent"] is None
+                else:
+                    assert inspection["settings"]["run"] is False
             record = {
                 "recipe": name,
                 "module_and_console": "passed",
                 "help_sha256": hashlib.sha256(help_text.encode()).hexdigest(),
             }
-            if name != "decision":
+            if name == "sampler_comparison":
+                record.update(json.loads(run([python, "-c", COMPARISON_REFERENCES])))
+            elif name != "decision":
                 assert run([console, "--list"]).strip() == name
                 record.update(json.loads(run([python, "-c", REFERENCES, name])))
             records.append(record)

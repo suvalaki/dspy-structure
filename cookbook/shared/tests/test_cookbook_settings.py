@@ -11,7 +11,13 @@ from pydantic import Field, SecretStr, ValidationError
 from pydantic_settings import CliApp
 
 from dspy_structure_cookbook import settings as configuration
-from dspy_structure_cookbook.settings import LMSettings, RecipeSettings, build_lm, resolve_credentials
+from dspy_structure_cookbook.settings import (
+    DecisionLMSettings,
+    LMSettings,
+    RecipeSettings,
+    build_lm,
+    resolve_credentials,
+)
 
 
 class CaptureSettings(RecipeSettings):
@@ -27,9 +33,9 @@ class SeparateModels(CaptureSettings):
     """Application-owned defaults remain intact under native nested partial updates."""
 
     task: LMSettings = Field(default=LMSettings(model="task-model", base_url="https://task.example/v1", max_tokens=123))
-    decision: LMSettings = Field(
-        default=LMSettings(
-            model="decision-model", base_url="https://decision.example/v1", max_tokens=321, cache=False, seed=None
+    decision: DecisionLMSettings = Field(
+        default=DecisionLMSettings(
+            model="decision-model", base_url="https://decision.example", timeout=321, cache=False
         )
     )
 
@@ -220,7 +226,7 @@ def test_selected_dotenv_does_not_interpolate_other_environment_variables(tmp_pa
 
 def test_nested_cli_and_external_partial_updates_keep_recipe_defaults_and_instances_isolated(tmp_path, monkeypatch):
     selected = tmp_path / "selected.env"
-    selected.write_text("DSPY_COOKBOOK_DECISION__TEMPERATURE=0.6\n", encoding="utf-8")
+    selected.write_text("DSPY_COOKBOOK_DECISION__TIMEOUT=60\n", encoding="utf-8")
     monkeypatch.setenv("DSPY_COOKBOOK_TASK__TIMEOUT", "17")
     command = CliApp.run(
         SeparateModels,
@@ -232,11 +238,9 @@ def test_nested_cli_and_external_partial_updates_keep_recipe_defaults_and_instan
     assert command.task.timeout == 17
     assert command.task.temperature == 0.4
     assert command.decision.model == "decision-model"
-    assert command.decision.base_url == "https://decision.example/v1"
-    assert command.decision.max_tokens == 321
-    assert command.decision.temperature == 0.6
+    assert command.decision.base_url == "https://decision.example"
+    assert command.decision.timeout == 60
     assert command.decision.cache is False
-    assert command.decision.seed is None
     fresh = SeparateModels()
     command.task.model = "changed-instance"
     assert fresh.task.model == "task-model"

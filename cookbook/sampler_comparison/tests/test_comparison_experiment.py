@@ -1,0 +1,382 @@
+"""Native trial budgets, lifecycle outcomes, callbacks and model isolation."""
+
+import inspect
+
+import dspy
+import optuna
+import pytest
+from comparison_test_support import NativeProviderFactory, rows, settings
+from dspy.utils.callback import BaseCallback
+
+from dspy_structure_cookbook_sampler_comparison import experiment
+from dspy_structure_cookbook_sampler_comparison.callbacks import RunnerCallback
+
+
+def run_one(configured, policy, provider, **kwargs):
+    return experiment.run_one(
+        configured, policy, 7, 0, rows(), rows("heldout"), lm_factory=provider, decision_lm_factory=provider, **kwargs
+    )
+
+
+@pytest.mark.parametrize("policy", ["random", "tpe", "decision"])
+def test_native_trial_reaches_target_and_assesses_winner_separately(monkeypatch, policy):
+    provider = NativeProviderFactory(monkeypatch)
+    report = run_one(settings(), policy, provider)
+    assert report.reached_target and report.trials_to_target == 1
+    assert report.attempts == report.completed_evaluations == 1
+    assert report.best_score == report.heldout.score == 100
+    assert report.best_params == report.trials[0].params
+    assert report.trials[0].state == "COMPLETE"
+    assert len(provider.clients) == len(provider.closed) == (2 if policy == "decision" else 1)
+    assert all(state == (False, False) for state in provider.cache_states)
+    semantic = [request for request in provider.requests if request["semantic"]]
+    assert bool(semantic) == (policy == "decision")
+    assert all(request["url"].endswith("/v1/systemone") for request in semantic)
+    assert all("heldout" not in str(context).lower() for context in provider.contexts)
+
+
+@pytest.mark.parametrize(
+    "status,error_type", [(503, "LMServerError"), (408, "LMTimeoutError"), (504, "LMTimeoutError")]
+)
+@pytest.mark.parametrize("failure_policy", ["stop_run", "continue_provider"])
+def test_failed_attempts_consume_budget_and_native_timeouts_are_provider_errors(
+    monkeypatch, status, error_type, failure_policy
+):
+    provider = NativeProviderFactory(monkeypatch, statuses=[status])
+    report = run_one(settings(failure_policy=failure_policy), "random", provider)
+    assert report.trials[0].state == "FAIL" and report.trials[0].error_type == error_type
+    if failure_policy == "stop_run":
+        assert report.termination == "provider_error" and report.attempts == 1
+        assert report.trials_to_target is report.best_params is report.heldout is None
+    else:
+        assert report.termination == "target" and report.attempts == report.trials_to_target == 2
+        assert report.completed_evaluations == 1 and report.error_type is None
+
+
+def test_best_score_curve_and_first_target_use_attempted_trial_numbers(monkeypatch):
+    provider = NativeProviderFactory(monkeypatch)
+    scores = iter([0.0, 0.5, 1.0, 1.0])
+    monkeypatch.setattr(experiment, "accuracy", lambda row, prediction: next(scores))
+    report = run_one(settings(trials=5), "decision", provider)
+    assert report.trials_to_target == report.attempts == 3
+    assert [trial.score for trial in report.trials] == [0, 50, 100]
+    assert [trial.incumbent for trial in report.trials] == [0, 50, 100]
+    assert report.best_params == report.trials[2].params
+    assert report.heldout.score == 100
+    assert any(context["history"] for context in provider.contexts)
+    assert all(
+        "SELECTION_PASSAGE" not in str(context) and "HELDOUT_PASSAGE" not in str(context)
+        for context in provider.contexts
+    )
+
+
+def test_unreached_target_is_null_and_every_trial_is_evaluated(monkeypatch):
+    provider = NativeProviderFactory(monkeypatch)
+    monkeypatch.setattr(experiment, "accuracy", lambda row, prediction: 0.0)
+    report = run_one(settings(trials=4), "random", provider)
+    assert report.termination == "attempt_limit" and not report.reached_target
+    assert report.trials_to_target is None
+    assert report.attempts == report.completed_evaluations == 4
+    assert report.best_score == report.heldout.score == 0
+
+
+def test_pruning_consumes_a_trial_without_a_completed_evaluation(monkeypatch):
+    provider = NativeProviderFactory(monkeypatch)
+    evaluate = experiment._evaluate
+    calls = 0
+
+    def prune_first(*args):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise optuna.TrialPruned()
+        return evaluate(*args)
+
+    monkeypatch.setattr(experiment, "_evaluate", prune_first)
+    report = run_one(settings(), "random", provider)
+    assert [trial.state for trial in report.trials] == ["PRUNED", "COMPLETE"]
+    assert report.attempts == report.trials_to_target == 2 and report.completed_evaluations == 1
+
+
+def test_native_dspy_callbacks_survive_evaluation_helper_context(monkeypatch):
+    provider = NativeProviderFactory(monkeypatch)
+
+    class Observe(BaseCallback):
+        def __init__(self):
+            self.calls = 0
+
+        def on_lm_start(self, call_id, instance, inputs):
+            self.calls += 1
+
+    observer = Observe()
+    with dspy.context(callbacks=[observer]):
+        run_one(settings(), "decision", provider)
+        assert dspy.settings.callbacks == [observer]
+    assert observer.calls == len(provider.requests)
+
+
+def test_assessment_uses_the_actual_evaluated_object(monkeypatch):
+    provider = NativeProviderFactory(monkeypatch)
+    evaluate = experiment._evaluate
+    observed = []
+
+    def observe(evaluator, program, errors):
+        if observed:
+            assert program is observed[0] and program.smoke_evaluated
+        observed.append(program)
+        result = evaluate(evaluator, program, errors)
+        program.smoke_evaluated = True
+        return result
+
+    monkeypatch.setattr(experiment, "_evaluate", observe)
+    run_one(settings(), "random", provider)
+    assert len(observed) == 2
+
+
+class Recording(RunnerCallback):
+    def __init__(self):
+        self.events = []
+
+    def on_run_start(self, context):
+        self.events.append("run_start")
+
+    def on_trial_start(self, context, trial):
+        self.events.append("trial_start")
+        assert trial.params == {}
+
+    def on_trial_end(self, context, study, trial, result):
+        self.events.append("trial_end")
+        assert study.trials[-1].state == trial.state
+        result.params["root"] = "mutated-copy"
+
+    def on_assessment_start(self, context, best_params, best_score):
+        self.events.append("assessment_start")
+        best_params["root"] = "mutated-copy"
+
+    def on_assessment_end(self, context, result):
+        self.events.append("assessment_end")
+        result.score = 1
+
+    def on_run_end(self, context, result):
+        self.events.append("run_end")
+        result.best_params = {"root": "mutated-copy"}
+
+
+def test_lifecycle_order_context_and_result_snapshots_are_detached(monkeypatch):
+    provider = NativeProviderFactory(monkeypatch)
+    callback = Recording()
+    report = run_one(settings(), "decision", provider, callbacks=[callback, RunnerCallback()])
+    assert callback.events == ["run_start", "trial_start", "trial_end", "assessment_start", "assessment_end", "run_end"]
+    assert report.heldout.score == 100 and report.best_params["root"] != "mutated-copy"
+    assert report.trials[0].params["root"] != "mutated-copy"
+
+
+@pytest.mark.parametrize(
+    "stage",
+    ["on_run_start", "on_trial_start", "on_trial_end", "on_assessment_start", "on_assessment_end", "on_run_end"],
+)
+def test_callback_connection_errors_are_not_recoverable_model_outages(monkeypatch, stage):
+    provider = NativeProviderFactory(monkeypatch)
+    callback = RunnerCallback()
+    ended, reports = [], []
+    cleanup = RunnerCallback()
+    cleanup.on_run_end = lambda context, report: ended.append(report)
+
+    def fail(*args):
+        raise ConnectionError("logging fixture failure")
+
+    setattr(callback, stage, fail)
+    with pytest.raises(ConnectionError, match="logging fixture"):
+        run_one(
+            settings(failure_policy="continue_provider"),
+            "random",
+            provider,
+            callbacks=[callback, cleanup],
+            on_report=reports.append,
+        )
+    assert len(ended) == len(reports) == 1
+    assert reports[0].termination == "programmer_error" and reports[0].error_type == "ConnectionError"
+    assert len(provider.clients) == len(provider.closed)
+
+
+@pytest.mark.parametrize(
+    "stage",
+    ["on_run_start", "on_trial_start", "on_trial_end", "on_assessment_start", "on_assessment_end", "on_run_end"],
+)
+def test_callback_pruning_is_a_callback_failure_not_objective_pruning(monkeypatch, stage):
+    provider = NativeProviderFactory(monkeypatch)
+    callback = RunnerCallback()
+    reports = []
+
+    def fail(*args):
+        raise optuna.TrialPruned("logging fixture failure")
+
+    setattr(callback, stage, fail)
+    with pytest.raises(optuna.TrialPruned, match="logging fixture"):
+        run_one(settings(), "random", provider, callbacks=[callback], on_report=reports.append)
+    assert len(reports) == 1
+    assert reports[0].termination == "programmer_error" and reports[0].error_type == "TrialPruned"
+    assert reports[0].attempts <= 1
+    assert len(provider.clients) == len(provider.closed)
+
+
+@pytest.mark.parametrize("phase", ["trial", "assessment"])
+@pytest.mark.parametrize("source", ["callback", "program"])
+def test_cleanup_callback_failure_preserves_primary_error(monkeypatch, phase, source):
+    provider = NativeProviderFactory(monkeypatch)
+    callback = RunnerCallback()
+    reports, ended = [], []
+    primary = ValueError("primary fixture failure")
+
+    def fail(*args):
+        raise primary
+
+    def fail_cleanup(*args):
+        ended.append(phase)
+        raise TypeError("secondary fixture cleanup failure")
+
+    setattr(callback, f"on_{phase}_end", fail_cleanup)
+    if source == "callback":
+        setattr(callback, f"on_{phase}_start", fail)
+    else:
+        evaluate = experiment._evaluate
+        calls = 0
+
+        def fail_program(*args):
+            nonlocal calls
+            calls += 1
+            if calls == (1 if phase == "trial" else 2):
+                raise primary
+            return evaluate(*args)
+
+        monkeypatch.setattr(experiment, "_evaluate", fail_program)
+    with pytest.raises(ValueError, match="primary fixture") as caught:
+        run_one(settings(), "random", provider, callbacks=[callback], on_report=reports.append)
+    assert caught.value is primary and ended == [phase]
+    assert reports[0].termination == "programmer_error" and reports[0].error_type == "ValueError"
+    assert len(provider.clients) == len(provider.closed)
+
+
+def test_terminal_logging_failure_after_provider_outage_fails_the_run(monkeypatch):
+    provider = NativeProviderFactory(monkeypatch, statuses=[503])
+    callback = RunnerCallback()
+    reports = []
+
+    def fail_cleanup(*args):
+        raise TypeError("terminal logging fixture failure")
+
+    callback.on_run_end = fail_cleanup
+    with pytest.raises(TypeError, match="terminal logging"):
+        run_one(settings(), "random", provider, callbacks=[callback], on_report=reports.append)
+    assert reports[0].termination == "programmer_error" and reports[0].error_type == "TypeError"
+    assert reports[0].trials[0].error_type == "LMServerError"
+    assert len(provider.clients) == len(provider.closed)
+
+
+@pytest.mark.parametrize("failure", [ValueError("metric failure"), KeyboardInterrupt()])
+def test_programmer_errors_and_interrupts_checkpoint_and_cleanup(monkeypatch, failure):
+    provider = NativeProviderFactory(monkeypatch)
+    reports = []
+
+    def fail(*args):
+        raise failure
+
+    monkeypatch.setattr(experiment, "accuracy", fail)
+    with pytest.raises(type(failure)):
+        run_one(settings(), "random", provider, on_report=reports.append)
+    assert reports[0].error_type == type(failure).__name__
+    assert reports[0].trials[0].state == "FAIL"
+    assert len(provider.clients) == len(provider.closed)
+
+
+@pytest.mark.parametrize("score", [float("nan"), float("inf"), -1, 101])
+def test_invalid_native_scores_fail_without_logging_a_winner(monkeypatch, score):
+    provider = NativeProviderFactory(monkeypatch)
+    monkeypatch.setattr(experiment, "_evaluate", lambda *args: score)
+    reports = []
+    with pytest.raises(ValueError, match="native accuracy"):
+        run_one(settings(), "random", provider, on_report=reports.append)
+    assert reports[0].best_score is None
+
+
+@pytest.mark.parametrize("assessment_error", [ConnectionError("provider"), TypeError("programmer")])
+def test_assessment_failures_are_separate_from_the_search_target(monkeypatch, assessment_error):
+    provider = NativeProviderFactory(monkeypatch)
+    evaluate = experiment._evaluate
+    calls = 0
+    reports = []
+
+    def fail_assessment(*args):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise assessment_error
+        return evaluate(*args)
+
+    monkeypatch.setattr(experiment, "_evaluate", fail_assessment)
+    if isinstance(assessment_error, TypeError):
+        with pytest.raises(TypeError):
+            run_one(settings(), "random", provider, on_report=reports.append)
+        report = reports[0]
+    else:
+        report = run_one(settings(), "random", provider)
+    assert report.reached_target and report.trials_to_target == 1
+    assert report.heldout.score is None and report.heldout.error_type == type(assessment_error).__name__
+
+
+def test_same_task_and_decision_client_is_rejected_and_closed_once(monkeypatch):
+    provider = NativeProviderFactory(monkeypatch)
+    client = provider(settings().task)
+    reports = []
+    with pytest.raises(ValueError, match="separate instances"):
+        experiment.run_one(
+            settings(),
+            "decision",
+            7,
+            0,
+            rows(),
+            rows("heldout"),
+            lm_factory=lambda *args, **kwargs: client,
+            decision_lm_factory=lambda *args, **kwargs: client,
+            on_report=reports.append,
+        )
+    assert provider.closed == [client] and reports[0].attempts == 0
+
+
+@pytest.mark.parametrize("policy,selection", [("unknown", rows()), ("random", [])])
+def test_invalid_run_inputs_report_no_trials(monkeypatch, policy, selection):
+    provider = NativeProviderFactory(monkeypatch)
+    reports = []
+    with pytest.raises(ValueError):
+        experiment.run_one(
+            settings(), policy, 7, 0, selection, rows("heldout"), lm_factory=provider, on_report=reports.append
+        )
+    assert reports[0].attempts == 0 and not provider.clients
+
+
+def test_no_clock_api_or_timing_helpers_remain():
+    assert "clock" not in inspect.signature(experiment.run_one).parameters
+    assert not hasattr(experiment, "LMTracker")
+    assert not hasattr(experiment, "TimedDecisionSampler")
+
+
+def test_uncached_restores_an_absent_cache_without_initializing_disk_cache():
+    missing = object()
+    previous = vars(dspy).get("cache", missing)
+    if previous is not missing:
+        del dspy.cache
+    try:
+        with experiment._uncached():
+            assert not dspy.cache.enable_memory_cache and not dspy.cache.enable_disk_cache
+        assert "cache" not in vars(dspy)
+    finally:
+        if previous is not missing:
+            dspy.cache = previous
+
+
+def test_evaluation_failure_before_program_execution_is_preserved():
+    def evaluator(program):
+        raise RuntimeError("before module execution")
+
+    with pytest.raises(RuntimeError, match="before module"):
+        experiment._evaluate(evaluator, dspy.Module(), [])

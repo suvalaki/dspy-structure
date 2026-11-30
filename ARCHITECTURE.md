@@ -20,8 +20,34 @@ Every Registry.build creates fresh private construction state shared by its modu
 
 Resources/configuration are not added to native params, semantic labels or trial metadata. Application modules hold only explicitly injected object references; the package attaches no cache/Build/Registry. Application code must own resource lifetime, including failed-build cleanup, for example through an ExitStack captured by providers. Construction does not close returned resources or make them serializable. Native whole-program persistence retains ordinary resource/class limitations.
 
-The semantic bridge remains a small native Optuna sampler using native DSPy Choice evidence. Before each preselected choice, the registry publishes the actual contract/candidate IDs/descriptions through native trial attributes. The sampler receives available earlier same-trial choices and bounded completed history, plus an explicit JSON context callback. It uses a separate decision LM, validates probability evidence and makes a standard weighted draw. Random/TPE operate on the identical choices/IDs. Construction arguments are not automatically disclosed.
+The semantic bridge remains a small native Optuna sampler using native DSPy Choice evidence. Before each preselected choice, the registry publishes the actual contract/candidate IDs/descriptions through native trial attributes. The sampler receives available earlier same-trial choices and bounded completed history, plus an explicit JSON context callback. It requires a separate DSPy BaseLM declaring supports_decision_requests exactly True, validates native probability evidence and makes a standard weighted draw. DSPy's native decision translation supplies System One requests; the sampler does not install a chat adapter or accept chat-elicited numbers. Ordinary chat clients fail at sampler construction before any request. Random/TPE operate on the identical choices/IDs. Construction arguments are not automatically disclosed.
 
 Applications write native study.optimize objectives and dspy.Evaluate calls. Native trial/time limits are boundary checks, not hard cancellation or money caps. Native storage/callbacks/history remain the source of truth. FixedTrial replays structure without selection-model/metric calls, with unchanged declarations/adapters/inputs; actual evaluation-mutated winners must be retained/saved. Returned modules run native DSPy/Python without registry/study/sampler routing. Native cloudpickle/import trust and TypedModule base dependencies remain.
 
 Cookbook libraries own datasets, conversions, portfolios, typed settings and package-local tests; shared support owns generic native evaluation/provenance/reporting and its existing application lifecycle. Historical rc1/0.1 reports remain historical. Flex+GEPA is a distinct source/evolution alternative, not this implementation's target or a basis for performance-superiority claims.
+
+The sampler-comparison cookbook composes this core without changing it. AG News
+owns the fixed 39-configuration portfolio. Applications compare attempted trials
+to a predeclared target and best-score progression, with failed/pruned attempts
+counted and heldout assessment of the actual evaluated winner kept separate.
+Native studies/trials and a completion callback own the lifecycle; no custom
+clocks, sampler timing subclass, latency/usage accumulator or deadline metric is
+present. Native DSPy/MLflow traces supply call durations when enabled.
+
+The existing runner exposes six typed callbacks with detached public conditions
+and result snapshots: run start/end, trial start/end, and assessment start/end.
+Starts run in registration order; ends unwind in reverse so outer logging scopes
+remain active for additional callbacks. Native Study/Trial arguments retain
+normal trusted callback behavior. Callback errors fail the run and checkpoint;
+all run-end hooks get a cleanup opportunity. No dispatcher, execution engine,
+policy discovery or logging framework is added.
+
+MLflow setup and native DSPy autologging are normal runner configuration. One
+callback records sampler/seed parent runs, trial children with exact choices and
+scores, and separate assessment children; traces are associated with those run
+scopes. Colon-bearing Optuna keys are preserved in a JSON choices parameter and
+artifacts, not silently renamed for MLflow's Windows parameter-key restriction.
+The client is a package extra and the server an optional Compose profile. The
+compatible cachetools pin is changed directly in the shared lockfile. Inspection
+never initializes tracking/data/providers. Historical timing reports retain their
+original schemas; the new typed report API has no timing compatibility layer.

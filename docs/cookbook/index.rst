@@ -16,6 +16,7 @@ selection and native DSPy evaluates each complete program.
    gsm8k
    squad
    decision
+   sampler_comparison
    configuration
    methodology
    results
@@ -25,6 +26,12 @@ conversion and metrics), ``recipe.py`` (signatures/classes/adapters) and
 ``settings.py`` (Pydantic CLI settings). Shared support owns generic partitioning,
 native evaluation, endpoint settings and reports. The decision application
 explicitly depends on BoolQ to reuse its exact task/portfolio.
+The separate sampler-comparison application reuses AG News's fixed 39-configuration
+portfolio to compare Random, TPE and DecisionSampler by attempted trials to a
+predeclared accuracy target. It reports trial scores, winners and separate
+heldout quality. Runner callbacks support MLflow logging, with durations in native
+DSPy traces. Inspection remains offline; the prior local smoke proves execution
+only and establishes no sampler-efficiency result.
 
 .. list-table:: Applications
    :header-rows: 1
@@ -50,18 +57,23 @@ explicitly depends on BoolQ to reuse its exact task/portfolio.
    * - ``cookbook/decision``
      - BoolQ with separate semantic decision model
      - Same BoolQ quality/call objective
+   * - ``cookbook/sampler_comparison``
+     - AG News paired Random/TPE/DecisionSampler experiment
+     - Trials-to-accuracy-target and best score by trial
 
 .. code-block:: powershell
 
    uv run --locked --project cookbook/boolq python -m dspy_structure_cookbook_boolq --help
    uv run --locked --project cookbook/decision python -m dspy_structure_cookbook_decision --help
+   uv run --locked --project cookbook/sampler_comparison python -m dspy_structure_cookbook_sampler_comparison
 
 Use an absolute project path from another working directory. Imports, help and
 default inspection remain offline. ``--run`` explicitly enables dataset loading
 and inference; environment/dotenv sources and replacement of artifacts require
-explicit options. Current endpoints are independently configured generic
-OpenAI-compatible APIs. Optional Ollama administration and content-pinned model
-verification remain provider-specific operations.
+explicit options. Task endpoints use OpenAI-compatible chat. Decision endpoints
+use native System One requests and separate validated settings; chat clients
+cannot be used as DecisionSampler decision models. Model provisioning and identity
+verification remain explicit application operations.
 
 Historical local Ollama/OpenRouter measurements are retained in :doc:`results`
 and :doc:`decision`. They predate this breaking 0.2 construction migration.

@@ -6,17 +6,17 @@ from typing import Literal
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import CliSuppress
 
-from dspy_structure_cookbook.settings import LMSettings, RecipeSettings
-from dspy_structure_cookbook_decision.provider import DECISION_MODEL, OPENROUTER_BASE, TASK_MODEL
+from dspy_structure_cookbook.settings import DecisionLMSettings, LMSettings, RecipeSettings
+from dspy_structure_cookbook_decision.provider import DECISION_BASE, DECISION_MODEL, TASK_MODEL
 
 Policy = Literal["random", "tpe", "decision", "decision-no-history"]
 POLICIES: tuple[Policy, ...] = ("random", "tpe", "decision", "decision-no-history")
 
 
 class DecisionSettings(RecipeSettings):
-    """Compare native samplers with independent OpenAI-compatible task/decision LMs.
+    """Compare native samplers with task chat and native System One decision LMs.
 
-    Defaults retain the historical sample sizes, trial budget and model slugs.
+    Defaults retain the historical sample sizes and trial budget.
     The generic endpoint route does not assert weight identity. Explicit pinned
     Ollama verification is available for the historical Hugging Face GGUF recipe.
     """
@@ -27,14 +27,11 @@ class DecisionSettings(RecipeSettings):
             base_url="http://127.0.0.1:11435/v1",
         )
     )
-    decision: LMSettings = Field(
-        default=LMSettings(
+    decision: DecisionLMSettings = Field(
+        default=DecisionLMSettings(
             model=DECISION_MODEL,
-            base_url=OPENROUTER_BASE,
-            api_key_env="OPENAI_API_KEY",
-            max_tokens=384,
+            base_url=DECISION_BASE,
             timeout=90,
-            seed=None,
             cache=False,
         )
     )
@@ -45,7 +42,6 @@ class DecisionSettings(RecipeSettings):
     sampler: CliSuppress[Literal["random", "tpe"]] = Field(default="tpe", exclude=True)
     output: Path = Path("evidence/cookbook-decision-runs")
     verify_pinned_ollama: bool = False
-    openrouter_catalog: bool = False
 
     @field_validator("policies")
     @classmethod
@@ -56,10 +52,15 @@ class DecisionSettings(RecipeSettings):
 
     @model_validator(mode="after")
     def provider_checks_are_explicit(self):
+        if (
+            self.run
+            and not self.list
+            and any(policy.startswith("decision") for policy in self.policies)
+            and self.decision.model == "decision-model"
+        ):
+            raise ValueError("run requires an explicit native decision model ID")
         if self.verify_pinned_ollama and self.task.model != TASK_MODEL:
             raise ValueError("pinned Ollama verification requires the exact historical task model slug")
-        if self.openrouter_catalog and self.decision.base_url.rstrip("/") != OPENROUTER_BASE:
-            raise ValueError("OpenRouter catalog lookup requires the OpenRouter decision endpoint")
         return self
 
     def cli_cmd(self):

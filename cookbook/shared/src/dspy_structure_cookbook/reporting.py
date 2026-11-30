@@ -119,6 +119,7 @@ class Generation(TypedDict, total=False):
     engine: str
     model_type: str
     adapter: str
+    protocol: str
 
 
 class EnvironmentMetadata(TypedDict, total=False):

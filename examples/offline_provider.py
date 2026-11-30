@@ -1,7 +1,9 @@
 """Explicit synthetic HTTP evidence for examples, never production sampling.
 
-The native DSPy LM, Jev request/response provider, Predict and rich Choice all
+The native DSPy decision LM, System One request/response provider, Predict and rich Choice all
 execute. Only the final HTTP transport is patched inside this context manager.
+This is not a chat LM asked to generate confidence numbers: the fixture accepts
+only native /v1/systemone requests and returns the decision response schema.
 The fake response assigns uniform probability, ignores semantic content and
 does not demonstrate a semantic model's quality or adaptation. Transport
 patching is process-wide while active; run these examples sequentially.
@@ -17,7 +19,7 @@ from dspy._vendor.lm15.transports import StdlibTransport, TransportResponse
 
 @contextmanager
 def offline_decision_lm():
-    """Yield a native LM and compact mocked-request records, without networking."""
+    """Yield a native decision LM and mocked-request records, without networking."""
     records = []
 
     def stream(transport, request):
@@ -51,6 +53,7 @@ def offline_decision_lm():
 
     # Inert test credential is consumed only by the intercepted request builder.
     lm = dspy.LM("typesafe:jev-latest", engine="lm15", cache=False, num_retries=0, api_key="offline-example-only")
+    assert lm.supports_decision_requests is True
     with patch.object(StdlibTransport, "stream", stream):
         try:
             yield lm, records

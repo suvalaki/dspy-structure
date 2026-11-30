@@ -7,6 +7,12 @@ selects IDs through an ordinary objective; native DSPy evaluates the complete
 constructed graph. No prompts, model weights, implementation source or portfolios
 are generated/changed during structural selection.
 
+The basic recipes and BoolQ decision application use the shared driver described
+below. The :doc:`sampler_comparison` application has a separate paired native
+study loop: it enqueues no reference winner, counts attempted trials to a fixed
+accuracy target and reports best score by trial. Its lifecycle callbacks carry
+typed logging context, while native tracing supplies durations.
+
 Data separation
 ---------------
 
@@ -73,3 +79,9 @@ Do not infer a component's causal contribution from a whole-program score.
 Uniform mocked semantic evidence proves plumbing only. A positive comparative
 claim requires an authorized matched experiment, with selector/reflection costs
 and held-out policy made explicit.
+
+Current DecisionSampler runs require a native decision model and consume its
+System One probability response. Ordinary chat-generated confidence numbers are
+not accepted, and no token-logprob mapping is provided. The historical OpenRouter
+chat-selector demonstration is labelled separately in :doc:`decision`; its
+outcomes are not evidence for native decision-model performance.

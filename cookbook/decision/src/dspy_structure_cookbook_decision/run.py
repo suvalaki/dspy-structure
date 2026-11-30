@@ -6,9 +6,7 @@ import importlib.metadata
 import io
 import json
 import logging
-import math
 import platform
-import urllib.request
 from collections.abc import Sequence
 from datetime import datetime, timezone
 from importlib import import_module
@@ -30,7 +28,7 @@ from dspy_structure_cookbook.run import (
     write_report,
     write_text_atomic,
 )
-from dspy_structure_cookbook.settings import build_lm, resolve_credentials
+from dspy_structure_cookbook.settings import build_decision_lm, build_lm, resolve_credentials
 from dspy_structure_cookbook.strategies import SamplerStrategy
 from dspy_structure_cookbook_boolq import build
 from dspy_structure_cookbook_decision.context import TaskContext
@@ -40,10 +38,8 @@ from dspy_structure_cookbook_decision.provider import (
     verify_task_model,
 )
 from dspy_structure_cookbook_decision.reporting import (
-    CatalogPricing,
     ComparisonRow,
     DecisionEnvironmentReport,
-    ModelCatalog,
 )
 from dspy_structure_cookbook_decision.settings import POLICIES as POLICIES
 from dspy_structure_cookbook_decision.settings import DecisionSettings
@@ -62,55 +58,6 @@ class CaptureContext:
     def __call__(self, payload):
         self.records.append({"trial": payload["trial_number"], "context": json.loads(json.dumps(payload))})
         return payload
-
-
-def _price(value: float | str) -> float:
-    price = float(value)
-    if not math.isfinite(price) or price < 0:
-        raise ValueError("Model catalog token rates must be finite and nonnegative")
-    return price
-
-
-def model_catalog(model: str) -> ModelCatalog:
-    """Snapshot public model pricing/capabilities without sending credentials."""
-    with urllib.request.urlopen("https://openrouter.ai/api/v1/models", timeout=30) as response:
-        records = json.load(response)["data"]
-    if not isinstance(records, list):
-        raise ValueError("Model catalog data must be a list")
-    selected = next((item for item in records if isinstance(item, dict) and item.get("id") == model), None)
-    if selected is None:
-        raise ValueError("Decision model is absent from the current OpenRouter catalog")
-    pricing: CatalogPricing | None = None
-    raw_pricing = selected.get("pricing")
-    if raw_pricing is not None:
-        if not isinstance(raw_pricing, dict):
-            raise ValueError("Model catalog pricing must be an object or null")
-        pricing = {}
-        for name in ("prompt", "completion"):
-            rate = raw_pricing.get(name)
-            if rate is None:
-                continue
-            if isinstance(rate, bool) or not isinstance(rate, (str, int, float)):
-                raise ValueError("Model catalog token rates must be numbers or numeric strings")
-            _price(rate)
-            if name == "prompt":
-                pricing["prompt"] = rate
-            else:
-                pricing["completion"] = rate
-    context_length = selected.get("context_length")
-    if context_length is not None and (type(context_length) is not int or context_length <= 0):
-        raise ValueError("Model catalog context_length must be a positive integer or null")
-    parameters = selected.get("supported_parameters")
-    if parameters is not None and (
-        not isinstance(parameters, list) or any(not isinstance(value, str) for value in parameters)
-    ):
-        raise ValueError("Model catalog supported_parameters must be a string list or null")
-    return {
-        "id": model,
-        "pricing": pricing,
-        "context_length": context_length,
-        "supported_parameters": parameters,
-    }
 
 
 def _source_digest(module: str) -> str:
@@ -175,7 +122,6 @@ def selector_usage(
     counter: CallCounter,
     before: tuple[int, int, int],
     sampler: optuna.samplers.BaseSampler,
-    catalog: ModelCatalog | None,
     model: str,
 ) -> SelectorUsage:
     """Keep selector work separate, including work spent on a failed study."""
@@ -191,28 +137,15 @@ def selector_usage(
             "completion_tokens_reported": 0,
         }
     )
-    pricing: CatalogPricing = (catalog["pricing"] or {}) if catalog else {}
-    prompt_rate, completion_rate = pricing.get("prompt"), pricing.get("completion")
     return {
         **used,
         "decision_invocations": sampler.decision_calls if isinstance(sampler, DecisionSampler) else 0,
         "model": model if isinstance(sampler, DecisionSampler) else None,
         "cache": False,
-        "estimated_cost_usd": (
-            used["prompt_tokens_reported"] * _price(prompt_rate)
-            + used["completion_tokens_reported"] * _price(completion_rate)
-            if prompt_rate is not None and completion_rate is not None
-            else None
-            if selector
-            else 0
-        ),
-        "cost_note": (
-            "Estimate from reported tokens and public catalog rates; not an invoice, excludes unreported usage/fees and may overestimate cached input billing."
-            if prompt_rate is not None and completion_rate is not None
-            else "Complete model token prices are unavailable; monetary cost is unknown."
-            if selector
-            else "No decision model calls."
-        ),
+        "estimated_cost_usd": None if isinstance(sampler, DecisionSampler) else 0,
+        "cost_note": "Monetary cost is unknown; no model pricing request is performed."
+        if isinstance(sampler, DecisionSampler)
+        else "No decision model calls.",
     }
 
 
@@ -272,7 +205,6 @@ def execute(settings: DecisionSettings, *, callbacks: Sequence[LifecycleCallback
                 weights_sha256=metadata["huggingface_model_sha256"],
                 provider="OpenAI API compatible; explicitly verified pinned Ollama weights",
             )
-        catalog = model_catalog(settings.decision.model) if semantic and settings.openrouter_catalog else None
         selection, heldout, provenance = recipe.load_splits(
             selection_size=settings.selection_size, test_size=settings.test_size, seed=settings.seed
         )
@@ -281,7 +213,6 @@ def execute(settings: DecisionSettings, *, callbacks: Sequence[LifecycleCallback
             "recorded_at_utc": datetime.now(timezone.utc).isoformat(),
             "task": metadata,
             "decision": settings.decision.public_metadata() if semantic else None,
-            "decision_model_catalog": catalog,
             "settings": settings.model_dump(mode="json"),
             "versions": {
                 name: importlib.metadata.version(name)
@@ -311,7 +242,7 @@ def execute(settings: DecisionSettings, *, callbacks: Sequence[LifecycleCallback
         previous_level = logger.level
         logger.setLevel(logging.WARNING)
         try:
-            selector = build_lm(settings.decision, callbacks=[selector_counter]) if semantic else None
+            selector = build_decision_lm(settings.decision, callbacks=[selector_counter]) if semantic else None
             with dspy.context(lm=task_lm, adapter=dspy.JSONAdapter(), max_history_size=100000):
                 for policy in settings.policies:
                     capture = CaptureContext()
@@ -342,7 +273,7 @@ def execute(settings: DecisionSettings, *, callbacks: Sequence[LifecycleCallback
                         current: ReportDraft = driver.report
                         if current["status"] in ("complete", "failed"):
                             current["selector"] = selector_usage(
-                                selector, selector_counter, before, sampler, catalog, settings.decision.model
+                                selector, selector_counter, before, sampler, settings.decision.model
                             )
                             current["context_records"] = capture.records
                             current["context_ablation"] = (

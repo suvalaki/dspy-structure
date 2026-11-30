@@ -80,7 +80,7 @@ def recipe_with_metric(metric):
 
 
 def install_provider_response(monkeypatch, probabilities):
-    """Intercept native generative HTTP without importing another project's tests."""
+    """Intercept native System One HTTP without importing another project's tests."""
     import json
 
     from dspy._vendor.lm15.transports import StdlibTransport, TransportResponse
@@ -90,17 +90,18 @@ def install_provider_response(monkeypatch, probabilities):
     def stream(self, request):
         payload = json.loads(request.body)
         requests.append((request.url, payload))
-        evidence = {"probabilities": probabilities, "confidence": 0.8}
-        content = (
-            json.dumps({"selection": evidence})
-            if "response_format" in payload
-            else "[[ ## selection ## ]]\n" + json.dumps(evidence) + "\n[[ ## completed ## ]]"
-        )
+        assert request.url.endswith("/v1/systemone")
         body = {
-            "id": "offline-shared-response",
-            "model": "gpt-4o-mini",
-            "choices": [{"index": 0, "message": {"role": "assistant", "content": content}, "finish_reason": "stop"}],
-            "usage": {"prompt_tokens": 3, "completion_tokens": 4, "total_tokens": 7},
+            "model": payload["model"],
+            "answers": {
+                "selection": {
+                    "type": "choice",
+                    "choice": max(probabilities, key=probabilities.get),
+                    "confidence": 0.8,
+                    "probabilities": probabilities,
+                }
+            },
+            "usage": {"input_tokens": 3, "output_tokens": 4},
         }
         return TransportResponse(
             status=200,
@@ -115,12 +116,12 @@ def install_provider_response(monkeypatch, probabilities):
     return requests
 
 
-def provider_lm(route):
-    """Build the single generative route used by these shared application tests."""
-    assert route == "generative"
+def provider_lm():
+    """Build a native decision client with explicit inert local configuration."""
     return dspy.LM(
-        "openai/gpt-4o-mini",
-        model_type="chat",
+        "typesafe:offline-decision",
+        model_type="auto",
+        api_base="http://127.0.0.1:11434",
         engine="lm15",
         api_key="offline-test-only",
         cache=False,

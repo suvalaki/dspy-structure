@@ -1,5 +1,47 @@
 # Changelog
 
+## Unreleased trial-count runner replacement
+
+Replace the sampler-comparison application's time-to-target protocol with
+trials-to-target and best-score-by-trial reports. Every attempted native trial,
+including failures and pruning, consumes the budget; nonhits remain null and
+attainment includes all observed runs. Delete custom clocks, latency/usage
+counters, deadline settings and timing report fields without aliases or a
+deprecation path. Endpoint request timeouts remain transport configuration.
+
+Add small typed runner lifecycle callbacks and an MLflow logging callback.
+Runner setup uses normal MLflow experiment/run configuration and native DSPy
+autologging. Callback stages expose optimization-run, trial, assessment and final
+outcomes; no Optuna autolog function or deprecated integration is introduced.
+Native tracing supplies durations. MLflow remains an optional Python extra;
+an opt-in Compose profile provides a local tracking UI with the official 3.18.0
+image, loopback binding and persistent SQLite/artifact storage. Historical
+timing-based artifacts and their original measured meaning remain unchanged.
+The fixed 39-configuration AG News portfolio and four-export core API are
+unchanged.
+
+## Unreleased native decision-model correction
+
+Require native decision capability when constructing `DecisionSampler`; ordinary
+chat clients are rejected. The sampler consumes System One choice probabilities
+through DSPy's existing native transport, without chat-generated confidence
+numbers or token-logprob scoring. Cookbook task chat settings and native decision
+settings/builders are separate; decision settings expose no unsupported generation
+controls. Offline provider-boundary checks exercise `/v1/systemone` explicitly.
+Historical chat-selector measurements remain preserved and are labelled as such;
+they are not native decision-model performance evidence. No live inference or
+version/dependency change is included.
+
+## Original cookbook addition — superseded timing protocol
+
+Add a separate AG News sampler-comparison application over 39 fixed prewritten
+configurations. Typed inspection/settings and JSON/CSV reports compare native
+Random, grouped multivariate TPE and DecisionSampler with paired seeds, complete
+decision overhead, explicit target/deadline/failure semantics and separate heldout
+assessment. Offline mocks validate accounting only; no live pilot or efficiency
+claim is included. Existing core APIs and eight package versions remain 0.2.0rc3;
+the additive workspace distribution uses the same prerelease.
+
 ## 0.2.0rc3 — named lazy shared dependencies (2026-11-29)
 
 Registry.dependency(Type, id=...) declares a logical shared instance. Its constructor uses the existing Registry.adapter decorator. Build.shared(type_or_id) constructs on demand, validates with isinstance and memoizes by ID for one build. Same-type named resources remain independent; unique type shorthand honors explicit IDs. One collision-checked namespace distinguishes components and dependencies.

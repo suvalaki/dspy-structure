@@ -9,6 +9,35 @@ finite nonnegative values and positive mass, then performs a weighted draw.
 It does not train a policy, generate implementations or choose only the largest
 probability. Singleton choices need no decision-model request.
 
+The supplied LM must declare native decision support
+(``supports_decision_requests is True``). Ordinary chat LMs are rejected when
+the sampler is constructed, before selection. The sampler consumes the native
+decision endpoint's distribution; it never asks a chat model to write confidence
+numbers and does not implement token-logprob scoring. DSPy's typed ``Choice``
+translation builds the native System One request. Task inference can still use a
+separate ordinary chat LM.
+
+For example, the cookbook's explicit client settings keep the two protocols
+separate:
+
+.. code-block:: python
+
+   from dspy_structure_cookbook.settings import DecisionLMSettings, build_decision_lm
+
+   # This is opt-in live configuration, not executed by this guide.
+   # Use an installed local decision model's API identifier here.
+   decision_lm = build_decision_lm(DecisionLMSettings(
+       model="YOUR_DECISION_MODEL",
+       base_url="http://localhost:11434",
+       cache=False,
+   ))
+
+The decision base is the service origin: DSPy's native transport appends
+``/v1/systemone``. It is different from a task chat API base ending in ``/v1``.
+Decision settings expose no generation temperature, seed or token limit because
+those controls have no System One decision meaning. Client retries and request
+timeouts remain explicit.
+
 The default payload includes the exact nominal signature's name, instructions,
 field names/types/roles/descriptions, eligible IDs/descriptions, same-trial
 selections and recent completed native trial history. History includes parameter
@@ -61,6 +90,7 @@ Offline provider-boundary lesson
    from dspy_structure import DecisionSampler
 
    with offline_decision_lm() as (decision_lm, requests):
+       assert decision_lm.supports_decision_requests is True
        sampler = DecisionSampler(lm=decision_lm, seed=0)
        study = optuna.create_study(direction="maximize", sampler=sampler)
        registry = make_registry()
@@ -71,8 +101,9 @@ Offline provider-boundary lesson
        assert len(requests) == sampler.decision_calls
        assert sampler.decisions[trial.number]["root"]["selected"] in {"identity", "double", "staged"}
 
-Only the final HTTP boundary is mocked. Native DSPy LM, adapter, rich Choice,
-probability validation and Optuna sampling execute. The fake probabilities are
+Only the final HTTP boundary is mocked, and it refuses requests outside
+``/v1/systemone``. Native DSPy LM, decision translation, rich Choice, probability
+validation and Optuna sampling execute. The fake probabilities are
 uniform and ignore context, so this validates no semantic quality claim. Run
 ``python -m examples.semantic`` for the complete bounded lesson.
 

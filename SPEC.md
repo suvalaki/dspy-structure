@@ -52,7 +52,7 @@ The package attaches no live cache/context/registry to returned programs; module
 
 Applications write understandable native study.optimize objectives and dspy.Evaluate calls. Optuna owns samplers, storage, trials, history, callbacks, failures/pruning and trial/time limits. The core has no StructuralOptimizer, evaluator/accounting wrapper or custom loop. Baselines are explicit native queued/selected parameter configurations.
 
-The existing DecisionSampler remains a native RandomSampler subclass. It requires an explicitly supplied separate native BaseLM. Registry writes JSON contract/candidate metadata under Trial.user_attrs["construction"] before every choice. Payloads contain actual signature name/instructions/fields, canonical candidate IDs/descriptions, available prior selections/trial number, and bounded completed native history (default 20 recent plus an older best). History includes params/value/user_attrs["observations"], not automatic per-example traces. history=0 disables it. Construction payloads/resources are excluded.
+The existing DecisionSampler remains a native RandomSampler subclass. It requires an explicitly supplied separate native BaseLM whose supports_decision_requests capability is exactly True. Reject ordinary chat LMs, missing/false capabilities and merely truthy declarations at construction, before any provider request. Native DSPy translates rich Choice into the decision model's typed request/response; the sampler installs no chat adapter and offers no generative fallback or token-probability mapping. A custom decision-model adapter must itself implement DSPy's native decision interface; a capability declaration alone is not proof of its behavior. Registry writes JSON contract/candidate metadata under Trial.user_attrs["construction"] before every choice. Payloads contain actual signature name/instructions/fields, canonical candidate IDs/descriptions, available prior selections/trial number, and bounded completed native history (default 20 recent plus an older best). History includes params/value/user_attrs["observations"], not automatic per-example traces. history=0 disables it. Construction payloads/resources are excluded.
 
 An optional JSON context callback may add evidence/recording but preserves mandatory decision fields and cannot enlarge/change the action space or run hidden evaluations. Nonfinite/invalid JSON and oversized payloads fail (default 65536 characters). Rich DSPy Choice probabilities must match exact labels with numeric finite nonnegative positive mass; normalize then draw with NumPy. Invalid evidence fails, without fallback sampling. Singletons bypass the LM. Unrelated native parameters use RandomSampler fallback. Task LM/adapter contexts remain independent; deterministic seeds do not guarantee stable live model evidence.
 
@@ -69,3 +69,51 @@ All eight libraries advance to 0.2.0rc3. All active guides/examples/benchmarks/r
 Offline tests use trusted deterministic modules, synthetic data/DummyLM and real native provider-boundary mocks. No live/paid calls, real credentials/dotenv reads, dataset downloads or shared dependency upgrades. Existing unchanged pinned dependencies may be reused read-only for installed-wheel checks; that is distinct from fresh third-party bootstrap.
 
 Retain pinned DSPy Ruff/format/pre-commit conventions and configured typing. G14 is unchanged: >=90% statement and >=85% branch coverage overall; >=85% statement per substantive module, branch measurement/separate thresholds, no weakened exclusions or metric gaming. Full Python 3.12/3.13 suites, docs/doctests, cookbook-local/aggregate discovery, artifact/source/wheel checks and matching CI/local commands are required. Integrate and independently review the final system before declaring completion. No commit/push/tag/publication is authorized.
+
+## Sampler-comparison runner and logging callbacks
+
+AG News owns a fixed39-configuration portfolio, unchanged across Random,
+multivariate/grouped TPE and DecisionSampler. Trials-to-target counts the first
+qualifying COMPLETE native trial number plus one, including preceding failed and
+pruned attempts. Search stops at that first target or the native trial budget.
+Nonhits remain null; all observed runs remain in attainment denominators.
+Best-score-by-trial and separately assessed actual-winner heldout quality are
+reported with explicit denominators. Target and task settings are fixed before
+comparison. No optimum enqueue, deduplication or test-driven reselection is added.
+
+Remove wall_seconds, clock arguments, setup/deadline/overrun metrics, LMTracker,
+TimedDecisionSampler, Usage and all custom timing/cost/latency accumulation from
+this application. No deprecated names, aliases, conversion or schema fallback
+are accepted. Native endpoint request timeouts remain transport settings. Native
+tracing owns execution durations; it is not duplicated in the runner reports.
+
+RunnerCallback exposes on_run_start, on_trial_start, on_trial_end,
+on_assessment_start, on_assessment_end and on_run_end. RunContext identifies the
+policy/seed/order with a detached, credential-free public conditions snapshot.
+Trial starts precede structural selection; trial ends follow native storage and
+include failure/pruning. Result snapshots cannot mutate stored reports. End hooks
+unwind in reverse order. Callback errors propagate after a failed checkpoint;
+provider-shaped callback exceptions are not recoverable model outages. All
+terminal hooks get cleanup opportunities without masking a prior primary error.
+No generic event bus, new loop, runtime engine or core API export is introduced.
+
+Optional MLflow setup is in the existing runner. Native DSPy autologging supplies
+actual model/module traces, including native decision calls and evaluations.
+The evaluation error helper preserves existing DSPy callbacks. One logging
+callback owns sampler/seed, trial and assessment MLflow scopes, records exact
+choices as JSON plus typed artifacts, and logs objective/winner/heldout scores
+and trial-count summaries. Additional callbacks can log into the active scope.
+Caller-owned tracking URI, DSPy callbacks/usage settings and autolog configuration
+are restored. No deprecated external Optuna callback is installed. A Compose
+profile supplies an optional persistent local server; it is never automatically
+started or pulled by the runner. The Python logging extra uses MLflow3.18.0 and
+the shared cachetools7.3.5 compatibility pin directly. All package versions remain
+0.2.0rc3, and native DSPy/Optuna/NumPy pins stay fixed.
+
+Default inspection remains free of tracking clients, data/provider access,
+credentials and optional-SDK imports. Validate both configured MLflow local-store
+behavior and disabled logging through offline native-provider mocks, plus full
+G14 checks on both supported interpreters, docs/Compose/artifacts and independent
+review. Previous timing/live-smoke receipts stay historical and unchanged. This
+amendment authorizes no new live benchmark, dataset/model/image request,
+credentials, remote tracking, commit, push, tag or publication.

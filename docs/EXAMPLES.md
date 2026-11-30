@@ -17,7 +17,7 @@ Run these five commands from the repository root with the pinned environment; ev
 | {download}`dependencies.py <../examples/dependencies.py>` | `python -m examples.dependencies` | Nested Sql/Local choices, lazy sharing, named pools and caller-owned cleanup |
 | {download}`semantic.py <../examples/semantic.py>` | `python -m examples.semantic` | Separate native decision LM with uniformly mocked provider evidence |
 
-`examples.offline_provider` contains the explicit HTTP-boundary fixture used only by the semantic lesson and synthetic benchmark. It refuses non-Jev requests and reads no real credentials. Its uniform evidence ignores semantic content.
+`examples.offline_provider` contains the explicit HTTP-boundary fixture used only by the semantic lesson and synthetic benchmark. It declares native decision support, accepts only `/v1/systemone` requests, and reads no real credentials. Its uniform evidence ignores semantic content. It does not ask a chat model to generate probability numbers.
 
 `python scripts/check_canonical_examples.py` runs these lessons in fresh processes. `python -m benchmarks.run --seeds 0 1 --budget 6 --output build/benchmark-0.2rc3.json` compares the same eleven behavioral alternatives under native and mocked controls. Existing output needs `--overwrite`; no historical evidence file is a default target.
 

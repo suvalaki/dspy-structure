@@ -59,7 +59,7 @@ Constructor inputs come from ordinary application calls or closures. `Build.chil
 
 ## Cookbook and historical measurements
 
-Each cookbook task is an independent library: SST-2, AG News, BoolQ, GSM8K and SQuAD, with a sixth decision-model application using BoolQ. Recipe libraries own data contracts, pinned revisions, metrics, portfolios and Pydantic Settings/CliApp configuration. Shared application code owns generic sampling, native evaluation and typed reports. Task and decision endpoints have independent OpenAI-compatible settings. Import/help/default inspection are offline; downloads and inference require `--run`, environment/dotenv loading is explicit, and existing artifacts require explicit replacement.
+Each cookbook task is an independent library: SST-2, AG News, BoolQ, GSM8K and SQuAD, with a sixth decision-model application using BoolQ. Recipe libraries own data contracts, pinned revisions, metrics, portfolios and Pydantic Settings/CliApp configuration. Shared application code owns generic sampling, native evaluation and typed reports. Task settings use OpenAI-compatible chat; separate decision settings use native System One requests. `DecisionSampler` requires native decision capability and rejects chat clients. Import/help/default inspection are offline; downloads and inference require `--run`, environment/dotenv loading is explicit, and existing artifacts require explicit replacement.
 
 ```sh
 uv run --locked --project cookbook/boolq python -m dspy_structure_cookbook_boolq --help
@@ -67,6 +67,8 @@ uv run --locked --project cookbook/decision python -m dspy_structure_cookbook_de
 ```
 
 Use absolute project paths outside this checkout. See the [cookbook](docs/cookbook/index.rst). Prior measured reports and content-addressed source snapshots are preserved under `evidence/`. Those results belong to their recorded 0.1 construction API, source and provider environments; this breaking migration adds no live measurements or positive performance claim.
+
+The separate [sampler trials-to-target experiment](docs/cookbook/sampler_comparison.rst) compares Random, grouped TPE and DecisionSampler over a fixed 39-configuration AG News space. Its default command only inspects the paired protocol; execution requires an explicit target and model configuration. Typed reports retain each trial's score, the winner, trials-to-target and separate heldout quality. Small runner lifecycle callbacks support MLflow logging; native DSPy tracing supplies durations. A local smoke verified execution only, with no AG News accuracy or sampler-efficiency claim. Earlier timing-based reports remain historical.
 
 The [synthetic harness](benchmarks/run.py) exhaustively checks eleven supplied behavioral alternatives, then runs native Random/TPE and uniform mocked semantic controls with fresh adapter initialization and matching trial counts:
 

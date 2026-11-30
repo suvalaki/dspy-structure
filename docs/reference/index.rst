@@ -180,5 +180,10 @@ Native APIs used directly
 * ``dspy.Evaluate`` and native ``Module.save`` / ``dspy.load``.
 * Native rich ``dspy.experimental.Choice`` probability evidence.
 
+``DecisionSampler(lm=...)`` requires a separate native DSPy LM declaring
+``supports_decision_requests is True``. Ordinary chat LMs fail at construction.
+DSPy's native decision transport returns the choice distribution; the sampler
+does not elicit confidence numbers from chat or score outcome token likelihoods.
+
 Continue with :doc:`../guides/search` for native objectives/stopping/history and
 :doc:`../guides/semantic` for the separate decision-model payload and diagnostics.

@@ -582,7 +582,7 @@ def test_named_dependencies_do_not_enter_decision_model_evidence_or_add_selector
     registry.adapter("private-dependency")(lambda build: (calls.append("provided"), Resource())[1])
     registry.adapter("a")(lambda build: Constant(resource=build.shared(Resource)))
     registry.adapter("b")(lambda build: Constant(resource=build.shared(Resource)))
-    lm = provider_lm("generative")
+    lm = provider_lm()
     try:
         sampler = DecisionSampler(lm=lm, seed=3)
         trial = optuna.create_study(direction="maximize", sampler=sampler).ask()

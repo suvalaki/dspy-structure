@@ -8,6 +8,7 @@ import tomllib
 repository = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(repository / "src"))
 sys.path.insert(0, str(repository))
+sys.path.insert(0, str(repository / "cookbook/sampler_comparison/src"))
 project = "DSPy Structure"
 release = tomllib.loads((repository / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
 version = release

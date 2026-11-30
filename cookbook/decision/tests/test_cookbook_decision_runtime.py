@@ -19,7 +19,12 @@ from pydantic import SecretStr, ValidationError
 from dspy_structure import DecisionSampler
 from dspy_structure_cookbook import run as shared
 from dspy_structure_cookbook.common import Recipe
-from dspy_structure_cookbook.settings import LMSettings, build_lm, resolve_credentials
+from dspy_structure_cookbook.settings import (
+    DecisionLMSettings,
+    LMSettings,
+    build_decision_lm,
+    resolve_credentials,
+)
 from dspy_structure_cookbook_decision import provider, run
 from dspy_structure_cookbook_decision.settings import DecisionSettings
 
@@ -79,7 +84,7 @@ def safe_identity():
     }
 
 
-def install_native_providers(monkeypatch, latest_context, *, decision_base=provider.OPENROUTER_BASE):
+def install_native_providers(monkeypatch, latest_context, *, decision_base=provider.DECISION_BASE):
     """Mock only HTTP bytes; preserve DSPy LM, adapters, callbacks and Choice."""
     requests = []
 
@@ -91,29 +96,44 @@ def install_native_providers(monkeypatch, latest_context, *, decision_base=provi
             context = latest_context()
             ids = context["candidate_ids"]
             chosen = "decomposed" if "decomposed" in ids else "supporting-quotes"
-            content = {"selection": {"probabilities": {name: float(name == chosen) for name in ids}, "confidence": 1.0}}
+            assert request.url.endswith("/v1/systemone")
+            assert "messages" not in payload and "temperature" not in payload and "max_tokens" not in payload
+            body = {
+                "model": payload["model"],
+                "answers": {
+                    "selection": {
+                        "type": "choice",
+                        "choice": chosen,
+                        "probabilities": {name: float(name == chosen) for name in ids},
+                        "confidence": 1.0,
+                    }
+                },
+            }
             prompt_tokens, completion_tokens = 23, 29
         else:
             content = {"answer": "yes", "notes": "Fixture supporting passage evidence."}
             prompt_tokens, completion_tokens = 11, 13
-        # JSONAdapter still expects JSON when a provider lacks response_format.
-        response_content = json.dumps(content)
-        body = {
-            "id": "offline-native-cookbook",
-            "model": payload["model"],
-            "choices": [
-                {
-                    "index": 0,
-                    "message": {"role": "assistant", "content": response_content},
-                    "finish_reason": "stop",
-                }
-            ],
-            "usage": {
+            response_content = json.dumps(content)
+            body = {
+                "id": "offline-native-cookbook",
+                "model": payload["model"],
+                "choices": [
+                    {
+                        "index": 0,
+                        "message": {"role": "assistant", "content": response_content},
+                        "finish_reason": "stop",
+                    }
+                ],
+            }
+        body["usage"] = (
+            {"input_tokens": prompt_tokens, "output_tokens": completion_tokens}
+            if semantic
+            else {
                 "prompt_tokens": prompt_tokens,
                 "completion_tokens": completion_tokens,
                 "total_tokens": prompt_tokens + completion_tokens,
-            },
-        }
+            }
+        )
         return TransportResponse(
             status=200,
             reason="OK",
@@ -150,12 +170,8 @@ def forbidden(*args, **kwargs):
 urllib.request.urlopen = forbidden
 from dspy_structure_cookbook_decision import provider, run
 assert 'datasets' not in sys.modules
-provider.dotenv_values = forbidden
-run.load_key = forbidden
 run.load_splits = forbidden
-run.ollama_metadata = forbidden
-run.model_catalog = forbidden
-run.decision_lm = forbidden
+run.build_decision_lm = forbidden
 sys.argv = ['decision-cookbook']
 run.main()
 """
@@ -179,7 +195,7 @@ def test_decision_settings_keep_historical_methodology_and_isolate_instance_defa
     first.policies.clear()
     assert second.policies == list(run.POLICIES)
     assert not first.run and not first.use_env and first.env_file is None
-    assert not first.verify_pinned_ollama and not first.openrouter_catalog
+    assert not first.verify_pinned_ollama
     assert "sampler" not in first.model_dump()
     assert first.output.as_posix() == "evidence/cookbook-decision-runs"
 
@@ -188,7 +204,6 @@ def test_decision_settings_keep_historical_methodology_and_isolate_instance_defa
     "settings,diagnostic",
     [
         ({"verify_pinned_ollama": True, "task": {"model": "other-model"}}, "exact historical"),
-        ({"openrouter_catalog": True, "decision": {"base_url": "https://selector.example/v1"}}, "OpenRouter"),
     ],
 )
 def test_provider_specific_checks_reject_mismatched_configuration(settings, diagnostic):
@@ -196,26 +211,42 @@ def test_provider_specific_checks_reject_mismatched_configuration(settings, diag
         DecisionSettings(**settings)
 
 
+def test_decision_execution_requires_an_explicit_model_before_client_construction(monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Placeholder validation must not create a model client")
+
+    monkeypatch.setattr(dspy, "LM", forbidden)
+    with pytest.raises(ValidationError, match="explicit native decision model ID"):
+        DecisionSettings(run=True)
+    configured = DecisionSettings(run=True, decision=DecisionLMSettings(model="installed-local-model"))
+    assert configured.decision.model == "installed-local-model"
+
+
+@pytest.mark.parametrize("options", [{}, {"run": True, "list": True}, {"run": True, "policies": ["random", "tpe"]}])
+def test_inspection_and_nonsampling_policies_need_no_decision_model(options):
+    assert DecisionSettings(**options).decision.model == "decision-model"
+
+
 def test_native_pydantic_cli_and_environment_partial_overrides_preserve_each_models_defaults(monkeypatch):
     captured = []
     monkeypatch.setattr(run, "execute", captured.append)
-    run.main(["--task.temperature", "0.25", "--decision.temperature", "0.75"])
+    run.main(["--task.temperature", "0.25", "--decision.timeout", "75"])
     cli = captured.pop()
     assert cli.task.model == provider.TASK_MODEL
     assert cli.task.base_url == "http://127.0.0.1:11435/v1"
     assert cli.task.temperature == 0.25
     assert cli.decision.model == provider.DECISION_MODEL
-    assert cli.decision.base_url == provider.OPENROUTER_BASE
-    assert cli.decision.temperature == 0.75 and cli.decision.max_tokens == 384
+    assert cli.decision.base_url == provider.DECISION_BASE
+    assert cli.decision.timeout == 75
     monkeypatch.setenv("DSPY_COOKBOOK_TASK__TIMEOUT", "42")
-    monkeypatch.setenv("DSPY_COOKBOOK_DECISION__MAX_TOKENS", "512")
+    monkeypatch.setenv("DSPY_COOKBOOK_DECISION__TIMEOUT", "51")
     before = dict(os.environ)
-    run.main(["--run", "--use-env"])
+    run.main(["--run", "--decision.model", "nimble", "--use-env"])
     environment = captured.pop()
     assert environment.task.timeout == 42 and environment.task.model == provider.TASK_MODEL
     assert environment.task.base_url == "http://127.0.0.1:11435/v1"
-    assert environment.decision.max_tokens == 512 and environment.decision.model == provider.DECISION_MODEL
-    assert environment.decision.base_url == provider.OPENROUTER_BASE
+    assert environment.decision.timeout == 51 and environment.decision.model == "nimble"
+    assert environment.decision.base_url == provider.DECISION_BASE
     assert dict(os.environ) == before
 
 
@@ -228,11 +259,15 @@ def test_named_task_credential_overrides_anonymous_default_without_changing_sele
     run.main(
         [
             "--run",
+            "--decision.model",
+            "nimble",
             "--use-env",
             "--task.base-url",
             "https://task.example/v1",
             "--task.api-key-env",
             "MY_TASK_KEY",
+            "--decision.api-key-env",
+            "OPENAI_API_KEY",
         ]
     )
     configured = captured.pop()
@@ -252,147 +287,13 @@ def test_native_cli_help_is_offline_with_explicit_unread_missing_env_file(tmp_pa
     monkeypatch.setattr(run, "execute", forbidden)
     monkeypatch.setattr(run, "resolve_credentials", forbidden)
     with pytest.raises(SystemExit) as stopped:
-        run.main(["--run", "--env-file", str(tmp_path / "missing.env"), "--help"])
+        run.main(["--run", "--decision.model", "nimble", "--env-file", str(tmp_path / "missing.env"), "--help"])
     assert stopped.value.code == 0
     help_text = capsys.readouterr().out
     assert "--task.model" in help_text and "--decision.base-url" in help_text
-    assert "--verify-pinned-ollama" in help_text and "--openrouter-catalog" in help_text
+    assert "--verify-pinned-ollama" in help_text and "--openrouter-catalog" not in help_text
+    assert "--decision.temperature" not in help_text
     assert "--sampler" not in help_text
-
-
-def test_explicit_dotenv_overrides_process_key_without_interpolation_or_environment_mutation(tmp_path, monkeypatch):
-    path = tmp_path / "selected.env"
-    path.write_text('OPENAI_API_KEY=" fixture-file-${DO_NOT_EXPAND} "\n', encoding="utf-8")
-    monkeypatch.setenv("OPENAI_API_KEY", "fixture-process-key")
-    monkeypatch.setenv("DO_NOT_EXPAND", "must-not-appear")
-    before = dict(os.environ)
-    assert provider.load_key(path) == "fixture-file-${DO_NOT_EXPAND}"
-    assert dict(os.environ) == before
-    path.write_text("OPENAI_API_KEY=\n", encoding="utf-8")
-    assert provider.load_key(path) == "fixture-process-key"
-    assert dict(os.environ) == before
-    assert provider.load_key(tmp_path / "absent.env") == "fixture-process-key"
-
-
-@pytest.mark.parametrize("previous", [None, "", "http://previous-ollama.invalid:11499"])
-@pytest.mark.parametrize("raise_inside", [False, True])
-@pytest.mark.parametrize("key_present", [False, True])
-@pytest.mark.parametrize("previous_mode", [None, "", "DEV"])
-def test_native_ollama_capability_origin_uses_scoped_endpoint_and_restores_environment(
-    monkeypatch, previous, raise_inside, key_present, previous_mode
-):
-    # Import the native lookup with its bundled cost map; no import-time catalog
-    # download is needed to inspect this pure endpoint-selection method.
-    monkeypatch.setenv("LITELLM_LOCAL_MODEL_COST_MAP", "true")
-    from litellm.llms.ollama.common_utils import OllamaModelInfo
-
-    if previous is None:
-        monkeypatch.delenv("OLLAMA_API_BASE", raising=False)
-    else:
-        monkeypatch.setenv("OLLAMA_API_BASE", previous)
-    if key_present:
-        monkeypatch.setenv("OPENAI_API_KEY", "fixture-openrouter-key-unchanged")
-    else:
-        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    if previous_mode is None:
-        monkeypatch.delenv("LITELLM_MODE", raising=False)
-    else:
-        monkeypatch.setenv("LITELLM_MODE", previous_mode)
-    before = dict(os.environ)
-    origin = "http://127.0.0.1:11435/"
-
-    def scoped_lookup():
-        with provider.ollama_capability_origin(origin):
-            assert os.environ["OLLAMA_API_BASE"] == origin
-            assert os.environ["LITELLM_MODE"] == "PRODUCTION"
-            assert OllamaModelInfo.get_server_api_base() == "http://127.0.0.1:11435"
-            assert OllamaModelInfo.get_server_api_base("http://explicit.invalid:11498/api/chat") == (
-                "http://explicit.invalid:11498"
-            )
-            assert os.environ.get("OPENAI_API_KEY") == before.get("OPENAI_API_KEY")
-            if raise_inside:
-                raise RuntimeError("fixture request failure")
-
-    if raise_inside:
-        with pytest.raises(RuntimeError, match="fixture request failure"):
-            scoped_lookup()
-    else:
-        scoped_lookup()
-    assert dict(os.environ) == before
-
-
-def test_first_native_litellm_import_uses_production_scope_without_loading_synthetic_dotenv(tmp_path):
-    (tmp_path / ".env").write_text(
-        "OPENAI_API_KEY=synthetic-test-key-not-a-real-credential\nCOOKBOOK_IMPORT_MARKER=synthetic-dotenv-loaded\n",
-        encoding="utf-8",
-    )
-    script = """
-import json
-import os
-import socket
-import sys
-import urllib.request
-
-def forbidden(*args, **kwargs):
-    raise AssertionError("Native import/capability lookup must remain offline")
-
-socket.socket.connect = forbidden
-urllib.request.urlopen = forbidden
-os.environ['LITELLM_LOCAL_MODEL_COST_MAP'] = 'true'
-from dspy_structure_cookbook_decision.provider import ollama_capability_origin
-assert 'litellm' not in sys.modules
-assert os.getenv('OPENAI_API_KEY') is None
-assert os.getenv('COOKBOOK_IMPORT_MARKER') is None
-before = {name: os.getenv(name) for name in ('OLLAMA_API_BASE', 'LITELLM_MODE', 'OPENAI_API_KEY')}
-if sys.argv[1] == 'scoped':
-    with ollama_capability_origin('http://127.0.0.1:11435'):
-        from litellm.llms.ollama.common_utils import OllamaModelInfo
-        assert OllamaModelInfo.get_server_api_base() == 'http://127.0.0.1:11435'
-        assert os.getenv('LITELLM_MODE') == 'PRODUCTION'
-        assert os.getenv('OPENAI_API_KEY') == before['OPENAI_API_KEY']
-        assert os.getenv('COOKBOOK_IMPORT_MARKER') is None
-    assert {name: os.getenv(name) for name in before} == before
-    assert os.getenv('COOKBOOK_IMPORT_MARKER') is None
-    print(json.dumps({'scoped_import_kept_credentials_explicit': True}))
-else:
-    # Sensitivity control: the same real import in a separate DEV process loads
-    # this synthetic file, proving the scoped regression detects the actual bug.
-    from litellm.llms.ollama.common_utils import OllamaModelInfo
-    assert os.getenv('OPENAI_API_KEY') == 'synthetic-test-key-not-a-real-credential'
-    assert os.getenv('COOKBOOK_IMPORT_MARKER') == 'synthetic-dotenv-loaded'
-    print(json.dumps({'native_dev_control_loaded_synthetic_file': True}))
-"""
-    environment = dict(os.environ)
-    for name in ("OPENAI_API_KEY", "OLLAMA_API_BASE", "LITELLM_MODE", "COOKBOOK_IMPORT_MARKER"):
-        environment.pop(name, None)
-    environment["LITELLM_LOCAL_MODEL_COST_MAP"] = "true"
-    for mode, expected in (
-        ("scoped", "scoped_import_kept_credentials_explicit"),
-        ("native-dev-control", "native_dev_control_loaded_synthetic_file"),
-    ):
-        completed = subprocess.run(
-            [sys.executable, "-c", script, mode],
-            cwd=tmp_path,
-            env=environment,
-            capture_output=True,
-            text=True,
-            check=True,
-            timeout=60,
-        )
-        assert json.loads(completed.stdout) == {expected: True}
-
-
-def test_missing_key_does_not_search_parent_dotenv_or_disclose_unrelated_values(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    (tmp_path / ".env").write_text("OPENAI_API_KEY=parent-secret-must-not-be-read\n", encoding="utf-8")
-    child = tmp_path / "child"
-    child.mkdir()
-    selected = child / "selected.env"
-    selected.write_text("UNRELATED=private-unrelated-value\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="Set OPENAI_API_KEY") as error:
-        provider.load_key(selected)
-    assert "parent-secret" not in str(error.value)
-    assert "private-unrelated-value" not in str(error.value)
 
 
 @pytest.mark.parametrize("separator", ["-", ":"])
@@ -428,97 +329,10 @@ def test_task_model_verification_rejects_missing_or_changed_huggingface_blob(mon
         provider.verify_task_model("http://127.0.0.1:11435")
 
 
-def test_public_model_catalog_filters_unrelated_fields_and_rejects_missing_slug(monkeypatch):
-    requests = []
-    record = {
-        "id": provider.DECISION_MODEL,
-        "pricing": {"prompt": "0.000001"},
-        "context_length": 1000,
-        "supported_parameters": ["response_format"],
-        "unrelated": "not-disclosed",
-    }
-
-    def response(url, *, timeout):
-        requests.append((url, timeout))
-        return io.BytesIO(json.dumps({"data": [record]}).encode())
-
-    monkeypatch.setattr(urllib.request, "urlopen", response)
-    selected = run.model_catalog(provider.DECISION_MODEL)
-    assert set(selected) == {"id", "pricing", "context_length", "supported_parameters"}
-    assert "not-disclosed" not in json.dumps(selected)
-    assert requests == [("https://openrouter.ai/api/v1/models", 30)]
-    with pytest.raises(ValueError, match="absent"):
-        run.model_catalog("missing/fixture-model")
-
-
-@pytest.mark.parametrize(
-    "patch,diagnostic",
-    [
-        ({"pricing": "invalid"}, "pricing"),
-        ({"pricing": {"prompt": True}}, "token rates"),
-        ({"pricing": {"completion": []}}, "token rates"),
-        ({"pricing": {"prompt": "nan"}}, "finite and nonnegative"),
-        ({"pricing": {"prompt": "inf"}}, "finite and nonnegative"),
-        ({"pricing": {"completion": -1}}, "finite and nonnegative"),
-        ({"context_length": "100"}, "context_length"),
-        ({"context_length": True}, "context_length"),
-        ({"context_length": 0}, "context_length"),
-        ({"supported_parameters": "response_format"}, "supported_parameters"),
-        ({"supported_parameters": [1]}, "supported_parameters"),
-    ],
-)
-def test_catalog_boundary_rejects_malformed_typed_metadata(monkeypatch, patch, diagnostic):
-    record = {"id": provider.DECISION_MODEL, **patch}
-    monkeypatch.setattr(
-        urllib.request, "urlopen", lambda *args, **kwargs: io.BytesIO(json.dumps({"data": [record]}).encode())
-    )
-    with pytest.raises(ValueError, match=diagnostic):
-        run.model_catalog(provider.DECISION_MODEL)
-
-
-def test_catalog_keeps_unknown_values_unknown_and_preserves_valid_numeric_token_prices(monkeypatch):
-    records = [
-        {"id": "unknown"},
-        {"id": "priced", "pricing": {"prompt": None, "completion": 0.0001, "unrelated": "omit"}},
-    ]
-    monkeypatch.setattr(
-        urllib.request, "urlopen", lambda *args, **kwargs: io.BytesIO(json.dumps({"data": records}).encode())
-    )
-    assert run.model_catalog("unknown") == {
-        "id": "unknown",
-        "pricing": None,
-        "context_length": None,
-        "supported_parameters": None,
-    }
-    assert run.model_catalog("priced")["pricing"] == {"completion": 0.0001}
-    monkeypatch.setattr(urllib.request, "urlopen", lambda *args, **kwargs: io.BytesIO(b'{"data": {}}'))
-    with pytest.raises(ValueError, match="data must be a list"):
-        run.model_catalog("unknown")
-
-
 def test_source_provenance_rejects_modules_without_backing_files(monkeypatch):
     monkeypatch.setattr(run, "import_module", lambda name: SimpleNamespace(__file__=None))
     with pytest.raises(ValueError, match="file-backed module"):
         run._source_digest("test.module")
-
-
-def test_native_openrouter_configuration_has_fixed_origin_and_separate_model_identity():
-    counter = shared.CallCounter()
-    lm = provider.decision_lm("fixture-router-key", callbacks=[counter])
-    try:
-        assert isinstance(lm, dspy.LM)
-        assert lm.model == "openai/" + provider.DECISION_MODEL
-        assert lm.model_type == "chat"
-        assert lm.engine == "lm15"
-        assert lm.cache is False
-        assert lm.kwargs["api_base"] == "https://openrouter.ai/api/v1"
-        assert lm.kwargs["api_key"] == "fixture-router-key"
-        assert lm.kwargs["temperature"] == 0
-        assert lm.kwargs["max_tokens"] == 384
-        assert lm.kwargs["timeout"] == 90
-        assert lm.callbacks == [counter]
-    finally:
-        lm.close()
 
 
 @pytest.mark.parametrize(
@@ -560,7 +374,12 @@ def test_native_decision_sampling_has_bounded_real_context_history_callbacks_and
     capture = run.CaptureContext()
     requests = install_native_providers(monkeypatch, lambda: capture.records[-1]["context"])
     selector_counter, task_counter = shared.CallCounter(), shared.CallCounter()
-    selector = provider.decision_lm("fixture-router-key", callbacks=[selector_counter])
+    selector = build_decision_lm(
+        DecisionLMSettings(
+            model=provider.DECISION_MODEL, base_url=provider.DECISION_BASE, api_key=SecretStr("fixture-router-key")
+        ),
+        callbacks=[selector_counter],
+    )
     task_lm = local_native_lm(task_counter)
     sampler = run.make_sampler(
         policy,
@@ -614,8 +433,8 @@ def test_native_decision_sampling_has_bounded_real_context_history_callbacks_and
         diagnostics = report["trials"][3]["semantic_decisions"]
         assert diagnostics["root"]["selected"] == "decomposed"
         assert diagnostics["root::decomposed.a:evidence"]["selected"] == "supporting-quotes"
-        semantic_requests = [record for record in requests if record["url"].startswith(provider.OPENROUTER_BASE)]
-        task_requests = [record for record in requests if not record["url"].startswith(provider.OPENROUTER_BASE)]
+        semantic_requests = [record for record in requests if record["url"].startswith(provider.DECISION_BASE)]
+        task_requests = [record for record in requests if not record["url"].startswith(provider.DECISION_BASE)]
         assert len(semantic_requests) == 4 and task_requests
         assert all(record["payload"]["model"] == provider.DECISION_MODEL for record in semantic_requests)
         assert all(record["payload"]["model"] == "gpt-4o-mini" for record in task_requests)
@@ -706,7 +525,11 @@ def test_comparison_atomic_replacement_retains_preceding_completed_summary(tmp_p
 
 def test_selector_usage_uses_actual_counter_and_history_deltas_not_task_model_costs():
     counter = shared.CallCounter()
-    selector = provider.decision_lm("fixture-key")
+    selector = build_decision_lm(
+        DecisionLMSettings(
+            model=provider.DECISION_MODEL, base_url=provider.DECISION_BASE, api_key=SecretStr("fixture-key")
+        )
+    )
     sampler = DecisionSampler(lm=selector, seed=7)
     try:
         selector.history.extend(
@@ -723,16 +546,15 @@ def test_selector_usage_uses_actual_counter_and_history_deltas_not_task_model_co
             counter,
             (2, 0, 1),
             sampler,
-            {"pricing": {"prompt": "0.002", "completion": "0.003"}},
             "fixture/router",
         )
         assert used["logical_lm_calls"] == 5 and used["failed_logical_lm_calls"] == 1
         assert used["decision_invocations"] == 3
         assert used["prompt_tokens_reported"] == 10 and used["completion_tokens_reported"] == 4
         assert used["successful_calls_with_usage"] == used["cache_or_unreported_usage_calls"] == 1
-        assert used["estimated_cost_usd"] == pytest.approx(0.032)
+        assert used["estimated_cost_usd"] is None
         assert used["model"] == "fixture/router"
-        assert "not an invoice" in used["cost_note"]
+        assert "unknown" in used["cost_note"]
     finally:
         selector.close()
 
@@ -766,10 +588,10 @@ def test_live_cli_validates_bounds_before_credential_or_provider_reads(monkeypat
     def forbidden(*args, **kwargs):
         raise AssertionError("Invalid CLI should stop before credentials or provider calls")
 
-    for name in ("resolve_credentials", "verify_task_model", "model_catalog", "build_lm"):
+    for name in ("resolve_credentials", "verify_task_model", "build_lm", "build_decision_lm"):
         monkeypatch.setattr(run, name, forbidden)
     with pytest.raises(ValidationError, match=diagnostic):
-        run.main(["--run", *arguments])
+        run.main(["--run", "--decision.model", "nimble", *arguments])
 
 
 def test_main_orchestrates_native_studies_with_selection_only_context_and_policy_specific_reports(
@@ -787,11 +609,6 @@ def test_main_orchestrates_native_studies_with_selection_only_context_and_policy
     requests = install_native_providers(monkeypatch, lambda: capture_instances[-1].records[-1]["context"])
     monkeypatch.setattr(run, "CaptureContext", ObservedCapture)
     monkeypatch.setattr(Recipe, "load_splits", lambda self, **kwargs: (selection, heldout, provenance))
-    monkeypatch.setattr(
-        run,
-        "model_catalog",
-        lambda model: {"id": model, "pricing": {"prompt": "0.000001", "completion": "0.000002"}},
-    )
     env_file = tmp_path / "chosen.env"
     env_file.write_text("OPENAI_API_KEY=fixture-router-key\n", encoding="utf-8")
     output = tmp_path / "reports"
@@ -801,6 +618,8 @@ def test_main_orchestrates_native_studies_with_selection_only_context_and_policy
     run.main(
         [
             "--run",
+            "--decision.model",
+            "nimble",
             "--env-file",
             str(env_file),
             "--task.model",
@@ -815,7 +634,6 @@ def test_main_orchestrates_native_studies_with_selection_only_context_and_policy
             "5",
             "--policies",
             "random,decision,decision-no-history",
-            "--openrouter-catalog",
             "--output",
             str(output),
         ]
@@ -839,20 +657,20 @@ def test_main_orchestrates_native_studies_with_selection_only_context_and_policy
             assert report["selector"]["decision_invocations"] == report["selector"]["logical_lm_calls"] == 4
             assert report["selector"]["prompt_tokens_reported"] == 92
             assert report["selector"]["completion_tokens_reported"] == 116
-            assert report["selector"]["estimated_cost_usd"] == pytest.approx(0.000324)
+            assert report["selector"]["estimated_cost_usd"] is None
             assert len(report["context_records"]) == 4
             assert bool(report["context_records"][0]["context"]["history"]) is (policy == "decision")
     with (output / "comparison.csv").open(encoding="utf-8", newline="") as handle:
         assert len(list(csv.DictReader(handle))) == 3
     assert all("fixture-router-key" not in path.read_text(encoding="utf-8") for path in output.rglob("*.json"))
-    assert sum(record["url"].startswith(provider.OPENROUTER_BASE) for record in requests) == 8
-    task_requests = [record for record in requests if not record["url"].startswith(provider.OPENROUTER_BASE)]
+    assert sum(record["url"].startswith(provider.DECISION_BASE) for record in requests) == 8
+    task_requests = [record for record in requests if not record["url"].startswith(provider.DECISION_BASE)]
     assert task_requests
     assert all(record["payload"]["model"] == "gpt-4o-mini" for record in task_requests)
     assert all("fixture-router-key" not in json.dumps(record) for record in task_requests)
     assert not (output / ".run.lock").exists()
     with pytest.raises(FileExistsError):
-        run.main(["--run", "--policies", "random", "--output", str(output)])
+        run.main(["--run", "--decision.model", "nimble", "--policies", "random", "--output", str(output)])
 
 
 def test_generic_task_and_selector_endpoints_require_no_ollama_or_openrouter_administration(tmp_path, monkeypatch):
@@ -868,19 +686,18 @@ def test_generic_task_and_selector_endpoints_require_no_ollama_or_openrouter_adm
     def forbidden(*args, **kwargs):
         raise AssertionError("Generic compatible endpoints do not require provider administration")
 
-    selector_base, task_base = "https://selector.example/v1", "https://task.example/v1"
+    selector_base, task_base = "https://selector.example", "https://task.example/v1"
     requests = install_native_providers(
         monkeypatch, lambda: capture_instances[-1].records[-1]["context"], decision_base=selector_base
     )
     monkeypatch.setattr(run, "CaptureContext", ObservedCapture)
     monkeypatch.setattr(Recipe, "load_splits", lambda self, **kwargs: (selection, heldout, provenance))
     monkeypatch.setattr(run, "verify_task_model", forbidden)
-    monkeypatch.setattr(run, "model_catalog", forbidden)
     settings = DecisionSettings(
         run=True,
         policies=["decision"],
         task=LMSettings(model="local/task", base_url=task_base, api_key=SecretStr("task-only-key"), cache=False),
-        decision=LMSettings(
+        decision=DecisionLMSettings(
             model="selectors/model", base_url=selector_base, api_key=SecretStr("selector-only-key"), cache=False
         ),
         selection_size=2,
@@ -963,6 +780,8 @@ def test_main_closes_models_and_retains_spent_selector_work_on_failure(tmp_path,
         [
             "decision",
             "--run",
+            "--decision.model",
+            "nimble",
             "--env-file",
             str(env_file),
             "--policies",
@@ -983,7 +802,7 @@ def test_main_closes_models_and_retains_spent_selector_work_on_failure(tmp_path,
             return task
         if phase == "selector-construction":
             raise RuntimeError("provider echoed fixture-secret-never-in-errors")
-        selector = build_lm(settings, **kwargs)
+        selector = build_decision_lm(settings, **kwargs)
         native_close = selector.close
 
         def close():
@@ -1010,6 +829,7 @@ def test_main_closes_models_and_retains_spent_selector_work_on_failure(tmp_path,
         raise RuntimeError("provider echoed fixture-secret-never-in-errors")
 
     monkeypatch.setattr(run, "build_lm", lm_factory)
+    monkeypatch.setattr(run, "build_decision_lm", lm_factory)
     monkeypatch.setattr(run.ExperimentDriver, "run", failed_selection)
     with pytest.raises(SystemExit) as stopped:
         run.cli()

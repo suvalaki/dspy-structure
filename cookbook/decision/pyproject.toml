@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dspy-structure-cookbook-decision"
 version = "0.2.0rc3"
-description = "OpenRouter decision-model sampling of hierarchical DSPy programs using a fixed Hugging Face model"
+description = "Native System One sampling of hierarchical DSPy programs with independent task evaluation"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "dspy-structure==0.2.0rc3",

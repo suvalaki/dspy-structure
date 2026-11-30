@@ -21,7 +21,9 @@ class DecisionSampler(optuna.samplers.RandomSampler):
     API is needed. Unrelated parameters use native RandomSampler.
 
     Args:
-        lm: Separate native DSPy decision LM. The task LM remains unchanged.
+        lm: Separate native DSPy decision LM declaring
+            supports_decision_requests=True. Ordinary chat LMs are rejected.
+            The task LM remains unchanged.
         seed: Weighted-draw and native fallback seed; LM evidence can still vary.
         history: Recent completed native trials plus an older best, or zero to
             disable. Records include params/value/user_attrs["observations"].
@@ -40,7 +42,7 @@ class DecisionSampler(optuna.samplers.RandomSampler):
     def __init__(
         self,
         *,
-        lm: Any,
+        lm: BaseLM,
         seed: int | None = None,
         history: int = 20,
         context: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
@@ -49,6 +51,8 @@ class DecisionSampler(optuna.samplers.RandomSampler):
         super().__init__(seed=seed)
         if not isinstance(lm, BaseLM):
             raise TypeError("lm must be a separate native DSPy BaseLM")
+        if getattr(lm, "supports_decision_requests", False) is not True:
+            raise TypeError("lm must support native decision requests; ordinary chat models are not accepted")
         if type(history) is not int or history < 0:
             raise ValueError("history must be a nonnegative integer")
         if type(max_context_chars) is not int or max_context_chars < 1:
@@ -117,8 +121,7 @@ class DecisionSampler(optuna.samplers.RandomSampler):
         predictor = dspy.Predict(signature)
         predictor.set_lm(self.lm)
         self.decision_calls += 1
-        with dspy.context(adapter=dspy.JSONAdapter()):
-            evidence = predictor(context=serialized).selection.probabilities
+        evidence = predictor(context=serialized).selection.probabilities
         probabilities = _probabilities(evidence, ids)
         selected = str(self._weighted_rng.choice(ids, p=probabilities))
         self.decisions.setdefault(trial.number, {})[param_name] = {

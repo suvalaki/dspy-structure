@@ -40,11 +40,24 @@ collection before aggregate coverage:
    uv run --locked --directory cookbook/shared --group test python -m pytest --collect-only -qq
    uv run --locked --directory cookbook/boolq --group test python -m pytest --collect-only -qq
 
-Repeat for ``sst2``, ``ag_news``, ``gsm8k``, ``squad`` and ``decision``. Root pytest
-collects all seven cookbook suites plus core/integration tests. Offline tests use
+Repeat for ``sst2``, ``ag_news``, ``gsm8k``, ``squad``, ``decision`` and
+``sampler_comparison``. Root pytest collects all eight cookbook suites plus
+core/integration tests. Offline tests use
 synthetic rows and deterministic modules or mock only provider boundaries. They
 must not load actual dotenv files, download datasets, contact providers or read
 credentials. Library imports must install no logging handlers.
+
+DecisionSampler boundary tests must exercise native System One requests and
+probability responses. Ordinary chat models are rejection cases, not alternative
+semantic-sampler fixtures. Keep task chat mocks independent from native decision
+models so a passing test cannot hide a transport mismatch.
+
+Sampler-comparison tests exercise trial-count budgets and first-target accounting,
+including failed/pruned attempts, nonhits, best-score progression and separate
+heldout assessment. Callback tests check lifecycle context and score logging.
+Native MLflow/DSPy integration tests use local tracking storage and mocked model
+transport, including native decision responses. They must not infer sampler
+quality from mocked traces or restore deleted benchmark timing machinery.
 
 ``scripts/check_docs.py`` verifies that all four exports and supported argument
 boundaries are documented. ``scripts/check_canonical_examples.py`` executes the

@@ -7,8 +7,9 @@ Inspection never loads external configuration. There is no implicit dotenv searc
 import hashlib
 import json
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Literal, TypeVar
+from typing import Any, Literal, Protocol, Self, TypeVar
 from urllib.parse import urlsplit
 
 import dspy
@@ -19,8 +20,8 @@ from pydantic_settings import BaseSettings, DotEnvSettingsSource, EnvSettingsSou
 from dspy_structure_cookbook.reporting import EnvironmentMetadata, Generation
 
 
-class LMSettings(BaseModel):
-    """One explicit API endpoint and its fixed generation configuration."""
+class _EndpointSettings(BaseModel):
+    """Explicit endpoint/authentication and native client lifecycle settings."""
 
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True, validate_default=True)
 
@@ -28,9 +29,6 @@ class LMSettings(BaseModel):
     base_url: str = "http://localhost:11434/v1"
     api_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
     api_key_env: str | None = None
-    temperature: float | None = Field(default=0, ge=0, allow_inf_nan=False)
-    max_tokens: int = Field(default=256, gt=0)
-    seed: int | None = 7
     timeout: float = Field(default=120, gt=0, allow_inf_nan=False)
     num_retries: int = Field(default=0, ge=0)
     cache: bool = True
@@ -64,19 +62,8 @@ class LMSettings(BaseModel):
             raise ValueError("Use an HTTP(S) API base URL without credentials, query or fragment")
         return value.rstrip("/")
 
-    def public_metadata(self) -> EnvironmentMetadata:
-        """Describe configuration without credentials or claiming pinned weights."""
-        generation: Generation = {
-            "temperature": self.temperature,
-            "max_tokens": self.max_tokens,
-            "seed": self.seed,
-            "timeout": self.timeout,
-            "num_retries": self.num_retries,
-            "cache": self.cache,
-            "engine": "lm15",
-            "model_type": "chat",
-            "adapter": "JSONAdapter",
-        }
+    def _metadata(self, generation: Generation) -> EnvironmentMetadata:
+        """Fingerprint explicit protocol settings, without credentials/weight claims."""
         public = {"endpoint": self.base_url, "generation": generation, "model_id": self.model}
         digest = hashlib.sha256(json.dumps(public, sort_keys=True, allow_nan=False).encode()).hexdigest()
         return {
@@ -85,6 +72,65 @@ class LMSettings(BaseModel):
             "generation": generation,
             "identity_note": "Configuration fingerprint; endpoint model weights are unverified",
         }
+
+
+class LMSettings(_EndpointSettings):
+    """Task-generation configuration for an OpenAI-compatible chat endpoint."""
+
+    temperature: float | None = Field(default=0, ge=0, allow_inf_nan=False)
+    max_tokens: int = Field(default=256, gt=0)
+    seed: int | None = 7
+
+    def public_metadata(self) -> EnvironmentMetadata:
+        """Describe task-generation settings without credentials or weight claims."""
+        return self._metadata(
+            {
+                "temperature": self.temperature,
+                "max_tokens": self.max_tokens,
+                "seed": self.seed,
+                "timeout": self.timeout,
+                "num_retries": self.num_retries,
+                "cache": self.cache,
+                "engine": "lm15",
+                "model_type": "chat",
+                "adapter": "JSONAdapter",
+                "protocol": "openai-chat",
+            }
+        )
+
+
+class DecisionLMSettings(_EndpointSettings):
+    """Native System One model settings, with no text-generation controls.
+
+    base_url is the service origin; the native provider appends /v1/systemone.
+    Models must implement native typed decisions. Chat model probability text is
+    never accepted as a substitute for the native decision protocol.
+    """
+
+    model: str = "decision-model"
+    base_url: str = "http://localhost:11434"
+    cache: bool = False
+
+    @field_validator("base_url")
+    @classmethod
+    def service_origin(cls, value):
+        if urlsplit(value).path not in ("", "/"):
+            raise ValueError("Decision base_url must be the service origin without /v1 or an endpoint path")
+        return value
+
+    def public_metadata(self) -> EnvironmentMetadata:
+        """Record the native protocol without inventing generation parameters."""
+        return self._metadata(
+            {
+                "timeout": self.timeout,
+                "num_retries": self.num_retries,
+                "cache": self.cache,
+                "engine": "lm15",
+                "model_type": "auto",
+                "adapter": "DecisionAdapter",
+                "protocol": "systemone",
+            }
+        )
 
 
 class _ExplicitEnvironment(EnvSettingsSource):
@@ -156,7 +202,16 @@ class RecipeSettings(BaseSettings):
         return init_settings, _ExplicitEnvironment(settings_cls), _ExplicitDotenv(settings_cls)
 
 
-SettingsT = TypeVar("SettingsT", bound=RecipeSettings)
+class _CredentialSettings(Protocol):
+    run: bool
+    list: bool
+    use_env: bool
+    env_file: Path | None
+
+    def model_copy(self, *, update: Mapping[str, Any] | None = None, deep: bool = False) -> Self: ...
+
+
+SettingsT = TypeVar("SettingsT", bound=_CredentialSettings)
 
 
 def resolve_credentials(settings: SettingsT) -> SettingsT:
@@ -183,6 +238,8 @@ def build_lm(settings: LMSettings, *, callbacks=()) -> dspy.LM:
     compatible protocol. An explicit placeholder prevents ambient-key fallback
     for anonymous local endpoints; authenticated endpoints require a selected key.
     """
+    if not isinstance(settings, LMSettings):
+        raise TypeError("Chat clients require LMSettings")
     kwargs = settings.model_dump(exclude={"model", "base_url", "api_key_env", "api_key"})
     if kwargs["seed"] is None:
         kwargs.pop("seed")
@@ -195,3 +252,29 @@ def build_lm(settings: LMSettings, *, callbacks=()) -> dspy.LM:
         callbacks=list(callbacks),
         **kwargs,
     )
+
+
+def build_decision_lm(settings: DecisionLMSettings, *, callbacks=()) -> dspy.LM:
+    """Construct the pinned native System One transport, without discovery.
+
+    TypeSafe is DSPy's protocol dialect, not an instruction to call its cloud.
+    The explicit service origin controls the destination, including local Ollama.
+    An inert credential prevents ambient secret lookup for anonymous endpoints.
+    """
+    if not isinstance(settings, DecisionLMSettings):
+        raise TypeError("Native decision clients require DecisionLMSettings")
+    lm = dspy.LM(
+        "typesafe:" + settings.model,
+        model_type="auto",
+        engine="lm15",
+        api_base=settings.base_url,
+        api_key=settings.api_key.get_secret_value() if settings.api_key else "cookbook-no-key",
+        callbacks=list(callbacks),
+        timeout=settings.timeout,
+        num_retries=settings.num_retries,
+        cache=settings.cache,
+    )
+    if lm.supports_decision_requests is not True:
+        lm.close()
+        raise TypeError("The selected client must support native decision requests")
+    return lm

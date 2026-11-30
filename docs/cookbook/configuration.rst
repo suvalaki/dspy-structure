@@ -38,23 +38,35 @@ better. Held-out assessment starts only after selection is complete.
 Independent endpoints
 ---------------------
 
-``task`` and ``decision`` are separate validated ``LMSettings`` values: model ID,
-API base, credentials or explicit credential-variable reference, timeout, retries,
-generation bounds and caching. Dotted CLI flags configure nested fields such as
+``task`` uses validated ``LMSettings`` for OpenAI-compatible chat inference.
+``decision`` uses ``DecisionLMSettings`` for native System One decisions. Both
+specify their own model ID, endpoint, credentials or explicit credential-variable
+reference, timeout, retries and caching. Only task settings expose generation
+temperature, token bounds and seed. Dotted CLI flags configure nested fields such as
 ``--task.model`` or ``--decision.base-url``. Neither model inherits the other's
 credentials. Public metadata/reports omit raw secrets.
+
+``build_lm`` constructs the task chat client. ``build_decision_lm`` constructs a
+native decision client through pinned DSPy's System One transport.
+``DecisionSampler`` rejects chat clients rather than asking them to generate
+probability numbers. The decision base URL is a service origin without ``/v1``;
+the transport appends ``/v1/systemone``. A task chat base includes ``/v1``.
 
 .. code-block:: powershell
 
    uv run --locked --project cookbook/decision python -m dspy_structure_cookbook_decision `
-     --run --env-file .env --decision.api-key-env OPENAI_API_KEY `
-     --task.base-url http://127.0.0.1:11435/v1 `
-     --decision.base-url https://openrouter.ai/api/v1 `
-     --decision.model openai/gpt-4.1-mini --output build/decision-new-run
+     --run --task.model YOUR_TASK_MODEL --decision.model YOUR_DECISION_MODEL `
+     --task.base-url http://127.0.0.1:11434/v1 `
+     --decision.base-url http://127.0.0.1:11434 `
+     --output build/decision-new-run
 
 That command is opt-in live usage, not an executed doctest. Generic endpoints
-need no Ollama catalog/digest API. Provisioning and the historical pinned GGUF
-verification are separate explicit provider-specific options. CLI scopes restore
+need no Ollama catalog/digest API. Both models can run locally when the selected
+model IDs resolve to local weights; a localhost service can also route cloud
+models, so the address alone does not establish local execution. The optional
+``--use-env`` and explicitly selected ``--env-file`` sources remain opt-in.
+Optional ``--verify-pinned-ollama`` explicitly checks the historical task model's
+GGUF hash; it is separate from constructing a client. CLI scopes restore
 native DSPy settings/cache on exit, including failures.
 
 Execution and reports
@@ -81,3 +93,35 @@ not silently resume a historical report. Replay reconstructs initial topology
 with native ``FixedTrial`` and makes no selector or task call. It does not recover
 state mutated during selection. Save the actual evaluated winner through native
 DSPy when state matters.
+
+Sampler-comparison logging
+--------------------------
+
+The separate :doc:`sampler_comparison` application reports attempted trials to
+an accuracy target, trial scores, the selected winner and separate heldout
+quality. It has no benchmark wall-clock budget or custom timing/usage layer.
+Normal endpoint request timeouts remain in each model's settings.
+
+Its runner accepts small lifecycle callbacks for run start/end, trial start/end
+and heldout assessment start/end. Callback context identifies the sampler, seed
+and public conditions; end stages receive typed outcomes. Logging extensions can
+use those stages without changing the native objective or sampler.
+
+MLflow is optional. Its nested settings are ``mlflow.enabled``,
+``mlflow.tracking_uri``, ``mlflow.experiment_name`` and ``mlflow.log_traces``.
+Default inspection does not import or initialize MLflow. When enabled, normal
+setup in the runner selects an experiment and enables native DSPy autologging.
+Sampler/seed parent runs contain trial runs and a separate winner-assessment run.
+The MLflow callback records Optuna choices, objective accuracy and run outcomes;
+native trace spans provide durations. Exact choice paths are preserved as a
+JSON-valued parameter and trial artifact because MLflow parameter names reject
+some characters in those paths. There is no Optuna autolog function or
+deprecated integration callback.
+
+The optional ``mlflow`` client extra is separate from the optional Compose
+tracking service. ``--mlflow.enabled`` without a URI uses SQLite and artifacts
+under the reserved output directory. To use the cookbook's local UI instead,
+start its opt-in ``mlflow`` Compose profile and set
+``--mlflow.tracking-uri http://127.0.0.1:5000``. See the
+:doc:`sampler_comparison` guide for the normal setup commands. Disabled logging
+needs neither the client extra nor the service.

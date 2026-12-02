@@ -28,9 +28,18 @@ def offline_decision_lm():
         payload = json.loads(request.body)
         labels = tuple(payload["questions"]["selection"]["criteria"])
         probabilities = dict.fromkeys(labels, 1.0 / len(labels))
-        context = json.loads(payload["state"]["inputs"]["context"])
-        history = context.get("history", [])
-        records.append({"candidate_ids": list(labels), "history_records": len(history)})
+        # DSPy's decision adapter preserves this typed evidence as a JSON
+        # object. There is no application-encoded JSON string to decode here.
+        evidence = payload["state"]["inputs"]["evidence"]
+        history = evidence.get("history", [])
+        records.append(
+            {
+                "candidate_ids": list(labels),
+                "history_records": len(history),
+                "evidence": evidence,
+                "question": payload["questions"]["selection"],
+            }
+        )
         body = {
             "model": "jev-latest",
             "answers": {

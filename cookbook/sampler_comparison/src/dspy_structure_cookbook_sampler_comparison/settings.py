@@ -32,6 +32,7 @@ class MLflowSettings(BaseModel):
     tracking_uri: str | None = None
     experiment_name: str = "AG News sampler comparison"
     log_traces: bool = True
+    log_traces_from_eval: bool = True
 
     @field_validator("experiment_name")
     @classmethod
@@ -61,6 +62,23 @@ class MLflowSettings(BaseModel):
         raise ValueError("Use an HTTP(S) or SQLite tracking URI")
 
 
+class EvidenceSettings(BaseModel):
+    """Explicit optional selection evidence; heldout examples are never accepted.
+
+    Examples and mistake references disclose selection labels only when requested.
+    Code reads explicitly registered class definitions without constructing
+    modules or inferring arguments. Inspection never extracts source or loads examples.
+    """
+
+    model_config = ConfigDict(extra="forbid", validate_default=True)
+
+    examples: int = Field(default=0, strict=True, ge=0, le=4)
+    observations: bool = False
+    error_examples: int = Field(default=0, strict=True, ge=0, le=4)
+    code: bool = False
+    code_chars: int = Field(default=6000, strict=True, gt=0, le=20000)
+
+
 class ComparisonSettings(BaseSettings):
     """Configure independent task/decision endpoints and one sequential campaign.
 
@@ -70,6 +88,8 @@ class ComparisonSettings(BaseSettings):
     Defaults are safe to inspect; execution requires real model IDs. Omit the
     target to use the full trial budget, or supply percentage points (85 rather
     than 0.85) to stop early at the first qualifying completed trial.
+    All policies choose complete architecture IDs. Decision middleware excludes
+    completed IDs; native Random/TPE may repeat. History defaults to all scores.
     """
 
     model_config = SettingsConfigDict(
@@ -100,7 +120,10 @@ class ComparisonSettings(BaseSettings):
     selection_size: int = Field(default=100, gt=0, description="Provisional selection partition size")
     test_size: int = Field(default=200, gt=0, description="Provisional held-out partition size")
     tpe_startup_trials: int = Field(default=10, ge=0)
-    history: int = Field(default=20, ge=0)
+    history: int | None = Field(
+        default=None, ge=0, description="All completed trials by default; zero disables history"
+    )
+    evidence: EvidenceSettings = Field(default_factory=EvidenceSettings)
     failure_policy: Literal["stop_run", "continue_provider"] = "stop_run"
     mlflow: MLflowSettings = Field(default_factory=MLflowSettings)
     output: Path = Path("evidence/sampler-comparison-runs")
@@ -143,6 +166,7 @@ class ComparisonSettings(BaseSettings):
 
     def cli_cmd(self):
         """Dispatch through the recipe only after native CliApp validation."""
+        from dspy_structure_cookbook_sampler_comparison.artifact_callback import StudyArtifactsCallback
         from dspy_structure_cookbook_sampler_comparison.run import execute
 
-        execute(self)
+        execute(self, callbacks=(StudyArtifactsCallback(),))

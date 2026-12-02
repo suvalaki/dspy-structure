@@ -35,6 +35,7 @@ class TrialTrace(_ReportModel):
     number: Count
     state: Literal["COMPLETE", "FAIL", "PRUNED"]
     params: dict[str, str] = Field(default_factory=dict)
+    configuration: dict[str, str] = Field(default_factory=dict)
     score: Percent | None = None
     incumbent: Percent | None = None
     target_qualifying: bool | None = None
@@ -68,12 +69,13 @@ class RunReport(_ReportModel):
     order: Count
     target_percent: Annotated[float, Field(gt=1, le=100, allow_inf_nan=False)] | None
     trial_limit: PositiveCount
-    termination: Literal["target", "attempt_limit", "provider_error", "programmer_error"]
+    termination: Literal["target", "attempt_limit", "catalog_exhausted", "provider_error", "programmer_error"]
     reached_target: bool | None = None
     trials_to_target: PositiveCount | None = None
     attempts: Count = 0
     completed_evaluations: Count = 0
     best_params: dict[str, str] | None = None
+    best_configuration: dict[str, str] | None = None
     best_score: Percent | None = None
     trials: list[TrialTrace] = Field(default_factory=list)
     heldout: HeldoutReport | None = None
@@ -117,6 +119,13 @@ class RunReport(_ReportModel):
             raise ValueError("best score and parameters must describe a completed trial")
         if scored and not any(trial.score == self.best_score and trial.params == self.best_params for trial in scored):
             raise ValueError("best parameters must belong to a highest-scoring trial")
+        if self.best_configuration is not None and not any(
+            trial.score == self.best_score
+            and trial.params == self.best_params
+            and trial.configuration == self.best_configuration
+            for trial in scored
+        ):
+            raise ValueError("best configuration must describe the selected completed trial")
         return self
 
 

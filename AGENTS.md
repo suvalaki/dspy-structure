@@ -1,4 +1,58 @@
+The user requires study artifacts to be explicitly enabled callbacks at experiment construction. Implement only in study-callbacks, preserving experiment10 and its frozen180 sources. Add small typed campaign-end lifecycle to existing callbacks; local StudyArtifactsCallback prepares plots, existing MLflow callback uploads reports/artifacts, explicit cookbook entrypoint callback tuple. Remove direct terminal plotting/logging helpers and hidden defaults. No compatibility shims/new framework. Complete unchanged offline G14 and independent review, then commit/push code/config/docs/tests only under the user's conditional authorization once callbacks are implemented. Never commit generated outputs/evidence/live settings or alter existing studies/services.
+
+The authorized30-seed study is now RUNNING: build/thirty-seed-study/run_local.py, launcherPID59828, experiment10/study b79e9bd3912c4fa89cc571b6897574e8. All180 Python sources including untracked source files and controller are frozen; do not edit while active. Read-only checks and governing-doc/report updates remain allowed. Preserve all prior experiments.
+
+The user explicitly authorized a new30-seed local study using the tested study-artifacts code. Use disjoint sampler seeds100..129,39 attempts per Random/TPE/Decision, same frozen200/400 rows with100 calibration reserved, installed local Qwen/Tev32k, task cache on/decision off, decision traces only. One grouped study parent owns3690 child records and automatic plots. Previous experiment9 is complete and has no worker; preserve experiments6/7/8/9. This supersedes the implementation-only live hold solely for this campaign. No downloads, cloud calls, service/dependency changes, credentials, commit or push. Freeze current Python sources at launch.
+
+The automatic study-artifacts amendment supersedes the earlier flat MLflow-run policy for FUTURE runs. Implement only in study-artifacts, preserving the live compact-study176-file freeze and all existing experiments. One campaign-level native MLflow study run owns all trial/assessment/optimization records as direct children; seed remains a parameter, with no seed-level nesting. Always generate aggregate and individual-seed best-score plots from recorded attempts at terminal completion (honest partial/failed cases), save locally, and log plots/reports on the study parent when MLflow is enabled. Keep native DSPy tracing unchanged. No old flat-mode option/aliases or new tracking framework. Reuse already pinned Matplotlib as an explicit cookbook dependency, without upgrades/downloads. No live calls, existing-record reparenting, service changes, commit or push. Complete unchanged G14/docs/artifact gates and independent review.
+
+The compact study is now RUNNING from build/compact-study/run_local.py (launcherPID43708), MLflowexperiment9;176 Python files including the controller are frozen. Keep them unchanged until completion; read-only checks and governing-doc/report updates remain permitted. Experiment8 is already complete, with plots on its native study-summary run; preserve all prior records.
+
+The user explicitly authorized the compact-context local experiment and asked to stop the previous study. Read-only verification found experiment8 already complete (15 runs/585 trials) with no worker remaining; preserve it. Run a new separate compact-context experiment with the same seeds37/47/57/67/77,39 attempts per sampler, frozen200/400 rows, reserved100 calibration, no target, installed Qwen/Tev32k models, shared native task cache on and decision cache off, decision traces and trial scores only. This supersedes the offline-only hold for this stated run. No other model/download/service/dependency/credential/commit/push changes. Freeze Python sources at launch. The user additionally authorized plots of completed experiment8 as a study-level artifact: add one native MLflow study-summary run without editing prior records or rerunning models.
+
+The compact-decision-context amendment is isolated from the running five-seed study. Remove redundant decision evidence: keep working candidate metadata on DecisionCall, native per-choice descriptions once, one referenced source entry per class, and complete architecture/component definitions and all requested scores. Preserve canonical IDs, fixed domains, mappings, seeded draws, caches and native DSPy/MLflow behavior. No live inference, source changes in decision-middleware, experiment mutation, commit or push. Complete unchanged offline gates and independent review.
+
 # Repository instructions for Codex
+
+The user has explicitly authorized the current five-seed local benchmark and
+selected decision traces plus trial scores only. Use seeds37/47/57/67/77,
+39 native attempts per sampler, frozen200selection/400heldout rows, no target,
+reserved100calibration rows, native task cache on/decision cache off and the
+existing local MLflow/Ollama services. Native log_traces=true and
+log_traces_from_eval=false preserve decision traces and all metric/configuration
+records while suppressing article/task tracing; keep the runner callback.
+The context-only local tev1-benchmark-32k:0.8b alias reuses the original installed
+Tev weights with num_ctx32768; original tag/digest remain intact and no weights
+were downloaded or containers restarted. The worker is active from this checkout:
+build/five-seed-architecture/run_local.py, launch/source receipts in that folder,
+output evidence/local-architecture-five-seeds-20261202, MLflowexperiment8.
+Do not edit Python sources while it runs; guards verify tracked source hashes
+before actual model requests and at completion. Governing-doc/report updates and
+read-only checks are permitted. Preserve all prior experiments and pending work.
+No cloud inference, credential reads, further downloads, upgrades, service
+changes or commit/push are authorized. This live-run authorization supersedes
+earlier holds only for this stated campaign.
+
+The current complete-architecture amendment supersedes component-level sampler
+comparison and its repeat policy. Present all39 complete AG News architectures
+as the initial flat native categorical domain for every comparison sampler.
+Reuse ordinary registered root variants and explicit FixedTrial replay of the
+original nested registry; do not introduce an optimizer/enumeration engine.
+Supply a typed complete architecture-to-component map and the full explicitly
+provided component descriptions/prompts/source catalog in decision evidence.
+Default ExcludeEvaluated middleware narrows the actual native Choice question
+using all completed trial records, never by renaming/shrinking Optuna's stored
+categorical domain. Removal is monotone across stages; no added or reintroduced
+choices. Default history includes all completed scores; explicit windows remain
+available without changing exclusion. Random/TPE retain native repeat sampling;
+only Decision uses exclusion. Native errors/pruned trials remain unscored and
+eligible; the sequential runner stops cleanly when every architecture is scored.
+Preserve native params separately from exact replay configurations. Keep native
+DSPy autologging/cache/evaluation/heldout/reference/session behavior unchanged.
+This is a new protocol, not comparable pooled evidence with historical component
+search. Preserve pending work and all experiments. No new model run, dataset or
+image download, credentials, dependency/service change, commit or push. Complete
+unchanged offline G14, docs/package checks and independent review.
 
 The current future-trace amendment is isolated in native-trace-metrics. The
 larger benchmark continues from reference-answer-traces with its 170 frozen Python

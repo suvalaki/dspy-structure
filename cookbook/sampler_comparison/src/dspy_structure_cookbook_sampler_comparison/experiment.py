@@ -18,9 +18,10 @@ from dspy.utils.exceptions import (
 
 from dspy_structure import DecisionSampler
 from dspy_structure_cookbook.settings import build_decision_lm, build_lm
-from dspy_structure_cookbook_ag_news.comparison import build_comparison
+from dspy_structure_cookbook_ag_news.comparison import architecture_catalog, build_comparison
 from dspy_structure_cookbook_ag_news.data import metric as accuracy
 from dspy_structure_cookbook_sampler_comparison.callbacks import RunContext, RunnerCallback
+from dspy_structure_cookbook_sampler_comparison.context import SelectionObservations, make_middleware
 from dspy_structure_cookbook_sampler_comparison.reporting import HeldoutReport, RunReport, TrialTrace
 from dspy_structure_cookbook_sampler_comparison.settings import ComparisonSettings
 
@@ -85,23 +86,35 @@ def run_one(
     Trials-to-target counts every attempted native trial, including failed and
     pruned attempts. A supplied target stops at the first qualifying completed
     trial. Without a target, native trials consume the full attempted-trial
-    budget unless an error stops the run; repeated configurations still count.
+    budget unless an error or complete decision-catalog coverage stops the run.
+    Random/TPE repeats still count; decision middleware removes completed IDs.
     Callback errors fail the run; terminal hooks still receive its report for
     cleanup. Callback conditions/results are detached, credential-free snapshots.
     """
     callbacks = tuple(callbacks)
-    context = RunContext(policy, seed, order, settings.public_settings())
+    context = RunContext(
+        policy,
+        seed,
+        order,
+        {
+            **settings.public_settings(),
+            "selection_granularity": "complete_architecture",
+            "architecture_count": len(architecture_catalog()),
+            "choice_policy": "exclude_completed" if policy == "decision" else "native_repeat_allowed",
+        },
+    )
     clients = []
     traces: list[TrialTrace] = []
     seen: set[int] = set()
     errors: dict[int, BaseException] = {}
     metric_errors: list[BaseException] = []
     study = sampler = pending = None
-    best_program = best_params = best_score = trials_to_target = None
+    best_program = best_params = best_configuration = best_score = trials_to_target = None
     heldout_report = None
     termination = "attempt_limit"
     fatal = callback_error = None
     error_type = None
+    selection_observations = None
 
     def notify(action: Callable[[RunnerCallback, RunContext], None], *, reverse: bool = False) -> None:
         nonlocal callback_error
@@ -119,37 +132,50 @@ def run_one(
 
     def metric(example, prediction):
         try:
-            return accuracy(example, prediction)
+            score = accuracy(example, prediction)
+            if selection_observations is not None:
+                selection_observations.observe(example, prediction, float(score))
+            return score
         except BaseException as error:
             metric_errors.append(error)
             raise
 
     def objective(trial):
-        nonlocal pending
+        nonlocal pending, selection_observations
         try:
             notify(lambda callback, ctx: callback.on_trial_start(ctx, trial))
             program = portfolio.registry.build(portfolio.root_signature, trial)
             metric_errors.clear()
+            if settings.evidence.observations or settings.evidence.error_examples:
+                selection_observations = SelectionObservations(error_examples=settings.evidence.error_examples)
             score = float(_evaluate(evaluator, program, metric_errors))
             if not math.isfinite(score) or not 0 <= score <= 100:
                 raise ValueError("native accuracy must be finite and between zero and 100")
             pending = trial.number, program
+            if selection_observations is not None:
+                trial.set_user_attr("observations", selection_observations.result())
             return score
         except BaseException as error:
             errors[trial.number] = callback_error if callback_error is not None else error
             raise
         finally:
+            if trial.params.get("root") in portfolio.architectures:
+                trial.set_user_attr("configuration", dict(portfolio.architectures[trial.params["root"]]))
+            # Assessment uses the same metric wrapper with collection disabled;
+            # heldout answers can never enter future selector evidence.
+            selection_observations = None
             if isinstance(sampler, DecisionSampler):
                 trial.set_user_attr("decision_probabilities", sampler.decisions.pop(trial.number, {}))
 
     def completed(native_study, trial, *, recovery=False):
-        nonlocal pending, best_program, best_params, best_score, trials_to_target, termination
+        nonlocal pending, best_program, best_params, best_configuration, best_score, trials_to_target, termination
         if trial.number in seen:
             return
         seen.add(trial.number)
         complete = trial.state is optuna.trial.TrialState.COMPLETE
         if complete and (best_score is None or trial.value > best_score):
             best_score, best_params = trial.value, dict(trial.params)
+            best_configuration = dict(trial.user_attrs["configuration"])
             assert pending is not None and pending[0] == trial.number
             best_program = pending[1]
         pending = None
@@ -164,6 +190,7 @@ def run_one(
             number=trial.number,
             state=trial.state.name,
             params=dict(trial.params),
+            configuration=dict(trial.user_attrs.get("configuration", {})),
             score=trial.value if complete else None,
             incumbent=best_score,
             target_qualifying=qualifies,
@@ -176,7 +203,15 @@ def run_one(
         )
         if provider_stop:
             termination = "provider_error"
-        if not recovery and (qualifies or provider_stop):
+        catalog_exhausted = (
+            isinstance(sampler, DecisionSampler)
+            and complete
+            and set(portfolio.architectures)
+            <= {item.params.get("root") for item in native_study.get_trials(states=(optuna.trial.TrialState.COMPLETE,))}
+        )
+        if catalog_exhausted and not qualifies:
+            termination = "catalog_exhausted"
+        if not recovery and (qualifies or provider_stop or catalog_exhausted):
             native_study.stop()
         notify(
             lambda callback, ctx: callback.on_trial_end(ctx, native_study, trial, trace.model_copy(deep=True)),
@@ -192,19 +227,21 @@ def run_one(
                 raise ValueError("unknown comparison policy")
             task = lm_factory(settings.task, callbacks=[])
             clients.append(task)
+            portfolio = build_comparison()
             if policy == "decision":
                 decision = decision_lm_factory(settings.decision, callbacks=[])
                 if decision is task:
                     raise ValueError("task and decision clients must be separate instances")
                 clients.append(decision)
-                sampler = DecisionSampler(lm=decision, seed=seed, history=settings.history)
+                sampler = DecisionSampler(
+                    lm=decision, seed=seed, middleware=make_middleware(settings, portfolio, selection)
+                )
             elif policy == "tpe":
                 sampler = optuna.samplers.TPESampler(
                     seed=seed, multivariate=True, group=True, n_startup_trials=settings.tpe_startup_trials
                 )
             else:
                 sampler = optuna.samplers.RandomSampler(seed=seed)
-            portfolio = build_comparison()
             study = optuna.create_study(direction="maximize", sampler=sampler)
             evaluator = dspy.Evaluate(
                 devset=list(selection),
@@ -285,6 +322,7 @@ def run_one(
         attempts=len(traces),
         completed_evaluations=sum(item.state == "COMPLETE" for item in traces),
         best_params=best_params,
+        best_configuration=best_configuration,
         best_score=best_score,
         trials=traces,
         heldout=heldout_report,

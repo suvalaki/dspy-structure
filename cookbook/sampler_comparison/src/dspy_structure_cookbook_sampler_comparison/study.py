@@ -13,6 +13,7 @@ import dspy
 from pydantic_settings import BaseSettings, CliApp, SettingsConfigDict
 
 from dspy_structure_cookbook_ag_news.data import load_splits
+from dspy_structure_cookbook_sampler_comparison.artifact_callback import StudyArtifactsCallback
 from dspy_structure_cookbook_sampler_comparison.run import execute
 from dspy_structure_cookbook_sampler_comparison.settings import ComparisonSettings
 
@@ -57,7 +58,7 @@ def main(cli_args=None, *, data_loader=load_splits):
             enable_disk_cache=True,
             disk_cache_dir=str(options.cache_dir),
         )
-    return execute(settings, data_loader=data_loader)
+    return execute(settings, data_loader=data_loader, callbacks=(StudyArtifactsCallback(),))
 
 
 if __name__ == "__main__":

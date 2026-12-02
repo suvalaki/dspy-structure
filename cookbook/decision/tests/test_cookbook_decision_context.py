@@ -1,11 +1,18 @@
 """Bounded task evidence is an explicit JSON context function."""
 
-import copy
 import json
 
 import dspy
 import pytest
 
+from dspy_structure.decision import (
+    CandidateDescription,
+    ContractDescription,
+    DecisionCall,
+    DecisionContext,
+    DecisionEvidence,
+    ObjectiveDescription,
+)
 from dspy_structure_cookbook_decision.context import TaskContext
 
 
@@ -49,34 +56,57 @@ def task_context(**kwargs):
     return TaskContext(selection, provenance, task_model=model, **kwargs)
 
 
+def decision_call(ids):
+    contract = ContractDescription(name="tests.BoolQ", instructions="Answer yes/no", fields=())
+    candidates = tuple(CandidateDescription(id=identifier, description="Strategy") for identifier in ids)
+    context = DecisionContext(
+        parameter_id="root",
+        contract=contract,
+        candidates=candidates,
+        trial_number=0,
+        selections={},
+        direction="maximize",
+        completed_trials=(),
+    )
+    evidence = DecisionEvidence(
+        parameter_id="root",
+        contract=contract,
+        trial_number=0,
+        selections={},
+        objective=ObjectiveDescription(direction="maximize"),
+    )
+    return DecisionCall(dspy.Predict("evidence -> selection"), evidence, candidates), context
+
+
+def apply_context(enricher, ids):
+    call, context = decision_call(ids)
+    return enricher(call, context).evidence.model_dump(mode="json")
+
+
 def test_task_context_is_bounded_copied_and_excludes_private_or_heldout_data(monkeypatch):
     selection, provenance, model = selection_fixture()
     selection[0].context = "p" * 1200
     selection[0].question = "q" * 600
     enrich = TaskContext(selection, provenance, task_model=model, call_penalty=0.5)
-    original = {
-        "candidate_ids": ["direct", "decomposed"],
-        "history": [{"number": 2, "observations": {"quality_percent": 75, "rows": [{"answer": "secret"}]}}],
-    }
-    before = copy.deepcopy(original)
-    result = enrich(original)
-    assert original == before
-    brief = result["task_brief"]
+    call, context = decision_call(["direct", "decomposed"])
+    before = call.evidence.model_dump()
+    result = enrich(call, context).evidence.model_dump(mode="json")
+    assert call.evidence.model_dump() == before
+    brief = result["task"]
     assert brief["labels"] == ["yes", "no"]
     assert brief["objective"]["call_penalty"] == 0.5
     assert len(brief["selection_demonstrations"]) == 2
     first = brief["selection_demonstrations"][0]
     assert len(first["context"]) == 500 and first["context_truncated"]
     assert len(first["question"]) == 240 and first["question_truncated"]
-    assert result["history"][0]["observations"] == {"quality_percent": 75}
     assert "held-out" not in json.dumps(result)
     assert "private-" not in json.dumps(result)
     selection[0].answer = "no"
     model["ollama_tag"] = "changed"
-    result["task_brief"]["task_model"].clear()
-    assert enrich(original)["task_brief"]["task_model"]["ollama_tag"] == "qwen2.5:3b"
-    assert enrich(original)["task_brief"]["selection_demonstrations"][0]["expected_answer"] == "yes"
-    assert task_context(max_examples=0)({"candidate_ids": ["direct"]})["task_brief"]["selection_demonstrations"] == []
+    result["task"]["task_model"].clear()
+    assert apply_context(enrich, ["direct"])["task"]["task_model"]["ollama_tag"] == "qwen2.5:3b"
+    assert apply_context(enrich, ["direct"])["task"]["selection_demonstrations"][0]["expected_answer"] == "yes"
+    assert apply_context(task_context(max_examples=0), ["direct"])["task"]["selection_demonstrations"] == []
 
 
 @pytest.mark.parametrize(
@@ -87,7 +117,7 @@ def test_task_context_is_bounded_copied_and_excludes_private_or_heldout_data(mon
     ],
 )
 def test_only_eligible_strategies_are_described(ids, scope):
-    result = task_context()({"candidate_ids": ids})["task_brief"]
+    result = apply_context(task_context(), ids)["task"]
     assert result["candidate_scope"] == scope
     assert list(result["eligible_strategies"]) == ids
 
@@ -95,7 +125,7 @@ def test_only_eligible_strategies_are_described(ids, scope):
 @pytest.mark.parametrize("ids", [[], ["unknown"], ["direct", "supporting-quotes"], ["direct", "direct"]])
 def test_mixed_or_unknown_families_fail(ids):
     with pytest.raises(ValueError, match="known root or evidence"):
-        task_context()({"candidate_ids": ids})
+        apply_context(task_context(), ids)
 
 
 def test_generic_identity_and_context_do_not_perform_hidden_work(monkeypatch):
@@ -112,8 +142,8 @@ def test_generic_identity_and_context_do_not_perform_hidden_work(monkeypatch):
 
     monkeypatch.setattr(dspy.LM, "__call__", forbidden)
     monkeypatch.setattr(dspy.Evaluate, "__call__", forbidden)
-    result = TaskContext(rows, provenance, task_model=model)({"candidate_ids": ["direct"]})
-    assert result["task_brief"]["task_model"] == {"model": "application/model", "configuration_sha256": "f" * 64}
+    result = apply_context(TaskContext(rows, provenance, task_model=model), ["direct"])
+    assert result["task"]["task_model"] == {"model": "application/model", "configuration_sha256": "f" * 64}
 
 
 @pytest.mark.parametrize("value", [-1, float("nan"), float("inf"), True, "0.5", 10**1000])

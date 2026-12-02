@@ -2,11 +2,13 @@ AG News sampler comparison
 =============================
 
 This cookbook compares native Random, TPE and DecisionSampler over the same
-fixed implementations. Accuracy is the objective and best-score-by-trial shows
-search progress. The default budget is 39 native trial attempts per sampler/seed,
-including repeats, failures and pruning. An optional predeclared accuracy target
-enables early stopping and trials-to-target. Model-call latency belongs in
-native traces.
+39 complete architectures, represented by one native categorical ``root``
+parameter. Accuracy is the objective and best-score-by-trial shows search
+progress. Decision sampling excludes architectures already completed in that
+study; native Random and TPE retain their ordinary sampling with replacement.
+The default limit is 39 attempted trials, including failed or pruned attempts.
+An optional predeclared accuracy target enables early stopping and
+trials-to-target. Model-call latency belongs in native traces.
 
 Inspect the search space
 ------------------------
@@ -27,6 +29,8 @@ Configuration fingerprints do not prove endpoint weight identity.
 
    plan = make_plan(ComparisonSettings())
    assert len(plan.configurations) == 39 and len(plan.blocks) == 10
+   assert len(plan.architectures) == 39
+   assert all(set(params) == {"root"} for params in plan.configurations)
    assert plan.target_percent is None and plan.trials == 39
    assert plan.task.cache and not plan.decision.cache
    assert plan.tpe_startup_trials == 10 and plan.tpe_group and plan.tpe_multivariate
@@ -49,10 +53,22 @@ AG News owns the fixed portfolio:
      - Four evidence x three classification x two verification variants
      - 24
 
+The child choices in the table describe the contents of each architecture,
+not separate parameters proposed during comparison. For example,
+``evidence[evidence=evidence-event,decision=decision-taxonomy]`` names one
+complete option. ``ComparisonPortfolio.registry`` registers all 39 root options;
+its adapters replay the corresponding nested parameters through
+``component_registry`` and native ``FixedTrial``. The resulting program uses the
+original DirectRoot, EvidenceRoot or ReviewedRoot class and its ordinary nested
+components; replay adds no second sampler or evaluation.
+
 These are prewritten strategies, not generated prompts. No option is labelled
-as a winner, no reference winner is enqueued, and repeated configurations are
-evaluated normally. A budget of 39 native trials does not enumerate 39 distinct
-configurations or guarantee finding the space's optimum. The original
+as a winner and no reference winner is enqueued. A native Random/TPE budget of
+39 attempts may repeat configurations and does not guarantee full coverage.
+DecisionSampler's completed-choice exclusion visits all 39 if all 39 attempts
+complete successfully; failed and pruned choices remain eligible. Its native
+completion callback stops at ``catalog_exhausted`` without an extra failed
+attempt. The original
 five-configuration AG News recipe remains a
 separate basic application. See the :download:`portfolio source
 <../../cookbook/ag_news/src/dspy_structure_cookbook_ag_news/comparison.py>`.
@@ -61,8 +77,10 @@ Define the objective and budget
 -------------------------------
 
 Choose a trial budget before comparing samplers. Omitting ``--target-percent``
-runs that full native budget, subject to the configured failure policy. Every
-attempt counts, including repeated configurations, failures and pruning.
+runs that native budget, subject to the configured failure policy and decision
+catalog exhaustion. Every attempt counts, including repeated configurations,
+failures and pruning. Exhaustion means every architecture has a completed score;
+it does not depend on how often an unsuccessful choice was attempted.
 
 Set ``--target-percent`` only when early stopping is wanted. Predeclare one common
 target before comparing samplers; competing runs must not choose their own
@@ -82,7 +100,7 @@ target and sample size. The target is accuracy in percentage points, such as
    * - Selection / heldout rows
      - 100 / 200; provisional and common to every run
    * - Target
-     - Unset; execution uses the full trial budget
+     - Unset; execution uses the trial budget or decision catalog exhaustion
    * - TPE
      - multivariate=True, group=True, n_startup_trials=10
    * - Execution
@@ -116,9 +134,97 @@ The task LM uses OpenAI-compatible chat. The separate decision LM uses native
 System One requests and returns probabilities for eligible implementation IDs.
 ``DecisionSampler`` requires native decision capability and rejects ordinary
 chat clients. Decision settings expose no generation temperature, token limit
-or seed; the sampler seed controls its weighted draw. Its context contains
-signatures, candidate descriptions and completed configurations/scores. It does
-not receive raw examples, model outputs, traces or heldout rows automatically.
+or seed; the sampler seed controls its weighted draw. The cookbook explicitly
+composes core contract/objective/task/implementation context and completed-trial
+history. It supplies authored bound prompts keyed by implementation ID, because
+class source alone does not distinguish all prompt variants. Heldout rows never
+enter preparation, and selection examples or recorded errors are opt-in.
+
+The first native decision question contains all 39 complete choices. Subsequent
+questions contain only architectures without a completed score. The full
+architecture definitions, supplied implementation descriptions and completed
+history remain available as evidence while the candidate list shrinks. A final
+single remaining option is selected without another decision-model request.
+The native question lists the remaining IDs with null descriptions; their
+definitions live once in the shared ``architectures`` and ``implementations``
+catalogs. AG News omits redundant generated outer descriptions explicitly;
+middleware still preserves any unique authored descriptions an application
+supplies. Working candidate metadata is not serialized again inside evidence.
+When source is enabled, implementation IDs use ``source_ref`` to point into
+``sources``, with one source record per class. Variants retain their distinct
+authored prompts and constructor settings even when their class source is shared.
+This protocol, ``ag_news_complete_architecture_v2``, changes both the original
+nested parameterization and the decision repeat policy. Keep its results
+separate from historical nested/repeat-enabled campaigns. A comparison against
+native Random/TPE measures semantic guidance together with this exclusion
+policy; it does not isolate semantic guidance alone.
+
+Configure typed decision evidence
+---------------------------------
+
+The core stages are documented in :doc:`../guides/middleware`. The cookbook's
+``ComparisonSettings.evidence`` is an ``EvidenceSettings`` model with these
+explicit controls:
+
+.. list-table:: Optional evidence settings
+   :header-rows: 1
+
+   * - Setting
+     - Default
+     - Meaning
+   * - ``examples``
+     - 0
+     - Up to four bounded root-contract examples from selection rows
+   * - ``observations``
+     - False
+     - Per-label selection accuracy and confusion counts from completed trials
+   * - ``error_examples``
+     - 0
+     - Up to four recorded selection mistakes per completed trial
+   * - ``code``
+     - False
+     - Source of every component in the explicitly supplied component registry
+   * - ``code_chars``
+     - 6000
+     - Per-component source bound when code is enabled
+
+``history`` defaults to null, retaining all completed trials; zero hides history
+and a positive value sets a recent completed-trial window. It is a cookbook
+setting, not a deleted sampler constructor argument. Choice exclusion still
+uses all native completed trials, independently of this evidence window. Optional
+``TrialObservations`` reads only the history records included by that stage.
+``Plan.middleware`` records the ordered stage names, while ``Plan.evidence``
+records the typed options. Inspection neither extracts source nor loads example
+rows, even when the plan enables them.
+
+.. testcode::
+
+   from dspy_structure_cookbook_sampler_comparison.settings import EvidenceSettings
+
+   configured = ComparisonSettings(evidence=EvidenceSettings(
+       examples=2, observations=True, error_examples=2, code=True,
+   ))
+   prepared = make_plan(configured)
+   assert prepared.middleware[-3:] == (
+       "ContractExamples", "TrialObservations", "ImplementationCode",
+   )
+   assert prepared.evidence.examples == 2 and prepared.evidence.code
+
+Observation collection uses metric calls already made during selection; it adds
+no evaluations or model requests. The collector is cleared before heldout
+assessment. Examples and mistake references disclose selection labels only when
+requested, remain outside task-model inputs, and never include heldout rows.
+Source extraction reads registered class definitions without executing their
+constructors or adapters. Native DSPy autologging continues to capture the final
+decision calls; there is no extra logging layer or default summarization model.
+Class source availability and truncation remain explicit in those shared source
+records. Existing running or historical campaigns retain their original request
+representation; this compact format applies to newly built requests.
+
+Changing these options changes the decision model's experimental condition.
+Record a new plan/output and preserve historical runs with their original
+minimal context. Random/TPE retain the same portfolio, initialization, task model,
+data and objective when decision context is enriched.
 
 Pass through native DSPy caching
 ----------------------------------
@@ -173,7 +279,9 @@ Each native objective builds its selected program, evaluates it with DSPy and
 returns validation accuracy to Optuna. The native completion callback records
 the trial state, score, selected IDs and best score so far. When configured, it
 also records target attainment and stops at the first hit. Otherwise selection
-runs until the native trial budget is exhausted, subject to the failure policy.
+runs until the native trial budget or the decision architecture catalog is
+exhausted, subject to the failure policy. Target attainment takes precedence if
+the final unseen architecture also reaches the target.
 
 Expected provider errors follow the configured stop-run or continue-provider
 policy. Failed attempts remain in the reports. Programmer, contract and parsing
@@ -196,6 +304,12 @@ writing/reservation helpers preserve unrelated files.
   target, all-run attainment and success-only median trials-to-target.
 * ``attainment.csv``: the fraction reaching a configured target by attempt count;
   targetless groups contribute no rows.
+* ``plots/``: terminal aggregate and individual-seed plots plus underlying curve
+  data, when ``StudyArtifactsCallback`` is included in the callback tuple.
+
+Trial records retain both the flat native ``params`` mapping and the exact nested
+``configuration`` it materialized. Reports therefore distinguish the categorical
+architecture ID from the component selections inside that architecture.
 
 For targeted runs, nonhits stay in attainment denominators; no-hit counts are not replaced with a
 fictional success at the trial cap. CSV nulls are empty cells. Aborted campaigns
@@ -206,12 +320,73 @@ Targetless summaries retain quality means and denominators, while
 null. Summary groups cannot mix different target settings. A targetless campaign
 has no data rows in ``attainment.csv``.
 
+Enable study artifacts through callbacks
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Choose artifact behavior when constructing the experiment. The local
+``StudyArtifactsCallback`` renders terminal plots from recorded trial incumbents,
+including partial or failed campaigns, without model calls, extra evaluations
+or trace queries:
+
+.. code-block:: python
+
+   from dspy_structure_cookbook_sampler_comparison.artifact_callback import StudyArtifactsCallback
+   from dspy_structure_cookbook_sampler_comparison.run import execute
+
+   # settings is the explicit ComparisonSettings for this experiment.
+   execute(settings, callbacks=(StudyArtifactsCallback(),))
+
+The ordinary cookbook entrypoints enable this callback explicitly. After its
+visible native cache setup, ``study.main`` calls:
+
+.. code-block:: python
+
+   execute(settings, data_loader=data_loader, callbacks=(StudyArtifactsCallback(),))
+
+The settings CLI uses the same explicit callback tuple. Files are generated
+locally even when MLflow is disabled, and inspection does not invoke artifact
+callbacks. Generic ``execute(settings)`` defaults to ``callbacks=()``: it writes
+the ordinary campaign reports but generates no plots. Omit the artifact callback
+when the application does not want that output; no compatibility mode or plotting
+flag is involved.
+
+``plots/aggregate_best_score.png`` and ``.svg`` show each sampler's mean
+best-so-far selection score at each one-based attempted trial. Shading represents
+the minimum to maximum across contributing seeds, not a confidence interval.
+``plots/seed_panels.png`` and ``.svg`` show the individual seed curves with
+matching axes. ``plots/curves.csv`` retains each recorded score and incumbent.
+``plots/aggregate_curves.csv`` includes the mean/range and ``planned_seeds``,
+``available_seeds`` and ``scored_seeds`` at each attempt. Available seeds have an
+actual trial record; scored seeds additionally have a non-null incumbent. The
+mean and range use those scored seeds. Matplotlib is an ordinary cookbook
+dependency; local plots do not require the optional MLflow client extra.
+
+Failed and pruned attempts still occupy their recorded trial positions. A null
+incumbent is missing score evidence, not zero accuracy. A run that stops early
+has no invented later attempts; its final score is not carried to the remaining
+budget to make aggregate support appear complete. Compare the support counts
+alongside a partial campaign's aggregate curve. A campaign without scored trials
+is labelled honestly rather than assigned fabricated scores.
+
+These curves compare recorded search progress, not elapsed-time speed. Decision
+sampling excludes completed architectures while native Random/TPE may repeat;
+full decision catalog coverage therefore ensures its eventual catalog best.
+Keep that policy difference explicit when interpreting the plots.
+
 Extend logging through runner callbacks
 -------------------------------------------
 
 Callbacks observe the existing runner at named stages. ``RunContext`` identifies
 the sampler, seed, policy order and public conditions. Stage results retain their
 typed report models; callbacks do not need to reconstruct results from log text.
+``CampaignContext`` identifies the complete campaign for its terminal callback.
+It contains the output ``Path`` and public conditions, without live providers.
+Optional ``study_run_id`` and ``tracking_uri`` identify the runner-owned MLflow
+study when logging is enabled; absent logging context keeps artifacts local.
+The hook is ``on_campaign_end(context: CampaignContext, report: CampaignReport)``;
+the report type comes from the cookbook's ``run`` module. Run-level hooks still
+describe one sampler/seed optimization, while this hook observes the complete
+experiment.
 
 .. list-table:: Callback stages
    :header-rows: 1
@@ -230,6 +405,8 @@ typed report models; callbacks do not need to reconstruct results from log text.
      - Separate typed heldout result
    * - ``on_run_end``
      - Complete run report, including failure and target outcomes
+   * - ``on_campaign_end``
+     - Typed campaign context and detached complete or failed CampaignReport
 
 For example, a small application callback can print a trial's score:
 
@@ -237,6 +414,7 @@ For example, a small application callback can print a trial's score:
 
    import optuna
 
+   from dspy_structure_cookbook_sampler_comparison.artifact_callback import StudyArtifactsCallback
    from dspy_structure_cookbook_sampler_comparison.callbacks import RunContext, RunnerCallback
    from dspy_structure_cookbook_sampler_comparison.reporting import TrialTrace
    from dspy_structure_cookbook_sampler_comparison.run import execute
@@ -252,20 +430,69 @@ For example, a small application callback can print a trial's score:
            print(context.policy, context.seed, trial.number, result.score)
 
    # settings is the same explicit ComparisonSettings used by the runner.
-   execute(settings, callbacks=[PrintTrialScores()])
+   execute(settings, callbacks=(PrintTrialScores(), StudyArtifactsCallback()))
 
 Callback exceptions stop the run; terminal hooks still run in reverse
-registration order so logging backends can release their scopes. Native
+registration order so logging backends can release their scopes. Campaign-end
+hooks are attempted once each, including after a failure; one callback error
+does not prevent the remaining terminal hooks. The original error is preserved
+and callback failures remain visible. Each hook receives detached snapshots.
+Native
 trial/study arguments keep their ordinary Optuna behavior. Callbacks are trusted
 application code, not another mechanism for scheduling trials or changing the
 search space.
 
-The MLflow callback uses these stages. Runner setup selects the tracking URI and
-experiment and enables native DSPy autologging. Each trial, heldout assessment
-and optimization summary is a flat MLflow record with ``sampler``, ``seed`` and
-``order`` parameters. Trial records also have ``trial_number``. There is no
-parent-run hierarchy; filter by those parameters to compare records. Native
-DSPy traces attach while the relevant record is active. The callback logs
+Artifacts capture the report at their callback stage. If cleanup fails after
+successful campaign-end hooks, the local report and the MLflow parent's status
+and error tags are corrected to failed. An already uploaded ``campaign.json``
+remains the pre-cleanup snapshot; use the parent's final status/tags for the
+overall outcome. Terminal hooks are not replayed to rewrite those snapshots.
+
+``StudyArtifactsCallback`` renders plots in ``on_campaign_end`` and, when the
+campaign context identifies an MLflow study, uploads exactly the six returned
+files using the native client. It does not scan an output directory for old
+artifacts. Omitting it therefore generates and uploads no plots, including when
+an overwrite directory contains plots from an earlier run.
+
+The existing ``MLflowCallback`` uploads campaign reports and metrics at that
+same terminal stage. It is registered before application callbacks, so reverse
+end ordering runs artifact preparation/upload before final report logging.
+The runner owns checkpoints and invokes callbacks; it does not directly render
+or upload artifacts.
+See the small :download:`local artifact callback
+<../../cookbook/sampler_comparison/src/dspy_structure_cookbook_sampler_comparison/artifact_callback.py>`
+for the complete implementation.
+
+Runner setup selects the tracking URI and
+experiment and enables native DSPy autologging. Each executed campaign creates
+one native study run with ``phase=study``. Every trial, heldout assessment and
+optimization summary is a direct child of that study, with ``sampler``, ``seed``
+and ``order`` parameters. Trial records also have ``trial_number``. There is no
+intermediate run per seed and trials are not nested beneath optimization
+summaries. The parent relation groups the complete campaign while parameter
+filters still distinguish samplers and seeds:
+
+.. code-block:: text
+
+   MLflow experiment
+     study                         phase=study
+       optimization summary       sampler=random, seed=37, order=0
+       trial 0                    sampler=random, seed=37, order=0, trial_number=0
+       trial 1                    sampler=random, seed=37, order=0, trial_number=1
+       heldout assessment         sampler=random, seed=37, order=0
+       ... all other sampler/seed records as direct children ...
+
+In the experiment's **Runs** view, open the run named ``study`` to inspect its
+direct children. Its **Artifacts** tab contains ``plan.json``, ``campaign.json``,
+the trial/run/summary/attainment CSV tables and, with the artifact callback
+enabled, the six files under ``plots/``.
+These study artifacts are separate from the
+model-call traces; they do not appear as task-model spans. The local output
+directory remains the same source of enabled reports and plots when logging is disabled.
+The runner closes its owned study scope on completion or failure and preserves
+any caller-owned MLflow run scope.
+
+Native DSPy traces attach while the relevant child record is active. The callback logs
 selected parameters, objective accuracy, best results, separate heldout scores
 and target metrics only when a target is configured. Trace durations supply
 latency diagnostics. There is no
@@ -275,10 +502,65 @@ Native Optuna choice paths contain characters MLflow rejects in parameter keys
 on some platforms. Their exact mapping is logged as a JSON-valued ``choices``
 parameter and in the ``trial.json`` artifact, without renaming native parameters.
 
+Group decision and evaluation traces
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For traced runs, open the experiment's **Traces** view and enable
+**Group by session**. Native MLflow session metadata separates each optimization
+into these groups:
+
+.. code-block:: text
+
+   <unique optimization identity>
+     trial-0
+       decisions    native decision-model choices for this trial
+       selection    task-program article evaluations for this trial
+     trial-1
+       decisions
+       selection
+     heldout        assessment of the selected program after search
+
+The optimization identity includes the sampler/seed/order and a unique run
+identity, so repeated campaigns do not merge into one session. Random and TPE
+have selection groups but no decision-model group. The heldout group is separate
+from every trial's selection evidence.
+
+This uses native hierarchical ``session_id`` metadata, represented as a list of
+strings in MLflow 3.18. Trace sessions organize native DSPy root traces separately
+from the campaign's parent/child run grouping; they add no wrapper spans.
+Model calls, module spans and their active trial/heldout run associations retain
+their ordinary native structure.
+
+Trace tags include ``trace_kind=decision`` or ``trace_kind=evaluation`` and
+``sampler``, ``seed`` and ``order``. Trial traces also carry ``trial_number``;
+decision traces carry ``parameter_id``. Evaluation traces have
+``dataset_split=selection`` or ``dataset_split=heldout``. These are application
+roles, distinct from the underlying AG News train/test source splits. Native
+trace metadata records ``optimization_run_id`` to identify the optimization summary
+record. Filter by these tags when inspecting a particular choice or dataset role.
+
+An AG News task component named ``DecisionPrompt`` is the classification step
+inside a task program, using the task model such as Qwen. Its name does not make
+it a sampler decision. Actual selector traces use the native decision LM, such
+as Tev, and belong to ``decisions``. Article traces belong to ``selection`` or
+``heldout``, including their intermediate task-component spans.
+
+The existing runner callback establishes the active optimization/trial/assessment
+identity. A small DSPy callback registered after native autologging annotates only
+the appropriate native root traces. Scope and evaluation state expire at the
+matching terminal hooks. Disabled tracing adds no grouping metadata.
+
+The callback annotates future traces. At the user's request, the completed local
+middleware pilot in experiment 7 also received these session/role annotations:
+12 article-evaluation groups and three decision groups. Its saved spans, model
+responses, reference answers, metrics and run records are unchanged. No models
+were rerun, and no SDK, backend, service or UI change was required. Other
+experiments retain their original trace metadata.
+
 Reference answers on article traces
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-When tracing is enabled, the runner appends a small native DSPy evaluation
+When both tracing and evaluation tracing are enabled, the runner appends a small native DSPy evaluation
 callback after MLflow autologging. It attaches the example's dataset category
 as an ``expected_answer`` expectation on the evaluated article root trace using
 ``mlflow.log_expectation``. The native trace still contains the model's actual
@@ -288,7 +570,9 @@ The :download:`callback source
 shows the native evaluation hooks and annotation call.
 
 References are associated with the evaluated program and exact article inputs.
-Gold labels remain outside task prompts and decision evidence. Internal evidence
+Gold labels remain outside task prompts. Decision evidence receives selection
+references only through the explicitly enabled example/error options above;
+heldout references remain excluded. Internal evidence
 steps and selector traces are not annotated as if they had reference answers.
 The callback creates no spans and retains no evaluation state after completion
 or errors. Logging/tracing disabled means no reference annotations; native DSPy
@@ -305,7 +589,26 @@ Enable the package's optional ``mlflow`` extra and set ``--mlflow.enabled`` on a
 explicit run. With no ``--mlflow.tracking-uri``, the runner creates a local
 ``mlflow.db`` SQLite store and artifact directory under its reserved output.
 ``--mlflow.experiment-name`` selects the experiment; ``--mlflow.log-traces``
-controls native trace capture. An explicit HTTP(S) or SQLite tracking URI must
+controls native trace capture. ``--mlflow.log-traces-from-eval`` additionally
+controls article/task traces from native ``Evaluate`` calls and defaults to true.
+To retain decision traces and all trial/assessment scores without per-article
+traces or reference annotations, include this native setting in the explicit
+study JSON:
+
+.. code-block:: json
+
+   {
+     "mlflow": {
+       "enabled": true,
+       "log_traces": true,
+       "log_traces_from_eval": false
+     }
+   }
+
+This passes through MLflow's existing DSPy autologging option. Evaluation still
+runs normally; the runner's score/configuration logging is unchanged. Setting
+``log_traces`` false disables all native DSPy traces regardless of this option.
+An explicit HTTP(S) or SQLite tracking URI must
 not contain embedded credentials. The score/count reports remain the primary
 outcome even when tracing is enabled.
 
@@ -450,8 +753,11 @@ were deleted from the active application. Reports under
 ``evidence/sampler-comparison`` and ``evidence/live-local-smoke`` retain their
 original timing-based protocol and measured meaning; they are not silently
 migrated. Earlier 55% target runs likewise retain their original target and
-grouping protocol. Begin a fresh output directory for the current optional-target,
-flat-record protocol.
+grouping protocol. Earlier flat-run campaigns also keep their original records;
+this workflow does not reparent existing experiments. Begin a fresh output
+directory for the current optional-target protocol with explicit artifact callbacks and a
+campaign-level study parent. The already running compact campaign retains its
+frozen source and original grouping.
 
 See the :download:`settings
 <../../cookbook/sampler_comparison/src/dspy_structure_cookbook_sampler_comparison/settings.py>`

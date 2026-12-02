@@ -4,9 +4,11 @@ import copy
 import math
 import re
 from collections.abc import Mapping, Sequence
-from typing import Any
+from dataclasses import replace
 
 import dspy
+
+from dspy_structure.decision import DecisionCall, DecisionContext
 
 _PASSAGE_CHARS = 500
 _QUESTION_CHARS = 240
@@ -61,13 +63,6 @@ _CANDIDATES = {
 }
 _ROOT_IDS = frozenset(("direct", "decomposed", "reviewed"))
 _CHILD_IDS = frozenset(("supporting-quotes", "counter-evidence"))
-_HISTORY_OBSERVATIONS = (
-    "quality_percent",
-    "mean_logical_lm_calls",
-    "prediction_failures",
-    "metric_calls",
-    "logical_lm_calls",
-)
 
 
 def _text(value, label, *, max_chars):
@@ -100,7 +95,7 @@ class TaskContext:
         ValueError: Selection/provenance/model identity is invalid, constructor
             bounds are invalid, or a decision has unknown/mixed candidate IDs.
 
-    This cookbook-specific enricher adds task_brief to an explicit JSON payload. It
+    This cookbook-specific middleware adds a typed call's task evidence. It
     copies only explicit fields, reads no environment variables, constructs no
     candidate, and never calls a model or metric. Native history and registered descriptions are supplied by the sampler. Gold labels in these optional demonstrations belong
     to selection rows; the caller must never pass held-out examples as selection.
@@ -221,9 +216,9 @@ class TaskContext:
             ],
         }
 
-    def __call__(self, payload: dict[str, Any]) -> dict[str, Any]:
-        """Return a copied JSON payload with the current eligible task briefing."""
-        ids = payload["candidate_ids"]
+    def __call__(self, call: DecisionCall, context: DecisionContext) -> DecisionCall:
+        """Prepare task evidence without changing the predictor's choice set."""
+        ids = [candidate.id for candidate in call.candidates]
         if not ids or len(set(ids)) != len(ids) or not (set(ids) <= _ROOT_IDS or set(ids) <= _CHILD_IDS):
             raise ValueError("BoolQ context requires known root or evidence candidate IDs")
         brief = {
@@ -231,9 +226,4 @@ class TaskContext:
             "candidate_scope": "root programs" if set(ids) <= _ROOT_IDS else "passage-evidence components",
             "eligible_strategies": {component_id: _CANDIDATES[component_id] for component_id in ids},
         }
-        result = copy.deepcopy(payload)
-        result["task_brief"] = copy.deepcopy(brief)
-        for record in result.get("history", []):
-            observations = record.get("observations", {})
-            record["observations"] = {key: observations[key] for key in _HISTORY_OBSERVATIONS if key in observations}
-        return result
+        return replace(call, evidence=call.evidence.model_copy(update={"task": copy.deepcopy(brief)}))

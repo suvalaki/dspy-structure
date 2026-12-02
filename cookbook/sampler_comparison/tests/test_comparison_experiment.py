@@ -81,20 +81,28 @@ def test_unreached_target_is_null_and_every_trial_is_evaluated(monkeypatch):
 
 
 @pytest.mark.parametrize("policy", ["random", "tpe", "decision"])
-def test_targetless_search_uses_all_39_native_attempts_even_at_perfect_accuracy(monkeypatch, policy):
+def test_targetless_search_uses_all_39_architecture_attempts_even_at_perfect_accuracy(monkeypatch, policy):
     provider = NativeProviderFactory(monkeypatch)
     report = run_one(settings(target_percent=None, trials=39, tpe_startup_trials=5), policy, provider)
-    assert report.termination == "attempt_limit"
+    assert report.termination == ("catalog_exhausted" if policy == "decision" else "attempt_limit")
     assert report.attempts == report.completed_evaluations == 39
     assert report.target_percent is report.reached_target is report.trials_to_target is None
     assert all(trial.target_qualifying is None and trial.score == 100 for trial in report.trials)
     assert report.best_score == report.heldout.score == 100
     assert [trial.number for trial in report.trials] == list(range(39))
     if policy == "decision":
-        # The native decision fixture always selects the first candidate. The
-        # same configuration is still rebuilt/evaluated on every attempt.
-        assert all(trial.params == report.trials[0].params for trial in report.trials)
-        assert len(provider.contexts) == 78
+        # Completed architectures are removed only by Decision middleware.
+        # The last remaining architecture needs no native probability request.
+        assert len({trial.params["root"] for trial in report.trials}) == 39
+        assert len(provider.contexts) == 38
+        assert [
+            len(request["payload"]["questions"]["selection"]["criteria"])
+            for request in provider.requests
+            if request["semantic"]
+        ] == list(range(39, 1, -1))
+        assert [len(evidence["history"]) for evidence in provider.contexts] == list(range(38))
+    else:
+        assert len({trial.params["root"] for trial in report.trials}) < 39
 
 
 def test_targetless_provider_failures_and_pruning_still_consume_budget(monkeypatch):
@@ -113,6 +121,30 @@ def test_targetless_provider_failures_and_pruning_still_consume_budget(monkeypat
     assert [trial.state for trial in report.trials] == ["FAIL", "PRUNED", "COMPLETE", "COMPLETE"]
     assert report.attempts == 4 and report.completed_evaluations == 2
     assert report.reached_target is report.trials_to_target is None and report.heldout.score == 100
+
+
+def test_decision_catalog_exhaustion_stops_without_an_extra_failed_attempt(monkeypatch):
+    from dspy_structure_cookbook_ag_news.comparison import architecture_catalog
+
+    provider = NativeProviderFactory(monkeypatch)
+    report = run_one(settings(target_percent=None, trials=45), "decision", provider)
+    assert report.termination == "catalog_exhausted" and report.trial_limit == 45
+    assert report.attempts == report.completed_evaluations == 39
+    assert all(trial.state == "COMPLETE" for trial in report.trials)
+    catalog = architecture_catalog()
+    assert {trial.params["root"] for trial in report.trials} == set(catalog)
+    assert all(trial.configuration == catalog[trial.params["root"]] for trial in report.trials)
+    assert report.best_configuration == catalog[report.best_params["root"]]
+    assert report.heldout.score == 100
+
+
+def test_optional_target_takes_precedence_when_final_architecture_also_exhausts_catalog(monkeypatch):
+    provider = NativeProviderFactory(monkeypatch)
+    scores = iter([0.0] * 38 + [1.0, 1.0])
+    monkeypatch.setattr(experiment, "accuracy", lambda example, prediction: next(scores))
+    report = run_one(settings(target_percent=100, trials=45), "decision", provider)
+    assert report.termination == "target" and report.attempts == report.trials_to_target == 39
+    assert report.best_score == report.heldout.score == 100
 
 
 def test_pruning_consumes_a_trial_without_a_completed_evaluation(monkeypatch):
@@ -440,7 +472,7 @@ def test_native_cache_reuses_task_responses_across_studies_without_skipping_tria
     )
     assert first.attempts == second.attempts == first.completed_evaluations == second.completed_evaluations == 3
     assert len(evaluations) == 8  # Six trial evaluations and two separate winner assessments.
-    assert first_task_calls == 2 and sum(not request["semantic"] for request in provider.requests) == 2
+    assert first_task_calls == 4 and sum(not request["semantic"] for request in provider.requests) == 4
     assert dspy.cache is cache and cache.memory_cache["caller-sentinel"] == "preserved"
     assert first.best_score == second.best_score == first.heldout.score == second.heldout.score == 100
     assert len({id(program) for program in [*evaluations[:3], *evaluations[4:7]]}) == 6
@@ -449,21 +481,25 @@ def test_native_cache_reuses_task_responses_across_studies_without_skipping_tria
     configured.task.seed += 1
     third = run_one(configured, "decision", provider)
     assert third.attempts == 3 and third.best_score == 100
-    assert sum(not request["semantic"] for request in provider.requests) == 4
+    assert sum(not request["semantic"] for request in provider.requests) == 8
 
 
 def test_native_cache_reuses_a_shared_step_between_distinct_trial_compositions(monkeypatch):
-    from dspy_structure_cookbook_ag_news.comparison import comparison_catalog
+    from dspy_structure_cookbook_ag_news.comparison import architecture_catalog
 
     provider = NativeProviderFactory(monkeypatch)
-    candidates = [dict(params) for params in comparison_catalog() if params["root"] == "evidence"]
-    first = candidates[0]
-    second = next(
-        params
-        for params in candidates
-        if params["root::evidence.a:evidence"] == first["root::evidence.a:evidence"]
-        and params["root::evidence.a:decision"] != first["root::evidence.a:decision"]
+    candidates = {
+        identifier: params for identifier, params in architecture_catalog().items() if params["root"] == "evidence"
+    }
+    first_id = next(iter(candidates))
+    first_configuration = candidates[first_id]
+    second_id = next(
+        identifier
+        for identifier, params in candidates.items()
+        if params["root::evidence.a:evidence"] == first_configuration["root::evidence.a:evidence"]
+        and params["root::evidence.a:decision"] != first_configuration["root::evidence.a:decision"]
     )
+    first, second = {"root": first_id}, {"root": second_id}
     create = optuna.create_study
 
     def study_with_two_choices(**kwargs):

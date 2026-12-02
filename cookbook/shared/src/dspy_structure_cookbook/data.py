@@ -200,10 +200,14 @@ def prediction_answer(prediction: dspy.Prediction) -> str:
     return answer if isinstance(answer, str) else ""
 
 
+def normalize_label(answer: str) -> str:
+    """Normalize categorical answer text identically for scoring and feedback."""
+    return " ".join(answer.casefold().strip().strip(string.punctuation).split())
+
+
 def label_accuracy(example: dspy.Example, prediction: dspy.Prediction, trace: Any = None) -> float:
     """Score normalized categorical labels against an explicit gold answer."""
-    normalized = " ".join(prediction_answer(prediction).casefold().strip().strip(string.punctuation).split())
-    return float(normalized == example.answer)
+    return float(normalize_label(prediction_answer(prediction)) == example.answer)
 
 
 def metric_for(name: str) -> Callable[..., float]:

@@ -38,30 +38,68 @@ Decision settings expose no generation temperature, seed or token limit because
 those controls have no System One decision meaning. Client retries and request
 timeouts remain explicit.
 
-The default payload includes the exact nominal signature's name, instructions,
-field names/types/roles/descriptions, eligible IDs/descriptions, same-trial
-selections and recent completed native trial history. History includes parameter
-maps, objectives and ``observations`` supplied explicitly by the objective.
-Native ``Evaluate`` does not automatically publish per-example outputs/traces.
-Raw constructor values are not included by construction.
+Each choice prepares a fresh ``dspy.Predict``, active candidate metadata and typed
+evidence describing the exact nominal contract and same-trial selections. The
+native question lists eligible IDs; candidate metadata is not repeated inside
+the evidence. Generic component criteria describe their implementations and
+direct children once. Complete architectures instead refer to the full shared
+architecture/component catalogs; the examples omit redundant outer descriptions,
+giving null native criteria. Unique authored descriptions remain supported.
+The default middleware first excludes choices already completed for the current
+parameter, then adds contract/objective context and all completed native trials.
+History records whole
+configurations and objective values. ``TrialObservations`` optionally selects
+observation keys explicitly recorded by the objective; native ``Evaluate`` does
+not automatically publish per-example evidence for the sampler. Constructor
+values and resources remain excluded.
 
-Use ``history=0`` for a no-history ablation. An ordinary JSON context callback can
-add explicit task descriptions or public selection examples, or record the
-payload. Keep held-out data outside that callback. It cannot change mandatory
-choice metadata, trial identity or prior selections. The JSON size bound is in
-characters, not tokens.
+Middleware accepts ``(DecisionCall, DecisionContext)`` and returns a prepared
+call. It can modify structured input evidence, signature instructions, question
+instructions, option descriptions and selection demonstrations. DSPy handles
+native translation without a custom decision-adapter subclass. The sampler
+validates that candidate IDs remain an ordered subset of the original choices,
+and that the output kind, input contract and LM remain unchanged.
+The serialized context bound measures characters, not tokens. See
+:doc:`middleware` for the packaged stages and complete commented lesson.
 
 .. code-block:: python
+
+   from dspy_structure.decision import (
+       ContractContext, ExcludeEvaluated, ObjectiveContext, TaskContext, TrialHistory,
+   )
 
    sampler = DecisionSampler(
        lm=decision_lm,
        seed=7,
-       history=4,
-       context=lambda payload: {**payload, "task": "Select a program for the supplied validation objective."},
+       middleware=(
+           ExcludeEvaluated(),
+           ContractContext(),
+           ObjectiveContext(metric="accuracy", scale=(0, 100)),
+           TaskContext({"task": "Select a program for the supplied validation objective."}),
+           TrialHistory(),
+       ),
    )
    study = optuna.create_study(direction="maximize", sampler=sampler)
 
-All direct sibling IDs are selected before parent adapter dispatch. Thus
+Supplying middleware replaces the complete default composition. Use
+``middleware=()`` for required evidence without enrichment or choice exclusion,
+or retain the other stages and set ``TrialHistory(recent=0)`` for a history
+ablation that still excludes completed choices. Positive history windows are
+explicit opt-ins. The former
+``context=`` callback and sampler-level ``history=`` arguments are deleted, with
+no aliases. Keep held-out examples outside preparation.
+
+For independently sampled nested parameters, completed-choice exclusion can
+retire a parent branch before all its child combinations are visited. The
+comparison lessons explicitly register complete architecture IDs as one fixed
+root domain, with ``ArchitectureContext`` supplying their nested definitions.
+Their constructor adapters replay fixed nested choices without another sampling
+step. Native Random/TPE retain repeated proposals, so this comparison includes
+the decision-only no-repeat policy. See :doc:`middleware` for its exact scope,
+including Optuna's bypass of sampling for forced or queued values.
+
+For ordinary nested construction, all direct sibling IDs are selected before
+parent adapter dispatch. Thus
 same-trial selections can include an already selected sibling while a descendant
 is sampled. Component adapters execute only after the complete active structural selection
 and dispatch pass; selector evidence includes no constructor argument values or
@@ -85,7 +123,7 @@ Offline provider-boundary lesson
 
 .. testcode::
 
-   from examples.nested import Task, make_registry
+   from examples.nested import Task, architecture_catalog, make_architecture_registry
    from examples.offline_provider import offline_decision_lm
    from dspy_structure import DecisionSampler
 
@@ -93,13 +131,13 @@ Offline provider-boundary lesson
        assert decision_lm.supports_decision_requests is True
        sampler = DecisionSampler(lm=decision_lm, seed=0)
        study = optuna.create_study(direction="maximize", sampler=sampler)
-       registry = make_registry()
+       registry = make_architecture_registry()
        trial = study.ask()
        program = registry.build(Task, trial, base=0)
        study.tell(trial, float(program(x=2).y == 9))
        assert sampler.decision_calls >= 1
        assert len(requests) == sampler.decision_calls
-       assert sampler.decisions[trial.number]["root"]["selected"] in {"identity", "double", "staged"}
+       assert sampler.decisions[trial.number]["root"]["selected"] in architecture_catalog()
 
 Only the final HTTP boundary is mocked, and it refuses requests outside
 ``/v1/systemone``. Native DSPy LM, decision translation, rich Choice, probability

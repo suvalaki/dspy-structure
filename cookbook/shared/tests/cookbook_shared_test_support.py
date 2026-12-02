@@ -91,14 +91,15 @@ def install_provider_response(monkeypatch, probabilities):
         payload = json.loads(request.body)
         requests.append((request.url, payload))
         assert request.url.endswith("/v1/systemone")
+        effective = probabilities(payload) if callable(probabilities) else probabilities
         body = {
             "model": payload["model"],
             "answers": {
                 "selection": {
                     "type": "choice",
-                    "choice": max(probabilities, key=probabilities.get),
+                    "choice": max(effective, key=effective.get),
                     "confidence": 0.8,
-                    "probabilities": probabilities,
+                    "probabilities": effective,
                 }
             },
             "usage": {"input_tokens": 3, "output_tokens": 4},

@@ -26,14 +26,23 @@ conversion and metrics), ``recipe.py`` (signatures/classes/adapters) and
 ``settings.py`` (Pydantic CLI settings). Shared support owns generic partitioning,
 native evaluation, endpoint settings and reports. The decision application
 explicitly depends on BoolQ to reuse its exact task/portfolio.
-The separate sampler-comparison application reuses AG News's fixed 39-configuration
-portfolio to compare Random, TPE and DecisionSampler by attempted trials to a
+The separate sampler-comparison application reuses AG News's 39 complete
+architectures as one fixed native root-choice domain to compare Random, TPE and
+DecisionSampler by attempted trials to a
 predeclared accuracy target when one is configured, or by best-score progression
-over a fixed trial budget. The default is 39 native attempts per sampler/seed;
-repeated configurations count, rather than forming an exhaustive sweep. It
-reports trial scores, winners and separate heldout quality. Runner callbacks
-support flat MLflow records with sampler/seed parameters, with durations in native
-DSPy traces. Inspection remains offline; the prior local smoke proves execution
+over a fixed trial budget. The default limit is 39 native attempts per
+sampler/seed. Random/TPE retain repeated proposals; decision sampling excludes
+completed architectures and stops when its catalog is exhausted. Failed and
+pruned attempts still count and do not retire a choice. The protocol therefore
+compares semantic guidance together with decision-only exclusion, and remains
+separate from historical nested/repeat-enabled results. It
+reports trial scores, winners and separate heldout quality. Its script/CLI
+entrypoints explicitly enable ``StudyArtifactsCallback`` for terminal local
+aggregate and per-seed plots; generic ``execute`` has no hidden plot callback.
+With MLflow enabled, one
+campaign study owns the reports/plots and all trial, assessment and optimization
+records as direct children; sampler and seed remain parameters. Durations stay
+in native DSPy traces. Inspection remains offline; the prior local smoke proves execution
 only and establishes no sampler-efficiency result.
 
 .. list-table:: Applications

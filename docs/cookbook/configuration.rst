@@ -124,8 +124,8 @@ article-root/reference-answer trace hooks, while matching LM responses can be
 reused. Keep task generation settings common independently of sampler seeds.
 The :doc:`sampler_comparison` guide shows the full JSON and script commands.
 
-Its runner accepts small lifecycle callbacks for run start/end, trial start/end
-and heldout assessment start/end. Callback context identifies the sampler, seed
+Its runner accepts small lifecycle callbacks for run start/end, trial start/end,
+heldout assessment start/end and campaign end. Run context identifies the sampler, seed
 and public conditions; end stages receive typed outcomes. Logging extensions can
 use those stages without changing the native objective or sampler.
 
@@ -133,9 +133,16 @@ MLflow is optional. Its nested settings are ``mlflow.enabled``,
 ``mlflow.tracking_uri``, ``mlflow.experiment_name`` and ``mlflow.log_traces``.
 Default inspection does not import or initialize MLflow. When enabled, normal
 setup in the runner selects an experiment and enables native DSPy autologging.
-Each trial, winner assessment and optimization summary is a flat MLflow record
-with sampler, seed and order parameters; trial records also identify the native
-trial number. No parent-run hierarchy is created.
+One campaign-level study run owns every trial, winner assessment and optimization
+summary as a direct child. Sampler, seed and order remain parameters; trial
+records also identify the native trial number. There is no intermediate seed
+run. The MLflow callback records campaign reports on the parent; the explicit
+``StudyArtifactsCallback`` prepares local plots and uploads only its returned
+files to that study when logging context is available. Cookbook script/CLI entrypoints pass
+``callbacks=(StudyArtifactsCallback(),)`` so aggregate/per-seed plots are written
+locally under ``output/plots`` even without MLflow. Generic ``execute`` has an
+empty callback default and does not render plots. Earlier experiments retain
+their original grouping.
 The MLflow callback records Optuna choices, objective accuracy and run outcomes;
 native trace spans provide durations. Exact choice paths are preserved as a
 JSON-valued parameter and trial artifact because MLflow parameter names reject

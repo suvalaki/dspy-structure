@@ -15,7 +15,14 @@ from dspy_structure_cookbook_sampler_comparison.settings import ComparisonSettin
 def _capture_execute(monkeypatch):
     calls = []
     module = ModuleType("dspy_structure_cookbook_sampler_comparison.run")
-    module.execute = calls.append
+
+    def execute(settings, *, callbacks):
+        from dspy_structure_cookbook_sampler_comparison.artifact_callback import StudyArtifactsCallback
+
+        assert len(callbacks) == 1 and isinstance(callbacks[0], StudyArtifactsCallback)
+        calls.append(settings)
+
+    module.execute = execute
     monkeypatch.setitem(sys.modules, module.__name__, module)
     return calls
 
@@ -34,7 +41,7 @@ def test_defaults_are_inspection_only_provisional_and_do_not_inherit_recipe_driv
         100,
         200,
         10,
-        20,
+        None,
     )
     assert settings.failure_policy == "stop_run" and settings.log_level == "INFO"
     assert settings.output == Path("evidence/sampler-comparison-runs")
@@ -45,6 +52,7 @@ def test_defaults_are_inspection_only_provisional_and_do_not_inherit_recipe_driv
     assert settings.mlflow == MLflowSettings()
     assert not settings.mlflow.enabled and settings.mlflow.tracking_uri is None
     assert settings.mlflow.log_traces and settings.mlflow.experiment_name == "AG News sampler comparison"
+    assert settings.mlflow.log_traces_from_eval is True
     assert (
         not {"sampler", "call_penalty", "cache_dir", "n_jobs", "num_threads"} & ComparisonSettings.model_fields.keys()
     )
@@ -256,6 +264,7 @@ def test_mlflow_cli_settings_are_structural_and_inspection_does_not_import_the_s
             "sqlite:///selected.db",
             "--mlflow.experiment-name",
             "Selected comparison",
+            "--no-mlflow.log-traces-from-eval",
         ],
     )
     assert calls == [configured]
@@ -263,6 +272,7 @@ def test_mlflow_cli_settings_are_structural_and_inspection_does_not_import_the_s
     assert configured.mlflow.tracking_uri == "sqlite:///selected.db"
     assert configured.mlflow.experiment_name == "Selected comparison"
     assert configured.public_settings()["mlflow"]["log_traces"] is True
+    assert configured.public_settings()["mlflow"]["log_traces_from_eval"] is False
 
 
 @pytest.mark.parametrize(

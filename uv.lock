@@ -882,6 +882,7 @@ dependencies = [
     { name = "dspy-structure" },
     { name = "dspy-structure-cookbook" },
     { name = "dspy-structure-cookbook-ag-news" },
+    { name = "matplotlib" },
 ]
 
 [package.optional-dependencies]
@@ -899,6 +900,7 @@ requires-dist = [
     { name = "dspy-structure", editable = "." },
     { name = "dspy-structure-cookbook", editable = "cookbook/shared" },
     { name = "dspy-structure-cookbook-ag-news", editable = "cookbook/ag_news" },
+    { name = "matplotlib", specifier = "==3.11.2" },
     { name = "mlflow", marker = "extra == 'mlflow'", specifier = "==3.18.0" },
 ]
 provides-extras = ["mlflow"]

@@ -1,3 +1,119 @@
+# Explicit campaign callback ownership
+
+1. Implementation owner: callbacks.py, new artifact callback, run.py lifecycle, MLflow callback, explicit study.py/settings entrypoint construction; focused source/typing checks.
+2. Test owner: campaign and MLflow callback integration tests, campaign completion/failure/order/once-only/error/caller scope and explicit disabling/enabling.
+3. Guides owner: docs/examples for explicit callback setup and independent final review.
+4. Root: integration, unchanged full G14/package/docs gates, frozen-study/secret/output staging audit and authorized code-only checkpoint commit/push.
+
+Work ONLY study-callbacks. Preserve copied pending baseline and running study-artifacts180 Python files. No live inference or experiment/service mutation.
+
+# Active30-seed local study
+
+User authorized seeds100..129,90 optimization runs/3510 trial attempts. Running from build/thirty-seed-study/run_local.py (launcher59828), MLflowexperiment10, parent b79e9bd3912c4fa89cc571b6897574e8. All180 Python files frozen. No source edits, service changes, downloads, credentials, commit or push. Automatic local/parent study plots occur at terminal reporting. Preserve experiments6/7/8/9 and100 reserved calibration rows.
+
+# Automatic study-artifacts ownership
+
+1. Coordinator: runner integration, native campaign parent lifecycle/direct-child tags, terminal artifact logging, pinned direct plotting dependency, full quality/package integration.
+2. Plot owner: small typed plotting module and meaningful offline plotting tests; dynamic seeds/budgets, native recorded incumbents, explicit support/nulls, no model/logging code.
+3. MLflow test owner: migrate native integration tests from flat records to parent study grouping; offline failures/partial/caller-scope/tracing/automatic artifact checks; independent review.
+4. Guides owner: active docs and lifecycle explanation, future-only grouping, local/MLflow automatic artifact paths; independent production review after freeze.
+
+All work only in study-artifacts. Preserve copied baseline and running compact-study176-file source hashes. No model/service/experiment changes, commit or push.
+
+# Active compact local campaign
+
+Authorized execution: experiment9, build/compact-study/run_local.py, launcherPID43708;176 frozen Python files. No source changes while active. Verify actual compact decision request/traces and eventual15-run/585-attempt completion, preserve all1543 prior records and reserved calibration rows. Prior experiment8 plots are attached to its native study-summary run; do not rerun historical models. No commit/push.
+
+# Compact decision context ownership
+
+1. Coordinator: core DecisionCall/evidence separation, native criteria and per-class source references; focused integration and full offline gates.
+2. Cookbook owner: task/cookbook tests for full shared definitions and exact native payloads; baseline size comparison without model calls. Canonical IDs and architecture maps remain unchanged.
+3. Core test owner: migrate/add independent call/schema/source/dedup/guard tests; offline token/payload measurement if reusable.
+4. Guides owner: docs/examples and independent final implementation review, with no edits to frozen source checkout.
+
+All work stays in compact-decision-context. Preserve the copied pending baseline. No new live run, experiment/service/dependency mutation, commit or push.
+
+# Complete architecture choices and middleware exclusion
+
+User explicitly requires all complete choices initially, retaining one additional
+score after each evaluation and removing evaluated choices through middleware.
+Exclusion applies only to DecisionSampler; Random/TPE remain native.
+
+1. Coordinator owns core typed full-catalog evidence, ordered subset restriction,
+   default ExcludeEvaluated, native Choice guards, all-history defaults, report/
+   plan/MLflow integration and final offline quality/package validation.
+2. Cookbook owner owns AG News's39 explicit architecture variants, original
+   component-registry FixedTrial replay, full catalog context, experiment stopping
+   and local offline regressions. Preserve pending trace callback changes.
+3. Core test owner owns independent native-wire subset/history/resume/exhaustion
+   regressions; no production source overlap.
+4. Guides owner owns active docs and progressive whole-architecture offline
+   lessons/benchmark migration, then independently reviews core/cookbook code.
+
+No new optimizer, sampling wrapper, proposal retry loop, execution engine,
+dependency/service change, live model/data request, experiment mutation or commit.
+Keep native Optuna distributions stable and change only Tev's eligible choices.
+Record this flat-prior/decision-only-exclusion protocol separately from historical
+hierarchical/repeat-allowed runs. All prior unrelated pending work is preserved.
+
+# Native trace grouping amendment
+
+The user requested grouping evaluation batches and actual decision-model traces.
+All prior local runners are stopped; reuse this checkout, preserving committed
+middleware and all existing experiments. The callback applies to future traces.
+No model rerun, assessment backfill, SDK/backend/UI/service change, dependency
+change, commit or push is included.
+
+The subsequent user request also authorized grouping the completed experiment7
+pilot. Completed separately: consistent online backup, offline native existing-ID
+ingestion rehearsal, reviewed mapping of202 traces to15 sessions, guarded native
+trace-info merges and full span/assessment/run preservation verification. No
+other experiment's trace metadata changed; all202 are skipped on verification.
+This is a one-off operational amendment, not a new historical-update API.
+
+1. Cookbook owner: extend the existing MLflow callback with native DSPy root
+   trace annotation. Use public session metadata with unique optimization/trial
+   paths for decisions, selection evaluation and heldout evaluation. Register
+   after native autologging; protect flat run structure and callback cleanup.
+2. Guides owner: document Group by session, trace-role/split filters, actual
+   Tev selector calls versus Qwen task stages, and unchanged historical traces;
+   independently review callback behavior and real offline integration tests.
+3. Coordinator: integrate unchanged Python 3.12/3.13 G14, native temporary-store
+   session/group verification, caller-context/error/disabled-tracing tests,
+   docs/examples/types/hooks/package gates and final evidence/status.
+
+No wrapper spans, replacement autologger, core logging dependency or new event
+framework. Keep all existing article metrics, reference answers, probabilities,
+native caches and optimizer objectives unchanged.
+
+# Typed decision-call middleware amendment
+
+Implement only in the isolated decision-middleware checkout. Preserve the
+benchmark checkout and all experiments. This user-approved amendment replaces
+the JSON context callback and sampler history argument outright; no aliases,
+deprecation path, dependency changes, live inference, service changes or commit.
+
+1. Coordinator: typed preparation models and ordered middleware in the decision
+   submodule, fresh native Predict integration, per-stage action-contract guards,
+   final prepared-call bound, registry child metadata and benchmark migration.
+2. Core validation: provider-boundary tests for structured evidence, prompt edits,
+   stage order/isolation, default/optional middleware, source inspection without
+   construction, summarization, invalid bindings/contracts and old API removal.
+3. Cookbook owner: BoolQ migration; explicit AG News objective/task/portfolio/
+   bound-prompt context and typed optional selection observations/examples/code.
+   Reuse results of existing evaluation, never heldout evidence or extra runs.
+4. Guides owner: reusable middleware API reference, progressive offline lesson,
+   source/context examples, canonical discovery and active migration docs.
+5. Coordinator: unchanged Python 3.12/3.13 G14, docs/examples/types/hooks/package
+   gates, separate concise evidence, governing-doc/status integration and an
+   independent final review. Preserve version 0.2.0rc3 and native pins.
+
+Default deterministic stages are ExcludeEvaluated, ContractContext,
+ObjectiveContext and TrialHistory. Core also packages ArchitectureContext, TaskContext, ContractExamples,
+TrialObservations, ImplementationContext, ImplementationCode and explicit
+SummarizeEvidence. DSPy owns request conversion, native probabilities, caching
+and tracing; its DecisionAdapter and wrapped adapter remain untouched.
+
 # Native trace assessment startup fix
 
 Root owns the isolated native-trace-metrics worktree. Preserve the live

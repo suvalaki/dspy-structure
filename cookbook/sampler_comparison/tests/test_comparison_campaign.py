@@ -8,12 +8,16 @@ import runpy
 import sys
 
 import dspy
+import optuna
 import pytest
 from comparison_test_support import NativeProviderFactory, rows, settings
 from dspy.utils.exceptions import LMProviderError
 from pydantic import ValidationError
 
+from dspy_structure import DecisionSampler
+from dspy_structure_cookbook_ag_news.comparison import comparison_catalog
 from dspy_structure_cookbook_sampler_comparison import run
+from dspy_structure_cookbook_sampler_comparison.artifact_callback import StudyArtifactsCallback
 from dspy_structure_cookbook_sampler_comparison.callbacks import RunnerCallback
 from dspy_structure_cookbook_sampler_comparison.settings import ComparisonSettings, MLflowSettings
 
@@ -108,7 +112,13 @@ def test_plan_records_native_cache_flags_without_overrides(task_cache, decision_
 def test_campaign_native_paired_runs_and_csv_roundtrip(monkeypatch, tmp_path):
     factory = NativeProviderFactory(monkeypatch)
     configured = executing(tmp_path, seeds=[3, 7])
-    report = run.execute(configured, data_loader=data_loader, lm_factory=factory, decision_lm_factory=factory)
+    report = run.execute(
+        configured,
+        data_loader=data_loader,
+        lm_factory=factory,
+        decision_lm_factory=factory,
+        callbacks=(StudyArtifactsCallback(),),
+    )
     assert isinstance(report, run.CampaignReport)
     assert report.status == "complete" and report.observed_runs == report.planned_runs == 6
     assert report.data.source == "injected"
@@ -130,13 +140,22 @@ def test_campaign_native_paired_runs_and_csv_roundtrip(monkeypatch, tmp_path):
         "runs.csv",
         "summaries.csv",
         "attainment.csv",
+        "plots",
+    }
+    assert {path.name for path in (tmp_path / "plots").iterdir()} == {
+        "aggregate_best_score.png",
+        "aggregate_best_score.svg",
+        "seed_panels.png",
+        "seed_panels.svg",
+        "curves.csv",
+        "aggregate_curves.csv",
     }
     for filename, count in (("trials.csv", 6), ("runs.csv", 6), ("summaries.csv", 3)):
         assert len(list(csv.DictReader(io.StringIO((tmp_path / filename).read_text())))) == count
     assert len(report.summaries) == 3 and all(item.n_runs == 2 for item in report.summaries)
 
 
-def test_duplicate_native_configs_are_evaluated_not_replayed_or_deduplicated(monkeypatch, tmp_path):
+def test_native_baseline_duplicates_are_evaluated_and_decision_architectures_are_unique(monkeypatch, tmp_path):
     factory = NativeProviderFactory(monkeypatch)
     selection, heldout = rows(), rows("heldout")
     for row in selection:
@@ -145,12 +164,26 @@ def test_duplicate_native_configs_are_evaluated_not_replayed_or_deduplicated(mon
     def load(**kwargs):
         return selection, heldout, {}
 
+    create = optuna.create_study
+
+    def repeat_native_baselines(**kwargs):
+        study = create(**kwargs)
+        if not isinstance(kwargs["sampler"], DecisionSampler):
+            for _ in range(3):
+                study.enqueue_trial(comparison_catalog()[0])
+        return study
+
+    monkeypatch.setattr(optuna, "create_study", repeat_native_baselines)
+
     report = run.execute(
         executing(tmp_path, trials=3), data_loader=load, lm_factory=factory, decision_lm_factory=factory
     )
     semantic = next(item for item in report.runs if item.policy == "decision")
     assert semantic.attempts == semantic.completed_evaluations == 3
-    assert all(trace.params == semantic.trials[0].params for trace in semantic.trials)
+    assert len({trace.params["root"] for trace in semantic.trials}) == 3
+    for baseline in (item for item in report.runs if item.policy != "decision"):
+        assert baseline.attempts == baseline.completed_evaluations == 3
+        assert all(trace.params == comparison_catalog()[0] for trace in baseline.trials)
     assert not semantic.reached_target and semantic.trials_to_target is None
     assert all(summary.n_runs == 1 and summary.n_hits == 0 for summary in report.summaries)
 
@@ -164,7 +197,10 @@ def test_budget_only_campaign_keeps_every_attempt_and_null_target_fields(monkeyp
         decision_lm_factory=factory,
     )
     assert report.status == "complete" and report.observed_runs == 6
-    assert report.plan.schema_version == report.schema_version == 3
+    assert report.plan.schema_version == report.schema_version == 4
+    assert report.plan.selection_granularity == "complete_architecture"
+    assert report.plan.decision_exclusion == "completed_architectures"
+    assert len(report.plan.architectures) == 39
     assert all(item.attempts == 3 and item.termination == "attempt_limit" for item in report.runs)
     assert all(item.reached_target is item.trials_to_target is None for item in report.runs)
     assert report.attainment == [] and (tmp_path / "attainment.csv").read_text() == ""

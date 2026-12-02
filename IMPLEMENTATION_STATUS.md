@@ -1,5 +1,72 @@
 # Implementation evidence and acceptance report
 
+## 2026-12-02: typed decision-call middleware
+
+Implemented in the isolated decision-middleware worktree. The benchmark's
+native-trace-metrics checkout remains unchanged; no live model, service,
+experiment, assessment, dependency, credential, Git commit or push was involved.
+
+DecisionSampler replaces context= and history= outright with ordered typed
+middleware. Each choice owns a fresh native Predict and structured
+DecisionEvidence; detached DecisionContext snapshots expose optimizer facts.
+Validation before the first stage and after every stage protects the native LM,
+nominal contract, eligible IDs/direct dependencies, decision identity and exact
+input/output types. Invalid/nonfinite evidence, missing question wording and
+oversized preparation stop before later summarization or native inference.
+DSPy's DecisionAdapter, transport, probabilities, caching and tracing are reused.
+Top-level exports and all package versions/pins remain unchanged at 0.2.0rc3.
+
+The core decision submodule packages ContractContext, ObjectiveContext,
+TrialHistory, TaskContext, ContractExamples, TrialObservations,
+ImplementationContext, ImplementationCode and optional SummarizeEvidence.
+ImplementationCode reads eligible registered class definitions without
+construction, caches static source and reports missing/truncated text. Authored
+bound variants compose with source in either order. Summarization requires an
+explicit caller-owned generative LM and retains original evidence. There is no
+automatic log query, dataset load, hidden evaluation or new pipeline engine.
+
+BoolQ and the AG News comparison use the new interface. AG News explicitly
+supplies metric semantics, task/architecture descriptions and actual bound
+prompts, with typed opt-in selection examples, observations, mistakes and code.
+Native plans record the ordered middleware and evidence settings. Bounded
+feedback reuses existing selection metric calls and shares the score's exact
+label normalization; its collector is cleared before heldout assessment. The
+39 configurations, initialization, native caches, evaluation and MLflow remain.
+Changed preparation is a new experimental condition, not a rewrite of old runs.
+
+Final offline checks against frozen final sources, reusing pinned third-party
+installations read-only:
+
+- Python 3.12.14 and 3.13.18: 972 tests each. Statement coverage 99.37411%,
+  branch coverage 96.60057%, minimum substantive module statements 91.66667%;
+  zero excluded lines and unchanged independent coverage thresholds.
+- Ruff lint/format, configured typing, offline lock check and all eight hooks
+  pass. Hooks used an isolated index; the real Git index is unchanged.
+- All eight cookbook-local collections, strict Sphinx HTML, 23 doctests, all
+  six canonical lessons and the native offline synthetic benchmark pass on
+  both interpreters. Rendered local links/anchors and downloadable sources pass.
+- Nine sdists/wheels match current runtime sources. Installed cookbook checks,
+  native-only guard and an additional installed middleware/source/build/replay
+  exercise pass outside the checkout with sockets blocked. This reuses existing
+  third-party dependencies; it is not a fresh dependency bootstrap.
+- Independent source review and 119 focused reviewer tests pass after fixing
+  NaN serialization, bounds/question validation before optional summary calls,
+  and feedback normalization. Core regressions pass on both Python versions.
+
+The initial concurrent pre-freeze broad run passed 963 tests but overlapped
+source and regression-test amendments; its per-module coverage gate failed.
+A package audit also detected source changes during its first
+build. Both gates were rerun after freezing sources and passed without changing
+thresholds, exclusions or artifact checks. Upstream Optuna experimental and
+SQLAlchemy deprecation warnings remain; no compatibility implementation is kept.
+
+Concise results are in evidence/decision-middleware/{quality,artifacts,installed,
+docs,isolation}.json. Commands/logs and the additional installed exercise are
+under build/decision-middleware/. External link checking was not run. The user
+subsequently authorized a code/documentation checkpoint; generated validation
+outputs remain local and are excluded from that checkpoint. The active campaign
+continues using its frozen earlier sources, without this new middleware.
+
 ## 2026-11-30: future native MLflow trace metric startup fix
 
 Implemented only in the isolated native-trace-metrics worktree. The live

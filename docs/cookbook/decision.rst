@@ -18,13 +18,14 @@ Evidence supplied to decisions
 Construction records signature fields/instructions, IDs/descriptions and the
 current parameter identity. The sampler adds prior same-trial selections and a
 bounded completed native history of configurations, objective values and explicit
-observations. The application's small task-context callback adds task/metric
+observations. The application's typed task-context middleware adds task/metric
 semantics and public selection demonstrations. Held-out rows are excluded.
 The no-history ablation removes history while keeping the portfolio/initialization.
 
-This is an ordinary JSON callback, not a middleware framework. Per-row outputs
-are not automatically present in native Evaluate's aggregate score; observations
-must be supplied deliberately by the objective. Decision probabilities, selected
+This composes the core typed decision middleware through ordinary Python. It
+does not install a second pipeline engine or override DSPy's decision adapter.
+Per-row outputs are not automatically present in native Evaluate's aggregate
+score; observations must be supplied deliberately by the objective. Decision probabilities, selected
 IDs, native trial records and separate task/selector costs remain inspectable in
 reports. Probabilities come from the native decision endpoint and are not a
 guarantee of calibration or correctness. The sampler validates and normalizes

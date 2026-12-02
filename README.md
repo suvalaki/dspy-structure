@@ -38,6 +38,7 @@ The signature describes runtime inputs/outputs. The adapter constructs the selec
 2. [Construction](docs/guides/construction.rst): constants/closures and root kwargs, selected child injection, parent-derived settings, then heterogeneous constructors and adapter specialisation.
 3. [Shared dependencies](docs/guides/dependencies.rst): lazy resources requested by their nested consumers, multiple names of one type, fresh per-build caches and caller-owned cleanup.
 4. [Native workflow](docs/guides/search.rst) and [persistence](docs/guides/persistence.rst): objective/bounds, actual winner retention, replay and saving. The optional [semantic sampler](docs/guides/semantic.rst) compares decision mechanisms over the same choices.
+5. [Decision middleware](docs/guides/middleware.rst): prepare typed evidence, instructions and option descriptions with reusable core stages, including implementation source.
 
 Each stage adds one construction responsibility. Detailed matching/failure rules live in the [API reference](docs/reference/index.rst); [migration notes](docs/guides/migration.rst) explain removed APIs.
 
@@ -52,8 +53,11 @@ Run from the checkout with its pinned environment. The [lesson map](docs/EXAMPLE
 | [nested.py](examples/nested.py) | `uv run --locked python -m examples.nested --sampler tpe --budget 4` | Conditional categorical paths and comparable initialization |
 | [dependencies.py](examples/dependencies.py) | `uv run --locked python -m examples.dependencies` | Lazy named pools, nested sharing, lifetime and failure cleanup |
 | [semantic.py](examples/semantic.py) | `uv run --locked python -m examples.semantic` | Separate decision LM with a mocked provider boundary |
+| [decision_middleware.py](examples/decision_middleware.py) | `uv run --locked python -m examples.decision_middleware` | Typed core preparation, observations, implementation code and a custom callable |
 
-`uv run --locked python scripts/check_canonical_examples.py` executes all five in fresh processes. These examples use deterministic Python/fake pools/synthetic data; the semantic lesson mocks uniform provider evidence. They read no credentials, dotenv files or external datasets. Uniform evidence demonstrates mechanics, not search quality.
+`uv run --locked python scripts/check_canonical_examples.py` executes all six in fresh processes. These examples use deterministic Python/fake pools/synthetic data; the decision lessons mock uniform provider evidence. They read no credentials, dotenv files or external datasets. Uniform evidence demonstrates mechanics, not search quality.
+
+`dspy_structure.decision` packages typed decision-call middleware alongside the four top-level core exports. Defaults describe contracts/objectives and bounded trial history. Optional stages supply task details, contract examples, selected observations, authored implementation context, registered class source and explicitly configured summarization. Each stage receives an optimization snapshot and returns a prepared native DSPy predictor/evidence pair. The sampler protects the registered choices and native decision LM. The old JSON `context=` callback and sampler `history=` arguments are deleted; see the [middleware API](docs/reference/decision.rst).
 
 Constructor inputs come from ordinary application calls or closures. `Build.child(name, **kwargs)` constructs preselected strategies; `Build.shared(type_or_id)` lazily shares explicitly declared resource objects within one build. Neither infers previous constructor arguments. Applications own resource lifetime and serialization limitations.
 

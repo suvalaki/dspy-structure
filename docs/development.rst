@@ -63,10 +63,16 @@ quality from mocked traces or restore deleted benchmark timing machinery.
 
 ``scripts/check_docs.py`` verifies that all four exports and supported argument
 boundaries are documented. ``scripts/check_canonical_examples.py`` executes the
-five learning commands in fresh processes. Sphinx doctests exercise explicit
+six learning commands in fresh processes. Sphinx doctests exercise explicit
 construction, native objectives, replay, mocked semantic evidence and cookbook
 reference materialization. Live commands are examples for explicit opt-in only,
 never executed by doctests.
+
+Middleware tests must verify the native structured ``state.inputs.evidence``,
+changed question/criteria content, immutable action-contract checks, stage order,
+fresh call state, minimization-aware history and explicit code/summarization
+paths. The complete middleware lesson runs through the same native mocked
+provider boundary as the simpler decision lesson.
 
 The CI workflows run matching quality/docs commands on both supported Python
 versions. Consult ``IMPLEMENTATION_STATUS.md`` for actual outcomes and blockers;

@@ -1,3 +1,31 @@
+# Typed decision-call middleware amendment
+
+Implement only in the isolated decision-middleware checkout. Preserve the
+benchmark checkout and all experiments. This user-approved amendment replaces
+the JSON context callback and sampler history argument outright; no aliases,
+deprecation path, dependency changes, live inference, service changes or commit.
+
+1. Coordinator: typed preparation models and ordered middleware in the decision
+   submodule, fresh native Predict integration, per-stage action-contract guards,
+   final prepared-call bound, registry child metadata and benchmark migration.
+2. Core validation: provider-boundary tests for structured evidence, prompt edits,
+   stage order/isolation, default/optional middleware, source inspection without
+   construction, summarization, invalid bindings/contracts and old API removal.
+3. Cookbook owner: BoolQ migration; explicit AG News objective/task/portfolio/
+   bound-prompt context and typed optional selection observations/examples/code.
+   Reuse results of existing evaluation, never heldout evidence or extra runs.
+4. Guides owner: reusable middleware API reference, progressive offline lesson,
+   source/context examples, canonical discovery and active migration docs.
+5. Coordinator: unchanged Python 3.12/3.13 G14, docs/examples/types/hooks/package
+   gates, separate concise evidence, governing-doc/status integration and an
+   independent final review. Preserve version 0.2.0rc3 and native pins.
+
+Default deterministic stages are ContractContext, ObjectiveContext and
+TrialHistory. Core also packages TaskContext, ContractExamples,
+TrialObservations, ImplementationContext, ImplementationCode and explicit
+SummarizeEvidence. DSPy owns request conversion, native probabilities, caching
+and tracing; its DecisionAdapter and wrapped adapter remain untouched.
+
 # Native trace assessment startup fix
 
 Root owns the isolated native-trace-metrics worktree. Preserve the live

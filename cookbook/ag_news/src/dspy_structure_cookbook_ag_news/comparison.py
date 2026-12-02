@@ -15,6 +15,7 @@ from types import MappingProxyType
 from typing import cast
 
 import dspy
+from pydantic import JsonValue
 
 from dspy_structure import Registry, TypedModule
 from dspy_structure_cookbook_ag_news.recipe import NewsTopic, TopicDecision, TopicEvidence, TopicVerification
@@ -268,6 +269,32 @@ def comparison_catalog() -> tuple[dict[str, str], ...]:
         for notes, decision, verification in product(_EVIDENCE, _DECISION, _VERIFICATION)
     )
     return direct + evidence + reviewed
+
+
+def implementation_details() -> dict[str, JsonValue]:
+    """Expose authored mechanisms and bound prompts without executing constructors.
+
+    Several IDs use the same implementation class with different prompt text.
+    The explicit ID-to-prompt mapping explains those variants; class source alone
+    cannot recover the values bound by their constructor adapters.
+    """
+    roots: dict[str, JsonValue] = {
+        "direct": {"mechanism": "One direct classifier; its direct child chooses one of three fixed prompts."},
+        "evidence": {
+            "mechanism": "Extract evidence, then classify the original article and fallible notes; both children are chosen."
+        },
+        "reviewed": {
+            "mechanism": "Extract evidence, classify, then verify against the article; three children are chosen independently."
+        },
+    }
+    return {
+        **roots,
+        **{
+            prompt.id: {"mechanism": prompt.description, "bound_prompt": prompt.instructions}
+            for prompts in (_DIRECT, _EVIDENCE, _DECISION, _VERIFICATION)
+            for prompt in prompts
+        },
+    }
 
 
 def build_comparison() -> ComparisonPortfolio:

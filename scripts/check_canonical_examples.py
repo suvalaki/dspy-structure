@@ -10,6 +10,7 @@ EXAMPLES = (
     ("examples.nested", "--sampler", "tpe", "--budget", "2"),
     ("examples.dependencies",),
     ("examples.semantic",),
+    ("examples.decision_middleware",),
 )
 
 

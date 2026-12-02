@@ -77,9 +77,9 @@ class NativeProviderFactory:
         elif semantic:
             assert request.url == "https://decision.example/v1/systemone"
             assert "messages" not in payload and "temperature" not in payload and "max_tokens" not in payload
-            context = json.loads(payload["state"]["inputs"]["context"])
+            context = payload["state"]["inputs"]["evidence"]
             self.contexts.append(context)
-            ids = context["candidate_ids"]
+            ids = [candidate["id"] for candidate in context["candidates"]]
             probabilities = (
                 self.probabilities(context)
                 if callable(self.probabilities)

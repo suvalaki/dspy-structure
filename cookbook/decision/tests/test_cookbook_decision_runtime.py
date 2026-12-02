@@ -94,7 +94,7 @@ def install_native_providers(monkeypatch, latest_context, *, decision_base=provi
         requests.append({"url": request.url, "payload": payload, "headers": dict(request.headers)})
         if semantic:
             context = latest_context()
-            ids = context["candidate_ids"]
+            ids = [candidate["id"] for candidate in context["candidates"]]
             chosen = "decomposed" if "decomposed" in ids else "supporting-quotes"
             assert request.url.endswith("/v1/systemone")
             assert "messages" not in payload and "temperature" not in payload and "max_tokens" not in payload
@@ -417,19 +417,19 @@ def test_native_decision_sampling_has_bounded_real_context_history_callbacks_and
         assert selector_counter.calls == sampler.decision_calls == len(capture.records) == 4
         for record in capture.records:
             context = record["context"]
-            assert "task_brief" in context
-            assert context["descriptions"]
+            assert "task" in context
+            assert all(candidate["description"] for candidate in context["candidates"])
             assert bool(context["history"]) is with_history
             assert "HELDOUT_" not in json.dumps(context)
-            assert context["task_brief"]["dataset"]["selection_count"] == 2
-            assert context["task_brief"]["objective"]["call_penalty"] == 0
-            assert context["task_brief"]["selection_demonstrations"][0]["expected_answer"] == "yes"
+            assert context["task"]["dataset"]["selection_count"] == 2
+            assert context["task"]["objective"]["call_penalty"] == 0
+            assert context["task"]["selection_demonstrations"][0]["expected_answer"] == "yes"
         roots = [record["context"] for record in capture.records if record["context"]["parameter_id"] == "root"]
         if with_history:
             assert [len(context["history"]) for context in roots] == [3, 4]
         child = capture.records[1]["context"]
         assert child["selections"] == {"root": "decomposed"}
-        assert child["candidate_ids"] == ["supporting-quotes", "counter-evidence"]
+        assert [candidate["id"] for candidate in child["candidates"]] == ["supporting-quotes", "counter-evidence"]
         diagnostics = report["trials"][3]["semantic_decisions"]
         assert diagnostics["root"]["selected"] == "decomposed"
         assert diagnostics["root::decomposed.a:evidence"]["selected"] == "supporting-quotes"
@@ -722,7 +722,7 @@ def test_generic_task_and_selector_endpoints_require_no_ollama_or_openrouter_adm
     report = json.loads((settings.output / "decision/boolq/decision-seed7.json").read_text())
     assert report["selector"]["estimated_cost_usd"] is None
     assert report["environment"]["identity_note"].startswith("Configuration fingerprint")
-    assert report["context_records"][0]["context"]["task_brief"]["task_model"]["model"] == "local/task"
+    assert report["context_records"][0]["context"]["task"]["task_model"]["model"] == "local/task"
     assert all(
         all(key not in path.read_text() for key in ("selector-only-key", "task-only-key"))
         for path in settings.output.rglob("*.json")
@@ -822,7 +822,8 @@ def test_main_closes_models_and_retains_spent_selector_work_on_failure(tmp_path,
         counter.on_lm_start("failed", selector, {})
         counter.on_lm_end("failed", None, RuntimeError("fixture failure"))
         sampler.decision_calls = 2
-        sampler.context({"trial_number": 3, "candidate_ids": ["direct"], "fixture_context_retained": True})
+        capture = next(stage for stage in sampler.middleware if isinstance(stage, run.CaptureContext))
+        capture.records.append({"trial": 3, "context": {"additional": {"fixture_context_retained": True}}})
         driver.report.update(status="failed", failed_phase="selection", error_type="RuntimeError")
         driver.report["trials"] = [{"number": 3, "state": "FAIL"}]
         shared.write_report(driver.report, driver.destination)
@@ -848,7 +849,7 @@ def test_main_closes_models_and_retains_spent_selector_work_on_failure(tmp_path,
         assert report["selector"]["completion_tokens_reported"] == 29
         assert report["selector"]["estimated_cost_usd"] is None
         assert report["context_records"][0]["trial"] == 3
-        assert report["context_records"][0]["context"]["fixture_context_retained"] is True
+        assert report["context_records"][0]["context"]["additional"]["fixture_context_retained"] is True
     else:
         assert closed == ["task"] and not destination.exists()
     assert all(

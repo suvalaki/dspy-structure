@@ -21,6 +21,7 @@ from dspy_structure_cookbook.settings import build_decision_lm, build_lm
 from dspy_structure_cookbook_ag_news.comparison import build_comparison
 from dspy_structure_cookbook_ag_news.data import metric as accuracy
 from dspy_structure_cookbook_sampler_comparison.callbacks import RunContext, RunnerCallback
+from dspy_structure_cookbook_sampler_comparison.context import SelectionObservations, make_middleware
 from dspy_structure_cookbook_sampler_comparison.reporting import HeldoutReport, RunReport, TrialTrace
 from dspy_structure_cookbook_sampler_comparison.settings import ComparisonSettings
 
@@ -102,6 +103,7 @@ def run_one(
     termination = "attempt_limit"
     fatal = callback_error = None
     error_type = None
+    selection_observations = None
 
     def notify(action: Callable[[RunnerCallback, RunContext], None], *, reverse: bool = False) -> None:
         nonlocal callback_error
@@ -119,26 +121,36 @@ def run_one(
 
     def metric(example, prediction):
         try:
-            return accuracy(example, prediction)
+            score = accuracy(example, prediction)
+            if selection_observations is not None:
+                selection_observations.observe(example, prediction, float(score))
+            return score
         except BaseException as error:
             metric_errors.append(error)
             raise
 
     def objective(trial):
-        nonlocal pending
+        nonlocal pending, selection_observations
         try:
             notify(lambda callback, ctx: callback.on_trial_start(ctx, trial))
             program = portfolio.registry.build(portfolio.root_signature, trial)
             metric_errors.clear()
+            if settings.evidence.observations or settings.evidence.error_examples:
+                selection_observations = SelectionObservations(error_examples=settings.evidence.error_examples)
             score = float(_evaluate(evaluator, program, metric_errors))
             if not math.isfinite(score) or not 0 <= score <= 100:
                 raise ValueError("native accuracy must be finite and between zero and 100")
             pending = trial.number, program
+            if selection_observations is not None:
+                trial.set_user_attr("observations", selection_observations.result())
             return score
         except BaseException as error:
             errors[trial.number] = callback_error if callback_error is not None else error
             raise
         finally:
+            # Assessment uses the same metric wrapper with collection disabled;
+            # heldout answers can never enter future selector evidence.
+            selection_observations = None
             if isinstance(sampler, DecisionSampler):
                 trial.set_user_attr("decision_probabilities", sampler.decisions.pop(trial.number, {}))
 
@@ -192,19 +204,21 @@ def run_one(
                 raise ValueError("unknown comparison policy")
             task = lm_factory(settings.task, callbacks=[])
             clients.append(task)
+            portfolio = build_comparison()
             if policy == "decision":
                 decision = decision_lm_factory(settings.decision, callbacks=[])
                 if decision is task:
                     raise ValueError("task and decision clients must be separate instances")
                 clients.append(decision)
-                sampler = DecisionSampler(lm=decision, seed=seed, history=settings.history)
+                sampler = DecisionSampler(
+                    lm=decision, seed=seed, middleware=make_middleware(settings, portfolio, selection)
+                )
             elif policy == "tpe":
                 sampler = optuna.samplers.TPESampler(
                     seed=seed, multivariate=True, group=True, n_startup_trials=settings.tpe_startup_trials
                 )
             else:
                 sampler = optuna.samplers.RandomSampler(seed=seed)
-            portfolio = build_comparison()
             study = optuna.create_study(direction="maximize", sampler=sampler)
             evaluator = dspy.Evaluate(
                 devset=list(selection),

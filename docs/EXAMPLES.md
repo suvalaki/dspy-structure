@@ -6,8 +6,9 @@ The basic lessons are progressive API guides. Read the short stages first, then 
 2. {doc}`guides/construction`: explicit constants/closures/root kwargs, injected child strategies, parent-derived inputs, then heterogeneous constructors and specialised adapters.
 3. {doc}`guides/dependencies`: resources requested by nested consumers, named instances, per-build identity and application-owned cleanup.
 4. {doc}`guides/search` and {doc}`guides/persistence`: a native objective/bounds, actual winner versus replay, and saving. {doc}`guides/semantic` is an optional decision-mechanism comparison afterward.
+5. {doc}`guides/middleware`: prepare typed decision evidence and instructions using packaged core stages and one small callable.
 
-Run these five commands from the repository root with the pinned environment; every command is offline. Several learning stages share one complete lesson rather than introducing more modules or overlapping guides.
+Run these six commands from the repository root with the pinned environment; every command is offline. Several learning stages share one complete lesson rather than introducing more modules or overlapping guides.
 
 | Runnable source | Command | What it demonstrates |
 |---|---|---|
@@ -16,8 +17,9 @@ Run these five commands from the repository root with the pinned environment; ev
 | {download}`nested.py <../examples/nested.py>` | `python -m examples.nested --sampler tpe --budget 4` | Reinforces declared children with independent conditional categorical paths |
 | {download}`dependencies.py <../examples/dependencies.py>` | `python -m examples.dependencies` | Nested Sql/Local choices, lazy sharing, named pools and caller-owned cleanup |
 | {download}`semantic.py <../examples/semantic.py>` | `python -m examples.semantic` | Separate native decision LM with uniformly mocked provider evidence |
+| {download}`decision_middleware.py <../examples/decision_middleware.py>` | `python -m examples.decision_middleware` | Typed core middleware, contract examples, recorded observations, implementation code and an application callable |
 
-`examples.offline_provider` contains the explicit HTTP-boundary fixture used only by the semantic lesson and synthetic benchmark. It declares native decision support, accepts only `/v1/systemone` requests, and reads no real credentials. Its uniform evidence ignores semantic content. It does not ask a chat model to generate probability numbers.
+`examples.offline_provider` contains the explicit HTTP-boundary fixture used by the decision lessons and synthetic benchmark. It declares native decision support, accepts only `/v1/systemone` requests, and reads no real credentials. Its uniform evidence ignores semantic content. It records the structured `state.inputs.evidence` and choice question so examples can inspect the actual native translation. It does not ask a chat model to generate probability numbers.
 
 `python scripts/check_canonical_examples.py` runs these lessons in fresh processes. `python -m benchmarks.run --seeds 0 1 --budget 6 --output build/benchmark-0.2rc3.json` compares the same eleven behavioral alternatives under native and mocked controls. Existing output needs `--overwrite`; no historical evidence file is a default target.
 

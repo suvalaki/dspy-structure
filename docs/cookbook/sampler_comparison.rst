@@ -116,9 +116,73 @@ The task LM uses OpenAI-compatible chat. The separate decision LM uses native
 System One requests and returns probabilities for eligible implementation IDs.
 ``DecisionSampler`` requires native decision capability and rejects ordinary
 chat clients. Decision settings expose no generation temperature, token limit
-or seed; the sampler seed controls its weighted draw. Its context contains
-signatures, candidate descriptions and completed configurations/scores. It does
-not receive raw examples, model outputs, traces or heldout rows automatically.
+or seed; the sampler seed controls its weighted draw. The cookbook explicitly
+composes core contract/objective/task/implementation context and completed-trial
+history. It supplies authored bound prompts keyed by implementation ID, because
+class source alone does not distinguish all prompt variants. Heldout rows never
+enter preparation, and selection examples or recorded errors are opt-in.
+
+Configure typed decision evidence
+---------------------------------
+
+The core stages are documented in :doc:`../guides/middleware`. The cookbook's
+``ComparisonSettings.evidence`` is an ``EvidenceSettings`` model with these
+explicit controls:
+
+.. list-table:: Optional evidence settings
+   :header-rows: 1
+
+   * - Setting
+     - Default
+     - Meaning
+   * - ``examples``
+     - 0
+     - Up to four bounded root-contract examples from selection rows
+   * - ``observations``
+     - False
+     - Per-label selection accuracy and confusion counts from completed trials
+   * - ``error_examples``
+     - 0
+     - Up to four recorded selection mistakes per completed trial
+   * - ``code``
+     - False
+     - Source of the explicitly registered eligible implementation classes
+   * - ``code_chars``
+     - 6000
+     - Per-component source bound when code is enabled
+
+``history`` controls the ``TrialHistory`` stage's recent completed-trial window;
+it is a cookbook setting, not a deleted sampler constructor argument. Optional
+``TrialObservations`` reads only the history records included by that stage.
+``Plan.middleware`` records the ordered stage names, while ``Plan.evidence``
+records the typed options. Inspection neither extracts source nor loads example
+rows, even when the plan enables them.
+
+.. testcode::
+
+   from dspy_structure_cookbook_sampler_comparison.settings import EvidenceSettings
+
+   configured = ComparisonSettings(evidence=EvidenceSettings(
+       examples=2, observations=True, error_examples=2, code=True,
+   ))
+   prepared = make_plan(configured)
+   assert prepared.middleware[-3:] == (
+       "ContractExamples", "TrialObservations", "ImplementationCode",
+   )
+   assert prepared.evidence.examples == 2 and prepared.evidence.code
+
+Observation collection uses metric calls already made during selection; it adds
+no evaluations or model requests. The collector is cleared before heldout
+assessment. Examples and mistake references disclose selection labels only when
+requested, remain outside task-model inputs, and never include heldout rows.
+Source extraction reads registered class definitions without executing their
+constructors or adapters. Native DSPy autologging continues to capture the final
+decision calls; there is no extra logging layer or default summarization model.
+
+Changing these options changes the decision model's experimental condition.
+Record a new plan/output and preserve historical runs with their original
+minimal context. Random/TPE retain the same portfolio, initialization, task model,
+data and objective when decision context is enriched.
 
 Pass through native DSPy caching
 ----------------------------------
@@ -288,7 +352,9 @@ The :download:`callback source
 shows the native evaluation hooks and annotation call.
 
 References are associated with the evaluated program and exact article inputs.
-Gold labels remain outside task prompts and decision evidence. Internal evidence
+Gold labels remain outside task prompts. Decision evidence receives selection
+references only through the explicitly enabled example/error options above;
+heldout references remain excluded. Internal evidence
 steps and selector traces are not annotated as if they had reference answers.
 The callback creates no spans and retains no evaluation state after completion
 or errors. Logging/tracing disabled means no reference annotations; native DSPy

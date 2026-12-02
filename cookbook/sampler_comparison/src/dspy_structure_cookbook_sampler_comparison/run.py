@@ -28,6 +28,7 @@ from dspy_structure_cookbook.settings import (
 from dspy_structure_cookbook_ag_news import comparison
 from dspy_structure_cookbook_ag_news.data import DATASET, LABELS, load_splits
 from dspy_structure_cookbook_sampler_comparison.callbacks import RunnerCallback
+from dspy_structure_cookbook_sampler_comparison.context import middleware_names
 from dspy_structure_cookbook_sampler_comparison.reporting import (
     AttainmentRow,
     PolicySummary,
@@ -35,7 +36,7 @@ from dspy_structure_cookbook_sampler_comparison.reporting import (
     attainment_rows,
     summarise_runs,
 )
-from dspy_structure_cookbook_sampler_comparison.settings import ComparisonSettings, MLflowSettings
+from dspy_structure_cookbook_sampler_comparison.settings import ComparisonSettings, EvidenceSettings, MLflowSettings
 
 POLICIES = ("random", "tpe", "decision")
 logger = logging.getLogger(__name__)
@@ -100,6 +101,8 @@ class Plan(_Record):
     tpe_multivariate: Literal[True] = True
     tpe_group: Literal[True] = True
     history: int
+    middleware: tuple[str, ...]
+    evidence: EvidenceSettings
     failure_policy: str
     mlflow: MLflowSettings
     trial_jobs: Literal[1] = 1
@@ -162,7 +165,8 @@ def make_plan(settings: ComparisonSettings) -> Plan:
         "Native LM cache settings are recorded; the caller owns DSPy cache configuration and invalidation.",
         "Cache reuse does not remove native trial attempts or evaluation; shared warm caches confound elapsed-time comparisons.",
         "Provider-side caching and model weight identity remain unverified by plan inspection.",
-        "Selector evidence is signatures/descriptions and completed params/scores; observations are empty, no rows/traces.",
+        "Selector middleware supplies contract/objective/task/implementation context and bounded completed-trial history.",
+        "Selection examples, recorded observations and class source are explicit optional evidence settings; heldout is excluded.",
         "A supplied target stops early; without a target the full attempted-trial budget applies, unless an error stops it.",
         "Trials-to-target counts every attempt from one; target claims are null and attainment omitted without a target.",
         "With a target, attainment includes all observed runs; success-only medians are labelled. No survival correction.",
@@ -215,6 +219,8 @@ def make_plan(settings: ComparisonSettings) -> Plan:
         heldout_split=DATASET.test_split,
         tpe_startup_trials=settings.tpe_startup_trials,
         history=settings.history,
+        middleware=middleware_names(settings),
+        evidence=settings.evidence.model_copy(deep=True),
         failure_policy=settings.failure_policy,
         mlflow=settings.mlflow.model_copy(deep=True),
         python=platform.python_version(),

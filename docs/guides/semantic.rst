@@ -38,28 +38,46 @@ Decision settings expose no generation temperature, seed or token limit because
 those controls have no System One decision meaning. Client retries and request
 timeouts remain explicit.
 
-The default payload includes the exact nominal signature's name, instructions,
-field names/types/roles/descriptions, eligible IDs/descriptions, same-trial
-selections and recent completed native trial history. History includes parameter
-maps, objectives and ``observations`` supplied explicitly by the objective.
-Native ``Evaluate`` does not automatically publish per-example outputs/traces.
-Raw constructor values are not included by construction.
+Each choice prepares a fresh ``dspy.Predict`` and typed evidence describing the
+exact nominal contract, eligible IDs, descriptions and same-trial selections.
+The default middleware adds contract/objective context and up to twenty recent
+completed native trials plus an older best when needed. History records whole
+configurations and objective values. ``TrialObservations`` optionally selects
+observation keys explicitly recorded by the objective; native ``Evaluate`` does
+not automatically publish per-example evidence for the sampler. Constructor
+values and resources remain excluded.
 
-Use ``history=0`` for a no-history ablation. An ordinary JSON context callback can
-add explicit task descriptions or public selection examples, or record the
-payload. Keep held-out data outside that callback. It cannot change mandatory
-choice metadata, trial identity or prior selections. The JSON size bound is in
-characters, not tokens.
+Middleware accepts ``(DecisionCall, DecisionContext)`` and returns a prepared
+call. It can modify structured input evidence, signature instructions, question
+instructions, option descriptions and selection demonstrations. DSPy handles
+native translation without a custom decision-adapter subclass. The sampler
+validates that the eligible choices, output contract and LM remain unchanged.
+The serialized context bound measures characters, not tokens. See
+:doc:`middleware` for the packaged stages and complete commented lesson.
 
 .. code-block:: python
+
+   from dspy_structure.decision import (
+       ContractContext, ObjectiveContext, TaskContext, TrialHistory,
+   )
 
    sampler = DecisionSampler(
        lm=decision_lm,
        seed=7,
-       history=4,
-       context=lambda payload: {**payload, "task": "Select a program for the supplied validation objective."},
+       middleware=(
+           ContractContext(),
+           ObjectiveContext(metric="accuracy", scale=(0, 100)),
+           TaskContext({"task": "Select a program for the supplied validation objective."}),
+           TrialHistory(recent=4, include_best=True),
+       ),
    )
    study = optuna.create_study(direction="maximize", sampler=sampler)
+
+Supplying middleware replaces the complete default composition. Use
+``middleware=()`` for required evidence without enrichment, or retain the other
+stages and set ``TrialHistory(recent=0)`` for a history ablation. The former
+``context=`` callback and sampler-level ``history=`` arguments are deleted, with
+no aliases. Keep held-out examples outside preparation.
 
 All direct sibling IDs are selected before parent adapter dispatch. Thus
 same-trial selections can include an already selected sibling while a descendant

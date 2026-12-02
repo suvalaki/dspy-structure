@@ -1,5 +1,14 @@
 # Delivery goal: named lazy dependencies, 0.2.0rc3
 
+Current decision-middleware gate: replace JSON context/history constructor APIs
+with typed prepared calls and ordered core middleware, reusing native Predict
+without adapter inheritance or transport code. Package deterministic defaults,
+explicit task/examples/observations/implementation details, registered-class
+source inspection and optional explicit generative summarization. Migrate all
+active callers, add a progressive offline lesson, and complete unchanged G14 and
+independent review in decision-middleware. Preserve all benchmark sources and
+experiments; no new live call, service/dependency change, commit or push.
+
 Current future-trace gate: explicitly use native synchronous MLflow trace export
 at cookbook study startup so native DSPy autologging can attach scores to fast
 article traces. No new logger or metric callback. Existing benchmark sources,

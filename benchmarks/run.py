@@ -18,6 +18,7 @@ import dspy
 import optuna
 
 from dspy_structure import DecisionSampler
+from dspy_structure.decision import ContractContext, ObjectiveContext, TrialHistory
 from examples.nested import Task, dataset, make_registry, metric
 from examples.offline_provider import offline_decision_lm
 
@@ -53,7 +54,15 @@ def make_sampler(policy: str, seed: int, lm=None):
         return optuna.samplers.TPESampler(seed=seed, multivariate=True, group=True)
     if policy not in POLICIES:
         raise ValueError("Unknown benchmark policy")
-    return DecisionSampler(lm=lm, seed=seed, history=0 if policy == "semantic_mock_prior" else 20)
+    return DecisionSampler(
+        lm=lm,
+        seed=seed,
+        middleware=(
+            ContractContext(),
+            ObjectiveContext(),
+            TrialHistory(recent=0 if policy == "semantic_mock_prior" else 20),
+        ),
+    )
 
 
 def run_benchmark(*, seeds: list[int], budget: int) -> dict:

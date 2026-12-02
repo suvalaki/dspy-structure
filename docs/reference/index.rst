@@ -187,3 +187,8 @@ does not elicit confidence numbers from chat or score outcome token likelihoods.
 
 Continue with :doc:`../guides/search` for native objectives/stopping/history and
 :doc:`../guides/semantic` for the separate decision-model payload and diagnostics.
+
+.. toctree::
+   :maxdepth: 1
+
+   decision

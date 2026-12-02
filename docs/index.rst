@@ -24,6 +24,8 @@ application-owned cleanup. :doc:`guides/search` connects construction to a nativ
 objective; :doc:`guides/persistence` distinguishes the actual winner from replay.
 The optional :doc:`guides/semantic` changes the decision mechanism over the same
 choices. :doc:`EXAMPLES` links each stage to its executable lesson.
+Then use :doc:`guides/middleware` to prepare typed decision calls with reusable
+core stages and explicit application evidence.
 
 .. toctree::
    :maxdepth: 2
@@ -35,6 +37,7 @@ choices. :doc:`EXAMPLES` links each stage to its executable lesson.
    guides/search
    guides/persistence
    guides/semantic
+   guides/middleware
    EXAMPLES
 
 .. toctree::

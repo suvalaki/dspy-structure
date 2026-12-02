@@ -17,6 +17,14 @@ import optuna
 from pydantic_settings import CliApp
 
 from dspy_structure import DecisionSampler
+from dspy_structure.decision import (
+    ContractContext,
+    DecisionCall,
+    DecisionContext,
+    ObjectiveContext,
+    TrialHistory,
+    TrialObservations,
+)
 from dspy_structure_cookbook.driver import ExperimentData, ExperimentDriver, LifecycleCallback
 from dspy_structure_cookbook.reporting import CompleteReport, ContextRecord, ReportDraft, SelectorUsage, Usage
 from dspy_structure_cookbook.run import (
@@ -55,9 +63,9 @@ class CaptureContext:
     def __init__(self):
         self.records: list[ContextRecord] = []
 
-    def __call__(self, payload):
-        self.records.append({"trial": payload["trial_number"], "context": json.loads(json.dumps(payload))})
-        return payload
+    def __call__(self, call: DecisionCall, context: DecisionContext) -> DecisionCall:
+        self.records.append({"trial": call.evidence.trial_number, "context": call.evidence.model_dump(mode="json")})
+        return call
 
 
 def _source_digest(module: str) -> str:
@@ -77,11 +85,21 @@ def make_sampler(policy, *, selector, selection, provenance, task_model, call_pe
         raise ValueError("Unknown cookbook search policy")
     task_context = TaskContext(selection, provenance, task_model=task_model, call_penalty=call_penalty)
 
-    def context(payload):
-        return capture(task_context(payload))
-
     return DecisionSampler(
-        lm=selector, context=context, history=4 if policy == "decision" else 0, seed=seed, max_context_chars=24000
+        lm=selector,
+        middleware=(
+            ContractContext(),
+            ObjectiveContext(
+                metric="quality_percent - call_penalty * mean_logical_lm_calls",
+                description="BoolQ accuracy percentage minus the explicitly configured logical-call penalty.",
+            ),
+            TrialHistory(recent=4 if policy == "decision" else 0),
+            TrialObservations(keys=("quality_percent", "mean_logical_lm_calls", "prediction_failures")),
+            task_context,
+            capture,
+        ),
+        seed=seed,
+        max_context_chars=24000,
     )
 
 

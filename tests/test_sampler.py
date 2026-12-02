@@ -1,12 +1,14 @@
 """Native DSPy probability evidence drives only registered Optuna choices."""
 
 import json
+from dataclasses import replace
 
 import dspy
 import optuna
 import pytest
 
 from dspy_structure import DecisionSampler, Registry
+from dspy_structure.decision import ContractContext, ObjectiveContext, TrialHistory, TrialObservations
 from dspy_structure.sampler import _probabilities
 from tests.test_registry_build import Constant, Task
 from tests.test_upstream_decision import chat_lm, install_provider_response, provider_lm
@@ -75,13 +77,29 @@ def test_completed_native_history_and_observations_reach_context_without_builder
     requests = install_provider_response(monkeypatch, {"a": 1.0, "b": 0.0})
     seen = []
 
-    def context(payload):
-        seen.append(json.loads(json.dumps(payload)))
-        return {**payload, "task_note": "application-supplied objective"}
+    def context(call, state):
+        seen.append(call.evidence.model_dump(mode="json"))
+        return replace(
+            call,
+            evidence=call.evidence.model_copy(
+                update={
+                    "additional": {"task_note": "application-supplied objective"},
+                }
+            ),
+        )
 
     lm = provider_lm()
     try:
-        sampler = DecisionSampler(lm=lm, history=1, context=context)
+        sampler = DecisionSampler(
+            lm=lm,
+            middleware=(
+                ContractContext(),
+                ObjectiveContext(),
+                TrialHistory(recent=1),
+                TrialObservations(keys=("signal",)),
+                context,
+            ),
+        )
         study = optuna.create_study(direction="maximize", sampler=sampler)
         study.add_trial(optuna.trial.create_trial(value=0.1, user_attrs={"observations": {"old": "excluded-row"}}))
         study.add_trial(optuna.trial.create_trial(value=0.9, user_attrs={"observations": {"signal": "empirical-row"}}))
@@ -112,7 +130,13 @@ def test_zero_history_is_an_explicit_ablation(monkeypatch):
     seen = []
     lm = provider_lm()
     try:
-        sampler = DecisionSampler(lm=lm, history=0, context=lambda payload: (seen.append(payload), payload)[1])
+        sampler = DecisionSampler(
+            lm=lm,
+            middleware=(
+                TrialHistory(recent=0),
+                lambda call, state: (seen.append(call.evidence.model_dump(mode="json")), call)[1],
+            ),
+        )
         study = optuna.create_study(direction="maximize", sampler=sampler)
         study.add_trial(optuna.trial.create_trial(value=1.0, user_attrs={"observations": {"hidden": "history-row"}}))
         two_options().build(Task, study.ask())
@@ -124,13 +148,12 @@ def test_zero_history_is_an_explicit_ablation(monkeypatch):
 @pytest.mark.parametrize(
     "options",
     [
-        {"history": -1},
-        {"history": True},
-        {"history": 1.5},
+        {"middleware": 3},
+        {"middleware": (None,)},
+        {"middleware": "not a middleware sequence"},
         {"max_context_chars": 0},
         {"max_context_chars": True},
         {"max_context_chars": 2.5},
-        {"context": 3},
     ],
 )
 def test_sampler_rejects_invalid_configuration(options):
@@ -188,12 +211,23 @@ def test_sampler_requires_an_explicit_true_decision_capability(monkeypatch, capa
         lm.close()
 
 
-@pytest.mark.parametrize("transform", [lambda payload: None, lambda payload: {**payload, "extra": object()}])
+@pytest.mark.parametrize(
+    "transform",
+    [
+        lambda call, state: None,
+        lambda call, state: replace(
+            call, evidence=call.evidence.model_copy(update={"additional": {"extra": object()}})
+        ),
+        lambda call, state: replace(
+            call, evidence=call.evidence.model_copy(update={"additional": {"extra": float("nan")}})
+        ),
+    ],
+)
 def test_context_must_remain_serializable_json(monkeypatch, transform):
     requests = install_provider_response(monkeypatch)
     lm = provider_lm()
     try:
-        sampler = DecisionSampler(lm=lm, context=transform)
+        sampler = DecisionSampler(lm=lm, middleware=(transform,))
         with pytest.raises((TypeError, ValueError)):
             two_options().build(Task, optuna.create_study(direction="maximize", sampler=sampler).ask())
         assert requests == []
@@ -205,7 +239,11 @@ def test_context_cannot_replace_the_canonical_choice_set(monkeypatch):
     requests = install_provider_response(monkeypatch)
     lm = provider_lm()
     try:
-        sampler = DecisionSampler(lm=lm, context=lambda payload: {**payload, "candidate_ids": ["invented"]})
+
+        def change_domain(call, state):
+            return replace(call, evidence=call.evidence.model_copy(update={"candidates": ()}))
+
+        sampler = DecisionSampler(lm=lm, middleware=(change_domain,))
         with pytest.raises(ValueError):
             two_options().build(Task, optuna.create_study(direction="maximize", sampler=sampler).ask())
         assert requests == []
@@ -324,11 +362,17 @@ def test_history_includes_older_best_alongside_the_recent_window(monkeypatch):
     seen = []
     lm = provider_lm()
     try:
-        sampler = DecisionSampler(lm=lm, history=1, context=lambda payload: (seen.append(payload), payload)[1])
+        sampler = DecisionSampler(
+            lm=lm,
+            middleware=(
+                TrialHistory(recent=1),
+                lambda call, state: (seen.append(call.evidence.model_dump(mode="json")), call)[1],
+            ),
+        )
         study = optuna.create_study(direction="maximize", sampler=sampler)
         study.add_trial(optuna.trial.create_trial(value=1.0, user_attrs={"observations": {"label": "older-best"}}))
         study.add_trial(optuna.trial.create_trial(value=0.2, user_attrs={"observations": {"label": "recent"}}))
         two_options().build(Task, study.ask())
-        assert [entry["observations"]["label"] for entry in seen[0]["history"]] == ["older-best", "recent"]
+        assert [entry["number"] for entry in seen[0]["history"]] == [0, 1]
     finally:
         lm.close()

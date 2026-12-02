@@ -470,6 +470,12 @@ class _Selector:
             },
             "candidate_ids": [item.id for item in candidates],
             "descriptions": {item.id: item.description for item in candidates},
+            "children": {
+                item.id: {
+                    name: contract.__module__ + "." + contract.__qualname__ for name, contract in item.children.items()
+                }
+                for item in candidates
+            },
         }
         construction = dict(self.trial.user_attrs.get("construction", {}))
         construction[path] = metadata

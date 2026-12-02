@@ -61,6 +61,23 @@ class MLflowSettings(BaseModel):
         raise ValueError("Use an HTTP(S) or SQLite tracking URI")
 
 
+class EvidenceSettings(BaseModel):
+    """Explicit optional selection evidence; heldout examples are never accepted.
+
+    Examples and mistake references disclose selection labels only when requested.
+    Code includes definitions of explicitly registered classes, not constructors
+    or inferred arguments. Inspection never extracts source or loads examples.
+    """
+
+    model_config = ConfigDict(extra="forbid", validate_default=True)
+
+    examples: int = Field(default=0, strict=True, ge=0, le=4)
+    observations: bool = False
+    error_examples: int = Field(default=0, strict=True, ge=0, le=4)
+    code: bool = False
+    code_chars: int = Field(default=6000, strict=True, gt=0, le=20000)
+
+
 class ComparisonSettings(BaseSettings):
     """Configure independent task/decision endpoints and one sequential campaign.
 
@@ -101,6 +118,7 @@ class ComparisonSettings(BaseSettings):
     test_size: int = Field(default=200, gt=0, description="Provisional held-out partition size")
     tpe_startup_trials: int = Field(default=10, ge=0)
     history: int = Field(default=20, ge=0)
+    evidence: EvidenceSettings = Field(default_factory=EvidenceSettings)
     failure_policy: Literal["stop_run", "continue_provider"] = "stop_run"
     mlflow: MLflowSettings = Field(default_factory=MLflowSettings)
     output: Path = Path("evidence/sampler-comparison-runs")

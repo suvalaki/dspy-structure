@@ -24,6 +24,8 @@ Typed call and evidence
 .. autoclass:: dspy_structure.decision.DecisionMiddleware
    :members:
 
+.. autoexception:: dspy_structure.decision.ChoicesExhaustedError
+
 .. autoclass:: dspy_structure.decision.SignatureField
    :members:
 
@@ -31,6 +33,9 @@ Typed call and evidence
    :members:
 
 .. autoclass:: dspy_structure.decision.CandidateDescription
+   :members:
+
+.. autoclass:: dspy_structure.decision.ImplementationSource
    :members:
 
 .. autoclass:: dspy_structure.decision.ObjectiveDescription
@@ -41,6 +46,12 @@ Typed call and evidence
 
 Packaged middleware
 --------------------
+
+.. autoclass:: dspy_structure.decision.ExcludeEvaluated
+   :members:
+
+.. autoclass:: dspy_structure.decision.ArchitectureContext
+   :members:
 
 .. autoclass:: dspy_structure.decision.ContractContext
    :members:

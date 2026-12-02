@@ -1,8 +1,8 @@
 """Third lesson: native Choice evidence with a separate, mocked decision LM.
 
 Only the native System One HTTP boundary is mocked; chat requests are refused.
-Uniform probabilities exercise context and sampling mechanics, not a decision
-model's selection quality. The task modules in this lesson are deterministic
+Uniform probabilities exercise complete-architecture context and decision-only
+completion exclusion, not a decision model's selection quality. The task modules in this lesson are deterministic
 Python, so they require no task-model client.
 """
 

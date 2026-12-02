@@ -1,5 +1,6 @@
 """Inspectable paired campaign and atomic artifacts; execution is explicit."""
 
+import copy
 import csv
 import hashlib
 import io
@@ -27,7 +28,7 @@ from dspy_structure_cookbook.settings import (
 )
 from dspy_structure_cookbook_ag_news import comparison
 from dspy_structure_cookbook_ag_news.data import DATASET, LABELS, load_splits
-from dspy_structure_cookbook_sampler_comparison.callbacks import RunnerCallback
+from dspy_structure_cookbook_sampler_comparison.callbacks import CampaignContext, RunnerCallback
 from dspy_structure_cookbook_sampler_comparison.context import middleware_names
 from dspy_structure_cookbook_sampler_comparison.reporting import (
     AttainmentRow,
@@ -80,7 +81,7 @@ class Plan(_Record):
     """Frozen configuration evidence, never proof of endpoint weight identity."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
-    schema_version: Literal[3] = 3
+    schema_version: Literal[4] = 4
     task: ModelConditions
     decision: DecisionModelConditions
     target_percent: float | None
@@ -91,6 +92,9 @@ class Plan(_Record):
     order_seed: int
     blocks: tuple[Block, ...]
     configurations: tuple[dict[str, str], ...]
+    architectures: dict[str, dict[str, str]]
+    selection_granularity: Literal["complete_architecture"] = "complete_architecture"
+    decision_exclusion: Literal["completed_architectures"] = "completed_architectures"
     portfolio_fingerprint: str
     source_fingerprint: str
     dataset_repository: str
@@ -100,7 +104,7 @@ class Plan(_Record):
     tpe_startup_trials: int
     tpe_multivariate: Literal[True] = True
     tpe_group: Literal[True] = True
-    history: int
+    history: int | None
     middleware: tuple[str, ...]
     evidence: EvidenceSettings
     failure_policy: str
@@ -122,7 +126,7 @@ class DataIdentity(_Record):
 
 
 class CampaignReport(_Record):
-    schema_version: Literal[3] = 3
+    schema_version: Literal[4] = 4
     status: Literal["running", "complete", "failed"]
     plan: Plan
     data: DataIdentity | None = None
@@ -160,18 +164,22 @@ def make_plan(settings: ComparisonSettings) -> Plan:
         "No live pilot has validated score spread, target reachability or statistical power.",
         "Dataset sizes are provisional engineering settings; any optional target must be predeclared before comparison.",
         "Task generation settings/seed and fixed data are common; sampler seeds do not fix remote LM responses.",
-        "No reference winner is enqueued; duplicates are evaluated, with fresh studies and per-run model clients.",
-        "The native trial budget counts attempts, not distinct configurations; it is not an exhaustive sweep.",
+        "No reference winner is enqueued; all policies select from the same 39 complete architecture IDs.",
+        "Random and TPE retain native repeat sampling; decision middleware removes completed architectures.",
+        "The native trial budget counts attempts; decision search also stops when its finite catalog is exhausted.",
+        "This flat architecture protocol changes the old hierarchical prior; do not pool its results with historical runs.",
         "Native LM cache settings are recorded; the caller owns DSPy cache configuration and invalidation.",
         "Cache reuse does not remove native trial attempts or evaluation; shared warm caches confound elapsed-time comparisons.",
         "Provider-side caching and model weight identity remain unverified by plan inspection.",
-        "Selector middleware supplies contract/objective/task/implementation context and bounded completed-trial history.",
+        "Selector middleware supplies the full architecture/component catalog, objective/task context and completed-trial history.",
         "Selection examples, recorded observations and class source are explicit optional evidence settings; heldout is excluded.",
-        "A supplied target stops early; without a target the full attempted-trial budget applies, unless an error stops it.",
+        "A supplied target stops early; otherwise use the attempt budget, decision catalog exhaustion, or an error boundary.",
         "Trials-to-target counts every attempt from one; target claims are null and attainment omitted without a target.",
         "With a target, attainment includes all observed runs; success-only medians are labelled. No survival correction.",
         "Heldout assessment uses the actual winner after selection and cannot guide later choices.",
         "Latency is available through optional native DSPy tracing; the runner adds no timing layer.",
+        "Terminal reports include local aggregate/per-seed incumbent plots; missing attempts are not fabricated.",
+        "MLflow groups all records directly below one campaign study, which owns the reports and plots.",
     ]
     if settings.trials <= settings.tpe_startup_trials:
         notes.append("This budget does not reach adaptive TPE sampling; use it only for feasibility checks.")
@@ -211,6 +219,7 @@ def make_plan(settings: ComparisonSettings) -> Plan:
         order_seed=settings.order_seed,
         blocks=tuple(blocks),
         configurations=comparison.comparison_catalog(),
+        architectures=comparison.architecture_catalog(),
         portfolio_fingerprint=portfolio.fingerprint,
         source_fingerprint=_digest(sources),
         dataset_repository=DATASET.repository,
@@ -288,7 +297,11 @@ def execute(
     decision_lm_factory: Callable[..., Any] = build_decision_lm,
     callbacks: Sequence[RunnerCallback] = (),
 ) -> Plan | CampaignReport:
-    """Inspect by default; run only with explicit settings and caller-owned inputs."""
+    """Inspect by default; run with explicit settings, inputs and artifact callbacks.
+
+    The cookbook entrypoints explicitly supply StudyArtifactsCallback. Library
+    callers choose their own callback tuple; no plots are generated implicitly.
+    """
     settings = settings.model_copy(deep=True)
     plan = make_plan(settings)
     if not settings.run or settings.list:
@@ -300,13 +313,16 @@ def execute(
     settings = resolve_credentials(settings)
     reports: list[RunReport] = []
     data = None
+    study_client = None
+    study_id = None
+    tracking_uri = None
+    active_callbacks = tuple(callbacks)
+    campaign_error: BaseException | None = None
     with reserve_run(settings.output, settings.overwrite):
         write_text_atomic(plan.model_dump_json(indent=2) + "\n", settings.output / "plan.json")
 
-        def checkpoint(
-            status: Literal["running", "complete", "failed"], error_type: str | None = None
-        ) -> CampaignReport:
-            report = CampaignReport(
+        def snapshot(status: Literal["running", "complete", "failed"], error_type: str | None = None) -> CampaignReport:
+            return CampaignReport(
                 status=status,
                 plan=plan,
                 data=data,
@@ -317,97 +333,196 @@ def execute(
                 attainment=attainment_rows(reports),
                 error_type=error_type,
             )
+
+        def checkpoint(
+            status: Literal["running", "complete", "failed"], error_type: str | None = None
+        ) -> CampaignReport:
+            report = snapshot(status, error_type)
             write_campaign(report, settings.output)
+            return report
+
+        def terminal(primary: BaseException | None = None) -> CampaignReport:
+            nonlocal campaign_error
+            # Exactly one terminal dispatch, while native study/caller scopes
+            # remain intact. Outer logging is registered first and unwinds last.
+            report = snapshot(
+                "failed" if primary is not None else "complete", type(primary).__name__ if primary else None
+            )
+            context = CampaignContext(settings.output, settings.public_settings(), study_id, tracking_uri)
+
+            def failure(error: BaseException) -> None:
+                nonlocal primary, report
+                if primary is None:
+                    primary = error
+                    report = report.model_copy(update={"status": "failed", "error_type": type(error).__name__})
+                    try:
+                        write_campaign(report, settings.output)
+                    except BaseException as write_error:
+                        primary.add_note(f"Failed campaign checkpoint also failed ({type(write_error).__name__}).")
+                else:
+                    primary.add_note(f"Campaign-end callback or checkpoint also failed ({type(error).__name__}).")
+
+            try:
+                write_campaign(report, settings.output)
+            except BaseException as error:
+                failure(error)
+            for callback in reversed(active_callbacks):
+                try:
+                    callback.on_campaign_end(copy.deepcopy(context), report.model_copy(deep=True))
+                except BaseException as error:
+                    failure(error)
+            if primary is not None:
+                campaign_error = primary
+                raise primary
             return report
 
         try:
             with ExitStack() as cleanup:
-                active_callbacks = tuple(callbacks)
-                if settings.mlflow.enabled:
-                    import mlflow
-                    from mlflow.utils.autologging_utils import get_autologging_config
+                try:
+                    if settings.mlflow.enabled:
+                        import mlflow
+                        from mlflow.utils.autologging_utils import get_autologging_config
 
-                    from dspy_structure_cookbook_sampler_comparison.mlflow_callback import MLflowCallback
+                        from dspy_structure_cookbook_sampler_comparison.mlflow_callback import MLflowCallback
 
-                    cleanup.callback(mlflow.set_tracking_uri, mlflow.get_tracking_uri())
-                    cleanup.callback(
-                        dspy.configure,
-                        callbacks=list(dspy.settings.callbacks),
-                        track_usage=dspy.settings.track_usage,
-                    )
-                    defaults = {
-                        "log_traces": True,
-                        "log_traces_from_compile": False,
-                        "log_traces_from_eval": True,
-                        "log_compiles": False,
-                        "log_evals": False,
-                        "disable": True,
-                        "silent": False,
-                    }
-                    previous = {key: get_autologging_config("dspy", key, value) for key, value in defaults.items()}
-                    cleanup.callback(mlflow.dspy.autolog, **previous)
-                    tracking_uri = settings.mlflow.tracking_uri or (
-                        "sqlite:///" + (settings.output / "mlflow.db").resolve().as_posix()
-                    )
-                    mlflow.set_tracking_uri(tracking_uri)
-                    experiment = mlflow.get_experiment_by_name(settings.mlflow.experiment_name)
-                    experiment_id = (
-                        experiment.experiment_id
-                        if experiment is not None
-                        else mlflow.create_experiment(
-                            settings.mlflow.experiment_name,
-                            artifact_location=(settings.output / "mlflow-artifacts").resolve().as_uri()
-                            if settings.mlflow.tracking_uri is None
-                            else None,
+                        cleanup.callback(mlflow.set_tracking_uri, mlflow.get_tracking_uri())
+                        cleanup.callback(
+                            dspy.configure,
+                            callbacks=list(dspy.settings.callbacks),
+                            track_usage=dspy.settings.track_usage,
                         )
+                        defaults = {
+                            "log_traces": True,
+                            "log_traces_from_compile": False,
+                            "log_traces_from_eval": True,
+                            "log_compiles": False,
+                            "log_evals": False,
+                            "disable": True,
+                            "silent": False,
+                        }
+                        previous = {key: get_autologging_config("dspy", key, value) for key, value in defaults.items()}
+                        cleanup.callback(mlflow.dspy.autolog, **previous)
+                        tracking_uri = settings.mlflow.tracking_uri or (
+                            "sqlite:///" + (settings.output / "mlflow.db").resolve().as_posix()
+                        )
+                        mlflow.set_tracking_uri(tracking_uri)
+                        experiment = mlflow.get_experiment_by_name(settings.mlflow.experiment_name)
+                        experiment_id = (
+                            experiment.experiment_id
+                            if experiment is not None
+                            else mlflow.create_experiment(
+                                settings.mlflow.experiment_name,
+                                artifact_location=(settings.output / "mlflow-artifacts").resolve().as_uri()
+                                if settings.mlflow.tracking_uri is None
+                                else None,
+                            )
+                        )
+                        study_client = mlflow.MlflowClient(tracking_uri=tracking_uri)
+                        study_record = study_client.create_run(experiment_id, run_name="study", tags={"phase": "study"})
+                        study_id = study_record.info.run_id
+                        try:
+                            scope = mlflow.start_run(run_id=study_id, nested=True)
+                        except BaseException:
+                            study_client.set_terminated(study_id, status="FAILED")
+                            raise
+                        cleanup.enter_context(scope)
+                        # Creating then activating an existing ID preserves a caller
+                        # scope without making it the parent of this separate study.
+                        mlflow.log_params(
+                            {
+                                "seeds": json.dumps([block.seed for block in plan.blocks]),
+                                "trials_per_sampler_seed": plan.trials,
+                                "selection_size": plan.selection_size,
+                                "heldout_size": plan.test_size,
+                                "source_fingerprint": plan.source_fingerprint,
+                            },
+                            synchronous=True,
+                        )
+                        mlflow.dspy.autolog(
+                            log_traces=settings.mlflow.log_traces,
+                            log_traces_from_eval=settings.mlflow.log_traces and settings.mlflow.log_traces_from_eval,
+                        )
+                        logging_callback = MLflowCallback(experiment_id, study_id)
+                        if settings.mlflow.log_traces:
+                            trace_callbacks = [*dspy.settings.callbacks, logging_callback]
+                            if settings.mlflow.log_traces_from_eval:
+                                from dspy_structure_cookbook_sampler_comparison.reference_callback import (
+                                    ReferenceAnswerCallback,
+                                )
+
+                                trace_callbacks.append(ReferenceAnswerCallback())
+                            dspy.configure(callbacks=trace_callbacks)
+                        cleanup.callback(mlflow.flush_trace_async_logging)
+                        active_callbacks = (logging_callback,) + active_callbacks
+                    selection, heldout, _ = data_loader(
+                        selection_size=settings.selection_size, test_size=settings.test_size, seed=settings.data_seed
                     )
-                    mlflow.dspy.autolog(
-                        log_traces=settings.mlflow.log_traces,
-                        log_traces_from_eval=settings.mlflow.log_traces,
+                    if len(selection) != settings.selection_size or len(heldout) != settings.test_size:
+                        raise ValueError("Loaded partitions must match the declared sizes")
+                    data = _data_identity(
+                        selection, heldout, "pinned_dataset" if data_loader is load_splits else "injected"
                     )
-                    if settings.mlflow.log_traces:
-                        from dspy_structure_cookbook_sampler_comparison.reference_callback import (
-                            ReferenceAnswerCallback,
-                        )
+                    checkpoint("running")
+                    for block in plan.blocks:
+                        for order, policy in enumerate(block.policies):
 
-                        dspy.configure(callbacks=[*dspy.settings.callbacks, ReferenceAnswerCallback()])
-                    cleanup.callback(mlflow.flush_trace_async_logging)
-                    active_callbacks = (MLflowCallback(experiment_id),) + active_callbacks
-                selection, heldout, _ = data_loader(
-                    selection_size=settings.selection_size, test_size=settings.test_size, seed=settings.data_seed
-                )
-                if len(selection) != settings.selection_size or len(heldout) != settings.test_size:
-                    raise ValueError("Loaded partitions must match the declared sizes")
-                data = _data_identity(
-                    selection, heldout, "pinned_dataset" if data_loader is load_splits else "injected"
-                )
-                checkpoint("running")
-                for block in plan.blocks:
-                    for order, policy in enumerate(block.policies):
+                            def retain(report: RunReport) -> None:
+                                reports.append(report)
+                                checkpoint("running")
 
-                        def retain(report: RunReport) -> None:
-                            reports.append(report)
-                            checkpoint("running")
-
-                        run_one(
-                            settings,
-                            policy,
-                            block.seed,
-                            order,
-                            selection,
-                            heldout,
-                            lm_factory=lm_factory,
-                            decision_lm_factory=decision_lm_factory,
-                            callbacks=active_callbacks,
-                            on_report=retain,
-                        )
-                        logger.info(
-                            "Completed %s seed=%d (%d/%d runs)", policy, block.seed, len(reports), len(plan.blocks) * 3
-                        )
-        except BaseException as error:
-            checkpoint("failed", type(error).__name__)
-            raise
-        return checkpoint("complete")
+                            run_one(
+                                settings,
+                                policy,
+                                block.seed,
+                                order,
+                                selection,
+                                heldout,
+                                lm_factory=lm_factory,
+                                decision_lm_factory=decision_lm_factory,
+                                callbacks=active_callbacks,
+                                on_report=retain,
+                            )
+                            logger.info(
+                                "Completed %s seed=%d (%d/%d runs)",
+                                policy,
+                                block.seed,
+                                len(reports),
+                                len(plan.blocks) * 3,
+                            )
+                except BaseException as error:
+                    return terminal(error)
+                else:
+                    return terminal()
+        except BaseException as cleanup_error:
+            # ExitStack still attempts every restoration, including native run
+            # exit. A cleanup failure must not replace an application/end-hook
+            # failure already selected as the campaign's primary error.
+            if cleanup_error is campaign_error:
+                raise
+            primary = campaign_error if campaign_error is not None else cleanup_error
+            if campaign_error is not None:
+                primary.add_note(f"Campaign cleanup also failed ({type(cleanup_error).__name__}).")
+            else:
+                # Cleanup can fail after terminal hooks succeeded, including
+                # after the native parent already exited. Correct its status
+                # and local checkpoint without invoking any end hook twice.
+                try:
+                    checkpoint("failed", type(primary).__name__)
+                except BaseException as write_error:
+                    primary.add_note(f"Failed campaign checkpoint also failed ({type(write_error).__name__}).")
+            if study_client is not None and study_id is not None:
+                for name, value in (("campaign_status", "failed"), ("error_type", type(primary).__name__)):
+                    try:
+                        study_client.set_tag(study_id, name, value)
+                    except BaseException as tag_error:
+                        primary.add_note(f"Failed study tags also failed ({type(tag_error).__name__}).")
+                try:
+                    study_client.set_terminated(study_id, status="FAILED")
+                except BaseException as status_error:
+                    primary.add_note(f"Failed study termination also failed ({type(status_error).__name__}).")
+            if primary is cleanup_error:
+                raise
+            raise primary from cleanup_error
 
 
 def main(cli_args=None):

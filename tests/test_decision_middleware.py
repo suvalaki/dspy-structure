@@ -12,8 +12,10 @@ from dspy.utils.dummies import DummyLM
 
 from dspy_structure import DecisionSampler, Registry
 from dspy_structure.decision import (
+    ArchitectureContext,
     ContractContext,
     ContractExamples,
+    DecisionEvidence,
     ImplementationCode,
     ImplementationContext,
     ObjectiveContext,
@@ -283,7 +285,7 @@ def test_empty_pipeline_omits_opt_in_history_and_examples(monkeypatch):
         lm.close()
 
 
-def test_contract_examples_and_bound_implementation_details_are_filtered(monkeypatch):
+def test_contract_examples_are_filtered_and_explicit_implementation_catalog_is_complete(monkeypatch):
     requests = install_provider_response(monkeypatch, {"a": 1.0, "b": 0.0})
     lm = provider_lm()
     task_examples = [dspy.Example(x=2, y=3).with_inputs("x"), dspy.Example(x=4, y=5).with_inputs("x")]
@@ -301,8 +303,8 @@ def test_contract_examples_and_bound_implementation_details_are_filtered(monkeyp
         assert evidence["examples"][0]["inputs"] == {"x": 2}
         assert evidence["examples"][0]["outputs"] == {"y": 3}
         assert "Explicit bound instructions" in json.dumps(evidence["implementations"])
-        assert "ineligible" not in evidence["implementations"]
-        assert "unrelated source" not in json.dumps(evidence)
+        assert evidence["implementations"]["ineligible"] == "unrelated source"
+        assert "unrelated source" in json.dumps(evidence)
     finally:
         lm.close()
 
@@ -316,6 +318,156 @@ def nested_registry():
     registry.adapter("b")(lambda build: AffineStep())
     registry.adapter("pipeline")(lambda build: Pipeline(build.child("first"), build.child("second")))
     return registry
+
+
+def test_generic_choice_descriptions_and_child_contracts_appear_once_in_native_criteria(monkeypatch):
+    requests = install_provider_response(monkeypatch, {"a": 0.0, "b": 1.0})
+    lm, registry = provider_lm(), Registry()
+    registry.register(
+        Task,
+        Pipeline,
+        id="a",
+        description="A parent pipeline choice with two direct steps",
+        children={"first": Step, "second": Step},
+    )
+    registry.register(Task, Constant, id="b", description="A direct constant choice")
+    registry.adapter("a")(lambda build: Pipeline(build.child("first"), build.child("second")))
+    registry.adapter("b")(lambda build: Constant())
+    try:
+        sampler = DecisionSampler(lm=lm, middleware=(ContractContext(),))
+        registry.build(Task, optuna.create_study(sampler=sampler).ask())
+        body = requests[0][1]
+        evidence = body["state"]["inputs"]["evidence"]
+        children = dict.fromkeys(("first", "second"), Step.__module__ + "." + Step.__qualname__)
+        assert body["questions"]["selection"]["criteria"] == {
+            "a": "A parent pipeline choice with two direct steps\nDirect child contracts: " + json.dumps(children),
+            "b": "A direct constant choice",
+        }
+        assert "candidates" not in evidence
+        assert json.dumps(body).count("A parent pipeline choice with two direct steps") == 1
+        assert json.dumps(body).count("A direct constant choice") == 1
+    finally:
+        lm.close()
+
+
+def test_removed_evidence_candidate_field_is_rejected_instead_of_ignored(monkeypatch):
+    requests = install_provider_response(monkeypatch)
+    lm = provider_lm()
+
+    def restore_removed_schema(call, context):
+        legacy = {**call.evidence.model_dump(), "candidates": context.candidates}
+        with pytest.raises(ValueError, match="Extra inputs are not permitted"):
+            DecisionEvidence.model_validate(legacy)
+        # model_copy skips validation, so the sampler must validate it again.
+        return replace(call, evidence=call.evidence.model_copy(update={"candidates": context.candidates}))
+
+    try:
+        sampler = DecisionSampler(lm=lm, middleware=(restore_removed_schema,))
+        with pytest.raises((TypeError, ValueError)):
+            two_options().build(Task, optuna.create_study(sampler=sampler).ask())
+        assert not requests
+    finally:
+        lm.close()
+
+
+@pytest.mark.parametrize("candidates", [None, [], ({"id": "a"},), ("a", "b")])
+def test_working_candidates_require_a_tuple_of_typed_descriptions(monkeypatch, candidates):
+    requests = install_provider_response(monkeypatch)
+    lm = provider_lm()
+    try:
+        sampler = DecisionSampler(lm=lm, middleware=(lambda call, context: replace(call, candidates=candidates),))
+        with pytest.raises(TypeError, match="tuple of CandidateDescription"):
+            two_options().build(Task, optuna.create_study(sampler=sampler).ask())
+        assert not requests
+    finally:
+        lm.close()
+
+
+@pytest.mark.parametrize("code_first", [False, True])
+def test_registered_variants_share_one_source_without_losing_their_bound_prompts(monkeypatch, code_first):
+    requests = install_provider_response(monkeypatch, {"a": 1.0, "b": 0.0})
+    lm, registry = provider_lm(), two_options()
+    source_calls = []
+    original = inspect.getsource
+
+    def source(implementation):
+        source_calls.append(implementation)
+        return original(implementation)
+
+    monkeypatch.setattr(inspect, "getsource", source)
+    code = ImplementationCode(registry=registry)
+    prompts = ImplementationContext(details={"a": {"prompt": "Bound prompt A"}, "b": {"prompt": "Bound prompt B"}})
+    stages = (code, prompts) if code_first else (prompts, code)
+    try:
+        sampler = DecisionSampler(lm=lm, middleware=stages)
+        registry.build(Task, optuna.create_study(sampler=sampler).ask())
+        evidence = requests[0][1]["state"]["inputs"]["evidence"]
+        qualified_name = Constant.__module__ + "." + Constant.__qualname__
+        assert source_calls == [Constant]
+        assert set(evidence["sources"]) == {qualified_name}
+        assert evidence["sources"][qualified_name] == {
+            "available": True,
+            "source": original(Constant),
+            "truncated": False,
+        }
+        for identifier in ("a", "b"):
+            assert evidence["implementations"][identifier] == {
+                "prompt": "Bound prompt " + identifier.upper(),
+                "contract": Task.__module__ + "." + Task.__qualname__,
+                "source_ref": qualified_name,
+            }
+        assert "candidates" not in evidence
+    finally:
+        lm.close()
+
+
+def test_cached_source_snapshots_are_detached_between_decisions(monkeypatch):
+    requests = install_provider_response(monkeypatch, {"a": 1.0, "b": 0.0})
+    lm, registry = provider_lm(), two_options()
+    seen = []
+
+    def alter_first_snapshot(call, context):
+        reference = call.evidence.implementations["a"]["source_ref"]
+        seen.append(call.evidence.sources[reference].source)
+        if len(seen) == 1:
+            call.evidence.sources[reference] = call.evidence.sources[reference].model_copy(
+                update={"source": "An application-local source annotation"}
+            )
+        return call
+
+    try:
+        sampler = DecisionSampler(lm=lm, middleware=(ImplementationCode(registry=registry), alter_first_snapshot))
+        study = optuna.create_study(sampler=sampler)
+        for _ in range(2):
+            trial = study.ask()
+            registry.build(Task, trial)
+            study.tell(trial, 1.0)
+        assert len(requests) == 2
+        assert seen[0] == seen[1]
+        assert "class Constant" in seen[1]
+        assert "application-local" not in json.dumps(requests[1][1])
+    finally:
+        lm.close()
+
+
+def test_conflicting_sources_with_the_same_qualified_name_fail_before_inference(monkeypatch):
+    requests = install_provider_response(monkeypatch)
+    lm, registry = provider_lm(), Registry()
+    first = type("CollidingImplementation", (Constant,), {"__module__": __name__})
+    second = type("CollidingImplementation", (Constant,), {"__module__": __name__})
+    registry.register(Task, first, id="a")
+    registry.register(Task, second, id="b")
+    registry.adapter("a")(lambda build: first())
+    registry.adapter("b")(lambda build: second())
+    monkeypatch.setattr(inspect, "getsource", lambda implementation: "class " + str(id(implementation)))
+    try:
+        sampler = DecisionSampler(lm=lm, middleware=(ImplementationCode(registry=registry),))
+        with pytest.raises(ValueError, match="conflicting source definitions"):
+            registry.build(Task, optuna.create_study(sampler=sampler).ask())
+        assert not requests
+        assert sampler.decision_calls == 0
+    finally:
+        lm.close()
 
 
 def test_nested_decisions_receive_fresh_calls_and_reuse_only_static_source(monkeypatch):
@@ -343,10 +495,10 @@ def test_nested_decisions_receive_fresh_calls_and_reuse_only_static_source(monke
         assert snapshots[0]["parameter_id"].endswith("first")
         assert snapshots[1]["parameter_id"].endswith("second")
         assert len(snapshots[1]["selections"]) == len(snapshots[0]["selections"]) + 1
-        assert set(source_calls) == {Increment, AffineStep}
-        assert len(source_calls) == 2
-        assert "class Increment" in json.dumps(snapshots[0]["implementations"])
-        assert "class Pipeline" not in json.dumps(snapshots[0]["implementations"])
+        assert set(source_calls) == {Pipeline, Increment, AffineStep}
+        assert len(source_calls) == 3
+        assert "class Increment" in json.dumps(snapshots[0]["sources"])
+        assert "class Pipeline" in json.dumps(snapshots[0]["sources"])
     finally:
         lm.close()
 
@@ -365,9 +517,10 @@ def test_code_reports_unavailable_source_explicitly(monkeypatch):
         )
         registry.build(Task, optuna.create_study(sampler=sampler).ask())
         evidence = requests[0][1]["state"]["inputs"]["evidence"]
-        assert all(item["code"]["available"] is False for item in evidence["implementations"].values())
-        assert all(item["code"]["source"] is None for item in evidence["implementations"].values())
+        assert all(item["available"] is False for item in evidence["sources"].values())
+        assert all(item["source"] is None for item in evidence["sources"].values())
         assert set(evidence["implementations"]) == {"a", "b"}
+        assert len(evidence["sources"]) == 1
     finally:
         lm.close()
 
@@ -384,11 +537,13 @@ def test_source_excerpts_are_bounded_and_preserve_authored_variant_details(monke
             ),
         )
         registry.build(Task, optuna.create_study(sampler=sampler).ask())
-        details = requests[0][1]["state"]["inputs"]["evidence"]["implementations"]
+        evidence = requests[0][1]["state"]["inputs"]["evidence"]
+        details = evidence["implementations"]
+        source = evidence["sources"][details["a"]["source_ref"]]
         assert details["a"]["description"] == "An explicitly bound variant"
-        assert details["a"]["code"]["available"] is True
-        assert details["a"]["code"]["truncated"] is True
-        assert len(details["a"]["code"]["source"]) == 12
+        assert source["available"] is True
+        assert source["truncated"] is True
+        assert len(source["source"]) == 12
     finally:
         lm.close()
 
@@ -406,8 +561,9 @@ def test_authored_variant_details_after_code_keep_both_sources(monkeypatch, auth
             ),
         )
         registry.build(Task, optuna.create_study(sampler=sampler).ask())
-        details = requests[0][1]["state"]["inputs"]["evidence"]["implementations"]["a"]
-        assert "class Constant" in details["code"]["source"]
+        evidence = requests[0][1]["state"]["inputs"]["evidence"]
+        details = evidence["implementations"]["a"]
+        assert "class Constant" in evidence["sources"][details["source_ref"]]["source"]
         assert "Bound authored prompt" in json.dumps(details)
     finally:
         lm.close()
@@ -427,7 +583,8 @@ def test_reading_implementation_source_never_executes_constructors_or_adapters(m
     registry.adapter("b")(lambda build: construct(2))
 
     def stop_after_inspection(call, context):
-        assert "class Constant" in call.evidence.implementations["a"]["code"]["source"]
+        reference = call.evidence.implementations["a"]["source_ref"]
+        assert "class Constant" in call.evidence.sources[reference].source
         raise RuntimeError("stop before selection and construction")
 
     try:
@@ -441,7 +598,7 @@ def test_reading_implementation_source_never_executes_constructors_or_adapters(m
 
 
 @pytest.mark.parametrize("wrong_contract", [False, True])
-def test_source_registry_must_match_the_eligible_ids_and_nominal_contract(monkeypatch, wrong_contract):
+def test_source_catalog_can_include_other_contracts_without_changing_choices(monkeypatch, wrong_contract):
     requests = install_provider_response(monkeypatch)
     lm, source_registry = provider_lm(), Registry()
     if wrong_contract:
@@ -449,9 +606,14 @@ def test_source_registry_must_match_the_eligible_ids_and_nominal_contract(monkey
         source_registry.register(SameSchema, dspy.Predict, id="b")
     try:
         sampler = DecisionSampler(lm=lm, middleware=(ImplementationCode(registry=source_registry),))
-        with pytest.raises(ValueError, match="source registry"):
-            two_options().build(Task, optuna.create_study(sampler=sampler).ask())
-        assert not requests
+        two_options().build(Task, optuna.create_study(sampler=sampler).ask())
+        evidence = requests[0][1]["state"]["inputs"]["evidence"]
+        assert tuple(requests[0][1]["questions"]["selection"]["criteria"]) == ("a", "b")
+        assert "candidates" not in evidence
+        if wrong_contract:
+            assert evidence["implementations"]["a"]["contract"].endswith(".SameSchema")
+        else:
+            assert evidence["implementations"] == {}
     finally:
         lm.close()
 
@@ -644,6 +806,37 @@ def test_summary_uses_only_explicit_generative_lm_and_sections(monkeypatch):
         assert len(requests) == 1
         evidence = requests[0][1]["state"]["inputs"]["evidence"]
         assert "A prepared summary of task evidence." in json.dumps(evidence)
+    finally:
+        lm.close()
+
+
+def test_explicit_source_summary_receives_referenced_code_and_architecture_maps(monkeypatch):
+    requests = install_provider_response(monkeypatch, {"a": 1.0, "b": 0.0})
+    lm, registry = provider_lm(), two_options()
+    summary_lm = DummyLM([{"summary": "Two configured variants share the same implementation source."}])
+    try:
+        stage = SummarizeEvidence(lm=summary_lm, sections=("implementations", "sources", "architectures"))
+        sampler = DecisionSampler(
+            lm=lm,
+            middleware=(
+                ArchitectureContext({"a": {"root": "variant-a"}, "b": {"root": "variant-b"}}),
+                ImplementationCode(registry=registry),
+                TaskContext(task={"private_note": "Task evidence was not selected for summarization"}),
+                stage,
+            ),
+        )
+        registry.build(Task, optuna.create_study(sampler=sampler).ask())
+        assert len(summary_lm.history) == 1
+        material = json.dumps(summary_lm.history[0]["messages"])
+        assert "source_ref" in material
+        assert "class Constant" in material
+        assert "architectures" in material and "variant-a" in material and "variant-b" in material
+        assert "Task evidence was not selected" not in material
+        evidence = requests[0][1]["state"]["inputs"]["evidence"]
+        source_ref = evidence["implementations"]["a"]["source_ref"]
+        assert "class Constant" in evidence["sources"][source_ref]["source"]
+        assert evidence["implementations"]["b"]["source_ref"] == source_ref
+        assert evidence["additional"]["summary"] == "Two configured variants share the same implementation source."
     finally:
         lm.close()
 

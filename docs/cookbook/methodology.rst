@@ -10,11 +10,19 @@ are generated/changed during structural selection.
 The basic recipes and BoolQ decision application use the shared driver described
 below. The :doc:`sampler_comparison` application has a separate paired native
 study loop: it enqueues no reference winner and reports best score by attempted
-trial. Its default budget is 39 native attempts, including repeated choices and
-failed/pruned trials, rather than an exhaustive traversal. An optional
+trial. Its default limit is 39 native attempts, including failed/pruned trials.
+Random/TPE may repeat; decision sampling excludes completed architectures and
+can stop at full catalog coverage. An optional
 predeclared accuracy target enables early stopping and trials-to-target; omitting
 it leaves target metrics null. Lifecycle callbacks carry typed logging context
-into flat trial, heldout and summary records; native tracing supplies durations.
+into trial, heldout and optimization records directly beneath one campaign study
+run; native tracing supplies durations. Explicit ``StudyArtifactsCallback``
+configuration enables terminal plots using recorded
+incumbents, with aggregate support counts for partial or early-stopped runs.
+Reports and enabled plots are saved locally and, with MLflow enabled, uploaded
+by its callback as study-level artifacts without additional model calls. The
+normal script/CLI constructs the local artifact callback explicitly; calling
+``execute`` with no callbacks does not generate plots.
 
 The comparison passes native task/decision cache booleans through, defaulting to
 task True and decision False. All policies share fixed task generation settings

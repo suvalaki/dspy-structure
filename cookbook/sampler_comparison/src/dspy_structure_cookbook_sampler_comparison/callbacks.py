@@ -2,11 +2,26 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 import optuna
 
 from dspy_structure_cookbook.reporting import JSONValue
 from dspy_structure_cookbook_sampler_comparison.reporting import HeldoutReport, RunReport, TrialTrace
+
+if TYPE_CHECKING:
+    from dspy_structure_cookbook_sampler_comparison.run import CampaignReport
+
+
+@dataclass(frozen=True)
+class CampaignContext:
+    """Detached safe conditions and optional native study artifact destination."""
+
+    output: Path
+    conditions: Mapping[str, JSONValue]
+    study_run_id: str | None = None
+    tracking_uri: str | None = None
 
 
 @dataclass(frozen=True)
@@ -52,3 +67,11 @@ class RunnerCallback:
 
     def on_run_end(self, context: RunContext, result: RunReport) -> None:
         """Observe the final report and release callback-owned logging scopes."""
+
+    def on_campaign_end(self, context: CampaignContext, result: "CampaignReport") -> None:
+        """Observe one terminal campaign, unwinding in reverse callback order.
+
+        Each hook receives detached conditions/results. All terminal hooks get
+        one opportunity, even when another fails; an existing application error
+        remains primary. There are no default plot callbacks in execute().
+        """

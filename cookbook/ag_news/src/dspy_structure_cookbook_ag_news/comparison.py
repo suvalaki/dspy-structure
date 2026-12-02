@@ -15,6 +15,7 @@ from types import MappingProxyType
 from typing import cast
 
 import dspy
+import optuna
 from pydantic import JsonValue
 
 from dspy_structure import Registry, TypedModule
@@ -240,15 +241,19 @@ class ComparisonPortfolio:
     Configurations are immutable mappings. Pass dict(configuration) to native
     Optuna enqueue_trial when a mutable dictionary is required. The fingerprint
     covers normalized module source, contracts, catalog and prewritten prompts.
+    registry selects one complete architecture; component_registry replays its
+    fixed nested choices. architectures maps each stable ID to those bindings.
     """
 
     registry: Registry
+    component_registry: Registry
     root_signature: type[dspy.Signature]
     configurations: tuple[Mapping[str, str], ...]
+    architectures: Mapping[str, Mapping[str, str]]
     fingerprint: str
 
 
-def comparison_catalog() -> tuple[dict[str, str], ...]:
+def _component_configurations() -> tuple[dict[str, str], ...]:
     """Return fresh explicit parameter maps: three direct, twelve evidence, twenty-four reviewed.
 
     The fixed Cartesian products are declared here without inspecting a registry
@@ -269,6 +274,22 @@ def comparison_catalog() -> tuple[dict[str, str], ...]:
         for notes, decision, verification in product(_EVIDENCE, _DECISION, _VERIFICATION)
     )
     return direct + evidence + reviewed
+
+
+def architecture_catalog() -> dict[str, dict[str, str]]:
+    """Map 39 descriptive stable architecture IDs to their exact nested choices."""
+    return {
+        params["root"]
+        + "["
+        + ",".join(f"{path.rsplit('.a:', 1)[1]}={identifier}" for path, identifier in params.items() if path != "root")
+        + "]": params
+        for params in _component_configurations()
+    }
+
+
+def comparison_catalog() -> tuple[dict[str, str], ...]:
+    """Return the same single full-architecture categorical domain for every sampler."""
+    return tuple({"root": identifier} for identifier in architecture_catalog())
 
 
 def implementation_details() -> dict[str, JsonValue]:
@@ -301,8 +322,9 @@ def build_comparison() -> ComparisonPortfolio:
     """Declare the isolated fixed portfolio without model calls or dataset loading.
 
     Returns:
-        A frozen record containing a fresh registry, NewsTopic root contract,
-        thirty-nine immutable configurations and a deterministic source fingerprint.
+        A frozen record containing fresh architecture/component registries,
+        the NewsTopic root contract, thirty-nine flat native configurations,
+        exact nested bindings and a deterministic source fingerprint.
     """
     registry = Registry()
     registry.register(
@@ -340,11 +362,28 @@ def build_comparison() -> ComparisonPortfolio:
                     instructions
                 )
             )
+    component_registry = registry
+    architectures = architecture_catalog()
+    registry = Registry()
+    root_classes = {"direct": DirectRoot, "evidence": EvidenceRoot, "reviewed": ReviewedRoot}
+    for identifier, params in architectures.items():
+        implementation = root_classes[params["root"]]
+        registry.register(
+            NewsTopic,
+            implementation,
+            id=identifier,
+        )
+        # This is an ordinary registered constructor adapter. FixedTrial replays
+        # the already complete architecture and never invokes another sampler.
+        registry.adapter(identifier)(
+            lambda build, params=params: component_registry.build(NewsTopic, optuna.trial.FixedTrial(dict(params)))
+        )
     catalog = comparison_catalog()
     provenance = {
-        "protocol": "ag_news_comparison_v1",
+        "protocol": "ag_news_complete_architecture_v2",
         "source": Path(__file__).read_text(encoding="utf-8"),
         "catalog": catalog,
+        "architectures": architectures,
         "contracts": [
             {
                 "name": f"{contract.__module__}.{contract.__qualname__}",
@@ -360,4 +399,13 @@ def build_comparison() -> ComparisonPortfolio:
         ],
     }
     fingerprint = hashlib.sha256(json.dumps(provenance, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-    return ComparisonPortfolio(registry, NewsTopic, tuple(MappingProxyType(params) for params in catalog), fingerprint)
+    return ComparisonPortfolio(
+        registry=registry,
+        component_registry=component_registry,
+        root_signature=NewsTopic,
+        configurations=tuple(MappingProxyType(params) for params in catalog),
+        architectures=MappingProxyType(
+            {identifier: MappingProxyType(params) for identifier, params in architectures.items()}
+        ),
+        fingerprint=fingerprint,
+    )

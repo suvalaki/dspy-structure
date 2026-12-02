@@ -1,4 +1,48 @@
+## Explicit campaign callback acceptance
+
+Remove direct terminal artifact helper logic. Explicit callback tuples at cookbook entrypoints enable local study plots; native MLflow logging remains its callback. Extend the existing small callback interface with typed campaign context/end hook, reverse end order, detached result snapshots, once-only terminal stages, all end hooks attempted on failure, original exception preserved. A caller can omit artifact callback. Inspect remains pure. Preserve native parent grouping/traces and frozen live sources.
+
+## Study grouping and automatic plot acceptance
+
+Replace flat-run logging with one parent study per campaign and direct child optimization/trial/assessment runs. Preserve caller-owned scopes and all native trace associations, close owned scopes on failures, and retain failure reports. Plot recorded one-based attempted-trial incumbents once at terminal reporting; failures/pruning count, absent/early-stopped trials are not fabricated, aggregate support counts remain explicit, and zero-score runs remain honest. Dynamic seeds/budgets/data sizes, PNG/SVG plus underlying CSV, no hardcoded live outcomes. The explicitly enabled artifact callback writes local plots without requiring MLflow. Parent artifacts own campaign reports and plots. Inspection performs no plotting/client/data/cache work. No compatibility flag or historical mutation.
+
+## Compact decision context acceptance
+
+DecisionCall owns active candidates separately from typed model evidence. Enforce the same ordered-subset/nominal guards before native inference. Never send copied candidate descriptions in evidence as well as criteria. Complete-architecture context reuses the shared catalog; generic component criteria retain authored descriptions and declared child contracts. Source records are stored once and explicitly referenced by implementation IDs, with availability/truncation retained. Preserve identities, reconstruction, all requested history and optional source limits. Validate actual native payload deduplication offline, unchanged sampling/guards and full G14. No running-study mutation or compatibility shim.
+
 # DSPy structure 0.2.0rc3 technical specification
+
+## Complete architecture choices and default exclusion
+
+The comparison's39 candidates are now complete architectures, with stable
+descriptive IDs mapped to exact nested FixedTrial selections. Register ordinary
+root-class variants and replay the explicit original component registry; do not
+generate classes/source or add a new execution/optimization engine. All policies
+use the same complete native categorical domain. ArchitectureContext supplies
+the full ID-to-component map. ImplementationContext includes all explicitly
+supplied definitions; ImplementationCode includes the supplied registry's whole
+registered class catalog, with nominal contract IDs and bounded cached source.
+
+Default middleware is ExcludeEvaluated, ContractContext, ObjectiveContext and
+TrialHistory. ExcludeEvaluated removes candidates whose current parameter ID has
+a completed native score, using all completed records. Its unit is the registered
+choice: complete-program exclusion requires complete-architecture candidates.
+Failed/pruned records remain eligible. This is sequential exclusion, not a
+concurrent reservation or an override of native fixed/enqueued suggestions.
+DecisionCall.restrict_choices returns a fresh prepared predictor/evidence with
+an ordered subset. Reject duplicates, additions, reordering and reintroduction
+at every stage. Keep Optuna's stored distribution fixed. No remaining choices
+raises ChoicesExhaustedError before inference/construction; one remaining choice is
+forced without an LM call. The comparison stops after its last architecture is
+scored, without an extra failed/pruned exhaustion trial.
+
+History defaults to all completed scores (recent=None). Explicit zero/window
+ablations remain possible and do not affect exclusion. Removed architectures
+remain described in the full catalog and history. Random/TPE remain native repeat
+sampling; report decision-only exclusion and the new flat prior explicitly.
+Native params, exact replay configuration, best configuration and catalog
+exhaustion are typed report fields. No historical runs/assessments are rewritten,
+no live model/service calls are authorized, and all unchanged G14 gates apply.
 
 The named shared-dependency amendment extends rc2 constructor adapters. Factory registration and request-time structural selection remain removed. There are no compatibility overloads/shims. Top-level exports remain Registry, Build, TypedModule and DecisionSampler.
 
@@ -52,13 +96,13 @@ The package attaches no live cache/context/registry to returned programs; module
 
 Applications write understandable native study.optimize objectives and dspy.Evaluate calls. Optuna owns samplers, storage, trials, history, callbacks, failures/pruning and trial/time limits. The core has no StructuralOptimizer, evaluator/accounting wrapper or custom loop. Baselines are explicit native queued/selected parameter configurations.
 
-The existing DecisionSampler remains a native RandomSampler subclass. It requires an explicitly supplied separate native BaseLM whose supports_decision_requests capability is exactly True. Reject ordinary chat LMs, missing/false capabilities and merely truthy declarations at construction, before any provider request. Native DSPy translates rich Choice into the decision model's typed request/response; the sampler installs no chat adapter and offers no generative fallback or token-probability mapping. A custom decision-model adapter must itself implement DSPy's native decision interface; a capability declaration alone is not proof of its behavior. Registry writes JSON contract/candidate/declared-child metadata under Trial.user_attrs["construction"] before every choice. Evidence contains actual signature name/instructions/fields, canonical candidate IDs/descriptions and available prior selections/trial number. Context holds completed native trial records; TrialHistory defaults to 20 recent plus an older best. Observation inclusion is explicit and automatic per-example trace retrieval is absent. Construction payloads/resources are excluded.
+The existing DecisionSampler remains a native RandomSampler subclass. It requires an explicitly supplied separate native BaseLM whose supports_decision_requests capability is exactly True. Reject ordinary chat LMs, missing/false capabilities and merely truthy declarations at construction, before any provider request. Native DSPy translates rich Choice into the decision model's typed request/response; the sampler installs no chat adapter and offers no generative fallback or token-probability mapping. A custom decision-model adapter must itself implement DSPy's native decision interface; a capability declaration alone is not proof of its behavior. Registry writes JSON contract/candidate/declared-child metadata under Trial.user_attrs["construction"] before every choice. Evidence contains actual signature name/instructions/fields, canonical candidate IDs/descriptions and available prior selections/trial number. Context holds completed native trial records; TrialHistory defaults to all completed scores; explicit recent windows may retain an older best. Observation inclusion is explicit and automatic per-example trace retrieval is absent. Construction payloads/resources are excluded.
 
-The typed decision-call middleware amendment replaces context= and history= in DecisionSampler outright. middleware=None creates fresh ContractContext, ObjectiveContext and TrialHistory defaults; an explicit ordered sequence replaces defaults. TrialHistory(recent=0) or an empty sequence provides an explicit history ablation. Each non-singleton choice creates a fresh Predict with one structured DecisionEvidence input and a rich Choice selection output. DecisionContext exposes detached native completed trials and canonical metadata without live Optuna/build resources. After each stage validate evidence, canonical execution facts, parameter/trial/selections/direction, eligible IDs/direct contracts, original LM, signature input/output types and the absence of generation/reweighting changes. Native Predict remains responsible for descriptions, criteria overrides, demonstrations and request conversion. No DecisionAdapter specialization or LM transport is added.
+The typed decision-call middleware amendment replaces context= and history= in DecisionSampler outright. middleware=None creates fresh ExcludeEvaluated, ContractContext, ObjectiveContext and TrialHistory defaults; an explicit ordered sequence replaces defaults. TrialHistory(recent=0) or an empty sequence provides an explicit history ablation. Each non-singleton choice creates a fresh Predict with one structured DecisionEvidence input and a rich Choice selection output. DecisionContext exposes detached native completed trials and canonical metadata without live Optuna/build resources. After each stage validate evidence, canonical execution facts, parameter/trial/selections/direction, monotone eligible-ID subsets/direct contracts, original LM and structured input type and the absence of generation/reweighting changes. Native Predict remains responsible for descriptions, criteria overrides, demonstrations and request conversion. No DecisionAdapter specialization or LM transport is added.
 
-ContractContext publishes candidate descriptions as actual choice criteria. ObjectiveContext uses native study direction and explicit optional application metric semantics. TrialHistory includes recent completed trials and an older best, without observation content; TrialObservations explicitly selects observation keys from included records. TaskContext, ContractExamples and ImplementationContext copy explicit JSON, with execution-contract examples distinct from Predict selection demonstrations. ImplementationCode reads source only from eligible registered classes in an explicitly supplied registry, caches static source by class, bounds excerpts and reports missing/truncated source without executing constructors. SummarizeEvidence requires an explicit caller-owned generative LM and supported sections, retains original evidence and records its summary in additional; constructing stages performs no model calls. Core performs no extra evaluation, automatic source discovery, dataset or log retrieval. Supplied examples and observations must be selection-only; the generic core cannot establish dataset provenance for arbitrary trusted callers.
+ContractContext publishes candidate descriptions as actual choice criteria. ObjectiveContext uses native study direction and explicit optional application metric semantics. TrialHistory includes all completed trials by default, or an explicit recent window and older best, without observation content; TrialObservations explicitly selects observation keys from included records. TaskContext, ContractExamples and ImplementationContext copy explicit JSON, with execution-contract examples distinct from Predict selection demonstrations. ImplementationCode reads the complete class catalog of an explicitly supplied registry, caches static source by class, bounds excerpts and reports missing/truncated source without executing constructors. SummarizeEvidence requires an explicit caller-owned generative LM and supported sections, retains original evidence and records its summary in additional; constructing stages performs no model calls. Core performs no extra evaluation, automatic source discovery, dataset or log retrieval. Supplied examples and observations must be selection-only; the generic core cannot establish dataset provenance for arbitrary trusted callers.
 
-Nonfinite/invalid evidence and oversized final prepared calls fail before inference (default 65536 JSON characters, including instructions, criteria and demonstrations). Rich DSPy Choice probabilities must match exact labels with numeric finite nonnegative positive mass; normalize then draw with NumPy. Invalid evidence fails, without fallback sampling. Singletons bypass middleware and the LM. Unrelated native parameters use RandomSampler fallback. Task LM/adapter contexts remain independent; deterministic seeds do not guarantee stable live model evidence.
+Nonfinite/invalid evidence and oversized final prepared calls fail before inference (default 65536 JSON characters, including instructions, criteria and demonstrations). Rich DSPy Choice probabilities must match exact labels with numeric finite nonnegative positive mass; normalize then draw with NumPy. Invalid evidence fails, without fallback sampling. Original native categorical singletons bypass the sampler by Optuna design; a final middleware-restricted singleton bypasses only the LM. Unrelated native parameters use RandomSampler fallback. Task LM/adapter contexts remain independent; deterministic seeds do not guarantee stable live model evidence.
 
 decision_calls and per-trial decisions diagnostics are application-visible; native objectives can pop/store the latter in native attributes. No live registry/trial/sampler or selected-call record is attached by the package to returned programs; adapters must not retain Build objects. Native execution after materialisation is ordinary DSPy/Python.
 
@@ -75,6 +119,20 @@ Offline tests use trusted deterministic modules, synthetic data/DummyLM and real
 Retain pinned DSPy Ruff/format/pre-commit conventions and configured typing. G14 is unchanged: >=90% statement and >=85% branch coverage overall; >=85% statement per substantive module, branch measurement/separate thresholds, no weakened exclusions or metric gaming. Full Python 3.12/3.13 suites, docs/doctests, cookbook-local/aggregate discovery, artifact/source/wheel checks and matching CI/local commands are required. Integrate and independently review the final system before declaring completion. No commit/push/tag/publication is authorized.
 
 ## Sampler-comparison runner and logging callbacks
+
+For future traced runs, the existing MLflow callback also receives native DSPy
+callbacks after autologging. Assign native hierarchical session IDs, unique to
+each optimization run, with separate trial/decisions and trial/selection groups
+and one final heldout group. Annotate root traces only; nested task components
+cannot overwrite the enclosing trace's identity. Detect evaluation roots using
+the current native Evaluate program/call identity, and selector roots using the
+typed evidence and native decision predictor. Record filterable trace_kind,
+dataset_split where applicable, sampler/seed/order/trial and selector parameter
+identity without adding those fields to model inputs. Clear grouping state on
+evaluation/stage/run completion including errors, preserve caller tracing
+context, and leave disabled tracing unchanged. Retain the study/child layout, native
+autologging, all trace payloads/scores/reference annotations and prior results;
+no wrapper spans, SDK/backend/UI changes or historical backfill.
 
 For explicitly executed study.py runs with enabled MLflow tracing, set native
 MLFLOW_ENABLE_ASYNC_TRACE_LOGGING=false before the first trace/exporter. Native
@@ -122,12 +180,13 @@ AG News owns a fixed39-configuration portfolio, unchanged across Random,
 multivariate/grouped TPE and DecisionSampler. Trials-to-target counts the first
 qualifying COMPLETE native trial number plus one, including preceding failed and
 pruned attempts. A supplied target stops search at its first hit or the native
-trial budget. Without a target, all native attempts are used unless errors stop
-the run. The default39 counts repeated choices too; it is not an exhaustive sweep.
+trial budget. Without a target, native attempts continue until the budget, an error, or complete
+decision-catalog coverage. Random/TPE may repeat; decision middleware excludes
+completed architecture IDs. Failed/pruned attempts remain unscored and retryable.
 Nonhits remain null; all observed runs remain in attainment denominators.
 Best-score-by-trial and separately assessed actual-winner heldout quality are
 reported with explicit denominators. Any target and task settings are fixed before
-comparison. No optimum enqueue, deduplication or test-driven reselection is added.
+comparison. No optimum enqueue, baseline deduplication or test-driven reselection is added.
 
 Remove wall_seconds, clock arguments, setup/deadline/overrun metrics, LMTracker,
 TimedDecisionSampler, Usage and all custom timing/cost/latency accumulation from
@@ -148,17 +207,21 @@ No generic event bus, new loop, runtime engine or core API export is introduced.
 Optional MLflow setup is in the existing runner. Native DSPy autologging supplies
 actual model/module traces, including native decision calls and evaluations.
 The evaluation error helper preserves existing DSPy callbacks. One logging
-callback owns flat optimization, trial and assessment MLflow records, records exact
+callback owns optimization, trial and assessment MLflow records as direct study
+children, records exact
 choices as JSON plus typed artifacts, and logs objective/winner/heldout scores
 and trial-count summaries. Additional callbacks can log into the active scope.
-Sampler/seed/order are parameters on each record, trial_number on trials. No
-owned record has parentRunId, even with a caller-owned active run. Native active
-scopes remain available through public creation and activation by existing ID.
+Sampler/seed/order are parameters on each child, trial_number on trials. Each
+child has the same study parentRunId; the study itself has none, including when
+a caller-owned run is active. Native scopes remain available through public
+creation and activation by existing ID. Cookbook entrypoints explicitly enable StudyArtifactsCallback, which saves plots
+and curve CSVs locally and uploads only those generated files when tracking is
+enabled. MLflowCallback separately uploads reports and metrics on the parent.
 Without a target, RunReport target_percent/reached_target/trials_to_target and
 TrialTrace.target_qualifying are null. PolicySummary retains quality/counts but
 its target_percent/n_hits/attainment_percent/target median are null. No targetless
 attainment rows are emitted. A policy summary cannot mix different target settings.
-Plan and campaign use schema3; no conversion/compatibility layer is provided.
+Plan and campaign use schema4; no conversion/compatibility layer is provided.
 Caller-owned tracking URI, DSPy callbacks/usage settings and autolog configuration
 are restored. No deprecated external Optuna callback is installed. A Compose
 profile supplies an optional persistent local server; it is never automatically

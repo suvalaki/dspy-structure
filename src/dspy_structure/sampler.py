@@ -3,7 +3,7 @@
 import copy
 import json
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, get_args
 
 import dspy
 import numpy as np
@@ -11,6 +11,7 @@ import optuna
 from dspy.clients.base_lm import BaseLM
 from dspy.experimental import Choice
 from dspy.signatures.signature import make_signature
+from pydantic import TypeAdapter
 
 from dspy_structure.decision import (
     CandidateDescription,
@@ -39,7 +40,7 @@ class DecisionSampler(optuna.samplers.RandomSampler):
             The task LM remains unchanged.
         seed: Weighted-draw and native fallback seed; LM evidence can still vary.
         middleware: Ordered prepared-call transforms. None uses fresh deterministic
-            ContractContext, ObjectiveContext and TrialHistory defaults. An
+            ExcludeEvaluated, ContractContext, ObjectiveContext and TrialHistory defaults. An
             explicit sequence replaces those defaults; () includes no history.
             Middleware errors propagate before inference. No hidden evaluations.
         max_context_chars: Positive final prepared-call JSON character bound,
@@ -132,46 +133,65 @@ class DecisionSampler(optuna.samplers.RandomSampler):
         predictor.set_lm(self.lm)
         call = DecisionCall(
             predictor=predictor,
+            candidates=tuple(item.model_copy(deep=True) for item in context.candidates),
             evidence=DecisionEvidence(
                 parameter_id=context.parameter_id,
                 contract=context.contract,
-                candidates=context.candidates,
                 trial_number=context.trial_number,
                 selections=copy.deepcopy(context.selections),
                 objective=ObjectiveDescription(direction=context.direction),
             ),
         )
-        self._validate_call(call, context, selection)
+        allowed_ids = self._validate_call(call, context, ids)
         for stage in self.middleware:
             call.evidence = call.evidence.model_copy(deep=True)
+            call.candidates = tuple(item.model_copy(deep=True) for item in call.candidates)
             call = stage(call, context.model_copy(deep=True))
-            self._validate_call(call, context, selection)
-        self.decision_calls += 1
-        evidence = call.predictor(evidence=call.evidence).selection.probabilities
-        probabilities = _probabilities(evidence, ids)
-        selected = str(self._weighted_rng.choice(ids, p=probabilities))
+            allowed_ids = self._validate_call(call, context, allowed_ids)
+        if len(allowed_ids) == 1:
+            probabilities = np.asarray([1.0])
+            selected = allowed_ids[0]
+        else:
+            self.decision_calls += 1
+            evidence = call.predictor(evidence=call.evidence).selection.probabilities
+            probabilities = _probabilities(evidence, allowed_ids)
+            selected = str(self._weighted_rng.choice(allowed_ids, p=probabilities))
         self.decisions.setdefault(trial.number, {})[param_name] = {
-            "probabilities": dict(zip(ids, probabilities.tolist(), strict=True)),
+            "probabilities": dict(zip(allowed_ids, probabilities.tolist(), strict=True)),
             "selected": selected,
         }
         return selected
 
-    def _validate_call(self, call: DecisionCall, context: DecisionContext, selection: type) -> Any:
+    def _validate_call(
+        self, call: DecisionCall, context: DecisionContext, allowed_ids: tuple[str, ...]
+    ) -> tuple[str, ...]:
         """Protect the action contract while allowing prompt and evidence edits."""
         if not isinstance(call, DecisionCall) or not isinstance(call.predictor, dspy.Predict):
             raise TypeError("middleware must return a DecisionCall with a DSPy Predict")
         if not isinstance(call.evidence, DecisionEvidence):
             raise TypeError("middleware evidence must be DecisionEvidence")
+        if set(vars(call.evidence)) - set(DecisionEvidence.model_fields):
+            raise ValueError("middleware evidence contains unknown fields")
+        if not isinstance(call.candidates, tuple) or any(
+            not isinstance(item, CandidateDescription) for item in call.candidates
+        ):
+            raise TypeError("middleware candidates must be a tuple of CandidateDescription")
         call.evidence = DecisionEvidence.model_validate(call.evidence.model_dump(warnings="error"))
+        call.candidates = TypeAdapter(tuple[CandidateDescription, ...]).validate_python(
+            [item.model_dump(warnings="error") for item in call.candidates]
+        )
         evidence = call.evidence
+        ids = tuple(item.id for item in call.candidates)
+        candidates = {item.id: item for item in context.candidates}
         canonical = (
             evidence.parameter_id == context.parameter_id
             and evidence.contract == context.contract
             and evidence.trial_number == context.trial_number
             and evidence.selections == context.selections
             and evidence.objective.direction == context.direction
-            and [(item.id, item.children) for item in evidence.candidates]
-            == [(item.id, item.children) for item in context.candidates]
+            and bool(ids)
+            and ids == tuple(value for value in allowed_ids if value in ids)
+            and all(item.id in candidates and item.children == candidates[item.id].children for item in call.candidates)
         )
         predictor = call.predictor
         signature = predictor.signature
@@ -184,13 +204,15 @@ class DecisionSampler(optuna.samplers.RandomSampler):
             or list(signature.input_fields) != ["evidence"]
             or signature.input_fields["evidence"].annotation is not DecisionEvidence
             or list(signature.output_fields) != ["selection"]
-            or signature.output_fields["selection"].annotation is not selection
+            or not isinstance(annotation := signature.output_fields["selection"].annotation, type)
+            or not issubclass(annotation, Choice)
+            or get_args(annotation.model_fields["value"].annotation) != ids
             or set(predictor.fields) - {"selection"}
             or set(predictor.fields.get("selection", {})) - {"instructions", "criteria"}
         ):
             raise ValueError("middleware must preserve the construction decision contract and native LM")
         criteria = predictor.get_criteria("selection")
-        if set(criteria) != {item.id for item in context.candidates}:
+        if tuple(criteria) != ids:
             raise ValueError("middleware must preserve eligible choice IDs")
         extra = signature.output_fields["selection"].json_schema_extra
         description = extra.get("desc", "") if isinstance(extra, dict) else ""
@@ -213,7 +235,7 @@ class DecisionSampler(optuna.samplers.RandomSampler):
         )
         if len(json.dumps(prepared, ensure_ascii=False, allow_nan=False)) > self.max_context_chars:
             raise ValueError("decision context exceeds max_context_chars")
-        return prepared
+        return ids
 
 
 def _probabilities(evidence: Any, ids: tuple[str, ...]) -> np.ndarray:

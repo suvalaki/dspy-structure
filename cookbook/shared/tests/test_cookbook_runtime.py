@@ -345,10 +345,20 @@ def test_shared_runner_retains_semantic_sampler_diagnostics_and_stops_selecting_
 
     from dspy_structure import DecisionSampler
 
-    requests = install_provider_response(monkeypatch, {"direct": 0.0, "decomposed": 1.0, "reviewed": 0.0})
+    def remaining_probabilities(payload):
+        ids = tuple(payload["questions"]["selection"]["criteria"])
+        preferred = "decomposed" if "decomposed" in ids else ids[0]
+        return {identifier: float(identifier == preferred) for identifier in ids}
+
+    requests = install_provider_response(monkeypatch, remaining_probabilities)
     selector_lm = provider_lm()
     sampler = DecisionSampler(lm=selector_lm, seed=7)
-    recipe = recipe_with_metric(lambda example, prediction: float(example.answer == prediction.answer))
+    # Keep the driver's direct assessment reference, leaving the other two
+    # choices for the sampler instead of pre-enqueuing its entire action set.
+    recipe = replace(
+        recipe_with_metric(lambda example, prediction: float(example.answer == prediction.answer)),
+        references={"direct": {"root": "direct"}},
+    )
     monkeypatch.setattr(run, "build_recipe", lambda name: recipe)
     monkeypatch.setattr(
         run, "load_splits", lambda name, **kwargs: (examples("selection", 1), examples("heldout", 1), {})
@@ -362,7 +372,7 @@ def test_shared_runner_retains_semantic_sampler_diagnostics_and_stops_selecting_
             selection_size=1,
             test_size=1,
             seed=7,
-            trials=4,
+            trials=3,
             sampler_name="decision",
             sampler=sampler,
             call_penalty=0,
@@ -370,7 +380,8 @@ def test_shared_runner_retains_semantic_sampler_diagnostics_and_stops_selecting_
         )
         assert report["decision_calls_selection"] == report["decision_calls_after_assessment"] == len(requests) == 1
         assert report["conditions"]["tpe_startup_trials"] is None
-        assert report["trials"][3]["semantic_decisions"]["root"]["selected"] == "decomposed"
+        assert report["trials"][1]["semantic_decisions"]["root"]["selected"] == "decomposed"
+        assert len({trial["params"]["root"] for trial in report["trials"]}) == 3
         assert report["best_params"] == {"root": "decomposed"}
         assert sampler.decisions == {}
     finally:

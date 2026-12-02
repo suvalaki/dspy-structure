@@ -8,11 +8,20 @@ and the construction API changed in 0.2. Historical reports remain historical.
 import argparse
 import json
 from contextlib import nullcontext
+from itertools import product
 
 import dspy
 import optuna
 
 from dspy_structure import DecisionSampler, Registry, TypedModule
+from dspy_structure.decision import (
+    ArchitectureContext,
+    ContractContext,
+    ExcludeEvaluated,
+    ImplementationContext,
+    ObjectiveContext,
+    TrialHistory,
+)
 from examples.offline_provider import offline_decision_lm
 
 
@@ -106,6 +115,60 @@ def make_registry() -> Registry:
     return registry
 
 
+def architecture_catalog() -> dict[str, dict[str, str]]:
+    """Name each complete program before optimization, including nested choices.
+
+    The execution programs remain nested. A single Optuna choice now names the
+    whole selection, so completion-based exclusion does not retire a parent
+    before its other child combinations have been tried.
+    """
+    choices = {"identity": {"root": "identity"}, "double": {"root": "double"}}
+    for first, second in product(("zero", "plus_one", "minus_one"), repeat=2):
+        choices[f"staged[first={first},second={second}]"] = {
+            "root": "staged",
+            "root::staged.a:first": first,
+            "root::staged.a:second": second,
+        }
+    return choices
+
+
+def implementation_details() -> dict[str, str]:
+    """Supply authored behavior and adapter-bound values without inference."""
+    return {
+        "identity": "Return 2*x.",
+        "double": "Return 4*x.",
+        "staged": "Add two independently configured Offset children, each receiving 2*x.",
+        "zero": "Offset receives the explicitly passed base plus 0.",
+        "plus_one": "Offset receives the explicitly passed base plus 1.",
+        "minus_one": "Offset receives the explicitly passed base minus 1.",
+    }
+
+
+def make_architecture_registry(component_registry: Registry | None = None) -> Registry:
+    """Declare eleven complete alternatives over the same three actual classes.
+
+    Args:
+        component_registry: Explicit nested component declarations to replay.
+            If omitted, create the ordinary make_registry declarations above.
+    """
+    components = make_registry() if component_registry is None else component_registry
+    registry = Registry()
+    root_classes = {"identity": Identity, "double": Double, "staged": Staged}
+    for identifier, params in architecture_catalog().items():
+        implementation = root_classes[params["root"]]
+        # The architecture map and component definitions already explain this
+        # ID. Do not add an outer description that just repeats that same map.
+        registry.register(Task, implementation, id=identifier)
+        # The complete component selection is already fixed by this ID.
+        # FixedTrial reconstructs it; there is no second sampler or evaluation.
+        registry.adapter(identifier)(
+            lambda build, base=0, params=params: components.build(
+                Task, optuna.trial.FixedTrial(dict(params)), base=base
+            )
+        )
+    return registry
+
+
 def dataset() -> list[dspy.Example]:
     """Create the same five integer targets for every search mechanism."""
     return [dspy.Example(x=x, y=4 * x + 1).with_inputs("x") for x in range(1, 6)]
@@ -124,14 +187,26 @@ def run_example(mode: str = "tpe", *, seed: int = 0, budget: int = 8) -> dict:
         raise ValueError("budget must be a positive integer")
     manager = offline_decision_lm() if mode == "semantic-mock" else nullcontext((None, []))
     with manager as (lm, records):
+        catalog = architecture_catalog()
         sampler = (
-            DecisionSampler(lm=lm, seed=seed)
+            DecisionSampler(
+                lm=lm,
+                seed=seed,
+                middleware=(
+                    ExcludeEvaluated(),
+                    ArchitectureContext(catalog),
+                    ContractContext(),
+                    ObjectiveContext(),
+                    ImplementationContext(implementation_details()),
+                    TrialHistory(),
+                ),
+            )
             if mode == "semantic-mock"
             else optuna.samplers.RandomSampler(seed=seed)
             if mode == "random"
             else optuna.samplers.TPESampler(seed=seed)
         )
-        registry = make_registry()
+        registry = make_architecture_registry()
         study = optuna.create_study(direction="maximize", sampler=sampler)
         evaluator = dspy.Evaluate(devset=dataset(), metric=metric, num_threads=1, display_progress=False)
         best_program, best_score = None, float("-inf")
@@ -146,14 +221,23 @@ def run_example(mode: str = "tpe", *, seed: int = 0, budget: int = 8) -> dict:
                 best_program, best_score = program, score
             return score
 
-        study.optimize(objective, n_trials=budget)
+        # Native baselines retain repeats. The decision-only exclusion policy
+        # visits at most eleven complete architectures, without a failed extra
+        # attempt when the final singleton has been evaluated.
+        trial_limit = min(budget, len(catalog)) if mode == "semantic-mock" else budget
+        study.optimize(objective, n_trials=trial_limit)
         replayed = registry.build(Task, optuna.trial.FixedTrial(study.best_params), base=0)
         return {
             "sampler": mode,
             "evidence": "mock uniform probabilities; no semantic quality claim" if lm else "native sampler",
             "best_score": study.best_value,
             "params": study.best_params,
+            "configuration": catalog[study.best_params["root"]],
             "trials": len(study.trials),
+            "unique_architectures": len({trial.params["root"] for trial in study.trials}),
+            "termination": "catalog_exhausted"
+            if mode == "semantic-mock" and len(study.trials) == len(catalog)
+            else "attempt_limit",
             "metric_calls": len(dataset()) * len(study.trials),
             "mock_decision_http_calls": len(records),
             "input": 10,

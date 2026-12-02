@@ -11,9 +11,11 @@ import dspy
 from pydantic import JsonValue, TypeAdapter
 
 from dspy_structure.decision import (
+    ArchitectureContext,
     ContractContext,
     ContractExamples,
     DecisionMiddleware,
+    ExcludeEvaluated,
     ImplementationCode,
     ImplementationContext,
     ObjectiveContext,
@@ -29,7 +31,15 @@ from dspy_structure_cookbook_sampler_comparison.settings import ComparisonSettin
 
 def middleware_names(settings: ComparisonSettings) -> tuple[str, ...]:
     """Describe the ordered experimental condition without loading code or data."""
-    names = ["ContractContext", "ObjectiveContext", "TaskContext", "ImplementationContext", "TrialHistory"]
+    names = [
+        "ArchitectureContext",
+        "ExcludeEvaluated",
+        "ContractContext",
+        "ObjectiveContext",
+        "TaskContext",
+        "ImplementationContext",
+        "TrialHistory",
+    ]
     if settings.evidence.examples:
         names.append("ContractExamples")
     if settings.evidence.observations or settings.evidence.error_examples:
@@ -44,6 +54,8 @@ def make_middleware(
 ) -> tuple[DecisionMiddleware, ...]:
     """Build an ordinary ordered tuple; no custom pipeline or DSPy adapter."""
     stages: list[DecisionMiddleware] = [
+        ArchitectureContext(portfolio.architectures),
+        ExcludeEvaluated(),
         ContractContext(),
         ObjectiveContext(
             metric="accuracy",
@@ -63,8 +75,8 @@ def make_middleware(
                 "task_model": settings.task.model,
                 "selection_size": len(selection),
                 "portfolio": "39 fixed compositions: 3 direct, 12 evidence/classify, 24 evidence/classify/review.",
-                "selection_scope": "Choose a component for one program evaluated across all selection articles.",
-                "interpretation": "Complete-program scores do not establish isolated causal quality of a child.",
+                "selection_scope": "Choose one complete fixed architecture evaluated across all selection articles.",
+                "interpretation": "Scores measure complete architectures; Random/TPE remain native and may repeat.",
             }
         ),
         ImplementationContext(implementation_details()),
@@ -90,7 +102,9 @@ def make_middleware(
         stages.append(TrialObservations(keys=keys, limit=settings.history))
     if settings.evidence.code:
         stages.append(
-            ImplementationCode(registry=portfolio.registry, max_chars_per_component=settings.evidence.code_chars)
+            ImplementationCode(
+                registry=portfolio.component_registry, max_chars_per_component=settings.evidence.code_chars
+            )
         )
     return tuple(stages)
 

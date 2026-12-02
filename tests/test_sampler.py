@@ -241,7 +241,7 @@ def test_context_cannot_replace_the_canonical_choice_set(monkeypatch):
     try:
 
         def change_domain(call, state):
-            return replace(call, evidence=call.evidence.model_copy(update={"candidates": ()}))
+            return replace(call, candidates=())
 
         sampler = DecisionSampler(lm=lm, middleware=(change_domain,))
         with pytest.raises(ValueError):
@@ -269,7 +269,7 @@ def test_probability_draw_seed_reproduces_identical_evidence(monkeypatch):
     try:
         selections = []
         for _ in range(2):
-            sampler = DecisionSampler(lm=lm, seed=81)
+            sampler = DecisionSampler(lm=lm, seed=81, middleware=())
             study = optuna.create_study(direction="maximize", sampler=sampler)
             registry = two_options()
             current = []

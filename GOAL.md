@@ -1,4 +1,27 @@
+Current gate: explicit experiment-level study artifact callbacks, without direct plotting/logging in the runner. Validate offline, independent review, then user-authorized code-only commit and push.
+
+Current study-artifacts gate: automatically produce reusable aggregate/per-seed plots and group all native MLflow records under one campaign study, retaining flat seed parameters. Isolate from experiment9 and finish unchanged offline gates/review.
+
+Current compact-context gate: remove redundant descriptions and repeated class source from the prepared native decision payload without changing choices, canonical IDs, reconstruction, empirical evidence or model transport. Keep the live five-seed condition frozen; validate the new condition offline in compact-decision-context.
+
 # Delivery goal: named lazy dependencies, 0.2.0rc3
+
+Current complete-architecture gate: expose all39 full AG News combinations as
+the common native categorical domain, with a complete shared architecture and
+component-definition catalog. Default decision middleware removes scored choices
+from subsequent native questions; keep their scores/definitions in evidence.
+Random/TPE retain native repeat behavior. Preserve nested construction through
+explicit FixedTrial replay and existing adapters. Cleanly stop on finite catalog
+coverage, record exact configurations and new protocol conditions, migrate
+offline lessons, and complete unchanged quality/package/docs gates plus independent
+review. Preserve all prior pending work/experiments; no live run or commit/push.
+
+Current trace-grouping gate: native MLflow session metadata groups future
+decision, selection and heldout traces through the existing logging callback.
+Preserve the study/child layout and native DSPy autologging without wrapper spans or changed
+model inputs. Test real native grouping offline, including cleanup, root identity
+and caller scopes; complete unchanged G14 and independent review. Prior local
+pilot/benchmark experiments stay unchanged; no new live run or commit is included.
 
 Current decision-middleware gate: replace JSON context/history constructor APIs
 with typed prepared calls and ordered core middleware, reusing native Predict
@@ -64,10 +87,12 @@ Finish with a coherent reviewable unstaged tree, exact new API/version, meaningf
   attempts counted, exact winner/score progression and separate actual-winner
   heldout; all custom timing APIs/reports deleted without compatibility aliases.
 - E02a: optional target; without one, use the full native attempted-trial budget
-  (default39, repeats count) unless failures stop the run. Nullable target claims,
-  no targetless attainment curve, honest quality summaries and no exhaustive claim.
-- E03a: flat MLflow records with seed/sampler parameters and native task/decision
-  trace association, no parent hierarchy, preserved callback/caller active scopes.
+  (default39) unless failures or complete decision-catalog coverage stop the run; Random/TPE repeats count. Nullable target claims,
+  no targetless attainment curve and honest quality summaries. Random/TPE have no
+  exhaustive-coverage guarantee; decision catalog exhaustion records full coverage.
+- E03a: one campaign study parent with direct optimization/trial/assessment
+  children, seed/sampler parameters and native task/decision trace association;
+  preserved callback/caller scopes and automatic local/parent plot artifacts.
 - E03: six typed lifecycle hooks with detached safe context/results, correct
   stage ordering, surfaced callback errors and terminal cleanup. One MLflow
   backend logs trial/outcome metrics and native task/decision traces in ordinary

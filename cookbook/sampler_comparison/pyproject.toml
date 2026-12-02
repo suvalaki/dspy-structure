@@ -5,12 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dspy-structure-cookbook-sampler-comparison"
 version = "0.2.0rc3"
-description = "Paired AG News sampler time-to-target experiment including decision overhead"
+description = "Paired AG News sampler comparison with study plots and optional MLflow tracking"
 requires-python = ">=3.12,<3.14"
 dependencies = [
     "dspy-structure==0.2.0rc3",
     "dspy-structure-cookbook==0.2.0rc3",
     "dspy-structure-cookbook-ag_news==0.2.0rc3",
+    "matplotlib==3.11.2",
 ]
 
 [project.optional-dependencies]

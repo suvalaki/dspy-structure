@@ -79,7 +79,7 @@ class NativeProviderFactory:
             assert "messages" not in payload and "temperature" not in payload and "max_tokens" not in payload
             context = payload["state"]["inputs"]["evidence"]
             self.contexts.append(context)
-            ids = [candidate["id"] for candidate in context["candidates"]]
+            ids = list(payload["questions"]["selection"]["criteria"])
             probabilities = (
                 self.probabilities(context)
                 if callable(self.probabilities)

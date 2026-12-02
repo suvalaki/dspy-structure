@@ -109,18 +109,26 @@ such as shared ordered evaluation prefixes. A child score or structural depth is
 not automatically an intermediate whole-program score. Pruning is not spending
 control.
 
-The root synthetic harness runs the same eleven behavioral alternatives under
-Random, TPE, multivariate/group TPE and uniform mocked semantic controls. It
+The root synthetic harness declares eleven complete architecture IDs for every
+policy, replaying their original nested parameters through ``FixedTrial``.
+Random, TPE and multivariate/group TPE retain native repeated proposals; uniform
+mocked decision controls exclude completed architecture IDs and stop after the
+eleventh successful evaluation. It
 records exhaustive reference, best-so-far scores, configurations, metric and
 selector calls, unique architectures and elapsed time:
 
 .. code-block:: powershell
 
-   uv run --locked python -m benchmarks.run --seeds 0 1 --budget 6 --output build/benchmark-0.2rc3.json
+   uv run --locked python -m benchmarks.run --seeds 0 1 --budget 6 --output build/benchmark-complete-architectures.json
 
 Existing artifacts require ``--overwrite``. Budgets below ten trials largely
 exercise TPE startup sampling. Uniform semantic mocks ignore supplied evidence;
 no positive semantic efficiency result is implied.
+The recorded ``synthetic_complete_architecture_v2`` protocol includes the
+catalog and repeat policies. Its exhaustive reference still evaluates every
+original nested configuration. Keep these results separate from historical
+nested-domain runs; the decision comparison changes repeat policy as well as
+probability guidance. The harness retains its existing application timing fields.
 
 Flex and GEPA
 -------------

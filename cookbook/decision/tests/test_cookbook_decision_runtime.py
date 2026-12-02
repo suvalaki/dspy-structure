@@ -94,7 +94,8 @@ def install_native_providers(monkeypatch, latest_context, *, decision_base=provi
         requests.append({"url": request.url, "payload": payload, "headers": dict(request.headers)})
         if semantic:
             context = latest_context()
-            ids = [candidate["id"] for candidate in context["candidates"]]
+            assert context == payload["state"]["inputs"]["evidence"]
+            ids = list(payload["questions"]["selection"]["criteria"])
             chosen = "decomposed" if "decomposed" in ids else "supporting-quotes"
             assert request.url.endswith("/v1/systemone")
             assert "messages" not in payload and "temperature" not in payload and "max_tokens" not in payload
@@ -415,10 +416,12 @@ def test_native_decision_sampling_has_bounded_real_context_history_callbacks_and
         assert report["heldout_metric_calls"] == 4
         assert report["decision_calls_selection"] == report["decision_calls_after_assessment"] == 4
         assert selector_counter.calls == sampler.decision_calls == len(capture.records) == 4
-        for record in capture.records:
+        semantic_requests = [record for record in requests if record["url"].startswith(provider.DECISION_BASE)]
+        for record, request in zip(capture.records, semantic_requests, strict=True):
             context = record["context"]
             assert "task" in context
-            assert all(candidate["description"] for candidate in context["candidates"])
+            assert "candidates" not in context
+            assert all(value is not None for value in request["payload"]["questions"]["selection"]["criteria"].values())
             assert bool(context["history"]) is with_history
             assert "HELDOUT_" not in json.dumps(context)
             assert context["task"]["dataset"]["selection_count"] == 2
@@ -429,11 +432,13 @@ def test_native_decision_sampling_has_bounded_real_context_history_callbacks_and
             assert [len(context["history"]) for context in roots] == [3, 4]
         child = capture.records[1]["context"]
         assert child["selections"] == {"root": "decomposed"}
-        assert [candidate["id"] for candidate in child["candidates"]] == ["supporting-quotes", "counter-evidence"]
+        assert list(semantic_requests[1]["payload"]["questions"]["selection"]["criteria"]) == [
+            "supporting-quotes",
+            "counter-evidence",
+        ]
         diagnostics = report["trials"][3]["semantic_decisions"]
         assert diagnostics["root"]["selected"] == "decomposed"
         assert diagnostics["root::decomposed.a:evidence"]["selected"] == "supporting-quotes"
-        semantic_requests = [record for record in requests if record["url"].startswith(provider.DECISION_BASE)]
         task_requests = [record for record in requests if not record["url"].startswith(provider.DECISION_BASE)]
         assert len(semantic_requests) == 4 and task_requests
         assert all(record["payload"]["model"] == provider.DECISION_MODEL for record in semantic_requests)

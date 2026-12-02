@@ -218,7 +218,7 @@ class TaskContext:
 
     def __call__(self, call: DecisionCall, context: DecisionContext) -> DecisionCall:
         """Prepare task evidence without changing the predictor's choice set."""
-        ids = [candidate.id for candidate in context.candidates]
+        ids = [candidate.id for candidate in call.candidates]
         if not ids or len(set(ids)) != len(ids) or not (set(ids) <= _ROOT_IDS or set(ids) <= _CHILD_IDS):
             raise ValueError("BoolQ context requires known root or evidence candidate IDs")
         brief = {

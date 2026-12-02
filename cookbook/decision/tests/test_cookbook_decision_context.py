@@ -71,12 +71,11 @@ def decision_call(ids):
     evidence = DecisionEvidence(
         parameter_id="root",
         contract=contract,
-        candidates=candidates,
         trial_number=0,
         selections={},
         objective=ObjectiveDescription(direction="maximize"),
     )
-    return DecisionCall(dspy.Predict("evidence -> selection"), evidence), context
+    return DecisionCall(dspy.Predict("evidence -> selection"), evidence, candidates), context
 
 
 def apply_context(enricher, ids):

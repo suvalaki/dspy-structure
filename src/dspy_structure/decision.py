@@ -14,6 +14,7 @@ from typing import Any, Literal, Protocol
 
 import dspy
 from dspy.clients.base_lm import BaseLM
+from dspy.experimental import Choice
 from dspy.signatures.signature import make_signature
 from pydantic import BaseModel, ConfigDict, JsonValue, TypeAdapter, model_validator
 
@@ -113,6 +114,14 @@ class DecisionContext(_EvidenceModel):
     completed_trials: tuple[TrialRecord, ...] = ()
 
 
+class ImplementationSource(_EvidenceModel):
+    """One class source excerpt, shared by all of its registered variants."""
+
+    available: bool
+    source: str | None
+    truncated: bool
+
+
 class DecisionEvidence(_EvidenceModel):
     """Known schema for the structured evidence sent through DSPy Predict.
 
@@ -122,7 +131,6 @@ class DecisionEvidence(_EvidenceModel):
 
     parameter_id: str
     contract: ContractDescription
-    candidates: tuple[CandidateDescription, ...]
     trial_number: int
     selections: dict[str, JsonValue]
     objective: ObjectiveDescription
@@ -130,23 +138,67 @@ class DecisionEvidence(_EvidenceModel):
     task: dict[str, JsonValue] = {}
     examples: tuple[dict[str, JsonValue], ...] = ()
     implementations: dict[str, JsonValue] = {}
+    sources: dict[str, ImplementationSource] = {}
+    architectures: dict[str, dict[str, str]] = {}
     observations: dict[str, JsonValue] = {}
     additional: dict[str, JsonValue] = {}
 
 
 @dataclass
 class DecisionCall:
-    """A fresh native decision predictor and its typed input evidence."""
+    """A native predictor, model evidence and active working choice metadata.
+
+    Only evidence is passed to Predict. Candidate descriptions are rendered once
+    in native criteria, rather than copied into the shared evidence too.
+    """
 
     predictor: dspy.Predict
     evidence: DecisionEvidence
+    candidates: tuple[CandidateDescription, ...]
+
+    def restrict_choices(self, ids: Sequence[str]) -> "DecisionCall":
+        """Return a native predictor restricted to an ordered subset of choices.
+
+        This changes the model's actual Choice output, not Optuna's stored
+        categorical distribution. Removed choices cannot be reintroduced by a
+        later middleware stage. Empty sets stop before model execution.
+        """
+        current = tuple(item.id for item in self.candidates)
+        selected = tuple(ids)
+        if any(not isinstance(value, str) for value in selected) or selected != tuple(
+            value for value in current if value in selected
+        ):
+            raise ValueError("choice restriction must be an ordered subset without duplicates")
+        if not selected:
+            raise ChoicesExhaustedError("All eligible choices have been evaluated")
+        signature = self.predictor.signature
+        if not isinstance(signature, type) or not issubclass(signature, dspy.Signature):
+            raise TypeError("choice restriction requires a native DSPy Signature")
+        criteria = self.predictor.get_criteria("selection")
+        predictor = copy.copy(self.predictor)
+        predictor.fields = copy.deepcopy(self.predictor.fields)
+        predictor.fields.setdefault("selection", {}).pop("criteria", None)
+        predictor.signature = signature.with_updated_fields(
+            "selection", type_=Choice[tuple((value, "") for value in selected)]
+        )
+        predictor.set_criteria("selection", {value: criteria[value] for value in selected})
+        return replace(
+            self,
+            predictor=predictor,
+            evidence=self.evidence.model_copy(deep=True),
+            candidates=tuple(item.model_copy(deep=True) for item in self.candidates if item.id in selected),
+        )
+
+
+class ChoicesExhaustedError(RuntimeError):
+    """No unevaluated choice remains; no model or application is executed."""
 
 
 class DecisionMiddleware(Protocol):
     """Transform a prepared decision call before native prediction."""
 
     def __call__(self, call: DecisionCall, context: DecisionContext) -> DecisionCall:
-        """Return the prepared call; preserve its LM and eligible action space."""
+        """Return the call with its LM intact and choices restricted monotonically."""
         ...
 
 
@@ -155,11 +207,51 @@ def _update(call: DecisionCall, **values: Any) -> DecisionCall:
 
 
 class ContractContext:
-    """Describe eligible contracts and put authored descriptions in criteria."""
+    """Put supplied component descriptions/child contracts in criteria once."""
 
     def __call__(self, call: DecisionCall, context: DecisionContext) -> DecisionCall:
-        call.predictor.set_criteria("selection", {item.id: item.description or None for item in context.candidates})
-        return _update(call, contract=context.contract, candidates=context.candidates)
+        criteria = {}
+        for item in call.candidates:
+            description = item.description
+            if item.children:
+                description += "\nDirect child contracts: " + json.dumps(item.children, ensure_ascii=False)
+            criteria[item.id] = description or None
+        call.predictor.set_criteria("selection", criteria)
+        return _update(call, contract=context.contract)
+
+
+class ExcludeEvaluated:
+    """Remove completed choices from the actual native decision question.
+
+    Native complete-trial records own the exclusion set, independently of the
+    prompt's history window. Failed/pruned trials have no completed score and
+    remain eligible. This is sequential sampling, not a concurrent reservation.
+    A choice denotes whatever the application registers; use complete program
+    architectures when exclusion should apply to complete programs.
+    """
+
+    def __call__(self, call: DecisionCall, context: DecisionContext) -> DecisionCall:
+        evaluated = {
+            value for row in context.completed_trials if isinstance(value := row.params.get(context.parameter_id), str)
+        }
+        return call.restrict_choices([item.id for item in call.candidates if item.id not in evaluated])
+
+
+class ArchitectureContext:
+    """Supply the explicit complete-architecture to component-selection mapping."""
+
+    def __init__(self, architectures: Mapping[str, Mapping[str, str]]):
+        self._architectures = TypeAdapter(dict[str, dict[str, str]]).validate_python(
+            {key: dict(value) for key, value in architectures.items()}, strict=True
+        )
+        if not self._architectures or any(
+            not identifier or not params or any(not key or not value for key, value in params.items())
+            for identifier, params in self._architectures.items()
+        ):
+            raise ValueError("architectures require nonempty IDs and component-selection maps")
+
+    def __call__(self, call: DecisionCall, context: DecisionContext) -> DecisionCall:
+        return _update(call, architectures=copy.deepcopy(self._architectures))
 
 
 @dataclass(frozen=True)
@@ -195,23 +287,28 @@ class ObjectiveContext:
 
 @dataclass(frozen=True)
 class TrialHistory:
-    """Include bounded native whole-configuration results without observations.
+    """Include native whole-configuration results, optionally windowed, without observations.
 
     Args:
-        recent: Number of recent completed trials. Zero disables history.
+        recent: Number of recent completed trials. None includes all; zero disables history.
         include_best: Include an older best completed trial outside that window.
     """
 
-    recent: int = 20
+    recent: int | None = None
     include_best: bool = True
 
     def __post_init__(self) -> None:
-        _nonnegative(self.recent, "recent")
+        if self.recent is not None:
+            _nonnegative(self.recent, "recent")
         if type(self.include_best) is not bool:
             raise TypeError("include_best must be a boolean")
 
     def __call__(self, call: DecisionCall, context: DecisionContext) -> DecisionCall:
-        records = list(context.completed_trials[-self.recent :]) if self.recent else []
+        records = (
+            list(context.completed_trials if self.recent is None else context.completed_trials[-self.recent :])
+            if self.recent != 0
+            else []
+        )
         if records and self.include_best:
             best = (max if context.direction == "maximize" else min)(
                 context.completed_trials, key=lambda row: row.value
@@ -282,11 +379,12 @@ class TrialObservations:
 
     Args:
         keys: Explicit observation keys recorded by the application objective.
-        limit: Maximum recent included history records with observations.
+        limit: Maximum recent included history records with observations; None includes all.
     """
 
-    def __init__(self, keys: Sequence[str], limit: int = 20):
-        _nonnegative(limit, "limit")
+    def __init__(self, keys: Sequence[str], limit: int | None = None):
+        if limit is not None:
+            _nonnegative(limit, "limit")
         if isinstance(keys, str) or any(not isinstance(key, str) or not key for key in keys):
             raise TypeError("observation keys must be a sequence of nonempty strings")
         if len(set(keys)) != len(keys):
@@ -298,13 +396,13 @@ class TrialObservations:
         records = [row for row in context.completed_trials if row.number in included]
         observations = {
             str(row.number): {key: row.observations[key] for key in self.keys if key in row.observations}
-            for row in (records[-self.limit :] if self.limit else [])
+            for row in (records if self.limit is None else records[-self.limit :] if self.limit else [])
         }
         return _update(call, observations=observations)
 
 
 class ImplementationContext:
-    """Include authored details only for currently eligible canonical IDs.
+    """Include the complete explicitly supplied implementation catalog.
 
     Args:
         details: ID to explicit JSON information, such as bound prompt text.
@@ -315,28 +413,26 @@ class ImplementationContext:
 
     def __call__(self, call: DecisionCall, context: DecisionContext) -> DecisionCall:
         details = copy.deepcopy(call.evidence.implementations)
-        for item in context.candidates:
-            if item.id not in self._details:
-                continue
-            supplied = self._details[item.id]
-            existing = details.get(item.id)
+        for identifier, supplied in self._details.items():
+            existing = details.get(identifier)
             if isinstance(existing, dict):
-                details[item.id] = {
+                details[identifier] = {
                     **existing,
                     **(supplied if isinstance(supplied, dict) else {"description": supplied}),
                 }
             else:
-                details[item.id] = copy.deepcopy(supplied)
+                details[identifier] = copy.deepcopy(supplied)
         return _update(call, implementations=details)
 
 
 class ImplementationCode:
-    """Read source of explicitly registered eligible classes, without construction.
+    """Read the supplied registry's complete class catalog, without construction.
 
     Args:
         registry: Explicit registry supplying canonical IDs and class references.
         max_chars_per_component: Positive source excerpt bound. Missing source
-            and truncation are reported explicitly. Source is cached per class;
+            and truncation are reported explicitly. Source is cached per class
+            and sent once in evidence.sources, referenced by implementation ID;
             no package scanning, import guessing or helper-graph expansion occurs.
     """
 
@@ -346,39 +442,37 @@ class ImplementationCode:
         if type(max_chars_per_component) is not int or max_chars_per_component < 1:
             raise ValueError("max_chars_per_component must be positive")
         self.registry, self.max_chars_per_component = registry, max_chars_per_component
-        self._sources: dict[type[dspy.Module], dict[str, JsonValue]] = {}
+        self._sources: dict[type[dspy.Module], ImplementationSource] = {}
 
     def __call__(self, call: DecisionCall, context: DecisionContext) -> DecisionCall:
-        catalog = {item.id: item for item in self.registry.components}
         details = copy.deepcopy(call.evidence.implementations)
-        for candidate in context.candidates:
-            registered = catalog.get(candidate.id)
-            if registered is None or (
-                registered.signature.__module__ + "." + registered.signature.__qualname__ != context.contract.name
-            ):
-                raise ValueError("source registry does not contain the eligible implementation and contract")
+        sources = copy.deepcopy(call.evidence.sources)
+        for registered in self.registry.components:
             implementation = registered.implementation
+            name = implementation.__module__ + "." + implementation.__qualname__
             if implementation not in self._sources:
-                entry: dict[str, JsonValue] = {
-                    "qualified_name": implementation.__module__ + "." + implementation.__qualname__,
-                }
                 try:
                     source = textwrap.dedent(inspect.getsource(implementation))
                 except (OSError, TypeError):
-                    entry.update(available=False, source=None, truncated=False)
+                    entry = ImplementationSource(available=False, source=None, truncated=False)
                 else:
-                    entry.update(
+                    entry = ImplementationSource(
                         available=True,
                         source=source[: self.max_chars_per_component],
                         truncated=len(source) > self.max_chars_per_component,
                     )
                 self._sources[implementation] = entry
-            existing = details.get(candidate.id, {})
-            details[candidate.id] = {
+            entry = self._sources[implementation]
+            if name in sources and sources[name] != entry:
+                raise ValueError(f"conflicting source definitions for {name}")
+            sources[name] = entry.model_copy(deep=True)
+            existing = details.get(registered.id, {})
+            details[registered.id] = {
                 **(existing if isinstance(existing, dict) else {"description": existing}),
-                "code": copy.deepcopy(self._sources[implementation]),
+                "contract": registered.signature.__module__ + "." + registered.signature.__qualname__,
+                "source_ref": name,
             }
-        return _update(call, implementations=details)
+        return _update(call, implementations=details, sources=sources)
 
 
 class SummarizeEvidence:
@@ -393,7 +487,16 @@ class SummarizeEvidence:
     """
 
     def __init__(self, lm: BaseLM, sections: Sequence[str] = ("observations",)):
-        allowed = {"task", "history", "examples", "implementations", "observations", "additional"}
+        allowed = {
+            "task",
+            "history",
+            "examples",
+            "implementations",
+            "sources",
+            "architectures",
+            "observations",
+            "additional",
+        }
         if not isinstance(lm, BaseLM) or getattr(lm, "supports_decision_requests", False) is True:
             raise TypeError("summarization requires an explicitly supplied generative DSPy LM")
         if isinstance(sections, str) or not sections or len(set(sections)) != len(sections) or set(sections) - allowed:
@@ -417,4 +520,4 @@ class SummarizeEvidence:
 
 def default_middleware() -> tuple[DecisionMiddleware, ...]:
     """Return fresh deterministic defaults; no I/O or model calls."""
-    return ContractContext(), ObjectiveContext(), TrialHistory()
+    return ExcludeEvaluated(), ContractContext(), ObjectiveContext(), TrialHistory()

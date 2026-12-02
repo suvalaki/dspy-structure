@@ -18,8 +18,23 @@ import dspy
 import optuna
 
 from dspy_structure import DecisionSampler
-from dspy_structure.decision import ContractContext, ObjectiveContext, TrialHistory
-from examples.nested import Task, dataset, make_registry, metric
+from dspy_structure.decision import (
+    ArchitectureContext,
+    ContractContext,
+    ExcludeEvaluated,
+    ImplementationContext,
+    ObjectiveContext,
+    TrialHistory,
+)
+from examples.nested import (
+    Task,
+    architecture_catalog,
+    dataset,
+    implementation_details,
+    make_architecture_registry,
+    make_registry,
+    metric,
+)
 from examples.offline_provider import offline_decision_lm
 
 POLICIES = ("random", "tpe", "tpe_multivariate_group", "semantic_mock_prior", "semantic_mock_history")
@@ -28,19 +43,15 @@ POLICIES = ("random", "tpe", "tpe_multivariate_group", "semantic_mock_prior", "s
 def exhaustive_reference() -> list[dict]:
     """Evaluate the eleven supplied architectures through native FixedTrial."""
     registry = make_registry()
-    configurations = [{"root": strategy} for strategy in ["identity", "double"]]
-    configurations.extend(
-        {"root": "staged", "root::staged.a:first": first, "root::staged.a:second": second}
-        for first, second in product(["zero", "plus_one", "minus_one"], repeat=2)
-    )
     evaluator = dspy.Evaluate(devset=dataset(), metric=metric, num_threads=1, display_progress=False)
     return [
         {
+            "architecture_id": identifier,
             "params": params,
             "score": evaluator(registry.build(Task, optuna.trial.FixedTrial(params), base=0)).score,
             "metric_calls": len(dataset()),
         }
-        for params in configurations
+        for identifier, params in architecture_catalog().items()
     ]
 
 
@@ -58,17 +69,21 @@ def make_sampler(policy: str, seed: int, lm=None):
         lm=lm,
         seed=seed,
         middleware=(
+            ExcludeEvaluated(),
+            ArchitectureContext(architecture_catalog()),
             ContractContext(),
             ObjectiveContext(),
-            TrialHistory(recent=0 if policy == "semantic_mock_prior" else 20),
+            ImplementationContext(implementation_details()),
+            TrialHistory(recent=0 if policy == "semantic_mock_prior" else None),
         ),
     )
 
 
 def run_benchmark(*, seeds: list[int], budget: int) -> dict:
-    """Run native objectives on identical declarations, adapters, rows and trial counts.
+    """Run native objectives with identical domains, adapters, rows and attempted-trial limits.
 
-    No optimum is enqueued. Duplicate configurations are evaluated normally.
+    No optimum is enqueued. Native Random/TPE may repeat. Mock decision policies
+    exclude completed architectures and stop at their eleven-entry catalog.
     Metric invocations are observed separately from decision provider requests.
     """
     if not seeds or any(isinstance(seed, bool) or not isinstance(seed, int) for seed in seeds):
@@ -85,7 +100,7 @@ def run_benchmark(*, seeds: list[int], budget: int) -> dict:
             is_mock = policy.startswith("semantic_mock")
             manager = offline_decision_lm() if is_mock else nullcontext((None, []))
             with manager as (lm, requests):
-                registry = make_registry()
+                registry = make_architecture_registry()
                 sampler = make_sampler(policy, seed, lm)
                 study = optuna.create_study(direction="maximize", sampler=sampler)
                 counter = {"used": 0}
@@ -100,6 +115,7 @@ def run_benchmark(*, seeds: list[int], budget: int) -> dict:
 
                 def objective(trial, *, registry=registry, evaluator=evaluator, sampler=sampler, counter=counter):
                     before = counter["used"]
+                    before_decisions = sampler.decision_calls if isinstance(sampler, DecisionSampler) else 0
                     try:
                         program = registry.build(Task, trial, base=0)
                         return evaluator(program).score
@@ -107,16 +123,18 @@ def run_benchmark(*, seeds: list[int], budget: int) -> dict:
                         trial.set_user_attr("metric_calls", counter["used"] - before)
                         if isinstance(sampler, DecisionSampler):
                             trial.set_user_attr("decision_probabilities", sampler.decisions.pop(trial.number, {}))
+                            trial.set_user_attr("native_decision_calls", sampler.decision_calls - before_decisions)
 
                 start = time.perf_counter()
-                study.optimize(objective, n_trials=budget)
+                trial_limit = min(budget, len(architecture_catalog())) if is_mock else budget
+                study.optimize(objective, n_trials=trial_limit)
                 elapsed = time.perf_counter() - start
                 seen, metric_calls, decision_calls, best_score = set(), 0, 0, None
                 trials = study.trials
                 first_start = trials[0].datetime_start
                 for trial in trials:
                     metric_calls += trial.user_attrs["metric_calls"]
-                    decision_calls += len(trial.user_attrs.get("decision_probabilities", {}))
+                    decision_calls += trial.user_attrs.get("native_decision_calls", 0)
                     if trial.state == optuna.trial.TrialState.COMPLETE:
                         seen.add(json.dumps(trial.params, sort_keys=True))
                         best_score = trial.value if best_score is None else max(best_score, trial.value)
@@ -127,6 +145,7 @@ def run_benchmark(*, seeds: list[int], budget: int) -> dict:
                             "trial": trial.number,
                             "state": trial.state.name,
                             "params": dict(trial.params),
+                            "configuration": architecture_catalog()[trial.params["root"]],
                             "score": trial.value,
                             "best_score": best_score,
                             "metric_calls": metric_calls,
@@ -142,6 +161,9 @@ def run_benchmark(*, seeds: list[int], budget: int) -> dict:
                         "best_score": study.best_value,
                         "exhaustive_optimum": optimum,
                         "trials": len(trials),
+                        "termination": "catalog_exhausted"
+                        if is_mock and len(trials) == len(architecture_catalog())
+                        else "attempt_limit",
                         "metric_calls": counter["used"],
                         "unique_architectures": len(seen),
                         "decision_calls": sampler.decision_calls if is_mock else 0,
@@ -153,7 +175,11 @@ def run_benchmark(*, seeds: list[int], budget: int) -> dict:
         optuna.logging.set_verbosity(previous_verbosity)
     return {
         "conditions": {
-            "construction_api": "0.2.0rc2 explicit class declarations and adapters",
+            "construction_api": "0.2.0rc3 explicit class declarations and adapters",
+            "protocol": "synthetic_complete_architecture_v2",
+            "architecture_catalog": architecture_catalog(),
+            "sampling_domain": "One root categorical variable with eleven complete architecture IDs for every policy",
+            "repeat_policy": "Native Random/TPE may repeat; decision controls exclude completed architecture IDs",
             "task": "deterministic synthetic integer transformations",
             "initialization": "same fresh adapters and base=0 for every trial and policy",
             "semantic_evidence": "mocked uniform Jev HTTP responses; semantic content ignored",
@@ -192,7 +218,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1])
     parser.add_argument("--budget", type=int, default=8, help="Native trials/full evaluations per run")
-    parser.add_argument("--output", type=Path, default=Path("build/benchmark-0.2rc2.json"))
+    parser.add_argument("--output", type=Path, default=Path("build/benchmark-complete-architectures.json"))
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
     if args.budget <= 0:

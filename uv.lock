@@ -18,6 +18,7 @@ members = [
     "dspy-structure-cookbook-boolq",
     "dspy-structure-cookbook-decision",
     "dspy-structure-cookbook-gsm8k",
+    "dspy-structure-cookbook-hotpotqa",
     "dspy-structure-cookbook-sampler-comparison",
     "dspy-structure-cookbook-squad",
     "dspy-structure-cookbook-sst2",
@@ -670,6 +671,7 @@ cookbook = [
     { name = "dspy-structure-cookbook-boolq" },
     { name = "dspy-structure-cookbook-decision" },
     { name = "dspy-structure-cookbook-gsm8k" },
+    { name = "dspy-structure-cookbook-hotpotqa" },
     { name = "dspy-structure-cookbook-sampler-comparison" },
     { name = "dspy-structure-cookbook-squad" },
     { name = "dspy-structure-cookbook-sst2" },
@@ -680,6 +682,7 @@ dev = [
     { name = "dspy-structure-cookbook-boolq" },
     { name = "dspy-structure-cookbook-decision" },
     { name = "dspy-structure-cookbook-gsm8k" },
+    { name = "dspy-structure-cookbook-hotpotqa", extra = ["mlflow"] },
     { name = "dspy-structure-cookbook-sampler-comparison", extra = ["mlflow"] },
     { name = "dspy-structure-cookbook-squad" },
     { name = "dspy-structure-cookbook-sst2" },
@@ -695,6 +698,7 @@ docs = [
     { name = "dspy-structure-cookbook-boolq" },
     { name = "dspy-structure-cookbook-decision" },
     { name = "dspy-structure-cookbook-gsm8k" },
+    { name = "dspy-structure-cookbook-hotpotqa" },
     { name = "dspy-structure-cookbook-sampler-comparison" },
     { name = "dspy-structure-cookbook-squad" },
     { name = "dspy-structure-cookbook-sst2" },
@@ -719,6 +723,9 @@ requires-dist = [
     { name = "dspy-structure-cookbook-gsm8k", marker = "extra == 'cookbook'", editable = "cookbook/gsm8k" },
     { name = "dspy-structure-cookbook-gsm8k", marker = "extra == 'dev'", editable = "cookbook/gsm8k" },
     { name = "dspy-structure-cookbook-gsm8k", marker = "extra == 'docs'", editable = "cookbook/gsm8k" },
+    { name = "dspy-structure-cookbook-hotpotqa", marker = "extra == 'cookbook'", editable = "cookbook/hotpotqa" },
+    { name = "dspy-structure-cookbook-hotpotqa", marker = "extra == 'docs'", editable = "cookbook/hotpotqa" },
+    { name = "dspy-structure-cookbook-hotpotqa", extras = ["mlflow"], marker = "extra == 'dev'", editable = "cookbook/hotpotqa" },
     { name = "dspy-structure-cookbook-sampler-comparison", marker = "extra == 'cookbook'", editable = "cookbook/sampler_comparison" },
     { name = "dspy-structure-cookbook-sampler-comparison", marker = "extra == 'docs'", editable = "cookbook/sampler_comparison" },
     { name = "dspy-structure-cookbook-sampler-comparison", extras = ["mlflow"], marker = "extra == 'dev'", editable = "cookbook/sampler_comparison" },
@@ -873,6 +880,39 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 test = [{ name = "pytest", specifier = "==9.2.0" }]
+
+[[package]]
+name = "dspy-structure-cookbook-hotpotqa"
+version = "0.2.0rc3"
+source = { editable = "cookbook/hotpotqa" }
+dependencies = [
+    { name = "dspy-structure" },
+    { name = "dspy-structure-cookbook" },
+    { name = "matplotlib" },
+]
+
+[package.optional-dependencies]
+mlflow = [
+    { name = "mlflow" },
+]
+
+[package.dev-dependencies]
+test = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "dspy-structure", editable = "." },
+    { name = "dspy-structure-cookbook", editable = "cookbook/shared" },
+    { name = "matplotlib", specifier = "==3.11.2" },
+    { name = "mlflow", marker = "extra == 'mlflow'", specifier = "==3.18.0" },
+]
+provides-extras = ["mlflow"]
+
+[package.metadata.requires-dev]
+test = [{ name = "pytest", specifier = "==9.2.0" }]
+
 
 [[package]]
 name = "dspy-structure-cookbook-sampler-comparison"

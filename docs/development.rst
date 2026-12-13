@@ -41,7 +41,7 @@ collection before aggregate coverage:
    uv run --locked --directory cookbook/boolq --group test python -m pytest --collect-only -qq
 
 Repeat for ``sst2``, ``ag_news``, ``gsm8k``, ``squad``, ``decision`` and
-``sampler_comparison``. Root pytest collects all eight cookbook suites plus
+``sampler_comparison`` and ``hotpotqa``. Root pytest collects all nine cookbook suites plus
 core/integration tests. Offline tests use
 synthetic rows and deterministic modules or mock only provider boundaries. They
 must not load actual dotenv files, download datasets, contact providers or read
@@ -55,7 +55,12 @@ models so a passing test cannot hide a transport mismatch.
 Sampler-comparison tests exercise optional-target/full-budget execution and
 first-target accounting, including repeated/failed/pruned attempts, nonhits,
 null targetless metrics, omitted targetless attainment rows, best-score
-progression and separate heldout assessment. Callback tests check lifecycle
+progression and separate heldout assessment. Data tests verify
+pairing with one effective data seed per sampler block, per-seed schema-5 hashes
+and row IDs, reproducible variation, modulo wrapping and selection/heldout
+disjointness. Cached-pool tests preserve reserved calibration rows, stratify only
+eligible rows and prove inspect mode reads no data file. Official partition
+sampling and cached role reshuffling remain distinct conditions. Callback tests check lifecycle
 context and one campaign study parent with direct trial/assessment/optimization
 children, sampler/seed parameters and preserved caller-owned scopes. Terminal
 reports and enabled plots belong to the study parent rather than model traces.
@@ -80,7 +85,7 @@ calls or leak beyond the runner's lifecycle. Disabled tracing remains inert.
 
 ``scripts/check_docs.py`` verifies that all four exports and supported argument
 boundaries are documented. ``scripts/check_canonical_examples.py`` executes the
-six learning commands in fresh processes. Sphinx doctests exercise explicit
+seven learning commands in fresh processes. Sphinx doctests exercise explicit
 construction, native objectives, replay, mocked semantic evidence and cookbook
 reference materialization. Live commands are examples for explicit opt-in only,
 never executed by doctests.

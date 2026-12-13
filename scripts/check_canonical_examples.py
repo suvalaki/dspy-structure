@@ -11,6 +11,7 @@ EXAMPLES = (
     ("examples.dependencies",),
     ("examples.semantic",),
     ("examples.decision_middleware",),
+    ("examples.decision_ensemble",),
 )
 
 

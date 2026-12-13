@@ -11,7 +11,7 @@ from PIL import Image
 
 from dspy_structure_cookbook_sampler_comparison.plots import write_study_plots
 from dspy_structure_cookbook_sampler_comparison.reporting import RunReport, TrialTrace
-from dspy_structure_cookbook_sampler_comparison.run import Block, CampaignReport, make_plan
+from dspy_structure_cookbook_sampler_comparison.run import Block, CampaignReport, DataIdentity, make_plan
 from dspy_structure_cookbook_sampler_comparison.settings import ComparisonSettings
 
 
@@ -60,6 +60,18 @@ def campaign(runs, *, seeds=(2, 7, 11, 13), status="failed"):
         planned_runs=len(seeds) * 3,
         observed_runs=len(runs),
         runs=runs,
+        data={
+            block.seed: DataIdentity(
+                source="injected",
+                data_seed=block.data_seed,
+                selection_sha256="0" * 64,
+                heldout_sha256="1" * 64,
+                selection_ids=tuple(f"selection-{block.seed}-{index}" for index in range(plan.selection_size)),
+                heldout_ids=tuple(f"heldout-{block.seed}-{index}" for index in range(plan.test_size)),
+            )
+            for block in plan.blocks
+            if any(run.seed == block.seed for run in runs)
+        },
     )
 
 
@@ -136,7 +148,7 @@ def test_renderer_uses_exact_recorded_incumbent_and_dynamic_policy_and_budget(tm
     observed = recorded_run("custom", 91, [100], limit=1)
     observed.trials[0].incumbent = 99.0
     report = campaign([observed], seeds=(91,))
-    report.plan = report.plan.model_copy(update={"blocks": (Block(seed=91, policies=("custom",)),)})
+    report.plan = report.plan.model_copy(update={"blocks": (Block(seed=91, data_seed=98, policies=("custom",)),)})
     report.planned_runs = 1
     report.status = "complete"
     write_study_plots(report, tmp_path)

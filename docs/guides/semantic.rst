@@ -61,6 +61,8 @@ validates that candidate IDs remain an ordered subset of the original choices,
 and that the output kind, input contract and LM remain unchanged.
 The serialized context bound measures characters, not tokens. See
 :doc:`middleware` for the packaged stages and complete commented lesson.
+For an interchangeable ensemble sampler over presentation orders, or a custom
+native ``predictor_factory``, see :doc:`decision_ensemble`.
 
 .. code-block:: python
 

@@ -236,7 +236,14 @@ class MLflowCallback(RunnerCallback, BaseCallback):
     @staticmethod
     def _identity(context: RunContext, trial_number: int | None = None) -> None:
         params = {"sampler": context.policy, "seed": context.seed, "order": context.order}
-        for key in ("selection_granularity", "architecture_count", "choice_policy"):
+        for key in (
+            "selection_granularity",
+            "architecture_count",
+            "choice_policy",
+            "data_seed",
+            "selection_sha256",
+            "heldout_sha256",
+        ):
             if key in context.conditions:
                 params[key] = context.conditions[key]
         if trial_number is not None:

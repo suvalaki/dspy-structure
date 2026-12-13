@@ -32,7 +32,7 @@ jobs:
       - run: uv run --locked --extra dev ty check
       - name: Check package-local cookbook collection
         run: |
-          for recipe in shared sst2 ag_news boolq gsm8k squad decision sampler_comparison; do
+          for recipe in shared sst2 ag_news boolq gsm8k squad decision sampler_comparison hotpotqa; do
             uv run --locked --directory cookbook/$recipe --group test python -m pytest --collect-only -qq
           done
       - name: Run core, integration and cookbook suites with branch coverage

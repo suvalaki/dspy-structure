@@ -37,7 +37,18 @@ def test_script_inspection_never_configures_cache_or_loads_data(tmp_path, monkey
         raise AssertionError("Inspection must not configure a cache or load data")
 
     monkeypatch.setattr(study.dspy, "configure_cache", forbidden)
-    result = study.main(["--settings-file", str(target), "--cache-dir", str(cache_dir), *flags], data_loader=forbidden)
+    result = study.main(
+        [
+            "--settings-file",
+            str(target),
+            "--cache-dir",
+            str(cache_dir),
+            "--data-file",
+            str(tmp_path / "missing.json"),
+            *flags,
+        ],
+        data_loader=forbidden,
+    )
     assert isinstance(result, run.Plan) and result.task.cache and not result.decision.cache
     assert dspy.cache is previous and not cache_dir.exists() and not (tmp_path / "output").exists()
     assert os.environ["MLFLOW_ENABLE_ASYNC_TRACE_LOGGING"] == "true"
@@ -73,6 +84,71 @@ def test_script_configures_native_cache_once_before_running_all_sampler_studies(
         )
     finally:
         dspy.cache.disk_cache.close()
+
+
+def test_script_data_file_resplits_the_cached_pool_for_each_seed_without_dataset_loading(tmp_path, monkeypatch):
+    from test_seeded_data import frozen_pool
+
+    target = configuration(tmp_path, seeds=[2, 5], selection_size=4, test_size=8, trials=1)
+    data_file = tmp_path / "frozen.json"
+    frozen_pool(data_file)
+    cache_dir = tmp_path / "cache"
+    provider = NativeProviderFactory(monkeypatch)
+    native_execute = study.execute
+
+    def execute(options, **kwargs):
+        return native_execute(options, **kwargs, lm_factory=provider, decision_lm_factory=provider)
+
+    monkeypatch.setattr(study, "execute", execute)
+    try:
+        report = study.main(
+            [
+                "--settings-file",
+                str(target),
+                "--cache-dir",
+                str(cache_dir),
+                "--data-file",
+                str(data_file),
+                "--run",
+            ],
+        )
+        assert report.status == "complete" and report.observed_runs == 6
+        assert set(report.data) == {2, 5}
+        assert [report.data[seed].data_seed for seed in (2, 5)] == [9, 12]
+        assert all(identity.source == "cached_pool" for identity in report.data.values())
+        assert report.data[2].selection_sha256 != report.data[5].selection_sha256
+        for identity in report.data.values():
+            assert set(identity.selection_ids).isdisjoint(identity.heldout_ids)
+            assert all(
+                identifier.startswith("eligible-") for identifier in (*identity.selection_ids, *identity.heldout_ids)
+            )
+        assert all("calibration-reserved" not in json.dumps(context) for context in provider.contexts)
+        assert cache_dir.exists()
+    finally:
+        if dspy.cache.enable_disk_cache:
+            dspy.cache.disk_cache.close()
+
+
+def test_script_rejects_two_explicit_data_sources_before_cache_setup(tmp_path, monkeypatch):
+    target = configuration(tmp_path)
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Conflicting data sources cannot configure cache or load data")
+
+    monkeypatch.setattr(study.dspy, "configure_cache", forbidden)
+    with pytest.raises(ValueError, match="not both"):
+        study.main(
+            [
+                "--settings-file",
+                str(target),
+                "--cache-dir",
+                str(tmp_path / "unused-cache"),
+                "--data-file",
+                str(tmp_path / "missing.json"),
+                "--run",
+            ],
+            data_loader=forbidden,
+        )
 
 
 def test_script_revalidates_explicit_run_before_cache_setup(tmp_path, monkeypatch):

@@ -17,6 +17,7 @@ selection and native DSPy evaluates each complete program.
    squad
    decision
    sampler_comparison
+   hotpotqa
    configuration
    methodology
    results
@@ -69,6 +70,9 @@ only and establishes no sampler-efficiency result.
    * - ``cookbook/decision``
      - BoolQ with separate semantic decision model
      - Same BoolQ quality/call objective
+   * - ``cookbook/hotpotqa``
+     - Multi-hop QA over 192 pre-existing architectures
+     - Answer F1, exact match and supporting-fact quality
    * - ``cookbook/sampler_comparison``
      - AG News paired Random/TPE/DecisionSampler experiment
      - Best score by trial; optional trials-to-accuracy-target

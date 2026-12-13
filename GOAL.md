@@ -1,3 +1,30 @@
+Current isolated goal: provide an explicit native decision presentation ensemble
+with interchangeable permutation and probability-pooling strategies through
+explicit predictor construction: a thin interchangeable
+ensemble sampler configures its native ensemble predictor, while inherited
+middleware prepares context. Delete the middleware-based ensemble switch. Reduce
+order sensitivity without changing semantic choices, native request ownership
+or the optimizer's single weighted draw. Explain exactly what arithmetic and
+geometric pooling guarantee, and what they do not establish about correctness
+or calibrated confidence. Preserve the active HotpotQA study and all prior work;
+this implementation is offline only and does not enable the ensemble in that run.
+
+Current HotpotQA reliability gate: resolve the observed citation tuple repetition
+and truncation using named citations, unambiguous source rendering, native response_format
+schemas and plain scalar strings. Keep only the citation-array cap8; text
+concision is prompt guidance with unchanged native1024-token output budget. Validate exact source-value preservation
+and no gold leakage, inspect actual native wire fields, complete unchanged offline
+gates/review, then run the authorized small local retry with a fresh protocol and
+experiment. Do not start a 35-seed campaign or pool evidence across prior pilot protocols.
+
+Current HotpotQA gate: implement an independent 192-architecture cookbook,
+validate unchanged offline G14/package/docs gates and independent review, then
+run a bounded pilot with installed local models. Preserve the running150-seed
+study unchanged. Report execution/score spread honestly; no 35-seed campaign,
+positive sampler-efficiency claim or commit/push is authorized here.
+
+Current gate: reproducible seed-dependent train/validation membership with within-seed paired sampler comparisons and typed per-seed provenance. Offline implementation only; preserve current study.
+
 Current gate: explicit experiment-level study artifact callbacks, without direct plotting/logging in the runner. Validate offline, independent review, then user-authorized code-only commit and push.
 
 Current study-artifacts gate: automatically produce reusable aggregate/per-seed plots and group all native MLflow records under one campaign study, retaining flat seed parameters. Isolate from experiment9 and finish unchanged offline gates/review.

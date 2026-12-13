@@ -1,3 +1,64 @@
+## Explicit native decision ensembles
+
+The ensemble submodule supplies an opt-in Predict specialization and a thin
+EnsembleDecisionSampler subclass of DecisionSampler. The base sampler accepts an
+explicit predictor_factory(Signature)->nativePredict, binds its decision LM and
+validates the action contract. Shared middleware prepares context while retaining
+the factory-selected predictor type; it no longer selects the ensemble mechanism.
+The convenience subclass configures the ensemble predictor through that factory
+and inherits the same sampling loop. No ensemble middleware helper remains.
+The predictor preflights all presentation permutations and delegates synchronous
+dispatch/collection to native dspy.Ensemble. An empty native dispatcher is compiled
+once at construction and native-deepcopied per call, avoiding mutable shared
+member lists and optimizer-compile instrumentation inside evaluation. Native
+async calls remain sequential because upstream has no async forward; no worker
+thread/HTTP cancellation guarantees are invented. It calls detached ordinary
+native DSPy Predict members sequentially, aligns their
+probabilities by stable choice ID and returns native Choice outputs. A separate
+aggregation strategy pools probabilities; the Optuna sampler still performs one
+seeded draw. The canonical outer predictor/action domain stays unchanged. Only
+native member criteria and matching typed evidence catalog order vary; inputs,
+descriptions, history and all catalog contents retain their meanings. Arbitrary
+application JSON is not rewritten. Native DSPy owns requests/cache/traces; no
+adapter/provider/transport specialization or custom logging layer is introduced.
+No implicit ensemble is added to the sampler or the running experiments.
+
+The HotpotQA v4 application explicitly constructs EnsembleDecisionSampler from
+typed ensemble settings (eight random presentations, mean probabilities, separate
+permutation seed7 by default). The192architectures, task prompts, native evaluation
+and paired seed-dependent data are unchanged. Its fresh experiment is a separate
+condition from preserved v3 single-call records. The user authorized a replacement
+35seed campaign after verification, reusing the native task cache.
+
+## HotpotQA native scalar text and structured citations
+
+HotpotQA protocol hotpotqa_complete_architecture_v3 keeps the same192 complete
+architecture IDs, nested maps and sampler/exclusion policy. Internal task outputs
+use named Citation objects and only their array needs a bounded alias (max8).
+Scalar answers/reasoning/facts/subquestions are plain str, preserving native DSPy
+handling of numeric-looking JSON strings without a custom parser/coercion. No
+scalar min/max character constraints remain; concision is prompt guidance, with
+the unchanged native1024-token pilot budget. Native response_format preserves
+closed object/field schemas, citation count/type/index constraints and exact root
+conversion to official pairs. Wrong references are not repaired or dropped.
+Evaluate stays fail-fast and retains the original program error for diagnosis.
+Preserve prior protocols/experiments12/13/14 and all AG News records separately.
+
+## Isolated HotpotQA cookbook
+
+The independent HotpotQA package owns 192 pre-existing complete architectures,
+nested component adapters, explicit JSON data loading, paired seeded partitions,
+official answer/support metrics, typed settings/reports and a native Optuna/DSPy
+runner. Decision middleware describes the complete catalog and excludes completed
+choices; native Random/TPE may repeat. Application-owned callbacks enable native
+MLflow grouping and terminal local artifacts explicitly. No new core optimizer,
+transport, cache wrapper or execution engine is added. The initial local pilot is
+isolated from frozen AG News experiment11 and does not start a 35-seed campaign.
+
+## Seed-dependent evaluation partitions
+
+Each sampler-seed block loads one reproducible pair of selection/heldout partitions, shared by all policies in that block. The actual data seed combines configured base offset and sampler seed modulo2**32. Plan blocks and schema5 per-seed lineage record actual seed/hashes/IDs. The explicit cached-data script can stratify the eligible selection+heldout pool into fresh train/validation roles without using reserved calibration rows.
+
 ## Explicit campaign artifact callbacks
 
 Cookbook experiment construction explicitly enables StudyArtifactsCallback. Existing callback lifecycle gains a typed campaign end stage; StudyArtifactsCallback generates plots and uploads only its newly returned files on the study parent; existing MLflowCallback uploads reports and metrics. Reverse end ordering preserves preparation before upload, with detached snapshots, once-only terminal execution and surfaced errors. The runner owns checkpoints and invokes hooks; it does not generate/upload plots directly.

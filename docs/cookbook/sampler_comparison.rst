@@ -120,15 +120,31 @@ are all null, and each trial's ``target_qualifying`` is null. This means no targ
 was defined; it is not a failed attainment result. Compare best-score progression,
 the selected winner and heldout quality instead.
 
-AG News uses its pinned repository/revision and separate train/test partitions,
-with one common data seed and retained subset identities/hashes. Sampler seeds
-vary by block; task generation settings, including ``task.seed``, remain fixed.
-Sampler seeds control proposals, not task generation. Policy order is randomized
-reproducibly inside each block. Every policy gets a fresh study, registry,
+Each sampler-seed block gets one reproducible selection/heldout pair. Its actual
+data seed is ``(data_seed + sampler_seed) % 2**32``: configured ``data_seed`` is a
+base offset, while ``Plan.blocks[*].data_seed`` records the effective value.
+The loader runs once per block and all three samplers receive that same pair.
+Task generation settings, including ``task.seed``, remain fixed. Sampler seeds
+control proposals and identify the paired data block; they do not change task
+generation. Policy order is randomized reproducibly inside each block.
+Every policy gets a fresh study, registry,
 equivalent program initialization and the same configured native cache policy.
 Budgets at or below TPE's
 startup count check feasibility, not adaptive TPE behavior. The grouped interface
 emits its native experimental warning.
+
+.. testcode::
+
+   paired = make_plan(ComparisonSettings(seeds=[7, 17], data_seed=100))
+   assert [(block.seed, block.data_seed) for block in paired.blocks] == [(7, 107), (17, 117)]
+
+The default AG News loader varies sampled membership within its pinned official
+train/test partitions. It does not move official train rows into test or vice
+versa. The optional cached-pool loader described below instead reassigns the
+eligible rows between selection and heldout roles. In either case, partitions
+are disjoint within a block; rows may recur across seeds. Different seeds do not
+guarantee statistically independent estimates, especially when they reuse a
+small pool of articles.
 
 The task LM uses OpenAI-compatible chat. The separate decision LM uses native
 System One requests and returns probabilities for eligible implementation IDs.
@@ -310,6 +326,12 @@ writing/reservation helpers preserve unrelated files.
 Trial records retain both the flat native ``params`` mapping and the exact nested
 ``configuration`` it materialized. Reports therefore distinguish the categorical
 architecture ID from the component selections inside that architecture.
+Plan and campaign reports use schema version 5. Plan blocks record effective
+data seeds; the campaign's ``data`` mapping associates each sampler seed with its
+effective data seed, selection/heldout IDs and content hashes. JSON object keys
+are the string forms of the sampler seeds. A partial
+campaign contains identities only for successfully loaded blocks. The old
+singleton data identity is not an active schema option.
 
 For targeted runs, nonhits stay in attainment denominators; no-hit counts are not replaced with a
 fictional success at the trial cap. CSV nulls are empty cells. Aborted campaigns
@@ -360,6 +382,9 @@ matching axes. ``plots/curves.csv`` retains each recorded score and incumbent.
 actual trial record; scored seeds additionally have a non-null incumbent. The
 mean and range use those scored seeds. Matplotlib is an ordinary cookbook
 dependency; local plots do not require the optional MLflow client extra.
+With seed-dependent splits, variation across panels includes both data membership
+and sampler proposals. Compare policies within their paired block as well as
+their aggregate progression.
 
 Failed and pruned attempts still occupy their recorded trial positions. A null
 incumbent is missing score evidence, not zero accuracy. A run that stops early
@@ -467,7 +492,10 @@ Runner setup selects the tracking URI and
 experiment and enables native DSPy autologging. Each executed campaign creates
 one native study run with ``phase=study``. Every trial, heldout assessment and
 optimization summary is a direct child of that study, with ``sampler``, ``seed``
-and ``order`` parameters. Trial records also have ``trial_number``. There is no
+and ``order`` parameters. Trial records also have ``trial_number``.
+For campaign executions, child records also log the effective ``data_seed`` and
+selection/heldout content hashes so the shared data pair can be verified.
+There is no
 intermediate run per seed and trials are not nested beneath optimization
 summaries. The parent relation groups the complete campaign while parameter
 filters still distinguish samplers and seeds:
@@ -670,6 +698,7 @@ the task cache and decision cache settings visible alongside model/data choices:
      },
      "trials": 39,
      "seeds": [7, 17, 27],
+     "data_seed": 0,
      "selection_size": 200,
      "test_size": 400,
      "target_percent": null,
@@ -715,27 +744,54 @@ seeds, if no run stops on error. Repeated choices count. A common predeclared
 full budget and makes no target-attainment claim.
 
 The public script defaults to the task's native ``load_splits`` loader. Setting
-200/400 rows does not identify a particular frozen balanced cohort. An
-application with validated frozen rows can supply its loader explicitly:
+200/400 rows does not identify a particular frozen balanced cohort. To reshuffle
+an explicitly cached cohort, supply the script's ``--data-file``:
+
+.. code-block:: powershell
+
+   uv run --locked --project cookbook/sampler_comparison --extra mlflow python -m dspy_structure_cookbook_sampler_comparison.study --settings-file build/my-study/settings.json --cache-dir build/my-study/dspy-cache --data-file build/my-study/frozen-rows.json --run
+
+The cached JSON's ``partitions.selection.rows`` and ``partitions.heldout.rows``
+form the eligible pool. Each row supplies ``context``, ``question``, ``answer``
+and ``example_id``. For the prepared 700-row cohort, that pool contains 600
+articles; the 100 calibration rows remain reserved and never enter either role.
+For each effective seed, the loader stratifies that eligible pool into the
+requested 200 selection and 400 heldout rows. Requested cached-pool sizes must
+be positive multiples of four, with enough rows in each category. These are
+new role assignments within a fixed cohort, rather than new samples from the
+full AG News dataset. Rows can change roles across seeds, while remaining
+disjoint within each block. Inspecting with ``--data-file`` and no ``--run``
+does not read the cached file. An explicit custom loader and ``--data-file``
+cannot be supplied together.
+
+The plan's official dataset partition declarations describe the default loader;
+they do not claim that cached-pool selection/heldout roles still correspond to
+official train/test. Runtime ``DataIdentity.source="cached_pool"``, per-seed IDs
+and hashes identify those actual cohorts. Preserved row ``source_split`` metadata
+describes the row's original source, independently of its new evaluation role.
+
+Applications can also supply a loader explicitly. It receives the effective
+``seed`` from the runner and must load the requested sizes with disjoint
+selection/heldout identities:
 
 .. code-block:: python
 
    from dspy_structure_cookbook_sampler_comparison.study import main
 
-   # load_frozen_rows is application code that validates the frozen manifest.
+   # load_seeded_rows is application code using the supplied effective seed.
    main(
        cli_args=[
            "--settings-file", "build/my-study/settings.json",
            "--cache-dir", "build/my-study/dspy-cache", "--run",
        ],
-       data_loader=load_frozen_rows,
+       data_loader=load_seeded_rows,
    )
 
-This uses the same visible script setup and adds no library dataset API. The
-authorized local study uses its validated frozen 200 selection / 400 heldout
-rows, local Qwen/Tev models and existing MLflow service after offline checks and
-review. Its 100 independent calibration rows remain reserved and unused; no
-additional evaluation is hidden in the script.
+This uses the same visible script setup and adds no core library dataset API.
+The already running local study keeps its frozen fixed-cohort protocol and
+existing records. Seed-dependent behavior applies only to future executions
+from the updated code; this implementation does not start another campaign.
+No calibration evaluation is hidden in the script.
 
 The local smoke receipt under ``evidence/live-local-smoke`` verifies native task
 and decision requests on three authored snippets. It is not an AG News accuracy

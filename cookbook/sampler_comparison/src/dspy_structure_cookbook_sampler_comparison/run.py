@@ -8,7 +8,7 @@ import json
 import logging
 import platform
 import random
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import ExitStack
 from pathlib import Path
 from typing import Any, Literal
@@ -37,7 +37,12 @@ from dspy_structure_cookbook_sampler_comparison.reporting import (
     attainment_rows,
     summarise_runs,
 )
-from dspy_structure_cookbook_sampler_comparison.settings import ComparisonSettings, EvidenceSettings, MLflowSettings
+from dspy_structure_cookbook_sampler_comparison.settings import (
+    ComparisonSettings,
+    EvidenceSettings,
+    MLflowSettings,
+    Seed,
+)
 
 POLICIES = ("random", "tpe", "decision")
 logger = logging.getLogger(__name__)
@@ -48,7 +53,8 @@ class _Record(BaseModel):
 
 
 class Block(_Record):
-    seed: int
+    seed: Seed
+    data_seed: Seed
     policies: tuple[str, ...]
 
 
@@ -81,14 +87,14 @@ class Plan(_Record):
     """Frozen configuration evidence, never proof of endpoint weight identity."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
-    schema_version: Literal[4] = 4
+    schema_version: Literal[5] = 5
     task: ModelConditions
     decision: DecisionModelConditions
     target_percent: float | None
     trials: int
     selection_size: int
     test_size: int
-    data_seed: int
+    data_seed: Seed = Field(description="Base offset; each block records its actual derived split seed")
     order_seed: int
     blocks: tuple[Block, ...]
     configurations: tuple[dict[str, str], ...]
@@ -99,8 +105,12 @@ class Plan(_Record):
     source_fingerprint: str
     dataset_repository: str
     dataset_revision: str
-    selection_split: str
-    heldout_split: str
+    selection_split: str = Field(
+        description="Declared official source partition; actual per-block membership is CampaignReport.data"
+    )
+    heldout_split: str = Field(
+        description="Declared official source partition; actual per-block membership is CampaignReport.data"
+    )
     tpe_startup_trials: int
     tpe_multivariate: Literal[True] = True
     tpe_group: Literal[True] = True
@@ -116,20 +126,39 @@ class Plan(_Record):
     optuna: str
     notes: tuple[str, ...]
 
+    @model_validator(mode="after")
+    def seeded_blocks(self):
+        if len({block.seed for block in self.blocks}) != len(self.blocks):
+            raise ValueError("Plan blocks must have distinct sampler seeds")
+        if any(block.data_seed != (self.data_seed + block.seed) % 2**32 for block in self.blocks):
+            raise ValueError("Block data_seed must be the base offset plus sampler seed modulo2**32")
+        return self
+
 
 class DataIdentity(_Record):
-    source: Literal["pinned_dataset", "injected"]
-    selection_sha256: str
-    heldout_sha256: str
+    source: Literal["pinned_dataset", "cached_pool", "injected"]
+    data_seed: Seed
+    selection_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    heldout_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     selection_ids: tuple[str, ...]
     heldout_ids: tuple[str, ...]
 
+    @model_validator(mode="after")
+    def disjoint_ids(self):
+        if len(set(self.selection_ids)) != len(self.selection_ids) or len(set(self.heldout_ids)) != len(
+            self.heldout_ids
+        ):
+            raise ValueError("Partition example IDs must be unique")
+        if set(self.selection_ids) & set(self.heldout_ids):
+            raise ValueError("Selection and heldout example IDs must be disjoint")
+        return self
+
 
 class CampaignReport(_Record):
-    schema_version: Literal[4] = 4
+    schema_version: Literal[5] = 5
     status: Literal["running", "complete", "failed"]
     plan: Plan
-    data: DataIdentity | None = None
+    data: dict[int, DataIdentity] = Field(default_factory=dict)
     planned_runs: int = Field(ge=0)
     observed_runs: int = Field(ge=0)
     runs: list[RunReport] = Field(default_factory=list)
@@ -143,6 +172,19 @@ class CampaignReport(_Record):
             raise ValueError("observed_runs must match retained runs and not exceed planned_runs")
         if self.status == "complete" and self.observed_runs != self.planned_runs:
             raise ValueError("a complete campaign must retain every planned run")
+        blocks = {block.seed: block for block in self.plan.blocks}
+        for seed, identity in self.data.items():
+            if seed not in blocks or identity.data_seed != blocks[seed].data_seed:
+                raise ValueError("Data lineage must match a planned sampler seed and its actual data seed")
+            if (
+                len(identity.selection_ids) != self.plan.selection_size
+                or len(identity.heldout_ids) != self.plan.test_size
+            ):
+                raise ValueError("Data lineage counts must match the planned partition sizes")
+        if any(run.seed not in self.data for run in self.runs):
+            raise ValueError("Every observed run requires its seed block's data lineage")
+        if self.status == "complete" and set(self.data) != set(blocks):
+            raise ValueError("A complete campaign requires data lineage for every planned seed block")
         return self
 
 
@@ -158,12 +200,14 @@ def make_plan(settings: ComparisonSettings) -> Plan:
     for seed in settings.seeds:
         policies = list(POLICIES)
         rng.shuffle(policies)
-        blocks.append(Block(seed=seed, policies=tuple(policies)))
+        blocks.append(Block(seed=seed, data_seed=(settings.data_seed + seed) % 2**32, policies=tuple(policies)))
     sources = {path.name: path.read_text(encoding="utf-8") for path in sorted(Path(__file__).parent.glob("*.py"))}
     notes = [
         "No live pilot has validated score spread, target reachability or statistical power.",
         "Dataset sizes are provisional engineering settings; any optional target must be predeclared before comparison.",
-        "Task generation settings/seed and fixed data are common; sampler seeds do not fix remote LM responses.",
+        "Task generation settings/seed are fixed; each sampler-seed block shares one seed-dependent data pair.",
+        "data_seed is a base offset: actual block data seed=(data_seed+sampler seed) modulo2**32.",
+        "Plan split names declare official recipe sources; cached_pool roles/membership are recorded in CampaignReport.data.",
         "No reference winner is enqueued; all policies select from the same 39 complete architecture IDs.",
         "Random and TPE retain native repeat sampling; decision middleware removes completed architectures.",
         "The native trial budget counts attempts; decision search also stops when its finite catalog is exhausted.",
@@ -240,7 +284,11 @@ def make_plan(settings: ComparisonSettings) -> Plan:
 
 
 def _data_identity(
-    selection: Sequence[dspy.Example], heldout: Sequence[dspy.Example], source: Literal["pinned_dataset", "injected"]
+    selection: Sequence[dspy.Example],
+    heldout: Sequence[dspy.Example],
+    source: Literal["pinned_dataset", "cached_pool", "injected"],
+    *,
+    data_seed: int,
 ) -> DataIdentity:
     def inputs(rows):
         result = set()
@@ -250,12 +298,15 @@ def _data_identity(
             if any(not isinstance(row[name], str) or not row[name].strip() for name in ("context", "question")):
                 raise ValueError("AG News input text must be nonempty")
             result.add(_digest([" ".join(row[name].casefold().split()) for name in ("context", "question")]))
+        if len(result) != len(rows):
+            raise ValueError("Each partition must contain distinct normalized inputs")
         return result
 
     if inputs(selection) & inputs(heldout):
         raise ValueError("Selection and heldout inputs must be disjoint")
     return DataIdentity(
         source=source,
+        data_seed=data_seed,
         selection_sha256=_digest([dict(row) for row in selection]),
         heldout_sha256=_digest([dict(row) for row in heldout]),
         selection_ids=tuple(str(getattr(row, "example_id", f"selection:{i}")) for i, row in enumerate(selection)),
@@ -312,7 +363,7 @@ def execute(
     configure_logging(settings.log_level)
     settings = resolve_credentials(settings)
     reports: list[RunReport] = []
-    data = None
+    data: dict[int, DataIdentity] = {}
     study_client = None
     study_id = None
     tracking_uri = None
@@ -435,6 +486,8 @@ def execute(
                                 "selection_size": plan.selection_size,
                                 "heldout_size": plan.test_size,
                                 "source_fingerprint": plan.source_fingerprint,
+                                "data_seed_base": plan.data_seed,
+                                "data_seed_rule": "(data_seed_base + sampler_seed) % 2**32",
                             },
                             synchronous=True,
                         )
@@ -454,16 +507,22 @@ def execute(
                             dspy.configure(callbacks=trace_callbacks)
                         cleanup.callback(mlflow.flush_trace_async_logging)
                         active_callbacks = (logging_callback,) + active_callbacks
-                    selection, heldout, _ = data_loader(
-                        selection_size=settings.selection_size, test_size=settings.test_size, seed=settings.data_seed
-                    )
-                    if len(selection) != settings.selection_size or len(heldout) != settings.test_size:
-                        raise ValueError("Loaded partitions must match the declared sizes")
-                    data = _data_identity(
-                        selection, heldout, "pinned_dataset" if data_loader is load_splits else "injected"
-                    )
-                    checkpoint("running")
                     for block in plan.blocks:
+                        selection, heldout, provenance = data_loader(
+                            selection_size=settings.selection_size, test_size=settings.test_size, seed=block.data_seed
+                        )
+                        if len(selection) != settings.selection_size or len(heldout) != settings.test_size:
+                            raise ValueError("Loaded partitions must match the declared sizes")
+                        source: Literal["pinned_dataset", "cached_pool", "injected"] = (
+                            "pinned_dataset"
+                            if data_loader is load_splits
+                            else "cached_pool"
+                            if isinstance(provenance, Mapping) and provenance.get("source") == "cached_pool"
+                            else "injected"
+                        )
+                        identity = _data_identity(selection, heldout, source, data_seed=block.data_seed)
+                        data[block.seed] = identity
+                        checkpoint("running")
                         for order, policy in enumerate(block.policies):
 
                             def retain(report: RunReport) -> None:
@@ -481,6 +540,9 @@ def execute(
                                 decision_lm_factory=decision_lm_factory,
                                 callbacks=active_callbacks,
                                 on_report=retain,
+                                data_identity=identity.model_dump(
+                                    mode="json", include={"data_seed", "selection_sha256", "heldout_sha256"}
+                                ),
                             )
                             logger.info(
                                 "Completed %s seed=%d (%d/%d runs)",

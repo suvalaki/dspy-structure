@@ -304,6 +304,9 @@ def test_runner_mlflow_uses_real_native_traces_and_restores_configuration(
     records = [record for record in records if record.info.run_id != parent.info.run_id]
     assert all(record.data.tags["mlflow.parentRunId"] == parent.info.run_id for record in records)
     assert all(record.data.params["seed"] == "7" for record in records)
+    assert all(record.data.params["data_seed"] == "14" for record in records)
+    assert all(record.data.params["selection_sha256"] == report.data[7].selection_sha256 for record in records)
+    assert all(record.data.params["heldout_sha256"] == report.data[7].heldout_sha256 for record in records)
     assert {record.data.params["sampler"] for record in records} == {"random", "tpe", "decision"}
     assert all(item.attempts == 2 and item.trials_to_target is None for item in report.runs)
     trials = [record for record in records if record.data.tags.get("phase") == "selection"]
@@ -439,6 +442,12 @@ def test_multiple_seed_runs_are_direct_study_children_with_automatic_artifacts(t
     assert "mlflow.parentRunId" not in parent.data.tags
     assert all(record.data.tags["mlflow.parentRunId"] == parent.info.run_id for record in children)
     assert {record.data.params["seed"] for record in children} == {"2", "9"}
+    assert all(
+        int(record.data.params["data_seed"]) == report.data[int(record.data.params["seed"])].data_seed
+        and record.data.params["selection_sha256"] == report.data[int(record.data.params["seed"])].selection_sha256
+        and record.data.params["heldout_sha256"] == report.data[int(record.data.params["seed"])].heldout_sha256
+        for record in children
+    )
     assert {record.data.tags["phase"] for record in children} == {"optimization", "selection", "heldout"}
     assert all(record.info.status == "FINISHED" for record in records)
     assert_study_artifacts(client, parent.info.run_id, configured.output)

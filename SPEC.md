@@ -1,3 +1,161 @@
+## Conditional objective reporting
+
+The existing cookbook MLflowCallback optionally accepts an explicit
+ConditionalObjective(aggregate=mean_score,scale=1). Default objective=None leaves
+this reporting disabled; HotpotQA's script visibly supplies scale100 for its
+fractional answer-F1 values. Use only already-produced native evaluation rows:
+ObjectiveObservation contains the raw example, prediction and original score.
+Custom deterministic read-only reducers may compute non-mean statistics from
+these inputs, but may not infer, mutate predictions or replace optimizer scores.
+This is an authoring contract: the frozen observation record does not deep-freeze
+the original examples/predictions or enforce isolation from arbitrary reducers.
+
+ObjectiveSummary records value, conditional_value, examples and
+successful_examples. Conditional means no handled task exception, excluding only
+typed FailedPrediction rows. Ordinary wrong answers and invalid citations remain;
+this is not accuracy conditional on correctness. The same reducer applies to all
+rows (including explicit failure penalties) and to the successful subset. Explicit
+positive finite scaling preserves the reducer's units; negative metric values are
+valid. Empty all-row/conditional cohorts produce None, never fabricated zeros.
+
+Trial/heldout MLflow metrics are objective, conditional_objective,
+objective_examples and conditional_objective_examples; omit undefined score
+metrics but retain support. Optimization best_* summarizes the actual selected
+winner and heldout_* its existing assessment, not a different conditional winner.
+StudyReport.objective_reporting and MLflow objective_aggregate/objective_scale
+identify the reducer. Reports retain numeric summaries, not raw observations.
+Do not invent pooled study objectives by averaging non-mean trial summaries.
+
+Optuna receives the unchanged ordinary answer-F1 objective, including configured
+failure penalties. Conditional reporting cannot change choices, failure behavior,
+traces, model requests or cache. Active experiment22 and all215 original sources
+remain frozen in their original checkout. This amendment has no live rollout.
+
+## Explicit task failure scoring
+
+Generic cookbook evaluate/execute accept error_policy=None (strict). Explicit
+ScoreFailure declares a nonempty tuple of Exception classes and a finite score
+on the native zero-to-one objective scale. It handles matching exceptions only
+inside the actual task call, returning a typed failed prediction. No inference
+retry or parsing/repair is introduced. First traced and remaining examples use
+the same boundary, one actual call and one metric each. Native Evaluate retains
+max_errors=1 for unhandled errors. Recovering one task error must not mask a later
+fatal task or metric error. KeyboardInterrupt/SystemExit are never handled.
+
+Reports retain failed examples in the denominator, record index/example ID/type/
+message/fractional score and expose failed_examples metrics. Nonzero fallback
+affects answer F1 only; answer EM/support/joint remain zero and validity false.
+MLflow logs failure details as JSON, numeric counts as metrics and the typed
+policy description as experiment condition. Native ERROR audit traces remain
+errors with correct expected_answer and assigned metric, never fake successes.
+No decision sampling/construction/core-library changes. Historical experiment21
+and its source archive remain unchanged; implementation authorizes no relaunch.
+
+## First-task audit acceptance
+
+FirstTaskTrace is an explicitly constructed cookbook callback, not decision
+middleware or a core tracing policy. Each trial and heldout evaluation keeps
+exactly one complete first-example task trace. All ordered task predictions and
+native metric results are produced once per example; cache hits still produce
+an audit trace. Native Evaluate remains sequential and fail-fast. The original
+program is retained as winner; the evaluation-only first-prediction replay is
+discarded after use. Native evaluation autologging stays off: later metrics must
+never be attached to a stale retained trace ID. Capture the original root span
+after native autologging and annotate only that ID with expected_answer and the
+first native metric. References never become program/decision inputs. Callback
+state expires on success/error and original model errors survive annotation
+cleanup failures. No global flag changes or SDK patches. Current studies are
+preserved separately; no fabricated sampler checkpoint continuation.
+
+## Presentation ensemble acceptance
+
+EnsembleDecisionPredictor supports native Choice output fields with nonempty
+string labels and requires supports_decision_requests exactly True. A positive
+explicit member count is separate from native generation settings. Callable
+permutation and aggregation strategies compose independently. Validate complete
+unchanged domains for every member/question before inference. Align returned
+probabilities by stable ID; reject malformed, nonfinite, negative or zero-mass
+distributions. Member/callback/provider failures propagate without partial pools
+or fallback. Sync and async paths both execute the configured member count.
+
+RandomPermutations uses independent uniform seeded shuffles with replacement;
+BalancedPermutations uses widely spaced cyclic rotations of a seeded random base.
+Fixed seeds reproduce plans without modifying the sampler's weighted-draw RNG.
+Arithmetic and normalized geometric means preserve repeated identical forecasts.
+Geometric pooling computes mean log probabilities in stable log space, preserves
+exact zero vetoes and rejects disjoint common support without a hidden epsilon.
+The pooled maximum preference is diagnostic confidence, never calibrated program
+correctness. Mathematical claims state their independence/additive-position and
+complete-balance assumptions; partial balancing supplies no universal guarantee.
+
+DecisionSampler accepts a callable predictor_factory receiving each current
+native Signature and returning a fresh Predict without inference. The sampler
+binds its explicit LM and applies all existing action guards before middleware
+and inference. Factory errors propagate without fallback. Shared middleware
+retains the captured concrete predictor type, including through restrictions.
+EnsembleDecisionSampler is an interchangeable thin subclass configuring
+EnsembleDecisionPredictor through a partial factory; prediction returns pooled
+probabilities and the inherited sampler performs one seeded weighted draw. The
+former EnsembleDecision middleware helper is deleted without aliases. Native
+fixed/enqueued choices and categorical singletons bypass predictor construction
+when native Optuna bypasses semantic inference. Outer action guards, native Optuna
+domains/defaults, SDK/cache/traces and the active benchmark remain unchanged.
+Top-level exports and prerelease version remain unchanged. No compatibility
+shims, graph engine, new requests schema or automatic ensemble evaluations.
+
+Synchronous collection reuses public dspy.Ensemble with size=None. Compile the
+empty dispatcher at predictor construction and use native Module.deepcopy for
+independent per-call bound member lists; apply specialized aggregation afterward.
+Do not invoke optimizer compilation during forward: preserve native MLflow
+evaluation-scope cleanup, proven with log_evals=True and no caller-owned run.
+Keep sequential native async member calls rather than abandoning blocking work
+through asyncify. No SDK/adapter/private autologging bypass is introduced.
+
+HotpotQA's explicit typed ensemble configuration selects n, random/balanced
+permutation, mean_probability/mean_log_probability aggregation and a separate
+permutation_seed. Its decision branch constructs the ensemble sampler inline.
+Defaults are8/random/mean_probability/7. Protocolv4/defaultexperimentname isolate
+the new sampling condition while preserving identical192architectures/taskprompts.
+The authorized replacement campaign retains original splits/models/budgets/cache
+policy and records ensemble settings in typed reports; prior results stay separate.
+
+## HotpotQA citation and scalar-text acceptance
+
+For protocol hotpotqa_complete_architecture_v3, all model-facing citations have
+explicit title/sentence_index fields and a common maximum of8 references. Render
+JSON-quoted original titles and original zero-based indices. Each task predictor,
+including CoT's actual extended signature, requests native closed Pydantic output
+schemas. Only Citations is a named array alias needed for native maxItems8; all
+scalar text uses plain str, with no scalar text aliases/minLength/maxLength.
+Concision remains prompt guidance, and native task output budget stays1024tokens.
+Verify actual wire schemas across native providers and known/unknown structured
+capability paths; exercise numeric-like answer/reasoning/facts/subquestion/title
+strings. Root outputs remain official pairs with exact values, no source repair,
+dropping, fuzzy mapping or gold lookup. Unknown references remain false positives.
+Keep native fail-fast evaluation,192IDs/maps/sampler policies/middleware, existing
+services/models/SDK/pins and all historical records. No custom parser/coercions,
+relaxed retry or increased budget. Complete unchanged G14/docs/artifact gates and
+independent review before a bounded retry in a fresh experiment, without pooling.
+
+## Isolated HotpotQA acceptance
+
+192 fixed complete architecture IDs map to exact native nested FixedTrial replay
+through explicit adapters. All candidates accept question/context and return an
+answer plus supporting sentence references. Gold answers/supporting facts are
+metric-only, absent from task/decision inputs. Explicit local JSON data uses
+seeded stratified disjoint selection/held-out partitions shared across samplers,
+with exact IDs and content hashes. Official answer F1 is the objective; answer EM,
+support and joint scores accompany held-out assessment. Default inspection has
+no dataset/cache/model/MLflow side effects. The script visibly owns native cache
+setup and explicitly enables artifact/logging callbacks. Pilot execution uses
+installed local task/native-decision models and a separate MLflow experiment,
+preserving the original frozen185 source files and all existing studies. Cover
+all new substantive modules with unchanged G14 floors and native offline tests.
+
+## Seed-dependent data acceptance
+
+Different seed blocks deterministically vary evaluation membership; all policies in one block receive identical data, and samplers retain their original seed. Task generation seed stays independent. Record per-block effective data seed and per-seed data identities in schema5, with no old singleton data decoder. Optional explicit cached data-file input re-splits eligible non-calibration rows per seed, disjoint within block; inspection reads no file/data/cache. Test reproduction, variations, pairing, reserved-row exclusion and offline native logging.
+
 ## Explicit campaign callback acceptance
 
 Remove direct terminal artifact helper logic. Explicit callback tuples at cookbook entrypoints enable local study plots; native MLflow logging remains its callback. Extend the existing small callback interface with typed campaign context/end hook, reverse end order, detached result snapshots, once-only terminal stages, all end hooks attempted on failure, original exception preserved. A caller can omit artifact callback. Inspect remains pure. Preserve native parent grouping/traces and frozen live sources.

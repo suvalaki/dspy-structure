@@ -1,4 +1,743 @@
+The user authorized resuming the interrupted experiment on13December2026.
+No old worker remained; the same stopped Ollama/MLflow containers were started
+without configuration/model/dependency changes. Experiment22 and all23completed
+attempts, partial artifacts,215original frozen sources and native cache remain
+preserved. Native Optuna had no persisted sampler checkpoint, so the unchanged
+failure-logging condition restarted from native trial0 in experiment23 / study
+992bfc175e3e4b978571e66fd1cf4500. Controller lives in first-task-trace:
+build/hotpotqa-failure-logging-resume-20261213/run_local.py, launcher23280 /
+worker33364, started13December10:14Sydney. All215current source/controller
+hashes are frozen, with the original215manifest also checked on every model call.
+Same35seeds2000..2034, paired200/400splits,64attempts per policy,TPEstartup10,
+Llama3.1:8b/Tev32k8random/mean_probability/seed7, taskseed7/max_tokens1024,
+native taskcache on/decisioncache off, FirstTaskTrace and ScoreFailure parse0
+with modality logging. First trial reproduced41.377694%F1 with zero task HTTP
+requests; second trial is active. This restart does NOT adopt the separately
+validated conditional-objective amendment. No existing records were changed.
+Do not edit active Python sources, restart services, change models/dependencies,
+download, backfill, commit or push. Read-only checks/governing reports allowed.
+
+# Conditional-objective reporting amendment (6 December 2026; COMPLETE offline)
+
+Implementation is isolated in conditional-objective, leaving the original
+first-task-trace experiment22 and its215 frozen sources/controllers unchanged.
+An explicit MLflowCallback objective strategy summarizes already-produced native
+evaluation rows. ConditionalObjective defaults to the original-score mean, with
+an explicit HotpotQA scale100; a custom reducer receives transient raw examples,
+predictions and scores for non-mean reporting. Only handled FailedPrediction rows
+are excluded from the conditional cohort; wrong answers and invalid citations
+remain. Undefined values are omitted from MLflow metrics with support counts.
+
+Typed evaluation summaries and study reducer/scale descriptors accompany the
+ordinary objective; best_* and heldout_* describe the actual retained winner.
+Optimizer scores, choices, configured task-failure penalties, native tracing,
+cache/model behavior and all historical records are unchanged. README/rst show
+explicit construction and a non-mean raw-observation reducer. No live rollout,
+pause/relaunch, backfill, service/dependency/SDK changes, credentials or commit.
+Both Python3.12/3.13 pass1475tests, including28new tests. Unchanged G14 coverage:
+98.81809787626962%statements,95.5592105263158%branches, minimum substantive
+module91.66666666666667%, zero excluded lines. API/strict HTML/28doctests,
+seven canonical examples, nine package collections, offline benchmarks,
+Ruff/format/typing/lock/eight hooks and ten distributions/installed checks pass.
+Independent final review passes, including a separate Python3.13 run of all28new
+tests. The real git index is unchanged. All215original campaign sources match
+their launch hashes. No live inference, service change, restart or historical
+metric mutation occurred. The active benchmark has not adopted this amendment.
+Receipts: evidence/conditional-objective-quality/quality.json,
+build/conditional-objective-artifacts/artifact-results/artifacts.json and
+build/conditional-objective/preservation.json.
+
+# Authorized comparison with failure handling/logging (6 December 2026)
+
+User authorized launch. The new study started17:02Sydney from
+build/hotpotqa-failure-logging-35/run_local.py, launcher9688 / worker33220,
+MLflow experiment22 / study28e4b08a051c45c1a78e0b23755e3980. All215 current
+Python sources/controller are frozen. All35 exact paired200/400splits were
+recomputed and verified equal to the prior plan; same64attempts perpolicy,
+TPEstartup10, taskseed7/max_tokens1024, installed Llama/Tev8 with random seed7
+presentations/mean probabilities, native taskcache on/decisioncache off.
+Explicit FirstTaskTrace, ScoreFailure(AdapterParseError,0), existing modality
+logging callback and terminal artifact generation are enabled. This is a fresh
+native trial0 condition, not imported observations or RNG checkpoint restoration.
+
+First trial completed41.377694%answer F1 with zero task HTTP requests (native
+cache reuse), eight live native decision calls, and one25-span task audit with
+expected_answer/metric. Actual MLflow metrics include failure_count=0,
+failure_count.adapter_parse_error=0, failure_rate=0 and per-type rate0, with
+empty observed-modality tags. Actual local checkpoint policy descriptor matches
+the declared zero-scoring strategy. The next trial was running during validation.
+All93 previous records across12..21 verified unchanged after launch; no existing
+study records or traces were pooled/backfilled. Source hashes match. Receipt:
+build/hotpotqa-failure-logging-35/live-verification.json. No source edits while
+active, cloud/model/service/dependency/SDK changes, downloads, credentials,
+commit or push. Existing source archives, prior partial results and cache remain.
+
+# Failure-modality logging amendment (6 December 2026)
+
+Extended the existing HotpotQA MLflowCallback only. Trial and heldout records
+log evaluated_examples, failure_count, fractional failure_rate and per-type
+failure_count/failure_rate keys. Native AdapterParseError uses adapter_parse_error;
+other exception identities retain fully qualified labels, or stable SHA256 keys
+for names MLflow cannot safely accept, with exact type names in JSON tags.
+failure_modalities/failure_types tags describe observed types; raw messages and
+per-example records remain in existing JSON artifacts, never tags.
+
+Sampler/seed OptimizationReports and study/policy summaries aggregate total
+failures divided by total examples from available EvaluationReports, keeping
+selection and heldout separate. No averaging of trial percentages or planned-
+but-unobserved data. Healthy observed parse-error rates are explicit zero;
+zero observations log counts but omit undefined rates. Fatal errors annotate
+only explicitly owned run IDs with unhandled_exception/error_type, while native
+pruning is tagged pruned and remains KILLED. Tagging failures preserve the
+original application error and unrelated runs remain untouched.
+
+Twelve native SQLite regression cases pass on3.13, including weighted and split/
+sampler-isolated totals, absent observations, type-key safety, artifact-only
+messages, fatal ownership, tagging failures and pruning. Independent source/test
+review passes; docs pass both versions. Ten final package artifacts match source
+and installed checks pass. Final unchanged G14 passes on bothPython3.12/3.13:
+1447tests each,98.800824%statement/95.5%branch coverage, minimum substantive
+module91.666667%, zero excluded lines. Nine package-local collections, strict
+API/HTML/28doctests, seven canonical examples, offline benchmarks, Ruff/format/
+typing/lock/eight hooks pass; real Git index unchanged. Final receipts:
+evidence/failure-modalities-quality/quality.json and
+build/failure-modalities-artifacts/artifact-results/artifacts.json.
+No evaluation policy, model/cache/request, tracing/core/SDK changes, live calls,
+historical backfill, restart, credentials, services, commit or push.
+
+Preservation verification confirms the only runtime source change relative to
+the validated ScoreFailure wheels is callbacks.py. All212 archived experiment21
+sources and all81 prior records across12..20 remain unchanged; experiment21 is
+still FAILED. Receipt: build/failure-modalities/preservation.json. This callback
+extension applies to future runs; it does not backfill existing run metrics/tags.
+
+# Explicit task failure scoring complete (6 December 2026)
+
+Implemented ScoreFailure(exceptions=(AdapterParseError,),score=0.0) as an explicit
+cookbook evaluation policy. Generic evaluate/execute default to strict None;
+study.py supplies the same policy for inspection and execution. Typed policy
+description records fully qualified exception names and fractional score.
+HandledTask catches matching exceptions only around actual task calls, with no
+retry, response repair, SDK/transport/model/core change. Typed FailedPrediction
+outcomes retain failures in the denominator. Reports expose failed_examples and
+typed per-example index/ID/type/message/score details. MLflow logs numeric counts
+and policy parameters; detailed failure records remain JSON artifacts.
+
+The first audited and subsequent examples use the same task boundary. Native
+ERROR traces retain their original failure and correct expected_answer; handled
+first examples receive their own zero metric without a duplicate task execution.
+Unmatched task and metric errors still propagate with original identity. Recovery
+clears only the handled root error, so it cannot mask a later fatal error.
+Native Evaluate retains max_errors=1 for unhandled errors. Constructor, sampler,
+runner annotation/logging and scoring failures are outside the handling boundary.
+Matching is by exception type, not an inference about application-code intent.
+
+Final unchanged full G14 passes onPython3.12/3.13:1435tests each,
+98.771267%statement /95.185811%branch, minimum substantive module91.666667%,
+zero excluded lines. error_policy.py has100%statement coverage. Nine package-local
+collections, API docs/strictHTML/28doctests, seven canonical examples, native
+offline benchmarks, Ruff/format/typing/lock/eight hooks pass. Real Git index is
+unchanged. Ten sdists/from-sdist wheels match source and installed checks pass.
+Independent source review and25new offline tests on3.13 pass. Receipts:
+evidence/failure-policy-quality/quality.json and
+build/failure-policy-artifacts/artifact-results/artifacts.json.
+
+All212 original experiment21 Python sources/controllers were verified and
+archived byte-for-byte before implementation in
+build/failure-policy/source-before-policy. All81 prior records across12..20
+verified unchanged; experiment21 remains FAILED and has not been relaunched.
+Its10attempts, native traces, partial artifacts and native task cache remain
+preserved. No live model calls, credentials, downloads, service/dependency/model/
+SDK changes, commit or push. Preservation receipt: build/failure-policy/preservation.json.
+
+# Experiment21 terminal status (checked6December2026)
+
+The campaign failed at23:40:58Sydney on5December2026; no worker remains and all
+native MLflow records are terminal. Decision/seed2000 completed9trials, with
+selection answer F1 improving from41.377694% on trial1 to49.755908% on trial6
+(all-facts-dual-support). Trial10/all-sent-dual-none returned repetitive prose
+and omitted supporting_facts, raising native AdapterParseError. The unchanged
+fail-fast evaluator stopped the campaign. Random/TPE and heldout did not run;
+these results establish no comparative sampler performance. Audit tracing and
+native cache reuse were verified separately at launch. All10attempt records,
+native traces, failed report, six partial plot/CSV artifacts and cache remain
+preserved. This check made no source/model/service/SDK or experiment changes.
+
+# First-task audit rollout verified (5 December 2026)
+
+Final unchanged G14 passes on bothPython3.12/3.13:1410tests each,
+98.754073%statement /95.221843%branch coverage, minimum substantive module
+91.666667%, no excluded lines. New first_task_trace.py has100%statement coverage.
+All nine package-local collections, strict docs/28doctests, seven canonical
+examples, offline benchmarks, Ruff/format/typing/lock/eight hooks pass; real Git
+index unchanged. Ten final sdists/from-sdist wheels match source and installed
+checks pass. Independent source/test/usage and operational plan review passes.
+Receipts: evidence/first-task-trace-final-quality/quality.json and
+build/first-task-trace-final-artifacts/artifact-results/artifacts.json.
+
+The original experiment20 worker was cleanly paused after2complete attempts
+(3attempts including the interrupted one). Both completed records are unchanged;
+the interrupted trial/optimization/study were marked KILLED with explicit
+user_requested_first_task_trace_restart reason. All partial plots/CSVs and the
+native KeyboardInterrupt report are preserved, as are all212 old Python sources.
+
+The amended35seed/64trial/200selection/400heldout comparison launched21:39Sydney
+from build/hotpotqa-first-task-trace-35/run_local.py, launcher33076 / worker41660,
+MLflow experiment21 / study17cf76919b844f6fbcc8a4f89555267c. It uses the same
+installed Llama/Tev8, paired splits, budgets and native task cache, with explicit
+FirstTaskTrace callback. This is fresh native trial0, not RNG checkpoint restore.
+First two trials completed at the same41.377694% and44.672906%answer F1 recorded
+before pause. First trial issued zero task HTTP requests, proving native cache
+reuse. Exactly one task trace per completed trial is present, with native nested
+spans, expected_answer and its own metric; decision traces remain separate.
+First audit trace tr-d06745c64fdd48d73590a8d2d305e99f has25spans and metric1/3,
+which later examples did not overwrite. Current third trial has its first trace
+and reference while evaluation is in progress. All81 prior records across12..20
+and all212 current frozen sources verified unchanged after launch. Live receipt:
+build/hotpotqa-first-task-trace-35/live-verification.json. No further source edits
+while active, service/SDK/dependency/model changes or commit/push.
+
+# First-task audit callback (5 December 2026)
+
+Implemented only in the isolated first-task-trace checkout. The cookbook's
+explicit FirstTaskTrace callback keeps the original program's first full native
+task trace per trial and heldout evaluation, including cached predictor spans.
+An observer captures that exact root ID after native autologging; expected_answer
+and the first native metric attach only to it. Gold is absent from task inputs.
+The first task executes once outside Evaluate and its original Prediction is
+fed once through a temporary plain-call replay into sequential native Evaluate.
+Remaining tasks execute once under native evaluation trace suppression. The
+replay creates no extra module callback/usage frame and preserves LM metadata.
+The original selected program remains the winner. No SDK, transport, cache,
+decision middleware, global trace flag or core-library changes.
+
+study.py explicitly constructs the callback after MLflowCallback when tracing is
+enabled; --no-decision-traces still disables both task and decision traces. A
+small typed cookbook evaluation hook composes this callback with the existing
+native evaluator. Failed first tasks retain their error trace and reference;
+later failures can leave the first trace without metric feedback because native
+evaluation returned no complete results. No invented score or stale-ID feedback.
+
+Focused offline tests cover call counts, nested traces, cache reuse, wrong-first/
+correct-later feedback isolation, trial/heldout reset, error cleanup, explicit
+script setup and usage metadata. Review found and fixed native Module replay
+clearing usage; both new regressions independently pass on3.12/3.13. Independent
+final source/test review passes with no remaining blockers. Both-version docs/
+28doctests pass. Final ten-package sdist/wheel/source/installed checks pass;
+the final unchanged full G14 suite subsequently passed in both pinned interpreters.
+
+Original experiment20 and its212 frozen sources/controllers remain untouched.
+User authorized clean pause after verification and restart with the callback,
+preserving partial scores/records/cache and all earlier experiments. The new
+prepared plan retains every split/model/budget setting. Because the old runner
+has no sampler checkpoint, restart is explicitly fresh native trial0 using
+the same task cache, not an exact RNG-state continuation. No new model run had
+started from this checkout at that preparation point; see rollout above.
+No services/dependencies/SDK changes or commit.
+
+# UTF-8 launch correction and authorized restart (5 December 2026)
+
+The user explicitly requested the launch fix and restart with identical settings
+and reuse of the native cache. No application/library/SDK changes were made.
+New explicit build/hotpotqa-llama-ensemble-35-utf8/launch.ps1 sets PYTHONUTF8=1,
+PYTHONIOENCODING=utf-8 and invokes python -X utf8 before SDK initialization.
+The controller asserts both stream encodings and UTF-8 mode before inference.
+A read-only preflight exercised native MLflow's exact run-URL printing path,
+including its emojis, successfully under these settings.
+
+The new controller preserves all old controller bytes and reports, uses the
+identical paired35splits/settings/budgets/cache directory and starts a fresh
+native study from trial0; the old score is not imported as a new observation.
+Only experiment/output identity and launch-encoding guards differ. It launched
+at21:06Sydney, launcher51012 / worker28028, experiment20 / parent
+bcd85eb7ef91440e923af8cc2eb5ff66. All76 prior records across experiments12..19
+are unchanged and all212 frozen current Python sources/controllers match.
+The earlier41.377694%score and its failed logging records remain preserved in19.
+First trial closed FINISHED successfully and reproduced41.377694%answer F1 on
+the same200questions. There were zero task HTTP requests for that evaluation:
+native disk cache reuse is verified. The eight decision requests remained live.
+MLflow printed both Unicode links successfully; trial1 is now RUNNING with191
+remaining choices and one scored history entry. Receipt:
+build/hotpotqa-llama-ensemble-35-utf8/live-verification.json.
+
+# Llama comparison stopped after first scored trial (checked5December2026)
+
+No worker remains. The local study report is failed with UnicodeEncodeError.
+The first Decision architecture top6-raw-dual-redo completed200selection examples
+on4December at15:50Sydney, scoring41.377694%answer F1,31%answer EM,
+37.974315%supporting F1 and19.722003%joint F1;181/200predictions have valid
+citation references. There is one scored attempt of6720planned, no heldout result,
+and Random/TPE did not start, so no sampler comparison is available.
+
+Failure occurred after scoring, when native MLflow set_terminated attempted to
+print its runner-emoji run URL to the launcher's cp1252 stdout. Cleanup hit the
+same UnicodeEncodeError, leaving all three experiment19 records marked RUNNING
+although the process exited. Eight Tev and927Llama HTTP responses were recorded,
+all200. Local study.json and partial plots/CSVs were written. This read-only check
+preserves those records/statuses, all previous experiments, sources and caches.
+Explicit UTF-8 process output is the launch-level correction; no library, SDK,
+model, budget, split, sampling or scoring change is needed for that error. No
+correction or relaunch was performed during this status check.
+
+# Authorized 35-seed Llama ensemble comparison (4 December 2026)
+
+The user explicitly authorized the full comparison after the bounded pilot.
+Launched at15:12 Sydney from build/hotpotqa-llama-ensemble-35/run_local.py,
+launcher39596 / worker36760, fresh MLflow experiment19 / study
+ef4448c29e73464bbf5dcd74a411d121. All35 paired splits were reconstructed and
+verified equal to the previous plan. Seeds2000..2034,200selection/400heldout,
+64attempts per Random/TPE/Decision, TPEstartup10, taskseed7/max_tokens1024 and
+native cache/tracing policies are unchanged. Task model is installed Llama3.1:8b;
+Decision uses eight Tev members, random permutations with seed7 and arithmetic
+mean probabilities. First eight native Tev calls returned HTTP200. This is an
+active run, not completed performance evidence.
+
+All73 prior HotpotQA records across experiments12..18 were verified unchanged,
+including stoppedv3, failedQwenv4 and the Llama pilot. Current211, original
+HotpotQA205 and original AG News185 frozen source files all match snapshots.
+No production sources, dependencies, services, installations or prior results
+were changed for launch. Keep Python sources/controllers frozen while active;
+governing-doc/report updates and read-only checks remain permitted.
+
+# Local ensemble restart and bounded Llama pilot (4 December 2026)
+
+Independent final review passed after the full offline verification below. The
+authorized stop of the original v3 study preserved all27 completed attempts,
+partial plots/reports and frozen sources. Its owned interrupted records were
+annotated, without changing completed results.
+
+The replacement v4 study (experiment17, parent7bba0245e4d34f998d71c898abd63b55)
+verified eight real native Tev predictions, distinct presentation permutations
+and arithmetic pooling. It then failed during its first task evaluation:
+Qwen2.5:3b exhausted1024tokens with a repeated numeric answer and omitted required
+citations, raising AdapterParseError. Zero trials completed. Both workers are
+terminal; all original records and failed-run artifacts remain preserved.
+
+The user authorized a separate bounded pilot with installed llama3.1:8b, using
+two selection questions and the same failing top6-raw-dual-redo architecture,
+unchanged1024-token limit and a maximum of ten task calls. Experiment18 / run
+9fb7577e0cc746f28420be697f2e32a1 completed with nine local task requests, zero
+decision calls and no truncation/parsing failures. Answer F1 was16.666667%,
+supporting F1 was26.666667%, joint F1 was2.380952%, and one of two predictions
+had valid citation references. One answer was wrong; the other identified Shihad
+with additional wording penalized by official token scoring. This is bounded
+execution evidence, not a sampler comparison or full-dataset reliability claim.
+Receipts: build/llama-task-pilot/result.json and
+build/hotpotqa-ensemble-35/terminal-result.json. No full comparison is running;
+the next step awaits the user's choice. No production sources, models, services,
+SDK/dependencies or prior experiments were changed by this pilot.
+
+# Native DSPy ensemble reuse and HotpotQA v4 readiness (4 December 2026)
+
+Synchronous member dispatch/collection now reuses native dspy.Ensemble(size=None).
+Its empty dispatcher compiles once at construction and native-deepcopies per
+forward; prepared native Predict members retain exact IDs and input meanings,
+then the existing specialized pool aligns/combines their probabilities. No new
+member wrapper, executor, transport, SDK patch or logging layer. Native async
+awaits remain sequential. Review found native MLflow's optimizer-compile wrapper
+could reset an owning evaluation callback when compile ran inside forward; the
+constructor-time lifecycle fixes this without bypassing SDK instrumentation.
+The new fresh-process native log_evals=True regression closes its owned run,
+alongside standalone/sampler trace tests retaining all member and pooled spans.
+
+The HotpotQA application explicitly constructs EnsembleDecisionSampler from
+typed EnsembleSettings(n=8,permutation=random,aggregation=mean_probability,
+permutation_seed=7). Native task clients, cache setup, evaluation,192architecture
+IDs/maps and task prompt/class code are unchanged; the portfolio differs only
+by protocolv3->v4. Default MLflow name is now distinct forv4. Reports include the
+explicit ensemble configuration. Workflow tests use explicitn1; newn3tests prove
+all four permutation/pooling combinations produce three native predictions,
+one prepared context and one weighted Optuna decision without gold leakage.
+
+Current final full G14 PASSES onPython3.12/3.13:1393tests each,98.714202%statement,
+95.271454%branch coverage, minimum substantive module91.666667%, zero exclusions.
+All9package-local collections, strict HTML/28doctests/7canonical examples, offline
+benchmark, API docs, typing/Ruff/format/lock/eight hooks pass. Ten final sdists/
+from-sdist wheels match runtime source and installed native-only/ensemble guards
+pass outside the checkout. Receipts: evidence/ensemble-live-final-quality and
+build/ensemble-live-final-artifacts. Independent final evidence/launch review
+subsequently passed.
+
+The user authorized restarting the current comparison with this mechanism after
+verification. Prepared-only build/hotpotqa-ensemble-35/plan.json retains exact old
+35seeds/200selection/400heldout splits,64trials perpolicy, taskseed7 and installed
+local models/cache policy, with8shuffled Tev members/mean probabilities. This
+prepared plan was subsequently launched and failed as recorded above; v3 is
+stopped. Its source and prior185/205snapshots remain unchanged. Results remain
+separate; no commit/push, cloud/credential/download/model/service changes.
+
+# Ensemble sampler construction (4 December 2026)
+
+The user approved a thin interchangeable EnsembleDecisionSampler subclass and
+explicit predictor construction. DecisionSampler now accepts predictor_factory:
+a non-executing callable from the current native Signature to a fresh native
+Predict. It binds the configured decision LM and applies the same full action
+guards before inference. Shared middleware prepares context while retaining the
+factory-selected concrete predictor type, captured before any stage can mutate
+the instance. Restrictions retain the configured predictor class/options.
+
+EnsembleDecisionSampler configures EnsembleDecisionPredictor through that
+constructor and inherits the identical native Optuna sampling method. The DSPy
+predictor performs member calls/permutation/pooling; the sampler performs one
+weighted draw. The former EnsembleDecision middleware helper is deleted entirely,
+without an alias or deprecation path. No additional middleware engine, sampling
+loop, request transport or logger is added. Four top-level exports/version0.2.0rc3
+remain unchanged. This isolated amendment does not change the running study.
+
+Focused115factory/ensemble tests pass on both pinned interpreters; a broader191
+core test selection passes, including original invalid-representation TypeError
+behavior and an in-place class-change regression. Both native MLflow tracing
+integration cases pass: standalone ensemble predictor and new sampler construction
+each retain the pooled parent, three native member/LM spans and run association.
+Seven canonical lessons/28doctests/strict HTML pass both versions; the updated
+offline example demonstrates eight intercepted calls and a real native Optuna/
+Registry/Evaluate trial using the sampler subtype. Source/math review reports no
+remaining runtime blockers. Full unchanged G14/artifact verification is running
+under build/ensemble-sampler-final and build/ensemble-sampler-artifacts.
+
+No active HotpotQA source, previous result, model/service/dependency or SDK change;
+no live ensemble run, credentials, download, commit or push. Prior receipts below
+describe the earlier implementation and are superseded by the new final gates.
+
+# Native decision presentation ensembles (4 December 2026)
+
+Implemented only in the isolated decision-ensemble checkout/branch, preserving
+the inherited pending cookbook/data-split changes as a recorded baseline. The
+active hotpotqa-pilot checkout, its205frozenPython/controller hashes, model/service
+configuration and all existing experiment records remain unchanged; its worker
+is alive. No commit/push or live ensemble study is authorized/performed.
+
+The dspy_structure.ensemble submodule exposes EnsembleDecisionPredictor,
+EnsembleDecisionSampler, callable permutation/aggregation protocols,
+RandomPermutations, BalancedPermutations, MeanProbability and MeanLogProbability.
+The four core top-level exports/version0.2.0rc3 and default sampler are unchanged.
+Canonical outer choices stay fixed; detached native Predict members permute only
+criteria presentation and matching typed evidence catalog order. Every member
+retains the original IDs/descriptions/inputs/history/demonstrations/native LM.
+All permutation plans are validated before inference; pooling aligns by stable
+ID and the sampler still makes one seeded weighted draw. Native sync/async
+requests, caching and traces are reused without SDK/adapter/provider/transport
+modification. Shared catalogs retain excluded candidates; arbitrary application
+JSON is not rewritten, and the first output question governs overlapping IDs.
+
+Arithmetic pooling averages normalized preferences; geometric pooling uses a
+stable mean of log probabilities, with exact zero vetoes and explicit failure
+when no common positive support exists. Review caught and resolved premature
+normalization underflow: log pooling takes logs before normalization, and the
+predictor passes original aligned member evidence into aggregation strategies.
+There is no hidden epsilon, summed-logit sharpening or calibrated-confidence
+claim. The guide derives permutation-marginal estimation/concentration under
+independence, KL barycenter/Jensen identities and exact additive-position
+cancellation under equal position exposure, with the relevant limits stated.
+
+Focused validation:96ensemble cases pass on both pinnedPython3.12/3.13. A fresh
+offline native MLflow integration additionally passes:1outer ensemble trace,
+3memberPredictspans,3LMspans, correct parent relationships/pooled output/source
+run linkage. Member HTTP bytes are intercepted and network access blocked;
+SQLite tracking is temporary. The fresh process matches ordinary application
+autolog setup without inheriting pytest's thread-local DSPy isolation context.
+Seven canonical offline lessons,28doctests, strict HTML and3073local links per
+interpreter pass. Ten sdists/from-sdist wheels match runtime source payloads;
+installed cookbook/native-decision guards and ensemble imports/strategies pass
+outside the checkout using pinned third-party dependencies read-only.
+
+Final full unchanged G14 PASSES:1356tests each onPython3.12/3.13,98.709677%
+statements/95.246479%branches overall, minimum substantive module91.666667%,
+ensemble99.487179%statements and zero excluded lines. Both versions also pass all
+nine package-local collections, strict HTML/28doctests/seven canonical examples,
+offline benchmark and documented API checks. Ruff/format/types/lock/eight hooks
+pass on the final source; scratch staging left the real Git index unchanged.
+Ten final sdists/from-sdist wheels match source, including the new native trace
+regression in the root sdist; installed native-only guards and ensemble strategy
+checks pass outside the checkout. Independent final source/math/evidence review
+PASSES with no remaining blockers. Receipts are under build/decision-ensemble-final,
+build/decision-ensemble-artifacts and evidence/decision-ensemble-quality/final.
+No generated evidence, data, outputs or live settings are staged for commit.
+
+# HotpotQA restarted after computer reboot (4 December 2026)
+
+The user requested resume after a computer restart. No worker survived; the two
+existing Ollama/MLflow containers were exited and were started unchanged. Models
+retain the recorded digests and Ollama0.40.18. Inspection found exactly3 stale
+RUNNING records in experiment16, no metrics and no local study checkpoint: the
+first trial had not completed. Its recorded1native decision/140taskHTTP responses
+and original source/controller/logs are preserved. The3interrupted records were
+annotated computer_restart_before_first_completed_trial and terminated KILLED;
+this is explicit interruption accounting, not an invented trial score.
+
+Restarted the identical35seed2000..2034 /64attempts per sampler /200selection and
+400heldout plan from trial0 using native DSPy's existing v3disk task cache. No
+application source or API changes and no custom result replay/resume machinery.
+The new study parent f5b1879262d1444a8ce491bc462d7ae8 remains in experiment16 with
+resumes_run_id pointing to the interrupted parent; old records remain separate.
+Launcher40404 / worker40172, started10:49Sydney from ignored local controller
+build/hotpotqa-35-resume-20261204/run_local.py. New output is
+evidence/local-hotpotqa-35-seeds-resume-20261204, leaving the prior folder intact.
+All205currentPython sources/controllers and original185sources are frozen. Their
+previous204/185hashes matched before launch. The first new native decision
+request succeeded with192choices/history0; task inference continues locally.
+No model/dependency/service configuration changes, cloud calls, downloads,
+credentials, commit or push. Full v3G14/source review remains applicable because
+application sources are unchanged. Ignored resume plan and before-record snapshot
+record the exact recovery boundary and public settings.
+
+Independent read-only restart review PASSES: old/new settings/partitions/orders
+match apart from output/restart provenance; all204old/205new/185original hashes,
+controller hash and installed model digests match. The old3records are KILLED
+with no metrics, the new parent/worker are RUNNING, and67new HTTP responses
+(66task/1decision) succeeded without error. Task cache reuse is observable:
+selection question67 was reached with only58new task HTTP responses, fewer than
+one fresh response per question. No model reruns were made by the reviewer.
+
+# HotpotQA 35-seed comparison launched (3 December 2026)
+
+The user's "start it" authorized this campaign. Started at21:49Sydney from
+build/hotpotqa-35/run_local.py (launcher40064 / worker65572); MLflow experiment16,
+study e7a270a623884c258fb65ab6df5cb500. Seeds2000..2034 each own a proportional
+bridge/comparison-stratified200selection/400heldout split, reused unchanged across
+Random/TPE/Decision. Each sampler receives64native attempted trials over the same
+192complete architectures:6720planned attempts /105searches /105heldout assessments.
+TPE startup10; no target. Task generation stays seed7/temperature0/1024tokens,
+installed Qwen2.5:3b via native Ollama dialect, installed Tev32k native decisions.
+Native task caching reuses the v3 disk cache; decision caching is off. Decision
+traces and trial scores are enabled; article/task traces are off. The existing
+explicit terminal callback produces individual-seed and mean-best-score plots.
+
+Before launch, the missing live facts/cot paths completed on2 selection questions
+through4successful native structured-output requests (ExtractedFacts and
+ReasonedAnswer). Diagnostic answer F1 was100%, with0valid citation predictions;
+this verifies execution, not citation quality or sampler performance, and these
+diagnostic scores are not campaign observations. All35 prepared partitions are
+disjoint within seed and have distinct selection hashes. See ignored local
+build/hotpotqa-35/{plan.json,preflight-result.json,launch.json,campaign-started.json}.
+
+The new study parent and its first Decision optimization/trial are RUNNING; the
+first native decision returned HTTP200 with192eligible choices and empty history.
+All204Python sources/controller are frozen and checked before wire requests;
+the original185sources remain unchanged. Existing experiments12..15 and original
+experiment11 are preserved. Services/models/dependencies are unchanged; network
+requests are restricted to existing loopback Ollama/MLflow. The existing Qwen
+server context setting is unchanged. No cloud calls, downloads, commit or push.
+The v3 full unchanged G14/docs/package checks and independent source review already
+passed before this launch; only ignored application launch scripts were added.
+Independent read-only launch review also PASSES: plan/controller settings match,
+the204current/185original hashes and controller launch hash are unchanged, and
+experiment16's active trial/optimization are direct study children. Launch
+verification recorded the first29HTTP responses successful (1decision/28task),
+with the worker alive and no source mismatch; subsequent responses also succeed.
+
+# HotpotQA citation error resolved: v3 live regression (3 December 2026)
+
+The bounded local regression now COMPLETES: experiment15/study
+b3d0910e152441fc9923b9fd0912de05, three trials each for Random/TPE/Decision plus
+three heldout assessments, all16 native MLflow records FINISHED and direct study
+children. Exactly3 decision traces link to the three decision trials; task
+tracing remains off. All6 terminal plots/CSV artifacts and study.json are on the
+study parent.152 task HTTP responses and3 native decision responses succeeded
+locally; no parser, response-truncation or type-mismatch warnings occurred. The
+actual native task schema and token field were checked on every wire request;
+Tev choice/history progression was192/0,191/1,190/2.
+
+The original failure had an unlimited positional citation list, ambiguous
+Title#index rendering and no actual task response schema. V3 uses native DSPy
+Predict response_format Pydantic models, closed named Citation objects capped at
+8, unambiguous TITLE/SENTENCE evidence, and exact one-way conversion to official
+root tuple pairs. No citation is repaired, stripped or dropped using gold.
+Only the array needs a named type alias to preserve its bound through DSPy's
+own schema-generation path. All scalar text is native str: an intermediate v2
+scalar alias caused a valid quoted answer2005 to be decoded as an integer by
+DSPy's generic parse_value path. Numeric/JSON-looking strings and nested titles
+now remain exact. Verification input uses list[Citation], avoiding a false native
+TypeAliasType warning. Empty/whitespace predicted titles remain wrong references,
+not invalid gold data; official gold validation stays strict. Native Evaluate
+program errors retain their actual exception type and all prior callbacks.
+
+Full fresh validation on Python3.12/3.13:1259tests each, including172 HotpotQA
+cases; statement98.67886%, branch95.25140%, minmodule91.66667%, zero exclusions.
+Unchanged thresholds, all8hooks/types/lock/9packagecollections, strictHTML and
+24doctests/examples/nativebenchmarks, rendered links/downloads andall10source/
+sdist/wheel/installed audits pass. Independent review approves v3. Offline Tev
+request reconstruction measured19,122initial scoring tokens and20,345 with190
+history records, below the existing32,768 context; these are reconstructed counts.
+
+Pilot scores remain diagnostic (only4 selection and4 heldout questions, seed7,
+3attempts per sampler, reused as regression rows): Random bestselection8.3333%,
+heldout50%; TPE33.4670%/75%; Decision8.3333%/25%. Heldout support F1 values are
+7.1429%,23.8095%,33.3333%. Schema correctness does not imply factual correctness
+or a sampler performance advantage. No35-seed campaign is started.
+
+All20 native records from failed experiments12/13/14 are verified unchanged.
+Original experiment11 remains FINISHED; all185 original source hashes and all204
+v3 pilot source hashes match their launch snapshots. Services, dependency pins,
+SDK/backend and installed model weights are unchanged. No cloud inference, model
+installation, commit or push. Prior failures and their protocols remain preserved
+and must not be pooled with v3. Generated data/settings/evidence stay out of any
+future code commit. Receipts: build/hotpotqa-citations-v3/pilot-result.json and
+verification.json; offline evidence: evidence/hotpotqa-citations-v3-quality/.
+# HotpotQA pilot outcome and native provider correction (3 December 2026)
+
+The separate cookbook is implemented; the small live pilot found a task-output
+reliability blocker, so no 35-seed campaign was started. Original experiment11
+remains FINISHED with all450 searches/17,550 attempts and all185 frozen Python
+hashes unchanged. Both pilot controllers verify preservation at actual requests
+and terminal cleanup. No SDK/backend/service change, cloud inference, model
+weight download, commit or push was performed.
+
+First live attempt (experiment12) used the generic OpenAI chat dialect. Offline
+wire inspection proved it sent max_completion_tokens, which this Ollama endpoint
+did not enforce; a Qwen response continued until the300-second read timeout.
+Preserved the failed run/reports/plots. Corrected only this cookbook: typed
+TaskLMSettings.provider explicitly selects native DSPy's existing openai or
+ollama dialect. Native Ollama sends max_tokens. No custom transport, response
+repair or shared/core behavior change was introduced. Real module/console CLI
+numeric values and Boolean validation are regression tested.
+
+The corrected native pilot is experiment13, study119c85c346d44a7e826c55e689c5d3f4.
+Seed7,4selection/4heldout,3plannedattempts per policy; order_seed0 puts Decision
+first for native-wire validation. Installedqwen2.5:3b andtev1-benchmark-32k:0.8b
+ran only onloopback. Every49 observed task HTTP response used max_tokens1024;
+three native decision requests succeeded with192/191/190choices and0/1/2history
+records. Exactlythree native decision traces link to their trial records; task
+traces remain off. All8 observed native records are direct study children, and
+all6 automatic partial plots/CSVs plus study.json are uploaded on the parent.
+
+Decision completed3trials, each selection answer F1=8.33333%; its selected winner
+had50%heldout answer F1 but0%supporting/joint F1 and0/4validcitation predictions.
+Random's first architecture then failed: Qwen repeated citation tuples until
+its output cap, ending with an incomplete tuple that native JSONAdapter rejected.
+The fail-fast runner marked that attempted trial/campaign FAILED and did not
+start TPE. This is an incomplete diagnostic pilot, not a sampler-performance
+comparison. It demonstrates the192-choice native decision mechanism, while task
+citation fidelity must improve before scaling. Do not pool either pilot with AG
+News or claim superiority/convergence. Native4K task context and32K decision
+context are separate; task-input nontruncation is not guaranteed by the decision
+context audit. The corrected run's read-only server log check showed no matching
+input-truncation/context-shift warnings; native response-truncation warnings were
+observed and retained.
+
+Final validation:1,184full-suite cases passed per supported Python version on
+unchanged core/other cookbooks. After the cookbook corrections, all105current
+HotpotQA cases were freshly measured per Python3.12/3.13, with stale package
+coverage removed before measurement. Final combined coverage98.68014%statements,
+95.29190%branches,minmodule91.66667%,zeroexclusions;clients.py100%. Ruff/format,
+types,lock,eight hooks,ninepackagecollections,strictHTML/24doctests,local-link
+anddownload audits,canonicalexamples,offlinebenchmarks andall10sdist/wheel/
+installedchecks pass. Independent final review approves the implementation and
+honest pilot limitation.203pilotPython source hashes remain unchanged at finish.
+Generated datasets/settings/reports/logs stay outside any future code commit.
+# HotpotQA isolated cookbook (3 December 2026)
+
+Implemented in `codex/hotpotqa-pilot`, copied from the current checkpoint plus the
+preserved seed-splitting amendment. The original study-callbacks checkout was not
+edited. Read-only verification found its 150-seed study completed naturally:
+450/450 searches, 17,550 attempts; all 185 frozen Python source hashes match.
+
+The new package owns 192 prewritten architectures (4 selectors x 3 evidence
+representations x 4 answer strategies x 4 verifiers), explicit nested registry
+adapters/FixedTrial replay, typed settings/reports, official answer/support/joint
+metrics, paired seeded splits, native Optuna ask/tell and DSPy Evaluate. Explicit
+application callbacks enable native MLflow direct study children and local/parent
+plots. Native task cache configuration is visible in study.py; decision caching
+is off. No core API, model/service configuration or dependency version changed.
+
+Offline checks: 1,184 full-suite tests passed per Python 3.12/3.13; the entire
+then-final Hotpot family was remeasured (99 tests), followed by all 22 CLI tests
+after the numeric CLI correction. Current package collection is 100 tests. Stale
+changed-file coverage was purged before fresh measurement; no exclusions or
+thresholds changed. Final combined statement coverage is 98.67687%, branch
+95.27410%, minimum module 91.66667%, zero exclusions. Ruff/format/types/lock/eight
+hooks, nine package collections, 24 strict doctests, HTML/local links, canonical
+examples, offline benchmarks and ten sdist/wheel/installed audits pass. Independent
+review passes. The CLI correction was prompted by a launch rejected before any
+model request; actual installed module/console numeric argument tests now pass.
+
+Explicit pilot data preparation retains the pinned public HotpotQA distractor
+Parquet and official-shape JSON with hashes. One invalid gold citation row
+(5ae61bfd5542992663a4f261, index 902) is recorded/excluded in a separate 7,404-row
+eligible file. The loader itself never filters or repairs input silently.
+Offline reconstruction of the installed Tev tokenizer/template measured 18,594
+initial scoring tokens for 192 options, below its configured 32,768 context;
+near-exhaustion history also fits. These are reconstructed, not runtime token
+measurements.
+
+A bounded local pilot is authorized: seed 7, four selection/four heldout questions,
+three attempted trials per Random/TPE/Decision, installed Qwen/Tev, fresh MLflow
+experiment and decision-only traces. Its sources are frozen at launch. No 35-seed
+campaign, commit or push is included. Generated data/settings/evidence remain out
+of code commits. Results and limitations will be recorded after the pilot.
 # Implementation evidence and acceptance report
+
+## 2026-12-02: authorized150-seed data-varying live study
+
+User explicitly authorized starting the150-seed run after the seeded-data change.
+Old30-seed worker had exited failed after14/90 optimization runs because MLflow
+REST create_run returned RemoteDisconnected. Its partial report and tracking
+states are retained unchanged; no stop, status repair or rerun was performed.
+Local MLflow/Ollama were independently healthcheckedhealthy without restart.
+
+New150 seeds1000..1149 usebase0, balanced200/400 per-seed role splits from the
+eligible600 cached articles;100 calibration stays reserved. Allthreepolicies
+shareonepair perseed, fixedtaskgenerationseed7,39attemptsperpolicy, no target,
+native taskcacheon/decisioncacheoff, native decisiontracesonly, installedlocal
+Qwen/unchangedTev32k. Independent launchreviewapproved the guardedcontroller;
+production1087both-versionG14/package/docs results remain unchanged. No hidden
+pilot/model evaluations, cloud routes, downloads or service/dependency changes.
+
+Launch2026-12-02T10:41:53Z (21:41Sydney), launcherPID61496. MLflowexperiment11,
+parent 5601d1b77d054743b2c2b9b40ffa465c. Planned450optimizationruns/17550trials/18451records.
+Nativeparentgrouping and firstactualdatasplitseed1000/hasheshavebeenverified;
+actualreservedIDs are disjoint and localtaskresponsesreturn200. All185 frozen
+Python sources retain theirlaunchhashes. Differentrolescanrequireuncached task
+calls; existingnativecomponentcache reuse remains active. Explicit artifact
+callback generates local/parent plots attermination. No completion claim.
+
+Receipts/settings/plan/controller/logs:build/seeded-150. Outputs:
+evidence/local-seeded-150-20261202. Historicalqueriesarepaginated andallprior
+recordstates, includingorphanRUNNINGstatesfromtheexitedworker, arepreserved.
+No commit/push occurred. Do noteditfrozenPythonfileswhilethisstudyisactive.
+
+## 2026-12-02: seed-dependent train/validation partitions (offline)
+
+The user requested changing data across sampler seeds. The runner now loads one
+partition pair per seed block and reuses that exact pair for Random/TPE/Decision.
+Actual split seed=(configured data_seed base+sampler seed) modulo2**32; setting
+the base to0 makes them identical. Task-generation seed/native caching remain
+unchanged. Schema5 replaces the singleton data record with per-sampler-seed
+lineage containing effective data seed, exact IDs, disjointness/count validation
+and SHA256 hashes; child native MLflow records expose seed and both hashes.
+Schema4 decoding is not retained. Existing reports/experiments are untouched.
+
+The ordinary pinned loader now samples with each block's effective seed.
+Optional explicit study.py --data-file selects a lazy cached-pool loader that
+re-splits eligible selection+heldout rows into balanced, disjoint train/validation
+roles per seed. Calibration remains outside that pool. Inspection reads no data
+file or cache. Cached role membership can vary across seeds and overlap across
+blocks; it does not imply independent source data or new corpus coverage.
+Plan split-name fields describe declared official sources; actual memberships
+and cached_pool identities are authoritative in per-seed report lineage.
+
+Prepared replacement local launcher:build/seeded-splits/run_local.py, base0,
+--data-file, same local endpoint/model/cache guards, and paginated historical
+MLflow audit. Its inspection passed without inference/data loading. Root offline
+validation against the existing actual600-row eligible pool confirms seeds100
+and101 differ, repeated100 exactly reproduces, both balanced200/400/disjoint,
+calibration0used and model evaluations0. This is data preparation only.
+
+Validation:1087 tests pass on each pinned Python3.12/3.13,98.90981% statements,
+96.40371% branches, minimum substantive-module91.66667%,zero exclusions. All
+Ruff/format/types/lock/eight hooks,eight package-local collections,six canonical
+lessons,24 strict doctests,both strict HTML/download/link audits,native offline
+synthetic benchmark and nine source/sdist/wheel/installed audits pass. Existing
+pinned third-party packages reused read-only, not freshly bootstrapped. Independent
+review and148focused tests per interpreter cover pairing, lineage, lazy reads,
+calibration and native MLflow hashes. The future launcher's5000-record audit cap
+was corrected to native pagination and tested without running it.
+
+Evidence:evidence/seeded-splits; scratch/prepared controller:build/seeded-splits.
+All180 active experiment10 source hashes and dependency versions are unchanged.
+No new150-seed run, live inference, download, service change, restart, credentials,
+existing-record edits, commit or push occurred for this implementation request.
+The current30-seed campaign retains its original fixed-data protocol.
 
 ## 2026-12-02: explicitly enabled study-artifact callbacks
 

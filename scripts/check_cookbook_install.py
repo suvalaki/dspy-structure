@@ -64,6 +64,17 @@ print(json.dumps({"recipe": "sampler_comparison", "configurations": len(portfoli
 """
 
 
+HOTPOTQA_REFERENCES = """
+import json
+import optuna
+from dspy_structure_cookbook_hotpotqa.portfolio import architecture_catalog, build_comparison
+portfolio = build_comparison()
+for identifier in architecture_catalog():
+    portfolio.registry.build(portfolio.root_signature, optuna.trial.FixedTrial({"root": identifier}))
+print(json.dumps({"recipe": "hotpotqa", "configurations": len(architecture_catalog())}))
+"""
+
+
 def check(python: Path) -> dict:
     """Run actual installed modules, console scripts and scorer-free references."""
     python = python.resolve()
@@ -85,7 +96,7 @@ def check(python: Path) -> dict:
             )
             return completed.stdout
 
-        for name in ("sst2", "ag_news", "boolq", "gsm8k", "squad", "decision", "sampler_comparison"):
+        for name in ("sst2", "ag_news", "boolq", "gsm8k", "squad", "decision", "sampler_comparison", "hotpotqa"):
             module = "dspy_structure_cookbook_" + name
             console_name = name.replace("_", "-") if name == "sampler_comparison" else name
             console = python.parent / ("dspy-cookbook-" + console_name + (".exe" if os.name == "nt" else ""))
@@ -96,6 +107,9 @@ def check(python: Path) -> dict:
                 inspection = json.loads(run(arguments))
                 if name == "sampler_comparison":
                     assert len(inspection["configurations"]) == 39 and inspection["target_percent"] is None
+                elif name == "hotpotqa":
+                    assert inspection["settings"]["run"] is False and inspection["architecture_count"] == 192
+                    assert len(inspection["architectures"]) == 192
                 else:
                     assert inspection["settings"]["run"] is False
             record = {
@@ -105,6 +119,8 @@ def check(python: Path) -> dict:
             }
             if name == "sampler_comparison":
                 record.update(json.loads(run([python, "-c", COMPARISON_REFERENCES])))
+            elif name == "hotpotqa":
+                record.update(json.loads(run([python, "-c", HOTPOTQA_REFERENCES])))
             elif name != "decision":
                 assert run([console, "--list"]).strip() == name
                 record.update(json.loads(run([python, "-c", REFERENCES, name])))

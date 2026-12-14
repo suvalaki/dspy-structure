@@ -192,3 +192,4 @@ Continue with :doc:`../guides/search` for native objectives/stopping/history and
    :maxdepth: 1
 
    decision
+   ensemble

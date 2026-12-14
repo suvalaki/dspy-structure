@@ -30,17 +30,23 @@ and the caller's native cache backend. The cookbook study script explicitly
 configures that backend once before executing the campaign; generic ``execute``
 and the core do not configure or reset it. In the documented three-seed campaign,
 all nine sampler/seed studies use the same namespace for fixed models.
-Sampler proposal seeds vary independently of the common task-generation
-seed. Repeated trials still execute native evaluation, metrics and enabled
+Sampler proposal seeds also identify paired data blocks. Each effective data
+seed is ``(configured data_seed offset + sampler seed) % 2**32``; one pair of
+partitions is loaded per block and reused by all three policies. Task generation
+seed stays fixed. Repeated trials still execute native evaluation, metrics and enabled
 article/reference trace hooks; only matching LM responses may be reused.
 There is no whole-fitness or subtree cache, and historical uncached receipts
 retain their original conditions.
 
-Study JSON row counts describe sample sizes, not frozen data identities. A
-caller-owned loader can validate and supply the predeclared frozen cohort through
-``study.main(data_loader=...)``. The script's default remains the task's native
-loader. No hidden calibration evaluations or dataset-selection mechanism is
-introduced.
+Study JSON row counts describe sample sizes, not frozen data identities. Schema 5
+records effective seeds and per-seed row IDs/hashes. The default official loader
+varies samples within its original train/test partitions. The explicit script
+``--data-file`` instead stratifies the cached selection+heldout pool into fresh
+roles per seed, excluding reserved calibration rows. A caller-owned
+``study.main(data_loader=...)`` loader receives that same effective seed.
+Within-block selection/heldout rows are disjoint; overlap across seeds is allowed
+and does not imply independent replicates. The running historical study retains
+its fixed data and source conditions.
 
 Data separation
 ---------------

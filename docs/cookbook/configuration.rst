@@ -124,6 +124,14 @@ article-root/reference-answer trace hooks, while matching LM responses can be
 reused. Keep task generation settings common independently of sampler seeds.
 The :doc:`sampler_comparison` guide shows the full JSON and script commands.
 
+For the comparison, ``data_seed`` is a base offset. Each sampler-seed block uses
+``(data_seed + sampler_seed) % 2**32`` and shares its loaded pair across all three
+samplers. The plan and schema-5 per-seed lineage record those actual seeds and
+row identities. The script's optional ``--data-file`` re-splits an explicit
+cached selection+heldout pool without using calibration rows; inspection reads
+none of that data. Task generation seed and native cache settings remain fixed
+independently of these data splits.
+
 Its runner accepts small lifecycle callbacks for run start/end, trial start/end,
 heldout assessment start/end and campaign end. Run context identifies the sampler, seed
 and public conditions; end stages receive typed outcomes. Logging extensions can

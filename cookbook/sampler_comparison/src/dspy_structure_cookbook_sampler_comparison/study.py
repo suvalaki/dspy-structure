@@ -25,6 +25,7 @@ class StudyScriptSettings(BaseSettings):
 
     settings_file: Path
     cache_dir: Path
+    data_file: Path | None = None
     run: bool = False
 
     @classmethod
@@ -43,6 +44,12 @@ def main(cli_args=None, *, data_loader=load_splits):
     values["run"] = options.run
     settings = ComparisonSettings(**values)
     if settings.run and not settings.list:
+        if options.data_file is not None:
+            if data_loader is not load_splits:
+                raise ValueError("Choose --data-file or a supplied data_loader, not both")
+            from dspy_structure_cookbook_sampler_comparison.seeded_data import cached_pool_loader
+
+            data_loader = cached_pool_loader(options.data_file)
         if settings.mlflow.enabled and settings.mlflow.log_traces:
             # Native DSPy autologging attaches scores immediately after each
             # article trace ends. Export synchronously so even fast cache hits

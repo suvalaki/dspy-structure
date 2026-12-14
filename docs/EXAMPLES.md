@@ -7,8 +7,9 @@ The basic lessons are progressive API guides. Read the short stages first, then 
 3. {doc}`guides/dependencies`: resources requested by nested consumers, named instances, per-build identity and application-owned cleanup.
 4. {doc}`guides/search` and {doc}`guides/persistence`: a native objective/bounds, actual winner versus replay, and saving. {doc}`guides/semantic` is an optional decision-mechanism comparison afterward.
 5. {doc}`guides/middleware`: prepare typed decision evidence and instructions using packaged core stages and one small callable.
+6. {doc}`guides/decision_ensemble`: choose an ensemble sampler or native predictor that combines presentation orders with explicit permutation and aggregation strategies.
 
-Run these six commands from the repository root with the pinned environment; every command is offline. Several learning stages share one complete lesson rather than introducing more modules or overlapping guides.
+Run these seven commands from the repository root with the pinned environment; every command is offline. Several learning stages share one complete lesson rather than introducing more modules or overlapping guides.
 
 | Runnable source | Command | What it demonstrates |
 |---|---|---|
@@ -18,6 +19,7 @@ Run these six commands from the repository root with the pinned environment; eve
 | {download}`dependencies.py <../examples/dependencies.py>` | `python -m examples.dependencies` | Nested Sql/Local choices, lazy sharing, named pools and caller-owned cleanup |
 | {download}`semantic.py <../examples/semantic.py>` | `python -m examples.semantic` | Complete architecture choices with decision-only completed-choice exclusion and uniformly mocked native probabilities |
 | {download}`decision_middleware.py <../examples/decision_middleware.py>` | `python -m examples.decision_middleware` | Typed core middleware, contract examples, recorded observations, implementation code and an application callable |
+| {download}`decision_ensemble.py <../examples/decision_ensemble.py>` | `python -m examples.decision_ensemble` | Interchangeable ensemble sampler, native predictors, arithmetic/geometric pools and a position-sensitive offline response fixture |
 
 `examples.offline_provider` contains the explicit HTTP-boundary fixture used by the decision lessons and synthetic benchmark. It declares native decision support, accepts only `/v1/systemone` requests, and reads no real credentials. Its uniform evidence ignores semantic content. It records the structured `state.inputs.evidence` and choice question so examples can inspect the actual native translation. It does not ask a chat model to generate probability numbers.
 

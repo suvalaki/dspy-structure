@@ -115,7 +115,9 @@ class ComparisonSettings(BaseSettings):
     target_percent: float | None = Field(default=None, gt=1, le=100, allow_inf_nan=False)
     trials: int = Field(default=39, gt=0)
     seeds: Seeds = Field(default_factory=lambda: list(range(10)))
-    data_seed: Seed = 7
+    data_seed: Seed = Field(
+        default=7, description="Base offset added to each sampler seed modulo2**32 for data splitting"
+    )
     order_seed: Seed = 17
     selection_size: int = Field(default=100, gt=0, description="Provisional selection partition size")
     test_size: int = Field(default=200, gt=0, description="Provisional held-out partition size")

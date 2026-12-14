@@ -26,6 +26,7 @@ The optional :doc:`guides/semantic` changes the decision mechanism over the same
 choices. :doc:`EXAMPLES` links each stage to its executable lesson.
 Then use :doc:`guides/middleware` to prepare typed decision calls with reusable
 core stages and explicit application evidence.
+Optionally compare presentation orders with :doc:`guides/decision_ensemble`.
 
 .. toctree::
    :maxdepth: 2
@@ -38,6 +39,7 @@ core stages and explicit application evidence.
    guides/persistence
    guides/semantic
    guides/middleware
+   guides/decision_ensemble
    EXAMPLES
 
 .. toctree::

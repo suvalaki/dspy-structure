@@ -2,7 +2,7 @@
 
 import copy
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 import dspy
 import optuna
@@ -17,6 +17,7 @@ from dspy.utils.exceptions import (
 )
 
 from dspy_structure import DecisionSampler
+from dspy_structure_cookbook.reporting import JSONValue
 from dspy_structure_cookbook.settings import build_decision_lm, build_lm
 from dspy_structure_cookbook_ag_news.comparison import architecture_catalog, build_comparison
 from dspy_structure_cookbook_ag_news.data import metric as accuracy
@@ -80,6 +81,7 @@ def run_one(
     decision_lm_factory=build_decision_lm,
     callbacks: Sequence[RunnerCallback] = (),
     on_report: Callable[[RunReport], None] | None = None,
+    data_identity: Mapping[str, JSONValue] | None = None,
 ) -> RunReport:
     """Run native trials and assess the actual evaluated winner separately.
 
@@ -90,6 +92,8 @@ def run_one(
     Random/TPE repeats still count; decision middleware removes completed IDs.
     Callback errors fail the run; terminal hooks still receive its report for
     cleanup. Callback conditions/results are detached, credential-free snapshots.
+    Optional data_identity supplies the block's actual split seed and content
+    hashes to logging callbacks only, never to the task or decision inputs.
     """
     callbacks = tuple(callbacks)
     context = RunContext(
@@ -101,6 +105,11 @@ def run_one(
             "selection_granularity": "complete_architecture",
             "architecture_count": len(architecture_catalog()),
             "choice_policy": "exclude_completed" if policy == "decision" else "native_repeat_allowed",
+            **{
+                key: copy.deepcopy(data_identity[key])
+                for key in ("data_seed", "selection_sha256", "heldout_sha256")
+                if data_identity is not None and key in data_identity
+            },
         },
     )
     clients = []

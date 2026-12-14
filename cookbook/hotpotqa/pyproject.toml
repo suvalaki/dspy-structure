@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77.0.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dspy-structure-cookbook-hotpotqa"
+version = "0.2.0rc3"
+description = "HotpotQA structural sampler comparison with 192 pre-existing architectures"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "dspy-structure==0.2.0rc3",
+    "dspy-structure-cookbook==0.2.0rc3",
+    "matplotlib==3.11.2",
+]
+
+[project.optional-dependencies]
+mlflow = ["mlflow==3.18.0"]
+
+[project.scripts]
+dspy-cookbook-hotpotqa = "dspy_structure_cookbook_hotpotqa.__main__:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[dependency-groups]
+test = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

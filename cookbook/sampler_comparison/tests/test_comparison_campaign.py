@@ -121,7 +121,8 @@ def test_campaign_native_paired_runs_and_csv_roundtrip(monkeypatch, tmp_path):
     )
     assert isinstance(report, run.CampaignReport)
     assert report.status == "complete" and report.observed_runs == report.planned_runs == 6
-    assert report.data.source == "injected"
+    assert set(report.data) == {3, 7}
+    assert all(identity.source == "injected" for identity in report.data.values())
     assert [(item.seed, item.policy, item.order) for item in report.runs] == [
         (block.seed, policy, order) for block in report.plan.blocks for order, policy in enumerate(block.policies)
     ]
@@ -197,7 +198,7 @@ def test_budget_only_campaign_keeps_every_attempt_and_null_target_fields(monkeyp
         decision_lm_factory=factory,
     )
     assert report.status == "complete" and report.observed_runs == 6
-    assert report.plan.schema_version == report.schema_version == 4
+    assert report.plan.schema_version == report.schema_version == 5
     assert report.plan.selection_granularity == "complete_architecture"
     assert report.plan.decision_exclusion == "completed_architectures"
     assert len(report.plan.architectures) == 39
@@ -234,7 +235,7 @@ def test_bad_data_checkpoints_failure_before_clients(monkeypatch, tmp_path, defe
         run.execute(executing(tmp_path), data_loader=invalid, lm_factory=factory, decision_lm_factory=factory)
     report = run.CampaignReport.model_validate_json((tmp_path / "campaign.json").read_text())
     assert report.status == "failed" and report.error_type == "ValueError" and report.observed_runs == 0
-    assert report.summaries == report.attainment == [] and report.data is None
+    assert report.summaries == report.attainment == [] and report.data == {}
     assert factory.clients == [] and not (tmp_path / ".run.lock").exists()
 
 
@@ -256,7 +257,7 @@ def test_data_ids_fallback_and_failed_loader_are_reported(monkeypatch, tmp_path)
         ]
         for row in (rows()[0], rows("heldout")[0])
     ]
-    identity = run._data_identity(a, b, "injected")
+    identity = run._data_identity(a, b, "injected", data_seed=7)
     assert identity.selection_ids == ("selection:0",) and identity.heldout_ids == ("heldout:0",)
 
 
@@ -331,9 +332,15 @@ def test_pinned_loader_entrypoint_is_injected_at_data_boundary(monkeypatch, tmp_
         return rows(), rows("heldout"), {}
 
     monkeypatch.setattr(run, "load_splits", load)
-    report = run.execute(executing(tmp_path), data_loader=load, lm_factory=factory, decision_lm_factory=factory)
-    assert report.data.source == "pinned_dataset"
-    assert seen == [{"selection_size": 1, "test_size": 1, "seed": 7}]
+    report = run.execute(
+        executing(tmp_path, seeds=[2, 5]), data_loader=load, lm_factory=factory, decision_lm_factory=factory
+    )
+    assert all(identity.source == "pinned_dataset" for identity in report.data.values())
+    assert set(report.data) == {2, 5}
+    assert seen == [
+        {"selection_size": 1, "test_size": 1, "seed": 9},
+        {"selection_size": 1, "test_size": 1, "seed": 12},
+    ]
 
 
 def test_empty_csv_has_no_invented_rows():

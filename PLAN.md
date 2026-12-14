@@ -1,3 +1,91 @@
+# Conditional-objective reporting ownership
+
+1. Coordinator owns the generic ObjectiveObservation/ConditionalObjective reducer,
+   typed summaries/descriptors, existing MLflowCallback integration and explicit
+   HotpotQA script configuration. No optimizer/error-policy/core/SDK changes.
+2. Test owner owns offline mean/non-mean reducer and native MLflow regressions:
+   failure-only exclusion, raw observation inputs, support/undefined handling,
+   unchanged optimizer results, winner summaries and descriptor logging.
+3. Guides owner owns README/rst and governing-doc explanations, explicitly
+   distinguishing conditional execution success from answer/citation correctness.
+4. Run unchanged full G14 on both pinned interpreters, docs/artifact/static checks
+   and independent final review. Record actual receipts before claiming completion.
+
+All implementation stays in conditional-objective. The original first-task-trace
+experiment22 worker and its215 frozen sources remain untouched. No live rollout,
+historical annotations, service/model/dependency changes, commit or push.
+
+# First-task trace ownership
+
+1. Coordinator owns the cookbook callback/evaluation hook and explicit script
+   construction, full offline integration, source preservation and authorized
+   clean stop/restart. No core-library or native SDK changes.
+2. Test owner owns offline first-task trace integration tests and affected
+   cookbook script/run test expectations; use native intercepted providers and
+   temporary tracking/cache stores only.
+3. Guides owner owns cookbook/guide explanation and explicit callback examples.
+4. Independent reviewer checks original task identity, once-only evaluation,
+   correct root annotations, failures/context cleanup and retained winner.
+
+All work stays in first-task-trace until verification. Original experiment20 and
+its212 frozen Python sources/controllers remain unchanged while active.
+
+# Isolated decision ensemble ownership
+
+1. Coordinator owns ensemble.py and sampler.py: explicit predictor_factory,
+   thin EnsembleDecisionSampler and deletion of EnsembleDecision middleware;
+   governing docs/status and full offline integration.
+2. Core validation owner owns tests/test_decision_ensemble.py: actual intercepted
+   native wire ordering, ID alignment/pooling, metadata isolation, zero/numerical
+   cases, malformed strategies and sync/async/sampler behavior, including native
+   factory errors/guards/type retention and interchangeable sampler integration.
+3. Guides owner owns the commented offline example, ensemble guide/reference and
+   canonical example discovery; include mathematical assumptions/proofs/limits.
+4. Run unchanged G14 on Python3.12/3.13, native offline integration tests, coverage,
+   docs/doctests, canonical examples, installed-wheel/artifact checks and hooks.
+5. Independent reviewer checks source/requirements/evidence after integration.
+   Preserve original worktrees/studies and inherited uncommitted baseline. No
+   live ensemble calls, services/dependency changes, commit or push.
+
+# HotpotQA structured citation ownership
+
+1. Portfolio owner: named bounded internal Citation objects, TITLE/SENTENCE source
+   rendering, native per-predictor Pydantic response_format (including actual CoT
+   extended signature), only Citations array alias/max8, plain scalar strings,
+   exact root official-pair conversion and v3 tag.
+2. Test owner: native wire/schema constraints, ordinary predictions/metrics,
+   incorrect citation preservation, no gold leakage and offline failure behavior.
+3. Root: preserve original Evaluate exception, integrate full unchanged G14 and
+   source freeze, then bounded local retry in a fresh experiment with unchanged
+   installed models/services/SDK, same192choices and3policies/4+4rows/3attempts/seed7.
+4. Guides owner: cookbook/governing docs, independent final review and matching
+   ten-package artifacts after source/docs freeze.
+
+No Python edits by guides owner without coordination. Preserve experiments12/13/14,
+all AG News records and original185 frozen source hashes. No commit/push, model
+pull, dependency/service change, larger campaign or source-value repair.
+
+# Isolated HotpotQA cookbook and pilot
+
+1. Coordinator: typed settings/runner, native Optuna/DSPy evaluation, callback-based MLflow/artifacts, local pilot and full unchanged quality gates.
+2. Portfolio owner: pre-existing nested modules/adapters, 192 fixed complete architectures and compact choice/component catalog.
+3. Data owner: explicit HotpotQA JSON conversion, seeded paired partitions, official answer/support metrics and offline tests.
+4. Guides owner: independent package/workspace/CI/docs integration, then independent implementation review.
+
+Work only in hotpotqa-pilot. Never modify study-callbacks frozen185 sources or experiment11/services. User authorized a small local pilot; 35-seed campaign is not yet authorized. No commit/push or model/dependency upgrades.
+# Active150-seed seeded-data study
+
+User authorized start. Running build/seeded-150/run_local.py, launcherPID61496, experiment11, study 5601d1b77d054743b2c2b9b40ffa465c. Seeds1000..1149;450 policy/seed searches,17550 attempts,18451 planned nativeMLflowrecords. All185 Python sources frozen. Currentfirstsplit/parentgrouping/model200responsesverified. Preserve185-file source snapshot, reserved100calibration andallhistoricalrecords. Automaticexplicitcallbackplots attermination.
+
+# Seed-dependent data ownership
+
+1. Source owner: run/settings schema5 block.data_seed, per-block loading and typed per-seed hashes/IDs, MLflow conditions/identity logging; seeded_data.py cached-pool loader and study.py optionaldata-file input.
+2. Test owner: per-seed fairness/reproducibility/disjointness/provenance and script inspect gates; migrate dependent schema/default tests.
+3. Guides owner: docs/README/methodology/independent final review.
+4. Root: integration, unchanged full G14/artifacts, frozen-study proof and implementation status.
+
+No live inference or changes to running30-seed experiment. No new commit/push.
+
 # Explicit campaign callback ownership
 
 1. Implementation owner: callbacks.py, new artifact callback, run.py lifecycle, MLflow callback, explicit study.py/settings entrypoint construction; focused source/typing checks.
